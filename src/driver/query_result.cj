@@ -1,0 +1,371 @@
+package driver
+
+from encoding import hex.*
+import proto3.*
+import num.*
+import utils.formatTS
+
+public class Rows <: QueryResult {
+    let rr: ResultReader
+    public init(rr: ResultReader) {
+        this.rr = rr
+    }
+
+    /*
+     * 判断资源是否关闭
+     * 返回值 Bool - 如果已经关闭返回 true，否则返回 false
+     */
+    public func isClosed(): Bool {
+        return rr.isClosed()
+    }
+
+    /*
+     * 关闭资源
+     */
+    public func close(): Unit {
+        rr.close()
+    }
+
+    /*
+     * 返回 SELECT 结果列个数
+     */
+    public prop let columnCount: Int64 {
+        get() {
+            return rr.columns.size
+        }
+    }
+
+    /*
+     * 向后移动一行，必须先调用一次 next 才能移动到第一行，第二次调用移动到第二行，依此类推。
+     * 当返回 false 时结束。当是 false 时调用其它 get 函数会抛异常。
+     * 返回值 Bool - 存在下一行则返回true，否则返回false
+     */
+    public func next(): Bool {
+        logger.debug("in Rows.next")
+        return rr.nextRow()
+    }
+
+    /*
+     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
+     * 可以对同一个位置重复 get。None 表示 SQL NULL
+     * 参数 index - 查询结果集的 column 序号
+     * 返回值 Option - None 表示 SQL NULL
+     */
+    public func getBool(index: Int64): Option<Bool> {
+        let colValues = rr.values
+        if (index >= colValues.size) {
+            return None
+        }
+        let df = colValues[index]
+        if (df.valLen == -1) {
+            return None
+        }
+        match (df.val[0]) {
+            case b't' => true
+            case b'f' => false
+            case _ => None
+        }
+    }
+
+    /*
+     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
+     * 可以对同一个位置重复 get。None 表示 SQL NULL
+     * 参数 index - 查询结果集的 column 序号
+     * 返回值 Option - None 表示 SQL NULL
+     */
+    public func getInt8(index: Int64): Option<Int8> {
+        let colValues = rr.values
+        if (index >= colValues.size) {
+            return None
+        }
+        let df = colValues[index]
+        if (df.valLen == -1) {
+            return None
+        }
+        return Int8(df.val[0])
+    }
+
+    /*
+     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
+     * 可以对同一个位置重复 get。None 表示 SQL NULL
+     * 参数 index - 查询结果集的 column 序号
+     * 返回值 Option - None 表示 SQL NULL
+     */
+    public func getInt16(index: Int64): Option<Int16> {
+        let colValues = rr.values
+        if (index >= colValues.size) {
+            return None
+        }
+        let df = colValues[index]
+        if (df.valLen == -1) {
+            return None
+        }
+        return Int16.from_be(df.val)
+    }
+
+    /*
+     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
+     * 可以对同一个位置重复 get。None 表示 SQL NULL
+     * 参数 index - 查询结果集的 column 序号
+     * 返回值 Option - None 表示 SQL NULL
+     */
+    public func getInt32(index: Int64): Option<Int32> {
+        let colValues = rr.values
+        if (index >= colValues.size) {
+            return None
+        }
+        let df = colValues[index]
+        if (df.valLen == -1) {
+            return None
+        }
+        return Int32.from_be(df.val)
+    }
+
+    /*
+     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
+     * 可以对同一个位置重复 get。None 表示 SQL NULL
+     * 参数 index - 查询结果集的 column 序号
+     * 返回值 Option - None 表示 SQL NULL
+     */
+    public func getInt64(index: Int64): Option<Int64> {
+        let colValues = rr.values
+        if (index >= colValues.size) {
+            return None
+        }
+        let df = colValues[index]
+        if (df.valLen == -1) {
+            return None
+        }
+        return Int64.from_be(df.val)
+    }
+
+    /*
+     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
+     * 可以对同一个位置重复 get。None 表示 SQL NULL
+     * 参数 index - 查询结果集的 column 序号
+     * 返回值 Option - None 表示 SQL NULL
+     */
+    public func getUInt8(index: Int64): Option<UInt8> {
+        let colValues = rr.values
+        if (index >= colValues.size) {
+            return None
+        }
+        let df = colValues[index]
+        if (df.valLen == -1) {
+            return None
+        }
+        return df.val[0]
+    }
+
+    /*
+     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
+     * 可以对同一个位置重复 get。None 表示 SQL NULL
+     * 参数 index - 查询结果集的 column 序号
+     * 返回值 Option - None 表示 SQL NULL
+     */
+    public func getUInt16(index: Int64): Option<UInt16> {
+        let colValues = rr.values
+        if (index >= colValues.size) {
+            return None
+        }
+        let df = colValues[index]
+        if (df.valLen == -1) {
+            return None
+        }
+        return UInt16.from_be(df.val)
+    }
+
+    /*
+     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
+     * 可以对同一个位置重复 get。None 表示 SQL NULL
+     * 参数 index - 查询结果集的 column 序号
+     * 返回值 Option - None 表示 SQL NULL
+     */
+    public func getUInt32(index: Int64): Option<UInt32> {
+        let colValues = rr.values
+        if (index >= colValues.size) {
+            return None
+        }
+        let df = colValues[index]
+        if (df.valLen == -1) {
+            return None
+        }
+        return UInt32.from_be(df.val)
+    }
+
+    /*
+     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
+     * 可以对同一个位置重复 get。None 表示 SQL NULL
+     * 参数 index - 查询结果集的 column 序号
+     * 返回值 Option - None 表示 SQL NULL
+     */
+    public func getUInt64(index: Int64): Option<UInt64> {
+        let colValues = rr.values
+        if (index >= colValues.size) {
+            return None
+        }
+        let df = colValues[index]
+        if (df.valLen == -1) {
+            return None
+        }
+        return UInt64.from_be(df.val)
+    }
+
+    /*
+     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
+     * 可以对同一个位置重复 get。None 表示 SQL NULL
+     * 参数 index - 查询结果集的 column 序号
+     * 返回值 Option - None 表示 SQL NULL
+     */
+    public func getFloat16(index: Int64): Option<Float16> {
+        let colValues = rr.values
+        if (index >= colValues.size) {
+            return None
+        }
+        let df = colValues[index]
+        if (df.valLen == -1) {
+            return None
+        }
+        return Float16FromBits(UInt16.from_be(df.val))
+    }
+
+    /*
+     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
+     * 可以对同一个位置重复 get。None 表示 SQL NULL
+     * 参数 index - 查询结果集的 column 序号
+     * 返回值 Option - None 表示 SQL NULL
+     */
+    public func getFloat32(index: Int64): Option<Float32> {
+        let colValues = rr.values
+        if (index >= colValues.size) {
+            return None
+        }
+        let df = colValues[index]
+        if (df.valLen == -1) {
+            return None
+        }
+        return Float32FromBits(UInt32.from_be(df.val))
+    }
+
+    /*
+     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
+     * 可以对同一个位置重复 get。None 表示 SQL NULL
+     * 参数 index - 查询结果集的 column 序号
+     * 返回值 Option - None 表示 SQL NULL
+     */
+    public func getFloat64(index: Int64): Option<Float64> {
+        let colValues = rr.values
+        if (index >= colValues.size) {
+            return None
+        }
+        let df = colValues[index]
+        if (df.valLen == -1) {
+            return None
+        }
+        return Float64FromBits(UInt64.from_be(df.val))
+    }
+
+    /*
+     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
+     * 可以对同一个位置重复 get。None 表示 SQL NULL
+     * 参数 index - 查询结果集的 column 序号
+     * 返回值 Option - None 表示 SQL NULL
+     */
+    public func getChar(index: Int64): Option<Char> {
+        let colValues = rr.values
+        if (index >= colValues.size) {
+            return None
+        }
+        let df = colValues[index]
+        if (df.valLen == -1) {
+            return None
+        }
+        logger.debug(hex.toHexString(df.val[0..8]))
+        let (c, l) = Char.fromUtf8(df.val, 0)
+        return c
+    }
+
+    /*
+     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
+     * 可以对同一个位置重复 get。None 表示 SQL NULL
+     * 参数 index - 查询结果集的 column 序号
+     * 返回值 Option - None 表示 SQL NULL
+     */
+    public func getString(index: Int64): Option<String> {
+        let colValues = rr.values
+        if (index >= colValues.size) {
+            return None
+        }
+        let df = colValues[index]
+        if (df.valLen == -1) {
+            return None
+        }
+        return String.fromUtf8(df.val)
+    }
+
+    /*
+     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
+     * 可以对同一个位置重复 get。None 表示 SQL NULL
+     * 参数 index - 查询结果集的 column 序号
+     * 返回值 Option - None 表示 SQL NULL
+     */
+    public func getBytes(index: Int64): Option<Array<Byte>> {
+        let colValues = rr.values
+        if (index >= colValues.size) {
+            return None
+        }
+        let df = colValues[index]
+        if (df.valLen == -1) {
+            return None
+        }
+        return df.val
+    }
+
+    /*
+     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
+     * 可以对同一个位置重复 get。None 表示 SQL NULL
+     * 参数 index - 查询结果集的 column 序号
+     * 返回值 Option - None 表示 SQL NULL
+     */
+    public func getStream(index: Int64): Option<InputStream> {
+        return None
+    }
+
+    /*
+     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
+     * 可以对同一个位置重复 get。None 表示 SQL NULL
+     * 参数 index - 查询结果集的 column 序号
+     * 返回值 Option - None 表示 SQL NULL
+     */
+    public func getTime(index: Int64): Option<time.Time> {
+        let colValues = rr.values
+        if (index >= colValues.size) {
+            return None
+        }
+        let df = colValues[index]
+        if (df.valLen == -1) {
+            return None
+        }
+        let microsecFromUnixEpochToY2K = 946684800 * 1000000
+        let negativeInfinityMicrosecondOffset = -9223372036854775808
+        let infinityMicrosecondOffset = 9223372036854775807
+        match (rr.columns[index].datatypeOid) {
+            case 1184 =>
+                if (rr.columns[index].fmtCode == 0) {
+                    return Time.parse(formatTS(String.fromUtf8(df.val)), "yyyy-MM-dd HH:mm:ss.SSZ")
+                } else {
+                    let microsecSinceY2K = Int64.from_be(df.val)
+                    match {
+                        case microsecSinceY2K == infinityMicrosecondOffset => return None
+                        case microsecSinceY2K == negativeInfinityMicrosecondOffset => return None
+                        case _ =>
+                            return Time(
+                                microsecFromUnixEpochToY2K / 1000000 + microsecSinceY2K / 1000000,
+                                (microsecFromUnixEpochToY2K % 1000000 * 1000) + (microsecSinceY2K % 1000000 * 1000)
+                            )
+                    }
+                }
+            case _ => return None
+        }
+    }
+}
