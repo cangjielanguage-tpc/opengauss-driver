@@ -1,0 +1,59 @@
+package chunkreader
+
+from std import collection.*
+from std import io.*
+from encoding import hex.*
+import slog.*
+
+public class ChunkReader {
+    let logger = slog.Default()
+    let r: InputStream
+    var data = Array<Byte>(4096, item: 0)
+    var begin: Int64 = 0
+    var end: Int64 = 0
+    public init(r: InputStream) {
+        this.r = r
+    }
+
+    public func read(n: Int64): Option<Array<Byte>> {
+        if (begin == end) {
+            begin = 0
+            end = 0
+        }
+        if ((end - begin) >= n) {
+            var buf = data[begin..begin + n]
+            begin += n
+            return buf
+        }
+        if (data.size < n) {
+            grow(n)
+        }
+        let minReadlen = n - (end - begin)
+        let rlen = r.read(data[end..])
+        if (rlen < minReadlen) {
+            return None
+        }
+
+        logger.debug("read ${rlen} ${hex.toHexString(data[end..end+rlen])}")
+        end += rlen
+        var buf = data[begin..begin + n]
+        begin += n
+        return buf
+    }
+
+    func grow(n: Int64) {
+        let oldCap = data.size
+        if (n <= oldCap) {
+            return
+        }
+        var newCap = oldCap + (oldCap << 1)
+        if (newCap < n) {
+            newCap = n
+        }
+        let newArr = Array<Byte>(newCap, item: 0)
+        data.copyTo(newArr, begin, 0, end - begin)
+        end -= begin
+        begin = 0
+        data = newArr
+    }
+}
