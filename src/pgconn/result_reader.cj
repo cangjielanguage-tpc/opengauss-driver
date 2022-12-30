@@ -1,0 +1,139 @@
+package pgconn
+
+public class ResultReader {
+    var cn: PgConn
+    public var columns = Array<FieldDescription>()
+    public var values = Array<DataField>()
+    public var commandTag = CommandTag("")
+    var closed = false
+    var commandConcluded = false
+    var err = ""
+
+    public init(cn: PgConn) {
+        this.cn = cn
+    }
+    public func update(): Bool {
+        return commandTag.command() != "SELECT" && commandTag.command() != "FETCH"
+    }
+    public func rows(): Int64 {
+        return commandTag.rowsAffected()
+    }
+    func rowsToString() {
+        for (i in 0..columns.size) {
+            let col = columns[i]
+            let df = values[i]
+            match (col.datatypeOid) {
+                case 16 =>
+                    let val: ?Bool = match (df.val[0]) {
+                        case b't' => true
+                        case b'f' => false
+                        case _ => None
+                    }
+                    logger.debug("${col.name} = ${val}")
+                case 114 => ()
+                case 1184 => logger.debug("${i} ${df.val}")
+                case _ => ()
+            }
+        }
+    }
+    public func nextRow(): Bool {
+        while (!this.commandConcluded) {
+            let m = receiveMessage()
+            match (m) {
+                case Some(msg) =>
+                    logger.debug("in next recv ${msg}")
+                    match (msg) {
+                        case bm: DataRow =>
+                            this.values = bm.fields
+                            return true
+                        case _ => ()
+                    }
+                case None => return false
+            }
+        }
+        return false
+    }
+    public func close(): (CommandTag, String) {
+        if (closed) {
+            return (commandTag, "")
+        }
+        closed = true
+
+        while (!commandConcluded) {
+            let m = receiveMessage()
+            logger.debug("in close recv cc ${m}")
+            match (m) {
+                case Some(msg) => ()
+                case None => return (CommandTag(""), err)
+            }
+        }
+        while (true) {
+            let m = receiveMessage()
+            match (m) {
+                case Some(msg) =>
+                    logger.debug("in close recv rest ${msg}")
+                    match (msg) {
+                        case bm: ErrorResponse => err = bm.getMessage()
+                        case bm: ReadyForQuery =>
+                            cn.unlock()
+                            return (commandTag, err)
+                        case _ => ()
+                    }
+                case None => return (CommandTag(""), err)
+            }
+        }
+        return (commandTag, err)
+    }
+    func readUntilRowDescription() {
+        while (!commandConcluded) {
+            if (let Some(msg) = cn.peekMessage()) {
+                logger.debug("in readURD peek ${msg}")
+                match (msg) {
+                    case bm: DataRow => return
+                    case _ => ()
+                }
+            }
+            if (let Some(msg) = receiveMessage()) {
+                logger.debug("in readURD recv ${msg}")
+                if (msg is RowDescription) {
+                    return
+                }
+            }
+        }
+    }
+    func receiveMessage(): ?BackendMessage {
+        let msg: BackendMessage
+        let m = cn.receiveMessage()
+        match (m) {
+            case None =>
+                concludeCommand(CommandTag(""), "recv timeout")
+                closed = true
+                return None
+            case Some(v) => msg = v
+        }
+
+        match (msg) {
+            case bm: RowDescription => this.columns = bm.fields
+            case bm: CommandComplete => this.concludeCommand(CommandTag(bm.commandTag), "")
+            case bm: EmptyQueryResponse => this.concludeCommand(CommandTag(""), "")
+            case bm: ErrorResponse => this.concludeCommand(CommandTag(""), bm.getMessage())
+            case _ => ()
+        }
+
+        return msg
+    }
+    public func isClosed(): Bool {
+        return closed
+    }
+    public func concludeCommand(commandTag: CommandTag, errMsg: String) {
+        if (errMsg != "" && err == "") {
+            err = errMsg
+        }
+        if (this.commandConcluded) {
+            return
+        }
+        this.commandTag = commandTag
+        this.commandConcluded = true
+        this.values = []
+    }
+}
