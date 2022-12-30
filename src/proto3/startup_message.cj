@@ -1,15 +1,108 @@
 package proto3
 
 from std import collection.*
+import utils.*
+import num.*
 
-public class StartupMessage <: Message {
-    var protocolVersion: UInt32 = 196608
-    var parameters: HashMap<String, String>
-    public init() {
-        parameters = HashMap<String, String>()
+let DriverSetting = HashSet<String>(
+    [
+        "host",
+        "port",
+        "password",
+        "sslmode",
+        "sslcert",
+        "sslkey",
+        "sslrootcert",
+        "fallback_application_name",
+        "connect_timeout",
+        "disable_prepared_binary_result",
+        "binary_parameters"
+    ]
+)
+
+public struct StartupMessage <: FrontendMessage & Serializable<StartupMessage> {
+    var len: Int32 = 0
+    let protocolVersion: Int32 = 196608
+    var parameters = HashMap<String, String>()
+
+    public init() {}
+
+    public init(parameters: HashMap<String, String>) {
+        for ((k, v) in parameters) {
+            this.parameters.put(k, v)
+        }
     }
-    public func decode(data: Array<UInt8>): Unit {}
-    public func encode(dest: Array<UInt8>): Array<UInt8> {
-        return Array<UInt8>()
+
+    public func addParam(name: String, value: String) {
+        parameters.put(name, value)
+    }
+
+    public func removeParam(name: String) {
+        parameters.remove(name)
+    }
+
+    public mut func decode(data: Array<UInt8>): Unit {
+        var buf = ByteBuffer(data)
+        this.len = buf.getInt32()
+        var protocolVersion = buf.getInt32()
+        if (protocolVersion != this.protocolVersion) {
+            throw Exception(
+                "Bad startup message version number. Expected ${this.protocolVersion}, got ${protocolVersion}")
+        }
+        while (true) {
+            var k = buf.getString()
+            var v = buf.getString()
+            parameters.put(k, v)
+            if (buf.remaining() == 1) {
+                var term = buf.getByte()
+                if (term != 0) {
+                    throw Exception("Bad startup message last byte. Expected 0, got ${term}")
+                }
+                break
+            }
+        }
+    }
+
+    public func encode(): Array<UInt8> {
+        var buf = ByteBuffer()
+        buf.add(len)
+        buf.add(protocolVersion)
+        for ((k, v) in parameters) {
+            if (DriverSetting.contains(k)) {
+                continue
+            }
+            buf.add(k)
+            buf.add(0u8)
+            buf.add(v)
+            buf.add(0u8)
+        }
+        buf.add(0u8)
+        var arr = Array<UInt8>(buf.getBuf())
+        arr[0..4] = UInt32(arr.size).to_be_bytes()
+        return arr
+    }
+
+    public func serialize(): DataModel {
+        return DataModelStruct().add(field<Int32>("len", len)).add(field<Int32>("protocolVersion", protocolVersion)).add(
+            field<HashMap<String, String>>("parameters", parameters))
+    }
+
+    public static func deserialize(dm: DataModel): StartupMessage {
+        var dms = match (dm) {
+            case data: DataModelStruct => data
+            case _ => throw Exception("this data is not DataModelStruct")
+        }
+        var sm = StartupMessage()
+        var protocolVersion = Int32.deserialize(dms.get("protocolVersion"))
+        if (protocolVersion != sm.protocolVersion) {
+            throw Exception(
+                "Bad startup message version number. Expected ${sm.protocolVersion}, got ${protocolVersion}")
+        }
+        sm.parameters = HashMap<String, String>.deserialize(dms.get("parameters"))
+        return sm
+    }
+
+    public func toString() {
+        return this.serialize().toJson().toJsonString()
     }
 }

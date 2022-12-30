@@ -1,2 +1,46 @@
 package proto3
 
+public struct ReadyForQuery <: BackendMessage & Serializable<ReadyForQuery> {
+    var kind = b'Z'
+    var len: Int32 = 5
+    public var status = b'I'
+
+    public init() {}
+
+    public mut func decode(data: Array<UInt8>): Unit {
+        var buf = ByteBuffer(data)
+
+        this.status = buf.getByte()
+    }
+
+    public func encode(): Array<UInt8> {
+        var buf = ByteBuffer()
+        buf.add(kind)
+        buf.add(len)
+        buf.add(status)
+        var arr = Array<UInt8>(buf.getBuf())
+        return arr
+    }
+
+    public func serialize(): DataModel {
+        let t: Char = Char(UInt32(kind))
+        return DataModelStruct().add(field<Char>("type", t)).add(field<Int32>("len", len)).add(
+            field<Byte>("status", status))
+    }
+
+    public static func deserialize(dm: DataModel): ReadyForQuery {
+        var dms = match (dm) {
+            case data: DataModelStruct => data
+            case _ => throw Exception("this data is not DataModelStruct")
+        }
+        var result = ReadyForQuery()
+        result.kind = Byte.deserialize(dms.get("kind"))
+        result.len = Int32.deserialize(dms.get("len"))
+        result.status = Byte.deserialize(dms.get("status"))
+        return result
+    }
+
+    public func toString() {
+        return this.serialize().toJson().toJsonString()
+    }
+}

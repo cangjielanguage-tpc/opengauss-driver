@@ -1,2 +1,51 @@
 package proto3
 
+public struct Query <: FrontendMessage & Serializable<Query> {
+    var kind = b'Q'
+    var len: Int32 = 0
+    var query: String = ""
+
+    public init() {}
+    public init(query: String) {
+        this.query = query
+    }
+
+    public mut func decode(data: Array<UInt8>): Unit {
+        var buf = ByteBuffer(data)
+
+        this.query = buf.getString()
+    }
+
+    public func encode(): Array<UInt8> {
+        var buf = ByteBuffer()
+        buf.add(kind)
+        buf.add(len)
+        buf.add(query)
+        buf.add(0u8)
+        var arr = Array<UInt8>(buf.getBuf())
+        arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
+        return arr
+    }
+
+    public func serialize(): DataModel {
+        let t: Char = Char(UInt32(kind))
+        return DataModelStruct().add(field<Char>("type", t)).add(field<Int32>("len", len)).add(
+            field<String>("query", query))
+    }
+
+    public static func deserialize(dm: DataModel): Query {
+        var dms = match (dm) {
+            case data: DataModelStruct => data
+            case _ => throw Exception("this data is not DataModelStruct")
+        }
+        var result = Query()
+        result.kind = Byte.deserialize(dms.get("kind"))
+        result.len = Int32.deserialize(dms.get("len"))
+        result.query = String.deserialize(dms.get("query"))
+        return result
+    }
+
+    public func toString() {
+        return this.serialize().toJson().toJsonString()
+    }
+}
