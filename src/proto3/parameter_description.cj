@@ -1,1 +1,57 @@
 package proto3
+
+public struct ParameterDescription <: BackendMessage & Serializable<ParameterDescription> {
+    var kind = b't'
+    var len: Int32 = 0
+    public var paramNum = 0i16
+    public var paramOids = Array<Int32>()
+
+    public init() {}
+
+    public mut func decode(data: Array<UInt8>): Unit {
+        var buf = ByteBuffer(data)
+
+        this.paramNum = buf.getInt16()
+        this.paramOids = Array<Int32>(Int64(paramNum), item: 0)
+        for (i in 0..Int64(paramNum)) {
+            this.paramOids[i] = buf.getInt32()
+        }
+    }
+
+    public func encode(): Array<UInt8> {
+        var buf = ByteBuffer()
+        buf.add(kind)
+        buf.add(len)
+        buf.add(paramNum)
+        for (i in 0..Int64(paramNum)) {
+            buf.add(this.paramOids[i])
+        }
+        var arr = Array<UInt8>(buf.getBuf())
+        arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
+        return arr
+    }
+
+    public func serialize(): DataModel {
+        let t: Char = Char(UInt32(kind))
+        return 
+            DataModelStruct().add(field<Char>("type", t)).add(field<Int32>("len", len)).add(
+            field<Int16>("paramNum", paramNum)).add(field<Array<Int32>>("paramOids", paramOids))
+    }
+
+    public static func deserialize(dm: DataModel): ParameterDescription {
+        var dms = match (dm) {
+            case data: DataModelStruct => data
+            case _ => throw Exception("this data is not DataModelStruct")
+        }
+        var result = ParameterDescription()
+        result.kind = Byte.deserialize(dms.get("kind"))
+        result.len = Int32.deserialize(dms.get("len"))
+        result.paramNum = Int16.deserialize(dms.get("paramNum"))
+        result.paramOids = Array<Int32>.deserialize(dms.get("paramOids"))
+        return result
+    }
+
+    public func toString() {
+        return this.serialize().toJson().toJsonString()
+    }
+}

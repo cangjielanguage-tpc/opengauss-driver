@@ -1,1 +1,49 @@
 package proto3
+
+public struct GSSResponse <: FrontendMessage & Serializable<GSSResponse> {
+    var kind = b'p'
+    var len: Int32 = 0
+    var data = Array<Byte>()
+
+    public init() {}
+
+    public mut func decode(data: Array<UInt8>): Unit {
+        var buf = ByteBuffer(data)
+
+        if (this.len > 4) {
+            this.data = Array<Byte>(Int64(len - 4), item: 0)
+            buf.get(this.data, 0, Int64(len - 4))
+        }
+    }
+
+    public func encode(): Array<UInt8> {
+        var buf = ByteBuffer()
+        buf.add(kind)
+        buf.add(len)
+        buf.add(data)
+        var arr = Array<UInt8>(buf.getBuf())
+        arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
+        return arr
+    }
+
+    public func serialize(): DataModel {
+        return DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
+            field<Array<Byte>>("data", data))
+    }
+
+    public static func deserialize(dm: DataModel): GSSResponse {
+        var dms = match (dm) {
+            case data: DataModelStruct => data
+            case _ => throw Exception("this data is not DataModelStruct")
+        }
+        var result = GSSResponse()
+        result.kind = Byte.deserialize(dms.get("kind"))
+        result.len = Int32.deserialize(dms.get("len"))
+        result.data = Array<Byte>.deserialize(dms.get("data"))
+        return result
+    }
+
+    public func toString() {
+        return this.serialize().toJson().toJsonString()
+    }
+}

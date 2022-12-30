@@ -1,0 +1,315 @@
+package pgconn
+
+from std import format.*
+from std import log.*
+from std import math.*
+from std import sql.*
+import netx.*
+import proto3.*
+import error.*
+import slog.*
+
+let logger = slog.Default()
+
+enum ConnStatus <: Equatable<ConnStatus> {
+    | Uninitialized
+    | Connecting
+    | Closed
+    | Idle
+    | Busy
+
+    public func value(): UInt8 {
+        match (this) {
+            case Uninitialized => 0
+            case Connecting => 1
+            case Closed => 2
+            case Idle => 3
+            case Busy => 4
+        }
+    }
+
+    public operator func ==(rhs: ConnStatus): Bool {
+        return this.value() == rhs.value()
+    }
+    public operator func !=(rhs: ConnStatus): Bool {
+        return this.value() != rhs.value()
+    }
+}
+
+public class PgConn {
+    let config: Config
+    let fb: Frontend
+    let cn: IConn
+    var pid: Int32 = 0
+    var secretKey: Int32 = 0
+    var params = HashMap<String, String>()
+    var txStatus: Byte = b'I'
+    var namei: Int64 = 0
+    var peekedMsg: ?proto3.BackendMessage = None
+    var status = ConnStatus.Connecting
+
+    public init(cn: IConn, config: Config) {
+        this.cn = cn
+        this.config = config
+        fb = Frontend(cn.r, cn.w)
+    }
+    public prop let length: Int64 {
+        get() {
+            cn.length
+        }
+    }
+    public func toString(): String {
+        cn.toString()
+    }
+    public func isClosed(): Bool {
+        return cn.isClosed()
+    }
+    public func close(): Unit {
+        if (status == ConnStatus.Closed) {
+            return
+        }
+        status = ConnStatus.Closed
+        let term = Terminate()
+        this.send(term)
+        flush()
+        cn.close()
+    }
+    func asyncClose(): Unit {
+        if (status == ConnStatus.Closed) {
+            return
+        }
+        status = ConnStatus.Closed
+        spawn {
+             =>
+            let term = Terminate()
+            send(term)
+            flush()
+            cn.close()
+        }
+    }
+    public func closeStmt(name: String) {
+        let close = Close(name, b'S')
+        this.send(close)
+        let sync = Sync()
+        this.send(sync)
+        this.flush()
+        readUntilReadyForQuery()
+    }
+    func readUntilReadyForQuery() {
+        while (true) {
+            if (let Some(msg) = receiveMessage()) {
+                logger.debug("in readURFQ recv ${msg}")
+                if (msg is ReadyForQuery) {
+                    return
+                }
+            }
+        }
+    }
+    public func startup(): Unit {
+        match (config.connTimeout) {
+            case Some(t) => cn.connect(t)
+            case None => cn.connect()
+        }
+        var sm = StartupMessage(config.params)
+        if (config.user != "") {
+            sm.addParam("user", config.user)
+        }
+        if (config.database != "") {
+            sm.addParam("database", config.database)
+        }
+        this.send(sm)
+        this.flush()
+        while (true) {
+            let m = receiveMessage()
+            logger.debug("in startup recv ${m}")
+            match (m) {
+                case Some(msg) =>
+                    match (msg) {
+                        case bm: ErrorResponse => bm
+                        case bm: AuthenticationOk => bm
+                        case bm: AuthenticationKerberosV5 => bm
+                        case bm: AuthenticationCleartextPassword =>
+                            let pm = PasswordMessage(config.password)
+                            this.send(pm)
+                            this.flush()
+                        case bm: AuthenticationMD5Password => bm
+                        case bm: AuthenticationSCMCredential => bm
+                        case bm: AuthenticationGSS => bm
+                        case bm: AuthenticationGSSContinue => bm
+                        case bm: AuthenticationSSPI => bm
+                        case bm: AuthenticationSASL => bm
+                        case bm: AuthenticationSASLContinue => bm
+                        case bm: AuthenticationSASLFinal => bm
+                        case bm: NegotiateProtocolVersion => bm
+                        case bm: BackendKeyData =>
+                            this.pid = bm.processID
+                            this.secretKey = bm.secretkey
+                        case bm: ParameterStatus => ()
+                        case bm: ReadyForQuery =>
+                            status = ConnStatus.Idle
+                            break
+                        case bm: NoticeResponse => ()
+                        case _ =>
+                            cn.close()
+                            throw SqlException("not support message(${msg}) in startup stage")
+                    }
+                case None =>
+                    cn.close()
+                    throw SqlException("failed to receive message @ startup stage")
+            }
+        }
+    }
+    func genStmtName(): String {
+        this.namei++
+        return "og_${namei.format("")}"
+    }
+    public func prepare(query: String, paramOIDs: Array<Int32>): Result<StmtDescription> {
+        lock()
+        let name = genStmtName()
+        let parse = Parse(name, query, paramOIDs)
+        this.send(parse)
+        let desc = Describe(b'S', name)
+        this.send(desc)
+        let sync = Sync()
+        this.send(sync)
+        this.flush()
+
+        var stDesc = StmtDescription(name, query)
+        var parseErr = false
+        var ex = SqlException()
+
+        while (true) {
+            let m = receiveMessage()
+            logger.debug("in prepare recv ${m}")
+            match (m) {
+                case Some(msg) =>
+                    match (msg) {
+                        case bm: ParameterDescription => stDesc.paramOIDs = bm.paramOids.clone()
+                        case bm: RowDescription => stDesc.fields = bm.fields.clone()
+                        case bm: ErrorResponse =>
+                            // 这里知道出错了，但是还需要继续接收消息，一直到消息接收完，再去通知上层调用者
+                            // 所以希望时这里记录错误，然后把错误信息返回给调用者，而不是在这里抛异常
+                            ex = SqlException(bm.getMessage())
+                            parseErr = true
+                        case bm: ReadyForQuery => break
+                        case _ => ()
+                    }
+                case None =>
+                    unlock()
+                    return Err(SqlException("recv msg timeout"))
+            }
+        }
+        if (parseErr) {
+            unlock()
+            return Err(ex)
+        }
+        unlock()
+        return Ok(stDesc)
+    }
+    public func execParams(query: String, paramValues: Array<BindParameter>, paramOIDs: Array<Int32>): ResultReader {
+        let rr = execExtendedPrefix(paramValues)
+        if (rr.closed) {
+            return rr
+        }
+        let paramFmts = Array<Int16>(paramValues.size, item: 1)
+        let resultFormats = Array<Int16>(paramValues.size, item: 1)
+        let parse = Parse("", query, paramOIDs)
+        this.send(parse)
+        let bind = Bind("", "", paramFmts, paramValues, resultFormats)
+        this.send(bind)
+        execExtendedSuffix(rr)
+        return rr
+    }
+    public func execPrepared(sd: StmtDescription, paramValues: Array<BindParameter>): ResultReader {
+        let rr = execExtendedPrefix(paramValues)
+        if (rr.closed) {
+            return rr
+        }
+        let paramFmts = Array<Int16>(paramValues.size, item: 1)
+        let resultFormats = Array<Int16>(paramValues.size, item: 1)
+        let bind = Bind("", sd.name, paramFmts, paramValues, resultFormats)
+        this.send(bind)
+        execExtendedSuffix(rr)
+        return rr
+    }
+    func execExtendedPrefix(paramValues: Array<BindParameter>) {
+        let rr = ResultReader(this)
+        if (let Some(err) = lock()) {
+            rr.closed = true
+            return rr
+        }
+        if (paramValues.size > Int64(UInt16.Max)) {
+            rr.concludeCommand(CommandTag(""), "extended protocol limited to ${UInt16.Max} parameters")
+            rr.closed = true
+            unlock()
+            return rr
+        }
+        return rr
+    }
+    func execExtendedSuffix(rr: ResultReader) {
+        let desc = Describe(b'P', "")
+        this.send(desc)
+        let exec = Execute()
+        this.send(exec)
+        let sync = Sync()
+        this.send(sync)
+        this.flush()
+        rr.readUntilRowDescription()
+    }
+    public func send(msg: FrontendMessage) {
+        fb.sendMessage(msg)
+    }
+    func receiveMessage(): ?BackendMessage {
+        let msg: BackendMessage
+        let m = peekMessage()
+        match (m) {
+            case None => return None
+            case Some(v) => msg = v
+        }
+        peekedMsg = None
+        match (msg) {
+            case bm: ReadyForQuery => txStatus = bm.status
+            case bm: ParameterStatus => params.put(bm.paramName, bm.paramValue)
+            case bm: ErrorResponse =>
+                if (bm.severity == "FATAL") {
+                    status = ConnStatus.Closed
+                    cn.close()
+                    return None
+                }
+            case bm: NoticeResponse => ()
+            case bm: NotificationResponse => ()
+            case _ => ()
+        }
+
+        return msg
+    }
+    func peekMessage(): ?BackendMessage {
+        match (peekedMsg) {
+            case Some(msg) => return msg
+            case None => ()
+        }
+        peekedMsg = fb.receive()
+        return peekedMsg
+    }
+    public func flush() {
+        // let flush = Flush()
+        // this.send(flush)
+        cn.flush()
+    }
+    func lock(): ?SqlException {
+        match (status) {
+            case ConnStatus.Busy => return SqlException("conn busy")
+            case ConnStatus.Closed => return SqlException("conn closed")
+            case ConnStatus.Uninitialized => return SqlException("conn uninitialized")
+            case _ =>
+                status = ConnStatus.Busy
+                return None
+        }
+    }
+    func unlock() {
+        match (status) {
+            case ConnStatus.Busy => status = ConnStatus.Idle
+            case _ => throw SqlException("BUG: cannot unlock unlocked connection")
+        }
+    }
+}

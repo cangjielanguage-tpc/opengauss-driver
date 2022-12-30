@@ -1,1 +1,53 @@
 package proto3
+
+public struct AuthenticationSASL <: BackendMessage & Serializable<AuthenticationSASL> {
+    var kind = b'R'
+    var len: Int32 = 0
+    var code = AuthCode.SASL
+    var name = ""
+
+    public init() {}
+
+    public init(kind: Char, data: Array<Byte>) {}
+
+    public mut func decode(data: Array<UInt8>): Unit {
+        var buf = ByteBuffer(data)
+
+        this.name = buf.getString()
+    }
+
+    public func encode(): Array<UInt8> {
+        var buf = ByteBuffer()
+        buf.add(kind)
+        buf.add(len)
+        buf.add(code.value())
+        buf.add(this.name)
+        buf.add(0u8)
+        var arr = Array<UInt8>(buf.getBuf())
+        arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
+        return arr
+    }
+
+    public func serialize(): DataModel {
+        return 
+            DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
+            field<Int32>("code", code.value())).add(field<String>("name", name))
+    }
+
+    public static func deserialize(dm: DataModel): AuthenticationSASL {
+        var dms = match (dm) {
+            case data: DataModelStruct => data
+            case _ => throw Exception("this data is not DataModelStruct")
+        }
+        var result = AuthenticationSASL()
+        result.kind = Byte.deserialize(dms.get("kind"))
+        result.len = Int32.deserialize(dms.get("len"))
+        result.code = AuthCode.of(Int32.deserialize(dms.get("code")))
+        result.name = String.deserialize(dms.get("name"))
+        return result
+    }
+
+    public func toString() {
+        return this.serialize().toJson().toJsonString()
+    }
+}
