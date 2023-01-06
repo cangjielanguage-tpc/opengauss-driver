@@ -1,6 +1,6 @@
 package proto3
 
-public struct AuthenticationCleartextPassword <: BackendMessage & Serializable<AuthenticationCleartextPassword> {
+public struct AuthenticationCleartextPassword <: AuthenticationMessage & Serializable<AuthenticationCleartextPassword> {
     var kind = b'R'
     var len: Int32 = 8
     var code = AuthCode.CLEARTEXT_PASSWORD

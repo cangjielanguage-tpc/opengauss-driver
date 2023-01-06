@@ -1,6 +1,6 @@
 package proto3
 
-public struct AuthenticationMD5Password <: BackendMessage & Serializable<AuthenticationMD5Password> {
+public struct AuthenticationMD5Password <: AuthenticationMessage & Serializable<AuthenticationMD5Password> {
     var kind = b'R'
     var len: Int32 = 12
     var code = AuthCode.MD5_PASSWORD

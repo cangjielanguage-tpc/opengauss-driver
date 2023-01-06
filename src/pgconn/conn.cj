@@ -122,7 +122,46 @@ public class PgConn {
         if (buf[0] != b'S') {
             throw SqlException("server refused TLS connection")
         }
+        // TODO: wait Cangjie Std Library support pass conn to TlsClient
         // this.cn = TlsSocket(this.cn, config.TlsClientConfig)
+    }
+    func pgAuth(msg: AuthenticationMessage) {
+        match (msg) {
+            case bm: AuthenticationOk => bm
+            case bm: AuthenticationKerberosV5 => bm
+            case bm: AuthenticationCleartextPassword =>
+                let pm = PasswordMessage(config.password)
+                this.send(pm)
+                this.flush()
+            case bm: AuthenticationMD5Password => bm
+            case bm: AuthenticationSCMCredential => bm
+            case bm: AuthenticationGSS => bm
+            case bm: AuthenticationGSSContinue => bm
+            case bm: AuthenticationSSPI => bm
+            case bm: AuthenticationSASL => bm
+            case bm: AuthenticationSASLContinue => bm
+            case bm: AuthenticationSASLFinal => bm
+            case _ => ()
+        }
+    }
+    func ogAuth(msg: AuthenticationMessage) {
+        match (msg) {
+            case bm: AuthenticationOk => bm
+            case bm: AuthenticationKerberosV5 => bm
+            case bm: AuthenticationCleartextPassword =>
+                let pm = PasswordMessage(config.password)
+                this.send(pm)
+                this.flush()
+            case bm: AuthenticationMD5Password => bm
+            case bm: AuthenticationSCMCredential => bm
+            case bm: AuthenticationGSS => bm
+            case bm: AuthenticationGSSContinue => bm
+            case bm: AuthenticationSSPI => bm
+            case bm: AuthenticationSASL => bm
+            case bm: AuthenticationSASLContinue => bm
+            case bm: AuthenticationSASLFinal => bm
+            case _ => ()
+        }
     }
     func startup(): Unit {
         match (config.connTimeout) {
@@ -145,20 +184,12 @@ public class PgConn {
                 case Some(msg) =>
                     match (msg) {
                         case bm: ErrorResponse => bm
-                        case bm: AuthenticationOk => bm
-                        case bm: AuthenticationKerberosV5 => bm
-                        case bm: AuthenticationCleartextPassword =>
-                            let pm = PasswordMessage(config.password)
-                            this.send(pm)
-                            this.flush()
-                        case bm: AuthenticationMD5Password => bm
-                        case bm: AuthenticationSCMCredential => bm
-                        case bm: AuthenticationGSS => bm
-                        case bm: AuthenticationGSSContinue => bm
-                        case bm: AuthenticationSSPI => bm
-                        case bm: AuthenticationSASL => bm
-                        case bm: AuthenticationSASLContinue => bm
-                        case bm: AuthenticationSASLFinal => bm
+                        case bm: AuthenticationMessage =>
+                            if (config.scheme == DBType.Postgres) {
+                                pgAuth(bm)
+                            } else {
+                                ogAuth(bm)
+                            }
                         case bm: NegotiateProtocolVersion => bm
                         case bm: BackendKeyData =>
                             this.pid = bm.processID
@@ -307,7 +338,7 @@ public class PgConn {
             case Some(msg) => return msg
             case None => ()
         }
-        peekedMsg = fb.receive()
+        peekedMsg = fb.receive(config.scheme)
         return peekedMsg
     }
     public func flush() {

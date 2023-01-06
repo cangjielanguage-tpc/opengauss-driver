@@ -1,6 +1,6 @@
 package proto3
 
-public struct AuthenticationSASLFinal <: BackendMessage & Serializable<AuthenticationSASLFinal> {
+public struct AuthenticationSASLFinal <: AuthenticationMessage & Serializable<AuthenticationSASLFinal> {
     var kind = b'R'
     var len: Int32 = 0
     var code = AuthCode.SASL_FINAL

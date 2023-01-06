@@ -25,11 +25,16 @@ let reservedKey = HashSet<String>(
     ]
 )
 let pg = {
-     => register("postgres", PgDriver)
+     =>
+    register("postgres", PgDriver)
+    register("opengauss", OgDriver)
 }()
 
-public func PgDriver(): Driver {
-    return PGDriver()
+func PgDriver(): Driver {
+    return PGDriver("postgres")
+}
+func OgDriver(): Driver {
+    return PGDriver("opengauss")
 }
 public func registerTLSConfig(key: String, config: TlsClientConfig) {
     let lowerKey = key.toAsciiLower()
@@ -60,13 +65,23 @@ func readBool(input: String) {
 }
 
 public class PGDriver <: Driver {
+    var scheme = "postgres"
     public init() {}
+    public init(scheme: String) {
+        this.scheme = scheme.toAsciiLower()
+    }
     public func openDb(connstr: String): Database {
         logger.debug("in PGDriver.openDb ${connstr}")
         let urlparse = URLParser(connstr)
         if (let Some(cfg) = urlparse.parse()) {
             logger.debug("${cfg}")
             var config = cfg
+            if (this.scheme == "postgres") {
+                config.scheme = DBType.Postgres
+            } else {
+                config.scheme = DBType.OpenGauss
+            }
+            
             let sslmode = cfg.params.get("sslmode") ?? "prefer"
             if (let Some(t) = getTlsConfigClone(sslmode)) {
                 config.tlsconfig = t

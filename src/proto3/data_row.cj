@@ -18,7 +18,7 @@ public struct DataField <: Serializable<DataField> & ToString {
     }
 
     public func serialize(): DataModel {
-        return DataModelStruct().add(field<Int32>("valLen", valLen)).add(field<Array<Byte>>("val", val))
+        return DataModelStruct().add(field<Int32>("valLen", valLen)).add(field<String>("val", hex.toHexString(val)))
     }
 
     public static func deserialize(dm: DataModel): DataField {

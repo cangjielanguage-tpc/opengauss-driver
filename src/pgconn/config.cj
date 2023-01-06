@@ -5,6 +5,7 @@ from std import time.*
 from net import tls.*
 
 public struct Config <: ToString {
+    public var scheme = DBType.Postgres
     public var host = "127.0.0.1"
     public var port = 5432u16
     public var database = "postgres"

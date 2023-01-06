@@ -1,6 +1,6 @@
 package proto3
 
-public struct AuthenticationSASLContinue <: BackendMessage & Serializable<AuthenticationSASLContinue> {
+public struct AuthenticationSASLContinue <: AuthenticationMessage & Serializable<AuthenticationSASLContinue> {
     var kind = b'R'
     var len: Int32 = 0
     var code = AuthCode.SASL_CONTINUE

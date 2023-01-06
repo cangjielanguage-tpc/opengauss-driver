@@ -14,6 +14,34 @@ let DEFAULT_BUFFER_LENGTH = 1024
 
 let logger = slog.Default()
 
+public enum DBType <: Equatable<DBType> {
+    | OpenGauss
+    | Postgres
+    | Family
+
+    public static func of(v: Int32): DBType {
+        match (v) {
+            case 1 => OpenGauss
+            case 2 => Postgres
+            case _ => Family
+        }
+    }
+
+    public func value(): Int32 {
+        match (this) {
+            case OpenGauss => 1
+            case Postgres => 2
+            case Family => 0
+        }
+    }
+    public operator func ==(rhs: DBType): Bool {
+        return this.value() == rhs.value()
+    }
+    public operator func !=(rhs: DBType): Bool {
+        return this.value() != rhs.value()
+    }
+}
+
 public interface Message <: ToString {
     mut func decode(data: Array<UInt8>): Unit
     func encode(): Array<UInt8>
@@ -64,7 +92,7 @@ public class Frontend {
         return (t, buf)
     }
 
-    public func receive(): Option<BackendMessage> {
+    public func receive(dbType: DBType): Option<BackendMessage> {
         let m = receiveMessage()
         match (m) {
             case Some((t, buf)) =>
@@ -87,9 +115,9 @@ public class Frontend {
                     case b'N' => msg = NoticeResponse()
                     case b'R' =>
                         msg = if (buf.size > 4) {
-                            getAuthMessage(Int32.from_be(buf[0..4]), buf[4..])
+                            getAuthMessage(dbType, Int32.from_be(buf[0..4]), buf[4..])
                         } else {
-                            getAuthMessage(Int32.from_be(buf[0..4]), [])
+                            getAuthMessage(dbType, Int32.from_be(buf[0..4]), [])
                         }
                     case b's' => msg = PortalSuspended()
                     case b'S' => msg = ParameterStatus()
@@ -107,7 +135,7 @@ public class Frontend {
             case None => return None
         }
     }
-    func getAuthMessage(code: Int32, buf: Array<Byte>): BackendMessage {
+    func getAuthMessage(dbType: DBType, code: Int32, buf: Array<Byte>): BackendMessage {
         authCode = code
         let msg: BackendMessage
         match (code) {
@@ -119,7 +147,11 @@ public class Frontend {
             case 7 => msg = AuthenticationGSS()
             case 8 => msg = AuthenticationGSSContinue()
             case 9 => msg = AuthenticationSSPI()
-            case 10 => msg = AuthenticationSASL()
+            case 10 =>
+                msg = match (dbType) {
+                    case DBType.OpenGauss => AuthenticationRFC5802()
+                    case _ => AuthenticationSASL()
+                }
             case 11 => msg = AuthenticationSASLContinue()
             case 12 => msg = AuthenticationSASLFinal()
             case _ => throw Exception("not support authentication code ${code}")
