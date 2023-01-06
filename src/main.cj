@@ -4,8 +4,9 @@ from std import sync.*
 from std import time.*
 from std import log.*
 from std import socket.*
-from encoding import json.*
 from std import sql.*
+from encoding import json.*
+from net import tls.*
 import driver.*
 import pgconn.*
 import sema.*
@@ -91,12 +92,18 @@ func multi_query(db: Database) {
     }
 }
 main(): Unit {
-    var url = "postgresql://gorm:pass@127.0.0.1:5432/loggable?sslmode=disable"
+    logger.level = LogLevel.DEBUG
+    var tlsconfig = TlsClientConfig("root.crt")
+    // tlsconfig.privateKeyFile = "client.key"
+    // tlsconfig.certificateChainFile = "client.crt"
+    driver.registerTLSConfig("custom", tlsconfig)
+
+    var url = "postgresql://gorm:pass@192.168.3.24:5432/loggable?sslmode=custom"
     let db = sqlpool.openDb("postgres", url)
     let p = db.ping()
 
     // do_query1(2, db)
-    do_insert(db)
+    // do_insert(db)
     // do_query1(3, db)
     // multi_query(db)
     // test_parallel_query(db)

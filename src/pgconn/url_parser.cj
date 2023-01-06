@@ -62,7 +62,7 @@ public struct URLParser {
             case "verify-full" =>
                 tlsconfig.domain = host
                 tlsconfig.verifyMode = TlsClientVerifyMode.VerifyServer
-            case _ => ()
+            case _ => return None
         }
 
         if (sslsni == "" || sslsni.startsWith("1")) {

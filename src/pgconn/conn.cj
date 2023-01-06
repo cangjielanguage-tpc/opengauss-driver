@@ -39,7 +39,7 @@ enum ConnStatus <: Equatable<ConnStatus> {
 public class PgConn {
     let config: Config
     let fb: Frontend
-    let cn: IConn
+    var cn: IConn
     var pid: Int32 = 0
     var secretKey: Int32 = 0
     var params = HashMap<String, String>()
@@ -105,7 +105,26 @@ public class PgConn {
             }
         }
     }
-    public func startup(): Unit {
+    public func connect(): Unit {
+        if (let Some(tls) = config.tlsconfig) {
+            startTls()
+        }
+        startup()
+    }
+    func startTls(): Unit {
+        let sslReq = SSLRequest()
+        this.send(sslReq)
+        let buf = Array<UInt8>(1, item: 0)
+        let len = cn.read(buf)
+        if (len != 1) {
+            return
+        }
+        if (buf[0] != b'S') {
+            throw SqlException("server refused TLS connection")
+        }
+        // this.cn = TlsSocket(this.cn, config.TlsClientConfig)
+    }
+    func startup(): Unit {
         match (config.connTimeout) {
             case Some(t) => cn.connect(t)
             case None => cn.connect()

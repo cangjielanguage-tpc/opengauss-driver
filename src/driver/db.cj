@@ -4,11 +4,14 @@ import num.*
 import netx.*
 
 public class PGDB <: Database {
+    var tlscfg = Option<TlsClientConfig>.None
     var config = Config()
     public init(config: Config) {
         this.config = config
     }
-
+    public func setTlsConfig(tlscfg: TlsClientConfig) {
+        this.tlscfg = tlscfg
+    }
     /*
      * 判断资源是否关闭
      * 返回值 Bool - 如果已经关闭返回 true，否则返回 false
@@ -39,12 +42,9 @@ public class PGDB <: Database {
     public func connect(): Connection {
         logger.debug("in PGDB.connect")
 
-        let ic: IConn = match (config.tlsconfig) {
-            case Some(tlscfg) => TlsSocket(TCP, config.host, config.port, tlscfg)
-            case None => Socket(TCP, config.host, config.port)
-        }
+        let ic: IConn = Socket(TCP, config.host, config.port)
         let pgConn = PgConn(ic, config)
-        pgConn.startup()
+        pgConn.connect()
         return PGConnection(pgConn)
     }
 }
