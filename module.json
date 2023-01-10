@@ -4,7 +4,13 @@
   "name": "opengauss",
   "description": "nothing here",
   "version": "1.0.0",
-  "requires": {},
+  "requires": {
+    "crypto": {
+      "organization": "cangjie",
+      "version": "1.0.0",
+      "path": "./vendor/crypto"
+    }
+  },
   "package_requires": {
     "path_option": [],
     "package_option": {}

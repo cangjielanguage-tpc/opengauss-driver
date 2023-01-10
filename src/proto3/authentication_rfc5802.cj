@@ -6,11 +6,11 @@ public struct AuthenticationRFC5802 <: AuthenticationMessage & Serializable<Auth
     var kind = b'R'
     var len: Int32 = 12
     var code = AuthCode.SHA256
-    var pwdMethod = 0i32
-    var rnd64 = Array<Byte>(64, item: 0)
-    var token = Array<Byte>(8, item: 0)
-    var iterstep = 8i32
-    var data = Array<Byte>(4, item: 0)
+    public var pwdMethod = 0i32
+    public var rnd64 = Array<Byte>(64, item: 0)
+    public var token = Array<Byte>(8, item: 0)
+    public var iterstep = 0i32
+    public var data = Array<Byte>(4, item: 0)
 
     public init() {}
 

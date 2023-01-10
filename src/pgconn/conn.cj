@@ -4,6 +4,7 @@ from std import format.*
 from std import log.*
 from std import math.*
 from std import sql.*
+from encoding import hex.toHexString
 import netx.*
 import proto3.*
 import error.*
@@ -125,7 +126,8 @@ public class PgConn {
         // TODO: wait Cangjie Std Library support pass conn to TlsClient
         // this.cn = TlsSocket(this.cn, config.TlsClientConfig)
     }
-    func pgAuth(msg: AuthenticationMessage) {
+
+    func pgAuth(msg: AuthenticationMessage): Unit {
         match (msg) {
             case bm: AuthenticationOk => bm
             case bm: AuthenticationKerberosV5 => bm
@@ -144,7 +146,7 @@ public class PgConn {
             case _ => ()
         }
     }
-    func ogAuth(msg: AuthenticationMessage) {
+    func ogAuth(msg: AuthenticationMessage): Unit {
         match (msg) {
             case bm: AuthenticationOk => bm
             case bm: AuthenticationKerberosV5 => bm
@@ -157,7 +159,14 @@ public class PgConn {
             case bm: AuthenticationGSS => bm
             case bm: AuthenticationGSSContinue => bm
             case bm: AuthenticationSSPI => bm
-            case bm: AuthenticationSASL => bm
+            case bm: AuthenticationRFC5802 =>
+                if (bm.pwdMethod == 0 || bm.pwdMethod == 2) {
+                    let result = RFC5802Algorithm(config.password, String.fromUtf8(bm.rnd64), String.fromUtf8(bm.token),
+                        "", Int64(bm.iterstep), "sha256")
+                    let pm = PasswordMessage(String.fromUtf8(result))
+                    this.send(pm)
+                    this.flush()
+                }
             case bm: AuthenticationSASLContinue => bm
             case bm: AuthenticationSASLFinal => bm
             case _ => ()
