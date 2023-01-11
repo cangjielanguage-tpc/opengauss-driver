@@ -161,9 +161,15 @@ public class PgConn {
             case bm: AuthenticationSSPI => bm
             case bm: AuthenticationRFC5802 =>
                 if (bm.pwdMethod == 0 || bm.pwdMethod == 2) {
-                    let result = RFC5802Algorithm(config.password, String.fromUtf8(bm.rnd64), String.fromUtf8(bm.token),
-                        "", Int64(bm.iterstep), "sha256")
-                    let pm = PasswordMessage(String.fromUtf8(result))
+                    let result = RFC5802Algorithm(
+                        config.password,
+                        String.fromUtf8(bm.rnd64),
+                        String.fromUtf8(bm.token),
+                        "",
+                        Int64(bm.iterstep),
+                        "sha256"
+                    )
+                    let pm = PasswordMessage(result)
                     this.send(pm)
                     this.flush()
                 }
@@ -177,7 +183,11 @@ public class PgConn {
             case Some(t) => cn.connect(t)
             case None => cn.connect()
         }
-        var sm = StartupMessage(config.params)
+        var protocolVersion: Int32 = 196608
+        if (config.scheme == DBType.OpenGauss) {
+            protocolVersion = 196659
+        }
+        var sm = StartupMessage(protocolVersion, config.params)
         if (config.user != "") {
             sm.addParam("user", config.user)
         }

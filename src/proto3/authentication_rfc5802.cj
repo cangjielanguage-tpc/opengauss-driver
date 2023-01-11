@@ -4,10 +4,11 @@ from encoding import hex.toHexString
 
 public struct AuthenticationRFC5802 <: AuthenticationMessage & Serializable<AuthenticationMD5Password> {
     var kind = b'R'
-    var len: Int32 = 12
+    var len: Int32 = -1
     var code = AuthCode.SHA256
     public var pwdMethod = 0i32
     public var rnd64 = Array<Byte>(64, item: 0)
+    public var serverSignature = Array<Byte>(64, item: 0)
     public var token = Array<Byte>(8, item: 0)
     public var iterstep = 0i32
     public var data = Array<Byte>(4, item: 0)
@@ -16,10 +17,20 @@ public struct AuthenticationRFC5802 <: AuthenticationMessage & Serializable<Auth
 
     public init(kind: Char, data: Array<Byte>) {}
 
-    public mut func decode(data: Array<UInt8>): Unit {
+    public mut func decode(data: Array<Byte>): Unit {
         var buf = ByteBuffer(data)
+        this.code = AuthCode.of(buf.getInt32())
         this.pwdMethod = buf.getInt32()
         if (pwdMethod == 0 || pwdMethod == 2) {
+            // if (DefaultConfig.protocolVersion == 196608) {
+            //     buf.get(this.rnd64, 0, 64)
+            //     buf.get(this.serverSignature, 0, 64)
+            //     buf.get(this.token, 0, 8)
+            // } else if (DefaultConfig.protocolVersion == 196659) {
+            //     buf.get(this.rnd64, 0, 64)
+            //     buf.get(this.token, 0, 8)
+            //     this.iterstep = buf.getInt32()
+            // }
             buf.get(this.rnd64, 0, 64)
             buf.get(this.token, 0, 8)
             this.iterstep = buf.getInt32()
@@ -28,7 +39,7 @@ public struct AuthenticationRFC5802 <: AuthenticationMessage & Serializable<Auth
         }
     }
 
-    public func encode(): Array<UInt8> {
+    public func encode(): Array<Byte> {
         var buf = ByteBuffer()
         buf.add(kind)
         buf.add(len)
@@ -38,8 +49,7 @@ public struct AuthenticationRFC5802 <: AuthenticationMessage & Serializable<Auth
             buf.add(rnd64)
             buf.add(token)
             buf.add(iterstep)
-        }
-        else {
+        } else {
             buf.add(this.data)
         }
         var arr = Array<UInt8>(buf.getBuf())
@@ -48,13 +58,12 @@ public struct AuthenticationRFC5802 <: AuthenticationMessage & Serializable<Auth
 
     public func serialize(): DataModel {
         return 
-            DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len))
-            .add(field<Int32>("code", code.value()))
-            .add(field<Int32>("pwdMethod", pwdMethod))
-            .add(field<String>("rnd64", hex.toHexString(rnd64)))
-            .add(field<String>("token", hex.toHexString(token)))
-            .add(field<Int32>("iterstep", iterstep))
-            .add(field<String>("data", hex.toHexString(data)))
+            DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
+            field<Int32>("code", code.value())).add(field<Int32>("pwdMethod", pwdMethod)).add(
+            field<String>("rnd64", String.fromUtf8(rnd64))).add(
+            field<String>("serverSignature", String.fromUtf8(serverSignature))).add(
+            field<String>("token", String.fromUtf8(token))).add(field<Int32>("iterstep", iterstep)).add(
+            field<String>("data", hex.toHexString(data)))
     }
 
     public static func deserialize(dm: DataModel): AuthenticationMD5Password {

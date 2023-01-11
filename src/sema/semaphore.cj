@@ -19,7 +19,7 @@ public class Semaphore <: Equatable<Semaphore> {
         this.maxSize = maxSize
         state = maxSize
         let rnd = Random()
-        rnd.setSeed(UInt64(Time.now().unixNano()))
+        rnd.setSeed(UInt64(Time.now().unixTimeStamp().milliseconds()))
         objId = rnd.nextUInt64()
         synchronized(m) {
             semacond = m.newCondition()

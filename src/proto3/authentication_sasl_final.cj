@@ -12,7 +12,7 @@ public struct AuthenticationSASLFinal <: AuthenticationMessage & Serializable<Au
 
     public mut func decode(data: Array<UInt8>): Unit {
         var buf = ByteBuffer(data)
-
+        this.code = AuthCode.of(buf.getInt32())
         buf.get(this.data, 0, 4)
     }
 

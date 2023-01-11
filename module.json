@@ -6,7 +6,7 @@
   "version": "1.0.0",
   "requires": {
     "crypto": {
-      "organization": "cangjie",
+      "organization": "crypto",
       "version": "1.0.0",
       "path": "./vendor/crypto"
     }

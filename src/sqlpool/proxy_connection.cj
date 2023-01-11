@@ -12,7 +12,7 @@ public class ProxyConnection <: Connection {
         this.delegate = conn
         this.poolEntry = poolEntry
         let rnd = Random()
-        rnd.setSeed(UInt64(Time.now().unixNano()))
+        rnd.setSeed(UInt64(Time.now().unixTimeStamp().milliseconds()))
         objId = rnd.nextUInt64()
     }
 

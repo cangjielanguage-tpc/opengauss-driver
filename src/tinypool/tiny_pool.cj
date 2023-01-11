@@ -20,7 +20,7 @@ public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
         idleEntry = BoundedQueue<Entry<T>>(Int64(options.maxSize))
         entryCount = options.minIdleEntry
         let rnd = Random()
-        rnd.setSeed(UInt64(Time.now().unixNano()))
+        rnd.setSeed(UInt64(Time.now().unixTimeStamp().milliseconds()))
         objId = rnd.nextUInt64()
         ticker = Ticker(Duration.hour(), { => ()})
         initIdleEntry()

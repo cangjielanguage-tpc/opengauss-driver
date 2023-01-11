@@ -92,16 +92,16 @@ func multi_query(db: Database) {
     }
 }
 main(): Unit {
-    logger.level = LogLevel.DEBUG
+    // logger.level = LogLevel.DEBUG
     var tlsconfig = TlsClientConfig("root.crt")
     // tlsconfig.privateKeyFile = "client.key"
     // tlsconfig.certificateChainFile = "client.crt"
     driver.registerTLSConfig("custom", tlsconfig)
 
-    var url = "postgresql://gorm:pass@192.168.3.24:5432/loggable?sslmode=custom"
-    let db = sqlpool.openDb("postgres", url)
+    var url = "opengauss://gorm:pass@7.212.133.32:5432/loggable?sslmode=disable"
+    let db = sqlpool.openDb("opengauss", url)
     let p = db.ping()
-
+    println("ping OK.")
     // do_query1(2, db)
     // do_insert(db)
     // do_query1(3, db)

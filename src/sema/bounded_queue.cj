@@ -56,7 +56,6 @@ public class BoundedQueue<T> {
     public func tryGet(): Option<T> {
         synchronized(m) {
             if (items.size == 0) {
-                println("queue is empty")
                 return None
             }
             let x = items.get()

@@ -14,7 +14,7 @@ let DEFAULT_BUFFER_LENGTH = 1024
 
 let logger = slog.Default()
 
-public enum DBType <: Equatable<DBType> {
+public enum DBType <: Equatable<DBType> & ToString {
     | OpenGauss
     | Postgres
     | Family
@@ -39,6 +39,9 @@ public enum DBType <: Equatable<DBType> {
     }
     public operator func !=(rhs: DBType): Bool {
         return this.value() != rhs.value()
+    }
+    public func toString(): String {
+        return value().toString()
     }
 }
 
@@ -78,17 +81,16 @@ public class Frontend {
             case None => return None
         }
 
-        // logger.debug("read buf tl ${hex.toHexString(buf)}")
         let t = buf[0]
-        let remainlen = Int64(Int32.from_be(buf[1..])) - 4
+        let remainlen = Int32(UInt32.from_be(buf[1..])) - 4
+        // logger.debug("read buf: ${hex.toHexString(buf)} t: ${t} len: ${remainlen}")
 
-        obuf = cr.read(remainlen)
+        obuf = cr.read(Int64(remainlen))
         match (obuf) {
             case Some(v) => buf = v
             case None => return None
         }
-
-        //logger.debug("read buf v ${hex.toHexString(buf)}")
+        // logger.debug("read buf v: ${hex.toHexString(buf)}")
         return (t, buf)
     }
 
@@ -115,9 +117,9 @@ public class Frontend {
                     case b'N' => msg = NoticeResponse()
                     case b'R' =>
                         msg = if (buf.size > 4) {
-                            getAuthMessage(dbType, Int32.from_be(buf[0..4]), buf[4..])
+                            getAuthMessage(dbType, Int32.from_be(buf[0..4]))
                         } else {
-                            getAuthMessage(dbType, Int32.from_be(buf[0..4]), [])
+                            getAuthMessage(dbType, Int32.from_be(buf[0..4]))
                         }
                     case b's' => msg = PortalSuspended()
                     case b'S' => msg = ParameterStatus()
@@ -130,12 +132,12 @@ public class Frontend {
                     case _ => throw Exception("unknown message type ${t}")
                 }
                 msg.decode(buf)
-                logger.debug("receive ${msg}[${buf.size + 5}]")
+                // logger.debug("receive ${msg}[${buf.size + 5}]")
                 return msg
             case None => return None
         }
     }
-    func getAuthMessage(dbType: DBType, code: Int32, buf: Array<Byte>): BackendMessage {
+    func getAuthMessage(dbType: DBType, code: Int32): BackendMessage {
         authCode = code
         let msg: BackendMessage
         match (code) {
@@ -156,7 +158,6 @@ public class Frontend {
             case 12 => msg = AuthenticationSASLFinal()
             case _ => throw Exception("not support authentication code ${code}")
         }
-        msg.decode(buf)
         return msg
     }
 }

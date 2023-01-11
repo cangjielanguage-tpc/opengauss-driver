@@ -1,6 +1,9 @@
 package pgconn
 
-from crypto import enc.*, hash.Hash, sm.*, bits.*
+from crypto import enc.*
+from crypto import hash.Hash
+from crypto import sm.*
+from crypto import bits.xor
 from encoding import hex.*
 
 func getKeyFromHmacSha256(key: Array<UInt8>, data: Array<UInt8>): Array<UInt8> {
@@ -34,11 +37,15 @@ public func RFC5802Algorithm(
     serverSignature: String,
     serverIteration: Int64,
     method: String
-): Array<Byte> {
-    let k = generateKFromPBKDF2(password, random64code, serverIteration)    
+): String {
+    var iter = 2048
+    if (serverIteration > 0) {
+        iter = serverIteration
+    }
+    let k = generateKFromPBKDF2(password, random64code, iter)
     let serverKey = getKeyFromHmacSha256(k, b"Sever Key")
     let clientKey = getKeyFromHmacSha256(k, b"Client Key")
-    
+
     let storedKey: Array<UInt8>
     if (method == "sha256") {
         storedKey = getSha256(clientKey)
@@ -47,16 +54,16 @@ public func RFC5802Algorithm(
     } else {
         storedKey = clientKey
     }
-    
+
     let tokenByte = hex.fromHexString(token) ?? []
 
     let clientSignature = getKeyFromHmacSha256(serverKey, tokenByte)
     if (serverSignature != "" && serverSignature != toHexString(clientSignature)) {
-        return []
+        return ""
     }
     let hmacResult = getKeyFromHmacSha256(storedKey, tokenByte)
     let h = clientKey.clone()
     xor(h, hmacResult)
 
-    return toHexString(h).toUtf8Array()
+    return toHexString(h)
 }

@@ -22,7 +22,7 @@ public class Entry<T> {
         this.pool = pool
         this.value_ = value
         let rnd = Random()
-        rnd.setSeed(UInt64(Time.now().unixNano()))
+        rnd.setSeed(UInt64(Time.now().unixTimeStamp().milliseconds()))
         objId = rnd.nextUInt64()
     }
 
@@ -44,7 +44,7 @@ public class Entry<T> {
             throw Exception("entry is not acquired")
         }
         this.status = EntryStatusIdle
-        this.lastAccessed = Time.now().unixNano()
+        this.lastAccessed = Time.now().unixTimeStamp().milliseconds()
         logger.debug("release entry ${objId}")
         pool.release(this)
     }
@@ -57,7 +57,7 @@ public class Entry<T> {
     }
 
     public func idleDuration(): Duration {
-        var now = Time.now().unixNano()
+        var now = Time.now().unixTimeStamp().milliseconds()
         var diff = now - this.lastAccessed
         return Duration.nanosecond(diff)
     }

@@ -74,7 +74,6 @@ public class Stmt <: Statement {
         var lastInsertId = 0
         let rr = cn.execPrepared(stDesc, values)
         rr.close()
-        println(rr.values)
         if (rr.values.size == 1) {
             let df = rr.values[0]
             lastInsertId = Int64.parse(String.fromUtf8(df.val))
