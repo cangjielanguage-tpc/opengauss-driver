@@ -66,7 +66,6 @@ public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
         let idleCount = idleEntry.size
         var discardCount = 0i32
         let list = ArrayList<Entry<T>>()
-        logger.debug("idleCount=${idleCount} minIdleEntry=${options.minIdleEntry}")
         try {
             for (i in 0..idleCount) {
                 var item = idleEntry.tryGet()
@@ -81,7 +80,7 @@ public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
                             list.append(v)
                         }
                     case None =>
-                        logger.debug("can not try get idle")
+                        eprintln("can not try get idle")
                         break
                 }
             }
@@ -89,7 +88,7 @@ public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
                 this.release(entry)
             }
         } catch (e: Exception) {
-            logger.debug("exception ${e.message}")
+            eprintln("exception ${e.message}")
         }
     }
 
@@ -118,7 +117,6 @@ public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
                 case Some(v) =>
                     let entry = Entry<T>(this, v)
                     entry.acquire()
-                    logger.debug("acquire entry ${entry.objId}")
                     return entry
                 case None => ()
             }

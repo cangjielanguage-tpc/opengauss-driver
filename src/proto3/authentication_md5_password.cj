@@ -4,7 +4,7 @@ public struct AuthenticationMD5Password <: AuthenticationMessage & Serializable<
     var kind = b'R'
     var len: Int32 = 12
     var code = AuthCode.MD5_PASSWORD
-    var data = Array<Byte>(4, item: 0)
+    public var data = Array<Byte>(4, item: 0)
 
     public init() {}
 

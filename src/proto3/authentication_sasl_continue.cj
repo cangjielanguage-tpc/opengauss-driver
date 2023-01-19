@@ -4,7 +4,7 @@ public struct AuthenticationSASLContinue <: AuthenticationMessage & Serializable
     var kind = b'R'
     var len: Int32 = 0
     var code = AuthCode.SASL_CONTINUE
-    var data = Array<Byte>(4, item: 0)
+    public var data = Array<Byte>()
 
     public init() {}
 
@@ -13,7 +13,8 @@ public struct AuthenticationSASLContinue <: AuthenticationMessage & Serializable
     public mut func decode(data: Array<UInt8>): Unit {
         var buf = ByteBuffer(data)
         this.code = AuthCode.of(buf.getInt32())
-        buf.get(this.data, 0, 4)
+        this.data = Array<Byte>(buf.size - 4, item: 0)
+        buf.get(this.data, 0, buf.size - 4)
     }
 
     public func encode(): Array<UInt8> {
@@ -30,7 +31,7 @@ public struct AuthenticationSASLContinue <: AuthenticationMessage & Serializable
     public func serialize(): DataModel {
         return 
             DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
-            field<Int32>("code", code.value())).add(field<Array<Byte>>("data", data))
+            field<Int32>("code", code.value())).add(field<String>("data", String.fromUtf8(data)))
     }
 
     public static func deserialize(dm: DataModel): AuthenticationSASLContinue {

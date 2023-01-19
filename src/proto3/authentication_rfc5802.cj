@@ -5,7 +5,7 @@ from encoding import hex.toHexString
 public struct AuthenticationRFC5802 <: AuthenticationMessage & Serializable<AuthenticationMD5Password> {
     var kind = b'R'
     var len: Int32 = -1
-    var code = AuthCode.SHA256
+    var code = AuthCode.SHA256_PASSWORD
     public var pwdMethod = 0i32
     public var rnd64 = Array<Byte>(64, item: 0)
     public var serverSignature = Array<Byte>(64, item: 0)

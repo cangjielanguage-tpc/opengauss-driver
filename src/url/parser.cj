@@ -52,7 +52,6 @@ public class Parser {
                 return ("", input)
             }
         }
-        logger.debug("what the fuck")
         return ("", input)
     }
 

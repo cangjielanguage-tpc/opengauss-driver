@@ -35,7 +35,6 @@ public class Semaphore <: Equatable<Semaphore> {
     }
 
     public func acquire(n: Int64, timeout: UInt64): Option<Int64> {
-        logger.debug("enter Semaphore acquire")
         synchronized(m) {
             var cur = state
             while (cur == 0 || cur < n) {
@@ -53,7 +52,6 @@ public class Semaphore <: Equatable<Semaphore> {
     }
 
     public func tryAcquire(n: Int64): Bool {
-        logger.debug("enter Semaphore tryAcquire")
         synchronized(m) {
             var cur = state
             if (n <= maxSize - cur) {
@@ -65,7 +63,6 @@ public class Semaphore <: Equatable<Semaphore> {
     }
 
     public func release(n: Int64): Bool {
-        logger.debug("enter Semaphore release")
         synchronized(m) {
             var cur = state
             if (cur == maxSize || cur > maxSize - n) {

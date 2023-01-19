@@ -12,6 +12,7 @@ public class PGDB <: Database {
     public func setTlsConfig(tlscfg: TlsClientConfig) {
         this.tlscfg = tlscfg
     }
+
     /*
      * 判断资源是否关闭
      * 返回值 Bool - 如果已经关闭返回 true，否则返回 false
@@ -23,15 +24,12 @@ public class PGDB <: Database {
     /*
      * 关闭资源
      */
-    public func close(): Unit {
-        logger.debug("in PGDB.close")
-    }
+    public func close(): Unit {}
 
     /*
      * 尝试连通数据库。如果失败会抛出异常
      */
     public func ping(): Unit {
-        logger.debug("in PGDB.ping")
         return
     }
 
@@ -40,11 +38,8 @@ public class PGDB <: Database {
      * 返回值 Connection - 数据库连接实例
      */
     public func connect(): Connection {
-        logger.debug("in PGDB.connect")
-
-        let ic: IConn = Socket(TCP, config.host, config.port)
-        let pgConn = PgConn(ic, config)
-        pgConn.connect()
+        let pgConn = pgconn.connect(config)
+        pgConn.startup()
         return PGConnection(pgConn)
     }
 }

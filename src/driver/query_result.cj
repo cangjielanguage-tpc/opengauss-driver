@@ -41,7 +41,6 @@ public class Rows <: QueryResult {
      * 返回值 Bool - 存在下一行则返回true，否则返回false
      */
     public func next(): Bool {
-        logger.debug("in Rows.next")
         return rr.nextRow()
     }
 
@@ -280,7 +279,6 @@ public class Rows <: QueryResult {
         if (df.valLen == -1) {
             return None
         }
-        logger.debug(hex.toHexString(df.val[0..8]))
         let (c, l) = Char.fromUtf8(df.val, 0)
         return c
     }

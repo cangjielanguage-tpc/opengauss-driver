@@ -130,14 +130,12 @@ public class PooledDatabase <: Database {
      */
     public func close(): Unit {
         database.close()
-        logger.debug("in PooledDatabase.close")
     }
 
     /*
      * 尝试连通数据库。如果失败会抛出异常
      */
     public func ping(): Unit {
-        logger.debug("in PooledDatabase.ping")
         try (conn = connect()) {
             try (stmt = conn.prepareStmt(";")) {
                 stmt.execute()
@@ -151,7 +149,6 @@ public class PooledDatabase <: Database {
      * 返回值 Connection - 数据库连接实例
      */
     public func connect(): Connection {
-        logger.debug("enter PooledDatabase.connect")
         var item = pool.acquire(0)
         match (item) {
             case Some(entry) => return ProxyConnection(entry.value, entry)

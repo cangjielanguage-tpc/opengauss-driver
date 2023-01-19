@@ -32,7 +32,6 @@ public class ProxyConnection <: Connection {
      * 关闭资源
      */
     public func close(): Unit {
-        logger.debug("entry ProxyConnection close ${objId}")
         delegate.rollback()
         poolEntry.release()
     }

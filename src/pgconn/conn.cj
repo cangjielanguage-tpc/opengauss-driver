@@ -3,6 +3,7 @@ package pgconn
 from std import format.*
 from std import log.*
 from std import math.*
+from std import socket.*
 from std import sql.*
 from encoding import hex.toHexString
 import netx.*
@@ -37,10 +38,42 @@ enum ConnStatus <: Equatable<ConnStatus> {
     }
 }
 
+func startTls(socket: Socket): Socket {
+    let sslReq = SSLRequest()
+    socket.write(sslReq.encode())
+    let buf = Array<UInt8>(1, item: 0)
+    let len = socket.read(buf)
+    if (len != 1) {
+        throw SqlException("server not response SSLRequest")
+    }
+    if (buf[0] != b'S') {
+        throw SqlException("server refused TLS connection")
+    }
+
+    // TODO: wait Cangjie Std Library support pass conn to TlsClient
+    // let conn = TlsSocket(socket, config.TlsClientConfig)
+    return socket
+}
+
+public func connect(config: Config): PgConn {
+    let socket = Socket(TCP, config.host, config.port)
+    match (config.connTimeout) {
+        case Some(t) => socket.connect(t)
+        case None => socket.connect()
+    }
+    let conn: Conn
+    if (let Some(tls) = config.tlsconfig) {
+        conn = startTls(socket)
+    } else {
+        conn = socket
+    }
+    return PgConn(conn, config)
+}
+
 public class PgConn {
     let config: Config
     let fb: Frontend
-    var cn: IConn
+    var cn: Conn
     var pid: Int32 = 0
     var secretKey: Int32 = 0
     var params = HashMap<String, String>()
@@ -49,7 +82,7 @@ public class PgConn {
     var peekedMsg: ?proto3.BackendMessage = None
     var status = ConnStatus.Connecting
 
-    public init(cn: IConn, config: Config) {
+    public init(cn: Conn, config: Config) {
         this.cn = cn
         this.config = config
         fb = Frontend(cn.r, cn.w)
@@ -89,7 +122,7 @@ public class PgConn {
         }
     }
     public func closeStmt(name: String) {
-        let close = Close(name, b'S')
+        let close = proto3.Close(name, b'S')
         this.send(close)
         let sync = Sync()
         this.send(sync)
@@ -106,27 +139,6 @@ public class PgConn {
             }
         }
     }
-    public func connect(): Unit {
-        if (let Some(tls) = config.tlsconfig) {
-            startTls()
-        }
-        startup()
-    }
-    func startTls(): Unit {
-        let sslReq = SSLRequest()
-        this.send(sslReq)
-        let buf = Array<UInt8>(1, item: 0)
-        let len = cn.read(buf)
-        if (len != 1) {
-            return
-        }
-        if (buf[0] != b'S') {
-            throw SqlException("server refused TLS connection")
-        }
-        // TODO: wait Cangjie Std Library support pass conn to TlsClient
-        // this.cn = TlsSocket(this.cn, config.TlsClientConfig)
-    }
-
     func pgAuth(msg: AuthenticationMessage): Unit {
         match (msg) {
             case bm: AuthenticationOk => bm
@@ -135,12 +147,16 @@ public class PgConn {
                 let pm = PasswordMessage(config.password)
                 this.send(pm)
                 this.flush()
-            case bm: AuthenticationMD5Password => bm
+            case bm: AuthenticationMD5Password =>
+                let password = authMd5(config.user, config.password, bm.data)
+                let pm = PasswordMessage()
+                this.send(pm)
+                this.flush()
             case bm: AuthenticationSCMCredential => bm
             case bm: AuthenticationGSS => bm
             case bm: AuthenticationGSSContinue => bm
             case bm: AuthenticationSSPI => bm
-            case bm: AuthenticationSASL => bm
+            case bm: AuthenticationSASL => this.scramAuth(bm.mechanisms, config.password)
             case bm: AuthenticationSASLContinue => bm
             case bm: AuthenticationSASLFinal => bm
             case _ => ()
@@ -178,11 +194,7 @@ public class PgConn {
             case _ => ()
         }
     }
-    func startup(): Unit {
-        match (config.connTimeout) {
-            case Some(t) => cn.connect(t)
-            case None => cn.connect()
-        }
+    public func startup(): Unit {
         var protocolVersion: Int32 = 196608
         if (config.scheme == DBType.OpenGauss) {
             protocolVersion = 196659

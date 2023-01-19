@@ -37,7 +37,7 @@ public class StackIterator<T> <: Iterator<T> {
      */
     public func next(): Option<T> {
         if (initVersion != myData.version()) {
-            println("concurrent modification exception")
+            eprintln("concurrent modification exception")
             return None
         }
         myPosition++

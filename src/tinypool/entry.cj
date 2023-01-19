@@ -45,7 +45,6 @@ public class Entry<T> {
         }
         this.status = EntryStatusIdle
         this.lastAccessed = Time.now().unixTimeStamp().milliseconds()
-        logger.debug("release entry ${objId}")
         pool.release(this)
     }
 
