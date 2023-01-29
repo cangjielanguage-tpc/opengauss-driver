@@ -8,6 +8,11 @@ public struct SASLInitialResponse <: FrontendMessage & Serializable<SASLInitialR
     var data = Array<Byte>()
 
     public init() {}
+    public init(name: String, data: Array<Byte>) {
+        this.name = name
+        this.data = data
+        datalen = Int32(data.size)
+    }
 
     public mut func decode(data: Array<UInt8>): Unit {
         var buf = ByteBuffer(data)
@@ -36,7 +41,8 @@ public struct SASLInitialResponse <: FrontendMessage & Serializable<SASLInitialR
     public func serialize(): DataModel {
         return 
             DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
-            field<String>("name", name)).add(field<Int32>("datalen", datalen)).add(field<Array<Byte>>("data", data))
+            field<String>("name", name)).add(field<Int32>("datalen", datalen)).add(
+            field<String>("data", String.fromUtf8(data)))
     }
 
     public static func deserialize(dm: DataModel): SASLInitialResponse {

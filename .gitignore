@@ -19,3 +19,6 @@ bin-release/
 *.bc
 *.o
 build
+
+.idea
+.vscode

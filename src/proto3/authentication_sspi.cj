@@ -1,6 +1,6 @@
 package proto3
 
-public struct AuthenticationSSPI <: BackendMessage & Serializable<AuthenticationSSPI> {
+public struct AuthenticationSSPI <: AuthenticationMessage & Serializable<AuthenticationSSPI> {
     var kind = b'R'
     var len: Int32 = 8
     var code = AuthCode.SSPI

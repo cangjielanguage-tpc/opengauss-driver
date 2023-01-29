@@ -1,10 +1,10 @@
 package proto3
 
-public struct AuthenticationMD5Password <: BackendMessage & Serializable<AuthenticationMD5Password> {
+public struct AuthenticationMD5Password <: AuthenticationMessage & Serializable<AuthenticationMD5Password> {
     var kind = b'R'
     var len: Int32 = 12
     var code = AuthCode.MD5_PASSWORD
-    var data = Array<Byte>(4, item: 0)
+    public var data = Array<Byte>(4, item: 0)
 
     public init() {}
 
@@ -12,7 +12,7 @@ public struct AuthenticationMD5Password <: BackendMessage & Serializable<Authent
 
     public mut func decode(data: Array<UInt8>): Unit {
         var buf = ByteBuffer(data)
-
+        this.code = AuthCode.of(buf.getInt32())
         buf.get(this.data, 0, 4)
     }
 

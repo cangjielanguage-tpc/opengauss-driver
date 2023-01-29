@@ -16,6 +16,9 @@ public enum AuthCode {
     | SASL
     | SASL_CONTINUE
     | SASL_FINAL
+    | SHA256_PASSWORD
+    | MD5_SHA256_PASSWORD
+    | SM3_PASSWORD
 
     public static func of(v: Int32): AuthCode {
         match (v) {
@@ -49,8 +52,13 @@ public enum AuthCode {
             case GSS_CONTINUE => 8
             case SSPI => 9
             case SASL => 10
+            case SHA256_PASSWORD => 10
             case SASL_CONTINUE => 11
+            case MD5_SHA256_PASSWORD => 11
             case SASL_FINAL => 12
+            case SM3_PASSWORD => 13
         }
     }
 }
+
+public interface AuthenticationMessage <: BackendMessage {}

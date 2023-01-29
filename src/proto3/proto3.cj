@@ -14,6 +14,37 @@ let DEFAULT_BUFFER_LENGTH = 1024
 
 let logger = slog.Default()
 
+public enum DBType <: Equatable<DBType> & ToString {
+    | OpenGauss
+    | Postgres
+    | Family
+
+    public static func of(v: Int32): DBType {
+        match (v) {
+            case 1 => OpenGauss
+            case 2 => Postgres
+            case _ => Family
+        }
+    }
+
+    public func value(): Int32 {
+        match (this) {
+            case OpenGauss => 1
+            case Postgres => 2
+            case Family => 0
+        }
+    }
+    public operator func ==(rhs: DBType): Bool {
+        return this.value() == rhs.value()
+    }
+    public operator func !=(rhs: DBType): Bool {
+        return this.value() != rhs.value()
+    }
+    public func toString(): String {
+        return value().toString()
+    }
+}
+
 public interface Message <: ToString {
     mut func decode(data: Array<UInt8>): Unit
     func encode(): Array<UInt8>
@@ -36,7 +67,7 @@ public class Frontend {
         this.w = w
     }
     public func sendMessage(msg: FrontendMessage) {
-        // logger.debug("send msg ${msg}")
+        logger.debug("send msg ${msg}")
         w.write(msg.encode())
     }
     public func flush() {
@@ -50,21 +81,20 @@ public class Frontend {
             case None => return None
         }
 
-        // logger.debug("read buf tl ${hex.toHexString(buf)}")
         let t = buf[0]
-        let remainlen = Int64(Int32.from_be(buf[1..])) - 4
+        let remainlen = Int32(UInt32.from_be(buf[1..])) - 4
+        // logger.debug("read buf: ${hex.toHexString(buf)} t: ${t} len: ${remainlen}")
 
-        obuf = cr.read(remainlen)
+        obuf = cr.read(Int64(remainlen))
         match (obuf) {
             case Some(v) => buf = v
             case None => return None
         }
-
-        //logger.debug("read buf v ${hex.toHexString(buf)}")
+        // logger.debug("read buf v: ${hex.toHexString(buf)}")
         return (t, buf)
     }
 
-    public func receive(): Option<BackendMessage> {
+    public func receive(dbType: DBType): Option<BackendMessage> {
         let m = receiveMessage()
         match (m) {
             case Some((t, buf)) =>
@@ -87,9 +117,9 @@ public class Frontend {
                     case b'N' => msg = NoticeResponse()
                     case b'R' =>
                         msg = if (buf.size > 4) {
-                            getAuthMessage(Int32.from_be(buf[0..4]), buf[4..])
+                            getAuthMessage(dbType, Int32.from_be(buf[0..4]))
                         } else {
-                            getAuthMessage(Int32.from_be(buf[0..4]), [])
+                            getAuthMessage(dbType, Int32.from_be(buf[0..4]))
                         }
                     case b's' => msg = PortalSuspended()
                     case b'S' => msg = ParameterStatus()
@@ -102,12 +132,12 @@ public class Frontend {
                     case _ => throw Exception("unknown message type ${t}")
                 }
                 msg.decode(buf)
-                logger.debug("receive ${msg}[${buf.size + 5}]")
+                // logger.debug("receive ${msg}[${buf.size + 5}]")
                 return msg
             case None => return None
         }
     }
-    func getAuthMessage(code: Int32, buf: Array<Byte>): BackendMessage {
+    func getAuthMessage(dbType: DBType, code: Int32): BackendMessage {
         authCode = code
         let msg: BackendMessage
         match (code) {
@@ -119,12 +149,15 @@ public class Frontend {
             case 7 => msg = AuthenticationGSS()
             case 8 => msg = AuthenticationGSSContinue()
             case 9 => msg = AuthenticationSSPI()
-            case 10 => msg = AuthenticationSASL()
+            case 10 =>
+                msg = match (dbType) {
+                    case DBType.OpenGauss => AuthenticationRFC5802()
+                    case _ => AuthenticationSASL()
+                }
             case 11 => msg = AuthenticationSASLContinue()
             case 12 => msg = AuthenticationSASLFinal()
             case _ => throw Exception("not support authentication code ${code}")
         }
-        msg.decode(buf)
         return msg
     }
 }

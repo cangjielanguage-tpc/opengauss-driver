@@ -1,6 +1,6 @@
 package proto3
 
-public struct AuthenticationOk <: BackendMessage & Serializable<AuthenticationOk> {
+public struct AuthenticationOk <: AuthenticationMessage & Serializable<AuthenticationOk> {
     var kind = b'R'
     var len: Int32 = 8
     var code = AuthCode.OK

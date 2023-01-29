@@ -3,7 +3,9 @@ package pgconn
 from std import format.*
 from std import log.*
 from std import math.*
+from std import socket.*
 from std import sql.*
+from encoding import hex.toHexString
 import netx.*
 import proto3.*
 import error.*
@@ -36,10 +38,44 @@ enum ConnStatus <: Equatable<ConnStatus> {
     }
 }
 
+func startTls(socket: Socket, tlscfg: TlsClientConfig): Socket {
+    let sslReq = SSLRequest()
+    socket.write(sslReq.encode())
+    let buf = Array<UInt8>(1, item: 0)
+    let len = socket.read(buf)
+    if (len != 1) {
+        throw SqlException("server not response SSLRequest")
+    }
+    if (buf[0] != b'S') {
+        throw SqlException("server refused TLS connection")
+    }
+
+    // TODO: wait Cangjie Std Library support pass conn to TlsClient
+    // let conn = TlsSocket(socket, config.TlsClientConfig)
+    return socket
+}
+
+public func connect(config: Config): PgConn {
+    let socket = Socket(TCP, config.host, config.port)
+    match (config.connTimeout) {
+        case Some(t) => socket.connect(t)
+        case None => socket.connect()
+    }
+    let conn: Conn
+    if (let Some(tlscfg) = config.tlsconfig) {
+        conn = startTls(socket, tlscfg)
+    } else {
+        conn = socket
+    }
+    let pgConn = PgConn(conn, config)
+    pgConn.startup()
+    return pgConn
+}
+
 public class PgConn {
     let config: Config
     let fb: Frontend
-    let cn: IConn
+    var cn: Conn
     var pid: Int32 = 0
     var secretKey: Int32 = 0
     var params = HashMap<String, String>()
@@ -48,7 +84,7 @@ public class PgConn {
     var peekedMsg: ?proto3.BackendMessage = None
     var status = ConnStatus.Connecting
 
-    public init(cn: IConn, config: Config) {
+    public init(cn: Conn, config: Config) {
         this.cn = cn
         this.config = config
         fb = Frontend(cn.r, cn.w)
@@ -88,7 +124,7 @@ public class PgConn {
         }
     }
     public func closeStmt(name: String) {
-        let close = Close(name, b'S')
+        let close = proto3.Close(name, b'S')
         this.send(close)
         let sync = Sync()
         this.send(sync)
@@ -105,12 +141,67 @@ public class PgConn {
             }
         }
     }
-    public func startup(): Unit {
-        match (config.connTimeout) {
-            case Some(t) => cn.connect(t)
-            case None => cn.connect()
+    func pgAuth(msg: AuthenticationMessage): Unit {
+        match (msg) {
+            case bm: AuthenticationOk => bm
+            case bm: AuthenticationKerberosV5 => bm
+            case bm: AuthenticationCleartextPassword =>
+                let pm = PasswordMessage(config.password)
+                this.send(pm)
+                this.flush()
+            case bm: AuthenticationMD5Password =>
+                let password = authMd5(config.user, config.password, bm.data)
+                let pm = PasswordMessage()
+                this.send(pm)
+                this.flush()
+            case bm: AuthenticationSCMCredential => bm
+            case bm: AuthenticationGSS => bm
+            case bm: AuthenticationGSSContinue => bm
+            case bm: AuthenticationSSPI => bm
+            case bm: AuthenticationSASL => this.scramAuth(bm.mechanisms, config.password)
+            case bm: AuthenticationSASLContinue => bm
+            case bm: AuthenticationSASLFinal => bm
+            case _ => ()
         }
-        var sm = StartupMessage(config.params)
+    }
+    func ogAuth(msg: AuthenticationMessage): Unit {
+        match (msg) {
+            case bm: AuthenticationOk => bm
+            case bm: AuthenticationKerberosV5 => bm
+            case bm: AuthenticationCleartextPassword =>
+                let pm = PasswordMessage(config.password)
+                this.send(pm)
+                this.flush()
+            case bm: AuthenticationMD5Password => bm
+            case bm: AuthenticationSCMCredential => bm
+            case bm: AuthenticationGSS => bm
+            case bm: AuthenticationGSSContinue => bm
+            case bm: AuthenticationSSPI => bm
+            case bm: AuthenticationRFC5802 =>
+                if (bm.pwdMethod == 0 || bm.pwdMethod == 2) {
+                    let result = RFC5802Algorithm(
+                        config.password,
+                        String.fromUtf8(bm.rnd64),
+                        String.fromUtf8(bm.token),
+                        "",
+                        Int64(bm.iterstep),
+                        "sha256"
+                    )
+                    let pm = PasswordMessage(result)
+                    this.send(pm)
+                    this.flush()
+                }
+            case bm: AuthenticationSASLContinue => bm
+            case bm: AuthenticationSASLFinal => bm
+            case _ => ()
+        }
+    }
+    func startup(): Unit {
+        var protocolVersion: Int32 = 196608
+        if (config.scheme == DBType.OpenGauss) {
+            protocolVersion = 196659
+        }
+        var sm = StartupMessage(protocolVersion, config.params)
         if (config.user != "") {
             sm.addParam("user", config.user)
         }
@@ -126,20 +217,12 @@ public class PgConn {
                 case Some(msg) =>
                     match (msg) {
                         case bm: ErrorResponse => bm
-                        case bm: AuthenticationOk => bm
-                        case bm: AuthenticationKerberosV5 => bm
-                        case bm: AuthenticationCleartextPassword =>
-                            let pm = PasswordMessage(config.password)
-                            this.send(pm)
-                            this.flush()
-                        case bm: AuthenticationMD5Password => bm
-                        case bm: AuthenticationSCMCredential => bm
-                        case bm: AuthenticationGSS => bm
-                        case bm: AuthenticationGSSContinue => bm
-                        case bm: AuthenticationSSPI => bm
-                        case bm: AuthenticationSASL => bm
-                        case bm: AuthenticationSASLContinue => bm
-                        case bm: AuthenticationSASLFinal => bm
+                        case bm: AuthenticationMessage =>
+                            if (config.scheme == DBType.Postgres) {
+                                pgAuth(bm)
+                            } else {
+                                ogAuth(bm)
+                            }
                         case bm: NegotiateProtocolVersion => bm
                         case bm: BackendKeyData =>
                             this.pid = bm.processID
@@ -288,7 +371,7 @@ public class PgConn {
             case Some(msg) => return msg
             case None => ()
         }
-        peekedMsg = fb.receive()
+        peekedMsg = fb.receive(config.scheme)
         return peekedMsg
     }
     public func flush() {

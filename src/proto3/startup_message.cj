@@ -22,12 +22,13 @@ let DriverSetting = HashSet<String>(
 
 public struct StartupMessage <: FrontendMessage & Serializable<StartupMessage> {
     var len: Int32 = 0
-    let protocolVersion: Int32 = 196608
+    var protocolVersion: Int32 = 196608
     var parameters = HashMap<String, String>()
 
     public init() {}
 
-    public init(parameters: HashMap<String, String>) {
+    public init(protocolVersion: Int32, parameters: HashMap<String, String>) {
+        this.protocolVersion = protocolVersion
         for ((k, v) in parameters) {
             this.parameters.put(k, v)
         }

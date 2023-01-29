@@ -1,6 +1,6 @@
 package proto3
 
-public struct AuthenticationGSS <: BackendMessage & Serializable<AuthenticationGSS> {
+public struct AuthenticationGSS <: AuthenticationMessage & Serializable<AuthenticationGSS> {
     var kind = b'R'
     var len: Int32 = 8
     var code = AuthCode.GSS

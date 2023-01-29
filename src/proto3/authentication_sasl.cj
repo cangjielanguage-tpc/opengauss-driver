@@ -1,19 +1,36 @@
 package proto3
 
-public struct AuthenticationSASL <: BackendMessage & Serializable<AuthenticationSASL> {
+from std import collection.ArrayList
+
+public struct AuthenticationSASL <: AuthenticationMessage & Serializable<AuthenticationSASL> {
     var kind = b'R'
     var len: Int32 = 0
     var code = AuthCode.SASL
-    var name = ""
+    public var mechanisms: Array<String> = Array<String>()
 
     public init() {}
 
     public init(kind: Char, data: Array<Byte>) {}
 
     public mut func decode(data: Array<UInt8>): Unit {
-        var buf = ByteBuffer(data)
-
-        this.name = buf.getString()
+        let mechanismList = ArrayList<String>()
+        var buf = data
+        this.code = AuthCode.of(Int32.from_be(buf))
+        while (buf.size > 0) {
+            if (let Some(idx) = io.indexOf(buf, 0u8, start: 0)) {
+                let mechanism = String.fromUtf8(buf[0..idx])
+                if (mechanism != "") {
+                    mechanismList.append(mechanism)
+                }
+                if (buf.size == idx + 1) {
+                    break
+                }
+                buf = buf[idx + 1..]
+            } else {
+                throw Exception("unterminated string")
+            }
+        }
+        this.mechanisms = mechanismList.toArray()
     }
 
     public func encode(): Array<UInt8> {
@@ -21,8 +38,11 @@ public struct AuthenticationSASL <: BackendMessage & Serializable<Authentication
         buf.add(kind)
         buf.add(len)
         buf.add(code.value())
-        buf.add(this.name)
-        buf.add(0u8)
+        for (mechanism in mechanisms) {
+            buf.add(mechanism)
+            buf.add(0u8)
+        }
+
         var arr = Array<UInt8>(buf.getBuf())
         arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
         return arr
@@ -31,7 +51,7 @@ public struct AuthenticationSASL <: BackendMessage & Serializable<Authentication
     public func serialize(): DataModel {
         return 
             DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
-            field<Int32>("code", code.value())).add(field<String>("name", name))
+            field<Int32>("code", code.value())).add(field<Array<String>>("mechanisms", mechanisms))
     }
 
     public static func deserialize(dm: DataModel): AuthenticationSASL {
@@ -43,7 +63,7 @@ public struct AuthenticationSASL <: BackendMessage & Serializable<Authentication
         result.kind = Byte.deserialize(dms.get("kind"))
         result.len = Int32.deserialize(dms.get("len"))
         result.code = AuthCode.of(Int32.deserialize(dms.get("code")))
-        result.name = String.deserialize(dms.get("name"))
+        result.mechanisms = Array<String>.deserialize(dms.get("mechanisms"))
         return result
     }
 

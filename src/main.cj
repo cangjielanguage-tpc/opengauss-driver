@@ -4,8 +4,9 @@ from std import sync.*
 from std import time.*
 from std import log.*
 from std import socket.*
-from encoding import json.*
 from std import sql.*
+from encoding import json.*
+from net import tls.*
 import driver.*
 import pgconn.*
 import sema.*
@@ -42,7 +43,7 @@ func do_query_single(db: Database): Unit {
             qr.close()
         }
     } catch (e: Exception) {
-        logger.debug(e.message)
+        logger.debug("main exception ${e.message}")
         e.printStackTrace()
     }
 }
@@ -90,13 +91,26 @@ func multi_query(db: Database) {
         do_query1(i, db)
     }
 }
+func test_og() {
+    var url = "opengauss://gorm:pass@7.212.133.32:5432/loggable?sslmode=disable"
+    let db = sqlpool.openDb("opengauss", url)
+    let p = db.ping()
+    println("ping opengauss OK.")
+}
 main(): Unit {
-    var url = "postgresql://gorm:pass@127.0.0.1:5432/loggable?sslmode=disable"
+    logger.level = LogLevel.DEBUG
+    var tlsconfig = TlsClientConfig("root.crt")
+
+    // tlsconfig.privateKeyFile = "client.key"
+    // tlsconfig.certificateChainFile = "client.crt"
+    driver.registerTLSConfig("custom", tlsconfig)
+
+    var url = "postgres://gorm:pass@127.0.0.1:5432/loggable?sslmode=disable"
     let db = sqlpool.openDb("postgres", url)
     let p = db.ping()
-
+    println("ping postgres OK.")
     // do_query1(2, db)
-    do_insert(db)
+    // do_insert(db)
     // do_query1(3, db)
     // multi_query(db)
     // test_parallel_query(db)

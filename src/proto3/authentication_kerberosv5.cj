@@ -1,6 +1,6 @@
 package proto3
 
-public struct AuthenticationKerberosV5 <: BackendMessage & Serializable<AuthenticationKerberosV5> {
+public struct AuthenticationKerberosV5 <: AuthenticationMessage & Serializable<AuthenticationKerberosV5> {
     var kind = b'R'
     var len: Int32 = 8
     var code = AuthCode.KERBEROSV5

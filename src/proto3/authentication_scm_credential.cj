@@ -1,6 +1,6 @@
 package proto3
 
-public struct AuthenticationSCMCredential <: BackendMessage & Serializable<AuthenticationSCMCredential> {
+public struct AuthenticationSCMCredential <: AuthenticationMessage & Serializable<AuthenticationSCMCredential> {
     var kind = b'R'
     var len: Int32 = 8
     var code = AuthCode.SCM_CREDENTIAL

@@ -9,9 +9,8 @@ public class PGConnection <: Connection {
 
     public init(pgConn: PgConn) {
         let rnd = Random()
-        rnd.setSeed(UInt64(Time.now().unixNano()))
+        rnd.setSeed(UInt64(Time.now().unixTimeStamp().milliseconds()))
         objId = rnd.nextUInt64()
-        logger.debug("PGConnection ${objId} created")
         this.pgConn = pgConn
     }
 
@@ -27,7 +26,6 @@ public class PGConnection <: Connection {
      * 关闭资源
      */
     public func close(): Unit {
-        logger.debug("in PGConnection.close")
         closed = true
     }
 
@@ -62,7 +60,5 @@ public class PGConnection <: Connection {
     /*
      * 回滚事务，会结束当前事务
      */
-    public func rollback(): Unit {
-        logger.debug("in PGConnection.rollback")
-    }
+    public func rollback(): Unit {}
 }

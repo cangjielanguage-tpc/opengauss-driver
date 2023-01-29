@@ -6,6 +6,10 @@ public struct SASLResponse <: FrontendMessage & Serializable<SASLResponse> {
     var data = Array<Byte>()
 
     public init() {}
+    public init(data: Array<Byte>) {
+        this.data = data
+        this.len = Int32(data.size)
+    }
 
     public mut func decode(data: Array<UInt8>): Unit {
         var buf = ByteBuffer(data)
@@ -28,7 +32,7 @@ public struct SASLResponse <: FrontendMessage & Serializable<SASLResponse> {
 
     public func serialize(): DataModel {
         return DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
-            field<Array<Byte>>("data", data))
+            field<String>("data", String.fromUtf8(data)))
     }
 
     public static func deserialize(dm: DataModel): SASLResponse {

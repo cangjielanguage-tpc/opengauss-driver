@@ -34,7 +34,7 @@ public class ChunkReader {
             return None
         }
 
-        logger.debug("read ${rlen} ${hex.toHexString(data[end..end+rlen])}")
+        // logger.debug("read ${rlen} ${hex.toHexString(data[end..end+rlen])}")
         end += rlen
         var buf = data[begin..begin + n]
         begin += n

@@ -6,7 +6,7 @@ from std import socket.*
 from std import time.*
 from net import tls.*
 
-public interface IConn {
+public interface Conn {
     prop let r: InputStream
     prop let w: OutputStream
     prop let length: Int64
@@ -22,7 +22,7 @@ public interface IConn {
     func connect(timeout: Duration): Unit
 }
 
-extend Socket <: IConn {
+extend Socket <: Conn {
     public prop let r: InputStream {
         get() {
             this
@@ -34,7 +34,7 @@ extend Socket <: IConn {
         }
     }
 }
-extend TlsSocket <: IConn {
+extend TlsSocket <: Conn {
     public prop let r: InputStream {
         get() {
             this
