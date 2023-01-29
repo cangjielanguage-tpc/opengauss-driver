@@ -39,7 +39,6 @@ public class PGDB <: Database {
      */
     public func connect(): Connection {
         let pgConn = pgconn.connect(config)
-        pgConn.startup()
         return PGConnection(pgConn)
     }
 }

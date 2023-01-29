@@ -38,7 +38,7 @@ enum ConnStatus <: Equatable<ConnStatus> {
     }
 }
 
-func startTls(socket: Socket): Socket {
+func startTls(socket: Socket, tlscfg: TlsClientConfig): Socket {
     let sslReq = SSLRequest()
     socket.write(sslReq.encode())
     let buf = Array<UInt8>(1, item: 0)
@@ -62,12 +62,14 @@ public func connect(config: Config): PgConn {
         case None => socket.connect()
     }
     let conn: Conn
-    if (let Some(tls) = config.tlsconfig) {
-        conn = startTls(socket)
+    if (let Some(tlscfg) = config.tlsconfig) {
+        conn = startTls(socket, tlscfg)
     } else {
         conn = socket
     }
-    return PgConn(conn, config)
+    let pgConn = PgConn(conn, config)
+    pgConn.startup()
+    return pgConn
 }
 
 public class PgConn {
@@ -194,7 +196,7 @@ public class PgConn {
             case _ => ()
         }
     }
-    public func startup(): Unit {
+    func startup(): Unit {
         var protocolVersion: Int32 = 196608
         if (config.scheme == DBType.OpenGauss) {
             protocolVersion = 196659
