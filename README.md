@@ -1,39 +1,85 @@
-# GaussDB-CJDriver
+# opengauss-driver
 
 #### 介绍
-{**以下是 Gitee 平台说明，您可以替换此简介**
-Gitee 是 OSCHINA 推出的基于 Git 的代码托管平台（同时支持 SVN）。专为开发者提供稳定、高效、安全的云端软件开发协作平台
-无论是个人、团队、或是企业，都能够用 Gitee 实现代码托管、项目管理、协作开发。企业项目请看 [https://gitee.com/enterprises](https://gitee.com/enterprises)}
+opengauss-driver是纯仓颉语言实现的[openGauss](https://opengauss.org/)和[PostgreSQL](https://www.postgresql.org/)数据库驱动。
 
 #### 软件架构
-软件架构说明
+[前后端通信协议模块](https://www.postgresql.org/docs/current/protocol.html): proto3
 
+前后端连接管理模块: pgconn
 
-#### 安装教程
+驱动接口实现模块: driver
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+简单数据库连接池模块: sqlpool
 
 #### 使用说明
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+先使用data目录里面的sql文件创建样例表
+
+```cangjie
+from opengauss import driver.*
+from std import sql.*
+
+func do_insert(db: Database): Unit {
+    let cn = db.connect()
+    let sql = 
+        #"INSERT INTO "some_types" ("created_at","updated_at","deleted_at","source") VALUES ('2022-12-29 11:02:25.566','2022-12-29 11:02:25.566',NULL,'Dec 15 11:02:25') RETURNING "id""#
+    try (st = cn.prepareStmt(sql)) {
+        if (let Update(ur) = st.execute()) {
+            logger.debug("${ur.rowCount}, ${ur.lastInsertId}")
+        }
+    } catch (e: Exception) {
+        logger.error(e.message)
+        e.printStackTrace()
+    }
+}
+
+func do_query_single(db: Database): Unit {
+    let cn = db.connect()
+    let sql = "SELECT * FROM public.change_logs ORDER BY id ASC"
+    try (st = cn.prepareStmt(sql)) {
+        if (let Query(qr) = st.execute()) {
+            while (qr.next()) {
+                logger.debug(
+                    "${qr.getString(0)} ${qr.getTime(1)} ${qr.getString(2)} ${qr.getString(3)} ${qr.getString(6)}")
+            }
+            qr.close()
+        }
+    } catch (e: Exception) {
+        logger.debug("exception ${e.message}")
+        e.printStackTrace()
+    }
+}
+func test_og(): Unit {
+    var url = "opengauss://gorm:pass@7.212.133.32:5432/loggable?sslmode=disable"
+    let db = sqlpool.openDb("opengauss", url)
+    let p = db.ping()
+    println("ping opengauss OK.")
+    do_insert(db)
+    do_query_single(db)
+}
+func test_pg(): Unit {
+    logger.level = LogLevel.DEBUG
+    var url = "postgres://gorm:pass@127.0.0.1:5432/loggable?sslmode=disable"
+    let db = sqlpool.openDb("postgres", url)
+    let p = db.ping()
+    println("ping postgres OK.")
+    do_insert(db)
+    do_query_single(db)
+}
+main() {
+	test_og()
+	test_pg()
+}
+
+```
+
+
 
 #### 参与贡献
 
 1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
+2.  新建 feat_xxx 分支
 3.  提交代码
 4.  新建 Pull Request
 
-
-#### 特技
-
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)

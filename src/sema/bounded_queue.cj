@@ -1,6 +1,6 @@
 package sema
 
-from std import sync.*
+
 import collections.*
 
 public class BoundedQueue<T> {

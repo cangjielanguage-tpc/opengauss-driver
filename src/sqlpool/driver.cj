@@ -1,7 +1,6 @@
 package sqlpool
 
 from std import collection.*
-from std import sync.*
 
 let regMut = ReentrantMutex()
 var drivers = HashMap<String, Driver>()

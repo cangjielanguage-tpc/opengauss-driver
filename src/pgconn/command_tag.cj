@@ -1,7 +1,5 @@
 package pgconn
 
-from std import convert.*
-
 public enum Command {
     | INSERT
     | DELETE

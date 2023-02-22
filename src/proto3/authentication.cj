@@ -1,7 +1,5 @@
 package proto3
 
-import num.*
-
 public enum AuthCode {
     | OK
     | KERBEROSV4

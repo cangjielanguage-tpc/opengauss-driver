@@ -1,8 +1,6 @@
 package driver
 
 from encoding import hex.*
-import proto3.*
-import num.*
 import utils.formatTS
 
 public class Rows <: QueryResult {

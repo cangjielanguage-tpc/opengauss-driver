@@ -1,7 +1,6 @@
 package sqlpool
 
 from std import random.Random
-from std import sql.*
 
 public class ProxyConnection <: Connection {
     var delegate: Connection

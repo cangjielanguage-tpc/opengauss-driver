@@ -91,13 +91,13 @@ func multi_query(db: Database) {
         do_query1(i, db)
     }
 }
-func test_og() {
-    var url = "opengauss://gorm:pass@7.212.133.32:5432/loggable?sslmode=disable"
+func test_og(): Unit {
+    var url = "opengauss://gorm:pass@127.0.0.1:5432/loggable?sslmode=disable"
     let db = sqlpool.openDb("opengauss", url)
     let p = db.ping()
     println("ping opengauss OK.")
 }
-main(): Unit {
+func test_pg(): Unit {
     logger.level = LogLevel.DEBUG
     var tlsconfig = TlsClientConfig("root.crt")
 
@@ -114,9 +114,4 @@ main(): Unit {
     // do_query1(3, db)
     // multi_query(db)
     // test_parallel_query(db)
-    // let m = MultiConditionMonitor()
-    // synchronized(m) {
-    //     let sig = m.newCondition()
-    //     m.wait(sig)
-    // }
 }

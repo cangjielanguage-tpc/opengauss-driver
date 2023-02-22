@@ -1,7 +1,6 @@
 package tinypool
 
 from std import log.*
-from std import time.*
 import collections.*
 import slog.*
 

@@ -1,7 +1,6 @@
 package tinypool
 
 from std import random.Random
-from std import time.*
 
 public class Entry<T> {
     let EntryStatusConstructing = 1u8
