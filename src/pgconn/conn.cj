@@ -5,7 +5,6 @@ from std import log.*
 from std import math.*
 from std import socket.*
 from std import sql.*
-from encoding import hex.toHexString
 import netx.*
 import proto3.*
 import error.*

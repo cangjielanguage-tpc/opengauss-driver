@@ -1,7 +1,5 @@
 package proto3
 
-from std import collection.ArrayList
-
 public struct AuthenticationSASL <: AuthenticationMessage & Serializable<AuthenticationSASL> {
     var kind = b'R'
     var len: Int32 = 0

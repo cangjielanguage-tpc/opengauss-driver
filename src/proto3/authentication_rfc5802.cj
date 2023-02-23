@@ -1,7 +1,5 @@
 package proto3
 
-from encoding import hex.toHexString
-
 public struct AuthenticationRFC5802 <: AuthenticationMessage & Serializable<AuthenticationMD5Password> {
     var kind = b'R'
     var len: Int32 = -1
