@@ -14,8 +14,8 @@ public class PooledDatabase <: Database {
     let defaultMaxLifetime = Duration.minute(30)
     let defaultConnTimeout = Duration.second(30)
     let defaultHealthCheckPeriod = Duration.minute(1)
-    let defaultMaxConns = 2i32
-    let defaultMinIdleConns = 0i32
+    let defaultMaxConns = 5i32
+    let defaultMaxIdleConns = 0i32
 
     var pool: TinyPool<Connection>
 
@@ -30,7 +30,7 @@ public class PooledDatabase <: Database {
         func closeConn(conn: Connection): Option<Unit> {
             conn.close()
         }
-        var opt = Options<Connection>(minIdleConn_, maxConn_, idleTimeout_, healthCheckPeriod_, newConn, closeConn)
+        var opt = Options<Connection>(maxIdleConn_, maxConn_, idleTimeout_, healthCheckPeriod_, newConn, closeConn)
         pool = TinyPool<Connection>(opt)
     }
 
@@ -84,13 +84,13 @@ public class PooledDatabase <: Database {
         }
     }
 
-    var minIdleConn_ = defaultMinIdleConns
-    public prop var minIdleConn: Int32 {
+    var maxIdleConn_ = defaultMaxIdleConns
+    public prop var maxIdleConn: Int32 {
         get() {
-            minIdleConn_
+            maxIdleConn_
         }
         set(value) {
-            minIdleConn_ = value
+            maxIdleConn_ = value
         }
     }
 
