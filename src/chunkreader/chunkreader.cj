@@ -29,6 +29,11 @@ public class ChunkReader {
             grow(n)
         }
         let minReadlen = n - (end - begin)
+        if (data.size - end < minReadlen) {
+            data.copyTo(data, begin, 0, end - begin)
+            end = end - begin
+            begin = 0
+        }
         let rlen = r.read(data[end..])
         if (rlen < minReadlen) {
             return None
