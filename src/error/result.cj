@@ -22,3 +22,12 @@ public enum Result<T> {
         }
     }
 }
+
+extend Result<T> <: ToString where T <: ToString{
+    public func toString(): String {
+        match (this) {
+            case Ok(v) => return ""
+            case Err(v) => return v.message
+        }
+    }
+}

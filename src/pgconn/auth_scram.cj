@@ -26,13 +26,13 @@ extend PgConn {
         let m = receiveMessage()
         logger.debug("in rxSASLContinue recv ${m}")
         match (m) {
-            case Some(msg) =>
+            case Ok(msg) =>
                 match (msg) {
                     case bm: AuthenticationSASLContinue => return bm
                     case bm: ErrorResponse => throw SqlException(bm.getMessage())
                     case _ => ()
                 }
-            case None => ()
+            case _ => ()
         }
         throw SqlException("expected AuthenticationSASLContinue message but received unexpected message ${m}")
     }
@@ -40,13 +40,13 @@ extend PgConn {
         let m = receiveMessage()
         logger.debug("in rxSASLFinal recv ${m}")
         match (m) {
-            case Some(msg) =>
+            case Ok(msg) =>
                 match (msg) {
                     case bm: AuthenticationSASLFinal => return bm
                     case bm: ErrorResponse => throw SqlException(bm.getMessage())
                     case _ => ()
                 }
-            case None => ()
+            case _ => ()
         }
         throw SqlException("expected AuthenticationSASLFinal message but received unexpected message ${m}")
     }

@@ -4,7 +4,7 @@ from std import random.Random
 
 public class PGConnection <: Connection {
     let objId: UInt64
-    var closed = false
+    var closed = AtomicBool(false)
     let pgConn: PgConn
 
     public init(pgConn: PgConn) {
@@ -19,14 +19,14 @@ public class PGConnection <: Connection {
      * 返回值 Bool - 如果已经关闭返回 true，否则返回 false
      */
     public func isClosed(): Bool {
-        return closed
+        return closed.load()
     }
 
     /*
      * 关闭资源
      */
     public func close(): Unit {
-        closed = true
+        closed.store(true)
     }
 
     /*

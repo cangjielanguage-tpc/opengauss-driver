@@ -105,11 +105,11 @@ public class ResultReader {
         let msg: BackendMessage
         let m = cn.receiveMessage()
         match (m) {
-            case None =>
+            case Ok(v) => msg = v
+            case _ =>
                 concludeCommand(CommandTag(""), "recv timeout")
                 closed = true
                 return None
-            case Some(v) => msg = v
         }
 
         match (msg) {

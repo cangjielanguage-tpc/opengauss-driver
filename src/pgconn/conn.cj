@@ -132,7 +132,7 @@ public class PgConn {
     }
     func readUntilReadyForQuery() {
         while (true) {
-            if (let Some(msg) = receiveMessage()) {
+            if (let Ok(msg) = receiveMessage()) {
                 logger.debug("in readURFQ recv ${msg}")
                 if (msg is ReadyForQuery) {
                     return
@@ -213,9 +213,8 @@ public class PgConn {
             let m = receiveMessage()
             logger.debug("in startup recv ${m}")
             match (m) {
-                case Some(msg) =>
+                case Ok(msg) =>
                     match (msg) {
-                        case bm: ErrorResponse => bm
                         case bm: AuthenticationMessage =>
                             if (config.scheme == DBType.Postgres) {
                                 pgAuth(bm)
@@ -235,7 +234,7 @@ public class PgConn {
                             cn.close()
                             throw SqlException("not support message(${msg}) in startup stage")
                     }
-                case None =>
+                case _ =>
                     cn.close()
                     throw SqlException("failed to receive message @ startup stage")
             }
@@ -264,7 +263,7 @@ public class PgConn {
             let m = receiveMessage()
             logger.debug("in prepare recv ${m}")
             match (m) {
-                case Some(msg) =>
+                case Ok(msg) =>
                     match (msg) {
                         case bm: ParameterDescription => stDesc.paramOIDs = bm.paramOids.clone()
                         case bm: RowDescription => stDesc.fields = bm.fields.clone()
@@ -276,7 +275,7 @@ public class PgConn {
                         case bm: ReadyForQuery => break
                         case _ => ()
                     }
-                case None =>
+                case _ =>
                     unlock()
                     return Err(SqlException("recv msg timeout"))
             }
@@ -341,11 +340,11 @@ public class PgConn {
     public func send(msg: FrontendMessage) {
         fb.sendMessage(msg)
     }
-    func receiveMessage(): ?BackendMessage {
+    func receiveMessage(): Result<BackendMessage> {
         let msg: BackendMessage
         let m = peekMessage()
         match (m) {
-            case None => return None
+            case None => return Err(SqlException(""))
             case Some(v) => msg = v
         }
         peekedMsg = None
@@ -356,14 +355,14 @@ public class PgConn {
                 if (bm.severity == "FATAL") {
                     status = ConnStatus.Closed
                     cn.close()
-                    return None
+                    return Err(SqlException(bm.getMessage()))
                 }
             case bm: NoticeResponse => ()
             case bm: NotificationResponse => ()
             case _ => ()
         }
 
-        return msg
+        return Ok(msg)
     }
     func peekMessage(): ?BackendMessage {
         match (peekedMsg) {
