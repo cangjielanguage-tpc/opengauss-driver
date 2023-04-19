@@ -94,10 +94,11 @@ public class Rows <: QueryResult {
             return None
         }
         let df = colValues[index]
-        if (df.valLen == -1) {
-            return None
+        match (df.valLen) {
+            case 1 => Int16(df.val[0])
+            case 2 => Int16.from_be(df.val)
+            case _ => return None
         }
-        return Int16.from_be(df.val)
     }
 
     /*
@@ -112,10 +113,12 @@ public class Rows <: QueryResult {
             return None
         }
         let df = colValues[index]
-        if (df.valLen == -1) {
-            return None
+        match (df.valLen) {
+            case 1 => Int32(df.val[0])
+            case 2 => Int32(Int16.from_be(df.val))
+            case 4 => Int32.from_be(df.val)
+            case _ => return None
         }
-        return Int32.from_be(df.val)
     }
 
     /*
@@ -130,10 +133,13 @@ public class Rows <: QueryResult {
             return None
         }
         let df = colValues[index]
-        if (df.valLen == -1) {
-            return None
+        match (df.valLen) {
+            case 1 => Int64(df.val[0])
+            case 2 => Int64(Int32(Int16.from_be(df.val)))
+            case 4 => Int64(Int32.from_be(df.val))
+            case 8 => Int64.from_be(df.val)
+            case _ => return None
         }
-        return Int64.from_be(df.val)
     }
 
     /*
@@ -161,15 +167,10 @@ public class Rows <: QueryResult {
      * 返回值 Option - None 表示 SQL NULL
      */
     public func getUInt16(index: Int64): Option<UInt16> {
-        let colValues = rr.values
-        if (index >= colValues.size) {
-            return None
+        match(getInt16(index)) {
+            case Some(v) => UInt16(v)
+            case _ => None
         }
-        let df = colValues[index]
-        if (df.valLen == -1) {
-            return None
-        }
-        return UInt16.from_be(df.val)
     }
 
     /*
@@ -179,15 +180,10 @@ public class Rows <: QueryResult {
      * 返回值 Option - None 表示 SQL NULL
      */
     public func getUInt32(index: Int64): Option<UInt32> {
-        let colValues = rr.values
-        if (index >= colValues.size) {
-            return None
+        match(getInt32(index)) {
+            case Some(v) => UInt32(v)
+            case _ => None
         }
-        let df = colValues[index]
-        if (df.valLen == -1) {
-            return None
-        }
-        return UInt32.from_be(df.val)
     }
 
     /*
@@ -197,15 +193,10 @@ public class Rows <: QueryResult {
      * 返回值 Option - None 表示 SQL NULL
      */
     public func getUInt64(index: Int64): Option<UInt64> {
-        let colValues = rr.values
-        if (index >= colValues.size) {
-            return None
+        match(getInt64(index)) {
+            case Some(v) => UInt64(v)
+            case _ => None
         }
-        let df = colValues[index]
-        if (df.valLen == -1) {
-            return None
-        }
-        return UInt64.from_be(df.val)
     }
 
     /*
@@ -346,6 +337,32 @@ public class Rows <: QueryResult {
         let negativeInfinityMicrosecondOffset = -9223372036854775808
         let infinityMicrosecondOffset = 9223372036854775807
         match (rr.columns[index].datatypeOid) {
+            case 1114 =>
+                if (rr.columns[index].fmtCode == 0) {
+                    let ts = String.fromUtf8(df.val)
+                    for (fmt in datetimeFormats) {
+                        try {
+                            let t = Time.parse(ts, fmt)
+                            return t
+                        } catch (tpe: TimeParseException) {
+                            
+                        } catch (iobe: IndexOutOfBoundsException) {
+                            
+                        }
+                    }
+                    return Time.parse(ts, "yyyy-MM-dd HH:mm:ss.SS")
+                } else {
+                    let microsecSinceY2K = Int64.from_be(df.val)
+                    match {
+                        case microsecSinceY2K == infinityMicrosecondOffset => return None
+                        case microsecSinceY2K == negativeInfinityMicrosecondOffset => return None
+                        case _ =>
+                            return Time(
+                                microsecFromUnixEpochToY2K / 1000000 + microsecSinceY2K / 1000000,
+                                (microsecFromUnixEpochToY2K % 1000000 * 1000) + (microsecSinceY2K % 1000000 * 1000)
+                            )
+                    }
+                }
             case 1184 =>
                 if (rr.columns[index].fmtCode == 0) {
                     return Time.parse(formatTS(String.fromUtf8(df.val)), "yyyy-MM-dd HH:mm:ss.SSZ")
@@ -364,4 +381,14 @@ public class Rows <: QueryResult {
             case _ => return None
         }
     }
+    let datetimeFormats = [
+        "yyyy-MM-dd",
+        "HH:mm:ss",
+        "HH:mm:ss.SS",
+        "yyyy-MM-dd HH:mm:ss",
+        "yyyy-MM-dd HH:mm:ss.SS",
+        "yyyy-MM-dd HH:mm:ss.SSZ",
+        "yyyy-MM-dd HH:mm:ssZZZZ",
+        "yyyy-MM-dd HH:mm:ssSSZZZZ"
+    ]
 }
