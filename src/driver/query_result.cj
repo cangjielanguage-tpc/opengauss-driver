@@ -79,7 +79,12 @@ public class Rows <: QueryResult {
         if (df.valLen == -1) {
             return None
         }
-        return Int8(df.val[0])
+        if (rr.columns[index].fmtCode == 0) {
+            let istr = String.fromUtf8(df.val)
+            return Int8.tryParse(istr)
+        } else {
+            return Int8(df.val[0])
+        }
     }
 
     /*
@@ -94,10 +99,15 @@ public class Rows <: QueryResult {
             return None
         }
         let df = colValues[index]
-        match (df.valLen) {
-            case 1 => Int16(df.val[0])
-            case 2 => Int16.from_be(df.val)
-            case _ => return None
+        if (rr.columns[index].fmtCode == 0) {
+            let istr = String.fromUtf8(df.val)
+            return Int16.tryParse(istr)
+        } else {
+            match (df.valLen) {
+                case 1 => Int16(df.val[0])
+                case 2 => Int16.from_be(df.val)
+                case _ => return None
+            }
         }
     }
 
@@ -113,11 +123,16 @@ public class Rows <: QueryResult {
             return None
         }
         let df = colValues[index]
-        match (df.valLen) {
-            case 1 => Int32(df.val[0])
-            case 2 => Int32(Int16.from_be(df.val))
-            case 4 => Int32.from_be(df.val)
-            case _ => return None
+        if (rr.columns[index].fmtCode == 0) {
+            let istr = String.fromUtf8(df.val)
+            return Int32.tryParse(istr)
+        } else {
+            match (df.valLen) {
+                case 1 => Int32(df.val[0])
+                case 2 => Int32(Int16.from_be(df.val))
+                case 4 => Int32.from_be(df.val)
+                case _ => return None
+            }
         }
     }
 
@@ -133,12 +148,17 @@ public class Rows <: QueryResult {
             return None
         }
         let df = colValues[index]
-        match (df.valLen) {
-            case 1 => Int64(df.val[0])
-            case 2 => Int64(Int32(Int16.from_be(df.val)))
-            case 4 => Int64(Int32.from_be(df.val))
-            case 8 => Int64.from_be(df.val)
-            case _ => return None
+        if (rr.columns[index].fmtCode == 0) {
+            let istr = String.fromUtf8(df.val)
+            return Int64.tryParse(istr)
+        } else {
+            match (df.valLen) {
+                case 1 => Int64(df.val[0])
+                case 2 => Int64(Int32(Int16.from_be(df.val)))
+                case 4 => Int64(Int32.from_be(df.val))
+                case 8 => Int64.from_be(df.val)
+                case _ => return None
+            }
         }
     }
 
@@ -149,15 +169,10 @@ public class Rows <: QueryResult {
      * 返回值 Option - None 表示 SQL NULL
      */
     public func getUInt8(index: Int64): Option<UInt8> {
-        let colValues = rr.values
-        if (index >= colValues.size) {
-            return None
+        match (getInt8(index)) {
+            case Some(v) => UInt8(v)
+            case _ => None
         }
-        let df = colValues[index]
-        if (df.valLen == -1) {
-            return None
-        }
-        return df.val[0]
     }
 
     /*
@@ -167,7 +182,7 @@ public class Rows <: QueryResult {
      * 返回值 Option - None 表示 SQL NULL
      */
     public func getUInt16(index: Int64): Option<UInt16> {
-        match(getInt16(index)) {
+        match (getInt16(index)) {
             case Some(v) => UInt16(v)
             case _ => None
         }
@@ -180,7 +195,7 @@ public class Rows <: QueryResult {
      * 返回值 Option - None 表示 SQL NULL
      */
     public func getUInt32(index: Int64): Option<UInt32> {
-        match(getInt32(index)) {
+        match (getInt32(index)) {
             case Some(v) => UInt32(v)
             case _ => None
         }
@@ -193,7 +208,7 @@ public class Rows <: QueryResult {
      * 返回值 Option - None 表示 SQL NULL
      */
     public func getUInt64(index: Int64): Option<UInt64> {
-        match(getInt64(index)) {
+        match (getInt64(index)) {
             case Some(v) => UInt64(v)
             case _ => None
         }
@@ -344,11 +359,7 @@ public class Rows <: QueryResult {
                         try {
                             let t = Time.parse(ts, fmt)
                             return t
-                        } catch (tpe: TimeParseException) {
-                            
-                        } catch (iobe: IndexOutOfBoundsException) {
-                            
-                        }
+                        } catch (tpe: TimeParseException) {} catch (iobe: IndexOutOfBoundsException) {}
                     }
                     return Time.parse(ts, "yyyy-MM-dd HH:mm:ss.SS")
                 } else {
