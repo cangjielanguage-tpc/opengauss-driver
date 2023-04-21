@@ -82,13 +82,14 @@ public class Frontend {
 
         let t = buf[0]
         let remainlen = Int32(UInt32.from_be(buf[1..])) - 4
-        // logger.debug("read buf: ${hex.toHexString(buf)} t: ${t} len: ${remainlen}")
 
+        // logger.debug("read buf: ${hex.toHexString(buf)} t: ${t} len: ${remainlen}")
         obuf = cr.read(Int64(remainlen))
         match (obuf) {
             case Some(v) => buf = v
             case None => return None
         }
+
         // logger.debug("read buf v: ${hex.toHexString(buf)}")
         return (t, buf)
     }
@@ -131,6 +132,7 @@ public class Frontend {
                     case _ => throw Exception("unknown message type ${t}")
                 }
                 msg.decode(buf)
+
                 // logger.debug("receive ${msg}[${buf.size + 5}]")
                 return msg
             case None => return None

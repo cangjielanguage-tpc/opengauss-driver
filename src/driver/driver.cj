@@ -81,7 +81,7 @@ public class PGDriver <: Driver {
             } else {
                 config.scheme = DBType.OpenGauss
             }
-            
+
             let sslmode = cfg.params.get("sslmode") ?? "prefer"
             if (let Some(t) = getTlsConfigClone(sslmode)) {
                 config.tlsconfig = t

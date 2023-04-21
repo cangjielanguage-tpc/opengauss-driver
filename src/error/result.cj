@@ -23,7 +23,7 @@ public enum Result<T> {
     }
 }
 
-extend Result<T> <: ToString where T <: ToString{
+extend Result<T> <: ToString where T <: ToString {
     public func toString(): String {
         match (this) {
             case Ok(v) => return ""

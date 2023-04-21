@@ -2,5 +2,5 @@ package pgconn
 
 func authMd5(username: String, password: String, salt: Array<Byte>): String {
     // concat('md5', md5(concat(md5(concat(password, username)), random-salt)))
-    return "md5" + enc.MD5.digest(enc.MD5.digest(password+username) + String.fromUtf8(salt))
+    return "md5" + enc.MD5.digest(enc.MD5.digest(password + username) + String.fromUtf8(salt))
 }
