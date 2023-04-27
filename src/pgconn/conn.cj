@@ -234,9 +234,9 @@ public class PgConn {
                             cn.close()
                             throw SqlException("not support message(${msg}) in startup stage")
                     }
-                case _ =>
+                case Err(e) =>
                     cn.close()
-                    throw SqlException("failed to receive message @ startup stage")
+                    throw e
             }
         }
     }
@@ -275,9 +275,9 @@ public class PgConn {
                         case bm: ReadyForQuery => break
                         case _ => ()
                     }
-                case _ =>
+                case Err(e) =>
                     unlock()
-                    return Err(SqlException("recv msg timeout"))
+                    return Err(e)
             }
         }
         if (parseErr) {
@@ -344,7 +344,7 @@ public class PgConn {
         let msg: BackendMessage
         let m = peekMessage()
         match (m) {
-            case None => return Err(SqlException(""))
+            case None => return Err(SqlException("receive message timeout"))
             case Some(v) => msg = v
         }
         peekedMsg = None
