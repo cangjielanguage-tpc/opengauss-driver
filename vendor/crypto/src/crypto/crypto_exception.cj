@@ -1,4 +1,4 @@
-package api
+package crypto
 
 public class CryptoException <: Exception {
     public init() {
@@ -8,4 +8,8 @@ public class CryptoException <: Exception {
     public init(message: String) {
         super(message)
     }
+
+    public override func getClassName(): String {
+        return "CryptoException"
+    }    
 }

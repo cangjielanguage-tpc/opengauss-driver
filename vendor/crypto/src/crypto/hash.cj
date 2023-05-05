@@ -1,11 +1,7 @@
-package hash
-
-from std import collection.*
-from std import sync.*
-from std import io.*
+package crypto
 
 // Hash interface
-public interface Hash {
+public interface Hash <: Algorithm {
     // 生成的摘要信息长度，单位字节
     prop let size: Int64
 

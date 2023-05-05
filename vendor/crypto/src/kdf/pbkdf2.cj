@@ -1,7 +1,7 @@
 package kdf
 
-import hash.Hash
-import hmac.HMac
+import crypto.Hash
+import crypto.macs.HMac
 import bits.copy
 
 // PBKDF2 password salt algorithm

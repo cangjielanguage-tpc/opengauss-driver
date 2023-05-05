@@ -1,9 +1,4 @@
-package enc
-
-from std import format.*
-
-import hash.*
-import bits.*
+package crypto.digests
 
 /**
  * sha256 散列算法
@@ -89,6 +84,11 @@ public struct SHA256 <: Hash & Clonable<SHA256> {
     }
     public static func new(): Hash {
         return SHA256()
+    }
+    public prop let AlgorithmName: String {
+        get() {
+            return "SHA256"
+        }
     }
     public prop let size: Int64 {
         get() {

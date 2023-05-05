@@ -5,7 +5,7 @@
   "description": "nothing here",
   "version": "1.0.0",
   "requires": {
-    "crypto": {
+    "zuchongzhi": {
       "organization": "crypto",
       "version": "1.0.0",
       "path": "./vendor/crypto"

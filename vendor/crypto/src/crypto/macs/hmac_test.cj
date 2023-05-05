@@ -1,9 +1,10 @@
-package hmac
+package crypto.macs
 
-from encoding import hex.toHexString
+from encoding import hex.{toHexString}
 from std import unittest.*
 from std import unittest.testmacro.*
-import enc.*
+
+from zuchongzhi import crypto.digests.{SHA1, SHA256, MD5}
 
 type testTuple = (Array<Byte>, Array<Byte>, String)
 

@@ -2,7 +2,7 @@ package sm
 
 from std import io.*
 from encoding import hex.*
-import hash.Hash
+import crypto.{Hash}
 
 /**
  * 国密算法SM3
@@ -37,6 +37,11 @@ public class SM3 <: Hash {
     }
     public init() {
         reset()
+    }
+    public prop let AlgorithmName: String {
+        get() {
+            return "SM3"
+        }
     }
     public prop let size: Int64 {
         get() {

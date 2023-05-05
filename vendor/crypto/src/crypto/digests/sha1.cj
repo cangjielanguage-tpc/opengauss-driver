@@ -1,4 +1,4 @@
-package enc
+package crypto.digests
 
 /**
  * sha1 散列算法
@@ -14,6 +14,11 @@ public class SHA1 <: Hash & Clonable<SHA1> {
     var hash: Array<UInt8> = Array<UInt8>(20, {i => 0})
     public static func new(): Hash {
         return SHA1()
+    }
+    public prop let AlgorithmName: String {
+        get() {
+            return "SHA1"
+        }
     }
     public prop let size: Int64 {
         get() {

@@ -1,8 +1,4 @@
-package enc
-
-from std import math.*
-from encoding import hex.*
-import api.*
+package crypto.digests
 
 /**
  * sha512 散列算法
@@ -108,6 +104,11 @@ public class SHA512 <: Hash & Clonable<SHA512> {
     }
     public static func new(): Hash {
         return SHA512()
+    }
+    public prop let AlgorithmName: String {
+        get() {
+            return "SHA512"
+        }
     }
     public prop let size: Int64 {
         get() {

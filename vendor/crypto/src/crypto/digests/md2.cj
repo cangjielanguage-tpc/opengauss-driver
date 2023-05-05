@@ -1,4 +1,4 @@
-package enc
+package crypto.digests
 
 /**
  * md2 散列算法
@@ -36,6 +36,11 @@ public class MD2 <: Hash & Clonable<MD2> {
     let s: Array<UInt8> = Array<UInt8>(sList)
     public static func new(): Hash {
         return MD2()
+    }
+    public prop let AlgorithmName: String {
+        get() {
+            return "MD2"
+        }
     }
     public prop let size: Int64 {
         get() {

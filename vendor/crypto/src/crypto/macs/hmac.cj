@@ -1,8 +1,7 @@
-package hmac
+package crypto.macs
 
 from std import collection.*
-from encoding import hex.*
-import hash.*
+import crypto.{Hash}
 
 /**
  * hmac 算法
@@ -36,6 +35,11 @@ public class HMac <: Hash {
         }
         ipadDigest.update(ipad)
     }
+    public prop let AlgorithmName: String {
+        get() {
+            return ipadDigest.AlgorithmName + "/HMac"
+        }
+    }    
     public prop let size: Int64 {
         get() {
             return opadDigest.size

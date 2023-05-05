@@ -1,4 +1,4 @@
-package api
+package crypto
 
 public struct NameValuePair {
     let name: String

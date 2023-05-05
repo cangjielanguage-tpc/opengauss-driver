@@ -1,4 +1,6 @@
-package enc
+package crypto.digests
+
+from std import format.Formatter
 
 /**
  * md4 散列算法
@@ -13,6 +15,11 @@ public class MD4 <: Hash & Clonable<MD4> {
     var hash: Array<UInt8> = Array<UInt8>(16, {i => 0})
     public static func new(): Hash {
         return MD4()
+    }
+    public prop let AlgorithmName: String {
+        get() {
+            return "MD4"
+        }
     }
     public prop let size: Int64 {
         get() {

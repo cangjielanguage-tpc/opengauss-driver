@@ -1,4 +1,4 @@
-package enc
+package crypto.encoding
 
 from std import io.*
 from std import collection.*

@@ -1,4 +1,4 @@
-package enc
+package crypto.digests
 
 /**
  * md5 散列算法
@@ -13,6 +13,11 @@ public class MD5 <: Hash & Clonable<MD5> {
     var hash: Array<UInt8> = Array<UInt8>(16, {i => 0})
     public static func new(): Hash {
         return MD5()
+    }
+    public prop let AlgorithmName: String {
+        get() {
+            return "MD5"
+        }
     }
     public prop let size: Int64 {
         get() {

@@ -4,9 +4,9 @@ from encoding import hex.toHexString
 from std import unittest.*
 from std import unittest.testmacro.*
 
-import hash.Hash
-import enc.*
-import hmac.HMac
+
+from zuchongzhi import crypto.digests.{SHA1, SHA256, SHA512, MD5}
+
 
 type testVector = (Array<Byte>, Array<Byte>, Int64, Array<Byte>)
 
@@ -99,7 +99,7 @@ var sha256TestVectors: Array<testVector> = [
 
 @Test
 public class TestPBKDF2 {
-    func testHash(h: () -> hash.Hash, hashName: String, vectors: Array<testVector>) {
+    func testHash(h: () -> Hash, hashName: String, vectors: Array<testVector>) {
         for (v in  vectors) {
             let o = PBKDF2.key(v[0], v[1], v[2], v[3].size, h)
             @Assert(o, v[3])

@@ -2,7 +2,10 @@ package pgconn
 
 from std import convert.*
 from std import io.*
-from crypto import crypto.*
+from crypto import crypto.{SecureRandom}
+from zuchongzhi import crypto.digests.{SHA256}
+from zuchongzhi import kdf.{PBKDF2}
+from zuchongzhi import crypto.macs.HMac
 from encoding import base64.*
 from serialization import serialization.*
 from encoding import json.*
@@ -153,9 +156,9 @@ class scramClient <: Serializable<scramClient> {
         }
     }
     func computeClientProof(saltedPassword: Array<Byte>, authMessage: Array<Byte>) {
-        let clientKey = HMac.digest(enc.SHA256.new, saltedPassword, b"Client Key")
+        let clientKey = HMac.digest(SHA256.new, saltedPassword, b"Client Key")
         let storedKey = SHA256.digest(clientKey)
-        let clientSignature = HMac.digest(enc.SHA256.new, storedKey, authMessage)
+        let clientSignature = HMac.digest(SHA256.new, storedKey, authMessage)
         let clientProof = Array<Byte>(clientSignature.size, item: 0)
         for (i in 0..clientSignature.size) {
             clientProof[i] = clientKey[i] ^ clientSignature[i]
@@ -166,8 +169,8 @@ class scramClient <: Serializable<scramClient> {
         return buf
     }
     func computeServerSignature(saltedPassword: Array<Byte>, authMessage: Array<Byte>): Array<Byte> {
-        let serverKey = HMac.digest(enc.SHA256.new, saltedPassword, b"Server Key")
-        let serverSignature = HMac.digest(enc.SHA256.new, serverKey, authMessage)
+        let serverKey = HMac.digest(SHA256.new, saltedPassword, b"Server Key")
+        let serverSignature = HMac.digest(SHA256.new, serverKey, authMessage)
         let buf = Array<Byte>(encodedLen(serverSignature.size), item: 0)
         let b64 = toBase64String(serverSignature)
         buf[..] = b64.toUtf8Array()
