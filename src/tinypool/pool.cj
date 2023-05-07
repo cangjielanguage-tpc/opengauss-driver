@@ -6,7 +6,7 @@ from std import collection.*
 import sema.*
 
 public interface Pool<T> {
-    func acquire(timeout: UInt64): Option<Entry<T>>
+    func acquire(timeout: Duration): Option<Entry<T>>
 
     func release(entry: Entry<T>): Option<Unit>
 

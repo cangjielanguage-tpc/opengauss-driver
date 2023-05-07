@@ -91,7 +91,7 @@ public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
         }
     }
 
-    func getIdleEntry(timeout: UInt64): Entry<T> {
+    func getIdleEntry(timeout: Duration): Entry<T> {
         var item = idleEntry.get(timeout)
         match (item) {
             case Some(v) =>
@@ -102,10 +102,10 @@ public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
     }
 
     public func acquire(): Option<Entry<T>> {
-        return acquire(UInt64(DEFAULT_CONN_TIMEOUT.nanoseconds()))
+        return acquire(DEFAULT_CONN_TIMEOUT)
     }
 
-    public func acquire(timeout: UInt64): Option<Entry<T>> {
+    public func acquire(timeout: Duration): Option<Entry<T>> {
         mux.lock()
         if (idleEntry.size == 0 && entryCount < options.maxSize) {
             entryCount++
@@ -128,7 +128,11 @@ public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
         if (entry.pool as TinyPool<T> != this) {
             throw Exception("the entry is owned by another pool")
         }
-        idleEntry.put(entry)
+        if (entry.creationTime >= Time.now().unixTimeStamp() - options.maxLifeTime) {
+            discard(entry)
+        } else {
+            idleEntry.put(entry)
+        }        
         return
     }
 

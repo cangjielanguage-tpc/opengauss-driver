@@ -37,11 +37,11 @@ public class BoundedQueue<T> {
         }
     }
 
-    public func get(timeout: UInt64): Option<T> {
+    public func get(timeout: Duration): Option<T> {
         synchronized(m) {
             while (items.size == 0) {
                 // If the queue is empty, wait for the "queue notEmpty" event.
-                var w = m.wait(notEmpty, timeout: timeout)
+                var w = m.wait(notEmpty, timeout: UInt64(timeout.nanoseconds()))
                 if (!w) {
                     return None
                 }

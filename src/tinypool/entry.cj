@@ -6,12 +6,13 @@ public class Entry<T> {
     let EntryStatusConstructing = 1u8
     let EntryStatusIdle = 2u8
     let EntryStatusAcquired = 3u8
+    let EntryStatusDestructing = 4u8
 
     let logger = slog.Default()
     var value_: T
     let pool: Pool<T>
 
-    var creationTime: Duration = Duration.second(0)
+    var creationTime: Duration
     var lastAccessed: Int64 = 0
     var poolResetCount: Int32 = 0
     var status: UInt8 = EntryStatusConstructing
@@ -20,8 +21,9 @@ public class Entry<T> {
     public init(pool: Pool<T>, value: T) {
         this.pool = pool
         this.value_ = value
+        this.creationTime = Time.now().unixTimeStamp()
         let rnd = Random()
-        rnd.setSeed(UInt64(Time.now().unixTimeStamp().milliseconds()))
+        rnd.setSeed(UInt64(creationTime.milliseconds()))
         objId = rnd.nextUInt64()
     }
 
@@ -51,6 +53,7 @@ public class Entry<T> {
         if ((status != EntryStatusAcquired)) {
             throw Exception("entry is not acquired")
         }
+        this.status = EntryStatusDestructing
         pool.discard(this)
     }
 

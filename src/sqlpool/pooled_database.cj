@@ -14,7 +14,7 @@ public class PooledDatabase <: Database {
     let defaultMaxLifetime = Duration.minute(30)
     let defaultConnTimeout = Duration.second(30)
     let defaultHealthCheckPeriod = Duration.minute(1)
-    let defaultMaxConns = 5i32
+    let defaultMaxConns = 10i32
     let defaultMaxIdleConns = 0i32
 
     var pool: TinyPool<Connection>
@@ -30,7 +30,7 @@ public class PooledDatabase <: Database {
         func closeConn(conn: Connection): Option<Unit> {
             conn.close()
         }
-        var opt = Options<Connection>(maxIdleConn_, maxConn_, idleTimeout_, healthCheckPeriod_, newConn, closeConn)
+        var opt = Options<Connection>(maxIdleConn_, maxConn_, idleTimeout_, maxLifeTime_, healthCheckPeriod_, newConn, closeConn)
         pool = TinyPool<Connection>(opt)
     }
 
@@ -149,7 +149,7 @@ public class PooledDatabase <: Database {
      * 返回值 Connection - 数据库连接实例
      */
     public func connect(): Connection {
-        var item = pool.acquire(0)
+        var item = pool.acquire(Duration.second(0))
         match (item) {
             case Some(entry) => return ProxyConnection(entry.value, entry)
             case None => throw SqlException("can not acquire conn")
