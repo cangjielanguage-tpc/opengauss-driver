@@ -1,6 +1,6 @@
 package proto3
 
-public struct AuthenticationRFC5802 <: AuthenticationMessage & Serializable<AuthenticationMD5Password> {
+public struct AuthenticationRFC5802 <: AuthenticationMessage & Serializable<AuthenticationRFC5802> {
     var kind = b'R'
     var len: Int32 = -1
     var code = AuthCode.SHA256_PASSWORD
@@ -64,12 +64,12 @@ public struct AuthenticationRFC5802 <: AuthenticationMessage & Serializable<Auth
             field<String>("data", hex.toHexString(data)))
     }
 
-    public static func deserialize(dm: DataModel): AuthenticationMD5Password {
+    public static func deserialize(dm: DataModel): AuthenticationRFC5802 {
         var dms = match (dm) {
             case data: DataModelStruct => data
             case _ => throw Exception("this data is not DataModelStruct")
         }
-        var result = AuthenticationMD5Password()
+        var result = AuthenticationRFC5802()
         result.kind = Byte.deserialize(dms.get("kind"))
         result.len = Int32.deserialize(dms.get("len"))
         result.code = AuthCode.of(Int32.deserialize(dms.get("code")))

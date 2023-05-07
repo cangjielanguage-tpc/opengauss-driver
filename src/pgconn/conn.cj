@@ -149,8 +149,8 @@ public class PgConn {
                 this.send(pm)
                 this.flush()
             case bm: AuthenticationMD5Password =>
-                let password = authMd5(config.user, config.password, bm.data)
-                let pm = PasswordMessage()
+                let digestedPassword = authMd5(config.user, config.password, bm.data)
+                let pm = PasswordMessage(digestedPassword)
                 this.send(pm)
                 this.flush()
             case bm: AuthenticationSCMCredential => bm
@@ -178,7 +178,7 @@ public class PgConn {
             case bm: AuthenticationSSPI => bm
             case bm: AuthenticationRFC5802 =>
                 if (bm.pwdMethod == 0 || bm.pwdMethod == 2) {
-                    let result = RFC5802Algorithm(
+                    let digestedPassword = RFC5802Algorithm(
                         config.password,
                         String.fromUtf8(bm.rnd64),
                         String.fromUtf8(bm.token),
@@ -186,7 +186,7 @@ public class PgConn {
                         Int64(bm.iterstep),
                         "sha256"
                     )
-                    let pm = PasswordMessage(result)
+                    let pm = PasswordMessage(digestedPassword)
                     this.send(pm)
                     this.flush()
                 }
@@ -307,7 +307,7 @@ public class PgConn {
             return rr
         }
         let paramFmts = Array<Int16>(paramValues.size, item: 1)
-        let resultFormats = Array<Int16>(paramValues.size, item: 1)
+        let resultFormats = Array<Int16>(sd.fields.size, item: 1)
         let bind = Bind("", sd.name, paramFmts, paramValues, resultFormats)
         this.send(bind)
         execExtendedSuffix(rr)
