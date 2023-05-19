@@ -128,11 +128,11 @@ public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
         if (entry.pool as TinyPool<T> != this) {
             throw Exception("the entry is owned by another pool")
         }
-        if (entry.creationTime >= Time.now().unixTimeStamp() - options.maxLifeTime) {
+        if (entry.creationTime < Time.now().unixTimeStamp() - options.maxLifeTime) {
             discard(entry)
         } else {
             idleEntry.put(entry)
-        }        
+        }
         return
     }
 

@@ -49,14 +49,6 @@ public class Entry<T> {
         pool.release(this)
     }
 
-    public func discard() {
-        if ((status != EntryStatusAcquired)) {
-            throw Exception("entry is not acquired")
-        }
-        this.status = EntryStatusDestructing
-        pool.discard(this)
-    }
-
     public func idleDuration(): Duration {
         var now = Time.now().unixTimeStamp().milliseconds()
         var diff = now - this.lastAccessed
