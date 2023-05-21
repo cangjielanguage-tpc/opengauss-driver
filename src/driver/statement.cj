@@ -96,8 +96,8 @@ public class Stmt <: Statement {
      * value 如果是 None 表示 SQL NULL
      * 参数 index - 参数所处的位置 index
      * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-                                                                                      如果存在该值，将会绑定该值，如果不存在该值，
-                                                                                      绑定 SQL NULL
+            如果存在该值，将会绑定该值，如果不存在该值，
+            绑定 SQL NULL
      */
     public func setBool(index: Int64, value: Option<Bool>): Unit {
         let bp: BindParameter
@@ -123,8 +123,8 @@ public class Stmt <: Statement {
      * value 如果是 None 表示 SQL NULL
      * 参数 index - 参数所处的位置 index
      * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-                                                                                      如果存在该值，将会绑定该值，如果不存在该值，
-                                                                                      绑定 SQL NULL
+            如果存在该值，将会绑定该值，如果不存在该值，
+            绑定 SQL NULL
      */
     public func setInt8(index: Int64, value: Option<Int8>): Unit {
         let bp: BindParameter
@@ -144,8 +144,8 @@ public class Stmt <: Statement {
      * value 如果是 None 表示 SQL NULL
      * 参数 index - 参数所处的位置 index
      * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-                                                                                      如果存在该值，将会绑定该值，如果不存在该值，
-                                                                                      绑定 SQL NULL
+            如果存在该值，将会绑定该值，如果不存在该值，
+            绑定 SQL NULL
      */
     public func setInt16(index: Int64, value: Option<Int16>): Unit {
         let bp: BindParameter
@@ -166,8 +166,8 @@ public class Stmt <: Statement {
      * value 如果是 None 表示 SQL NULL
      * 参数 index - 参数所处的位置 index
      * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-                                                                                      如果存在该值，将会绑定该值，如果不存在该值，
-                                                                                      绑定 SQL NULL
+            如果存在该值，将会绑定该值，如果不存在该值，
+            绑定 SQL NULL
      */
     public func setInt32(index: Int64, value: Option<Int32>): Unit {
         let bp: BindParameter
@@ -188,8 +188,8 @@ public class Stmt <: Statement {
      * value 如果是 None 表示 SQL NULL
      * 参数 index - 参数所处的位置 index
      * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-                                                                                      如果存在该值，将会绑定该值，如果不存在该值，
-                                                                                      绑定 SQL NULL
+            如果存在该值，将会绑定该值，如果不存在该值，
+            绑定 SQL NULL
      */
     public func setInt64(index: Int64, value: Option<Int64>): Unit {
         let bp: BindParameter
@@ -210,8 +210,8 @@ public class Stmt <: Statement {
      * value 如果是 None 表示 SQL NULL
      * 参数 index - 参数所处的位置 index
      * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-                                                                                      如果存在该值，将会绑定该值，如果不存在该值，
-                                                                                      绑定 SQL NULL
+            如果存在该值，将会绑定该值，如果不存在该值，
+            绑定 SQL NULL
      */
     public func setUInt8(index: Int64, value: Option<UInt8>): Unit {
         let bp: BindParameter
@@ -232,8 +232,8 @@ public class Stmt <: Statement {
      * value 如果是 None 表示 SQL NULL
      * 参数 index - 参数所处的位置 index
      * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-                                                                                      如果存在该值，将会绑定该值，如果不存在该值，
-                                                                                      绑定 SQL NULL
+            如果存在该值，将会绑定该值，如果不存在该值，
+            绑定 SQL NULL
      */
     public func setUInt16(index: Int64, value: Option<UInt16>): Unit {
         let bp: BindParameter
@@ -254,8 +254,8 @@ public class Stmt <: Statement {
      * value 如果是 None 表示 SQL NULL
      * 参数 index - 参数所处的位置 index
      * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-                                                                                      如果存在该值，将会绑定该值，如果不存在该值，
-                                                                                      绑定 SQL NULL
+            如果存在该值，将会绑定该值，如果不存在该值，
+            绑定 SQL NULL
      */
     public func setUInt32(index: Int64, value: Option<UInt32>): Unit {
         let bp: BindParameter
@@ -276,8 +276,8 @@ public class Stmt <: Statement {
      * value 如果是 None 表示 SQL NULL
      * 参数 index - 参数所处的位置 index
      * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-                                                                                      如果存在该值，将会绑定该值，如果不存在该值，
-                                                                                      绑定 SQL NULL
+            如果存在该值，将会绑定该值，如果不存在该值，
+            绑定 SQL NULL
      */
     public func setUInt64(index: Int64, value: Option<UInt64>): Unit {
         let bp: BindParameter
@@ -298,8 +298,8 @@ public class Stmt <: Statement {
      * value 如果是 None 表示 SQL NULL
      * 参数 index - 参数所处的位置 index
      * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-                                                                                      如果存在该值，将会绑定该值，如果不存在该值，
-                                                                                      绑定 SQL NULL
+            如果存在该值，将会绑定该值，如果不存在该值，
+            绑定 SQL NULL
      */
     public func setFloat16(index: Int64, value: Option<Float16>): Unit {
         let bp: BindParameter
@@ -320,8 +320,8 @@ public class Stmt <: Statement {
      * value 如果是 None 表示 SQL NULL
      * 参数 index - 参数所处的位置 index
      * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-                                                                                      如果存在该值，将会绑定该值，如果不存在该值，
-                                                                                      绑定 SQL NULL
+            如果存在该值，将会绑定该值，如果不存在该值，
+            绑定 SQL NULL
      */
     public func setFloat32(index: Int64, value: Option<Float32>): Unit {
         let bp: BindParameter
@@ -342,8 +342,8 @@ public class Stmt <: Statement {
      * value 如果是 None 表示 SQL NULL
      * 参数 index - 参数所处的位置 index
      * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-                                                                                      如果存在该值，将会绑定该值，如果不存在该值，
-                                                                                      绑定 SQL NULL
+            如果存在该值，将会绑定该值，如果不存在该值，
+            绑定 SQL NULL
      */
     public func setFloat64(index: Int64, value: Option<Float64>): Unit {
         let bp: BindParameter
@@ -364,8 +364,8 @@ public class Stmt <: Statement {
      * value 如果是 None 表示 SQL NULL
      * 参数 index - 参数所处的位置 index
      * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-                                                                                      如果存在该值，将会绑定该值，如果不存在该值，
-                                                                                      绑定 SQL NULL
+            如果存在该值，将会绑定该值，如果不存在该值，
+            绑定 SQL NULL
      */
     public func setChar(index: Int64, value: Option<Char>): Unit {
         let bp: BindParameter
@@ -387,8 +387,8 @@ public class Stmt <: Statement {
      * value 如果是 None 表示 SQL NULL
      * 参数 index - 参数所处的位置 index
      * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-                                                                                      如果存在该值，将会绑定该值，如果不存在该值，
-                                                                                      绑定 SQL NULL
+            如果存在该值，将会绑定该值，如果不存在该值，
+            绑定 SQL NULL
      */
     public func setString(index: Int64, value: Option<String>): Unit {
         let bp: BindParameter
@@ -409,8 +409,8 @@ public class Stmt <: Statement {
      * value 如果是 None 表示 SQL NULL
      * 参数 index - 参数所处的位置 index
      * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-                                                                                      如果存在该值，将会绑定该值，如果不存在该值，
-                                                                                      绑定 SQL NULL
+            如果存在该值，将会绑定该值，如果不存在该值，
+            绑定 SQL NULL
      */
     public func setBytes(index: Int64, value: Option<Array<Byte>>): Unit {
         let bp: BindParameter
@@ -431,8 +431,8 @@ public class Stmt <: Statement {
      * value 如果是 None 表示 SQL NULL
      * 参数 index - 参数所处的位置 index
      * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-                                                                                      如果存在该值，将会绑定该值，如果不存在该值，
-                                                                                      绑定 SQL NULL
+            如果存在该值，将会绑定该值，如果不存在该值，
+            绑定 SQL NULL
      */
     public func setStream(index: Int64, value: Option<InputStream>): Unit {}
 
@@ -442,15 +442,14 @@ public class Stmt <: Statement {
      * value 如果是 None 表示 SQL NULL
      * 参数 index - 参数所处的位置 index
      * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-                                                                                      如果存在该值，将会绑定该值，如果不存在该值，
-                                                                                      绑定 SQL NULL
+            如果存在该值，将会绑定该值，如果不存在该值，
+            绑定 SQL NULL
      */
     public func setTime(index: Int64, value: Option<time.Time>): Unit {
         let bp: BindParameter
         match (value) {
             case Some(v) =>
-                let msecSinceUnixEpoch: Int64 = v.unixTimeStamp().seconds() * 1000000
-                    + v.nanosecond() / 1000
+                let msecSinceUnixEpoch: Int64 = v.unixTimeStamp().seconds() * 1000000 + v.nanosecond() / 1000
                 let msecSinceY2K: Int64 = msecSinceUnixEpoch - 946684800 * 1000000
                 bp = BindParameter(8, msecSinceY2K.to_be_bytes())
             case None => bp = BindParameter(-1, [])

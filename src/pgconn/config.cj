@@ -15,7 +15,6 @@ public struct Config <: ToString {
     public var tlsconfig: Option<TlsClientConfig> = None
     public var params = HashMap<String, String>()
     public func toString(): String {
-        return 
-            "host='${host}', port='${port}', database='${database}', user='${user}', password='${password}', params='${params}'"
+        return "host='${host}', port='${port}', database='${database}', user='${user}', password='${password}', params='${params}'"
     }
 }
