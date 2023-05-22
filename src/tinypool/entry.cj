@@ -16,15 +16,15 @@ public class Entry<T> {
     var lastAccessed: Int64 = 0
     var poolResetCount: Int32 = 0
     var status: UInt8 = EntryStatusConstructing
-    let objId: UInt64
 
     public init(pool: Pool<T>, value: T) {
         this.pool = pool
         this.value_ = value
-        this.creationTime = Time.now().unixTimeStamp()
+        let now = Time.now().unixTimeStamp()
         let rnd = Random()
-        rnd.setSeed(UInt64(creationTime.milliseconds()))
-        objId = rnd.nextUInt64()
+        rnd.setSeed(UInt64(now.milliseconds()))
+        let jitter = Float64(1000) * rnd.nextFloat64()
+        this.creationTime = now + Duration.millisecond(Int64(jitter))
     }
 
     public prop let value: T {
