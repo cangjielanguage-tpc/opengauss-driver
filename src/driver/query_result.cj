@@ -1,6 +1,6 @@
 package driver
 
-from encoding import hex.*
+
 import utils.formatTS
 
 public class Rows <: QueryResult {
@@ -339,7 +339,7 @@ public class Rows <: QueryResult {
      * 参数 index - 查询结果集的 column 序号
      * 返回值 Option - None 表示 SQL NULL
      */
-    public func getTime(index: Int64): Option<time.Time> {
+    public func getTime(index: Int64): Option<time.DateTime> {
         let colValues = rr.values
         if (index >= colValues.size) {
             return None
@@ -357,35 +357,35 @@ public class Rows <: QueryResult {
                     let ts = String.fromUtf8(df.val)
                     for (fmt in datetimeFormats) {
                         try {
-                            let t = Time.parse(ts, fmt)
+                            let t = DateTime.parse(ts, fmt)
                             return t
                         } catch (tpe: TimeParseException) {} catch (iobe: IndexOutOfBoundsException) {}
                     }
-                    return Time.parse(ts, "yyyy-MM-dd HH:mm:ss.SS")
+                    return DateTime.parse(ts, "yyyy-MM-dd HH:mm:ss.SS")
                 } else {
                     let microsecSinceY2K = Int64.from_be(df.val)
                     match {
                         case microsecSinceY2K == infinityMicrosecondOffset => return None
                         case microsecSinceY2K == negativeInfinityMicrosecondOffset => return None
                         case _ =>
-                            return Time(
-                                microsecFromUnixEpochToY2K / 1000000 + microsecSinceY2K / 1000000,
-                                (microsecFromUnixEpochToY2K % 1000000 * 1000) + (microsecSinceY2K % 1000000 * 1000)
+                            return DateTime.ofEpoch(
+                                second: microsecFromUnixEpochToY2K / 1000000 + microsecSinceY2K / 1000000,
+                                nanosecond: (microsecFromUnixEpochToY2K % 1000000 * 1000) + (microsecSinceY2K % 1000000 * 1000)
                             )
                     }
                 }
             case 1184 =>
                 if (rr.columns[index].fmtCode == 0) {
-                    return Time.parse(formatTS(String.fromUtf8(df.val)), "yyyy-MM-dd HH:mm:ss.SSZ")
+                    return DateTime.parse(formatTS(String.fromUtf8(df.val)), "yyyy-MM-dd HH:mm:ss.SSZ")
                 } else {
                     let microsecSinceY2K = Int64.from_be(df.val)
                     match {
                         case microsecSinceY2K == infinityMicrosecondOffset => return None
                         case microsecSinceY2K == negativeInfinityMicrosecondOffset => return None
                         case _ =>
-                            return Time(
-                                microsecFromUnixEpochToY2K / 1000000 + microsecSinceY2K / 1000000,
-                                (microsecFromUnixEpochToY2K % 1000000 * 1000) + (microsecSinceY2K % 1000000 * 1000)
+                            return DateTime.ofEpoch(
+                                second: microsecFromUnixEpochToY2K / 1000000 + microsecSinceY2K / 1000000,
+                                nanosecond: (microsecFromUnixEpochToY2K % 1000000 * 1000) + (microsecSinceY2K % 1000000 * 1000)
                             )
                     }
                 }

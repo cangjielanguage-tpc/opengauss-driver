@@ -8,7 +8,7 @@ public class RC4 {
     var state: Array<Byte> = Array<Byte>(256, {i => 0})
     init() {}
 
-    @overflowWrapping
+    @OverflowWrapping
     public static func new(key: Array<Byte>): RC4 {
         let cipher = RC4()
         var len = key.size
@@ -25,7 +25,7 @@ public class RC4 {
         return cipher
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     public func generateStream(out: Array<UInt8>) {
         var i = 0
         var j = 0

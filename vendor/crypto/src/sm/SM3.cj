@@ -1,7 +1,7 @@
 package sm
 
 from std import io.*
-from encoding import hex.*
+import hex.*
 import crypto.{Hash}
 
 /**
@@ -148,7 +148,7 @@ public class SM3 <: Hash {
     }
 
     /* Hash a single 512-bit block. This is the core of the algorithm. */
-    @overflowWrapping
+    @OverflowWrapping
     private static func transform(state: Array<UInt32>, buffer: Array<UInt8>, start: Int64): Unit {
         var tmp: UInt32
         var ss1: UInt32

@@ -1,6 +1,6 @@
 package crypto.digests
 
-from encoding import hex.{toHexString}
+import hex.{toHexString}
 from std import unittest.*
 from std import unittest.testmacro.*
 

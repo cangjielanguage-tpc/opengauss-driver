@@ -93,7 +93,7 @@ public class MD2 <: Hash & Clonable<MD2> {
         return toHexString(md2.final())
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     private func transform(other: Array<UInt8>) {
         for (j in 0..16) {
             this.state[j + 16] = other[j]
@@ -139,7 +139,7 @@ public class MD2 <: Hash & Clonable<MD2> {
         return s
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     func checkSum(): Array<UInt8> {
         var to_pad = UInt8(16 - this.len)
         while (this.len < 16) {

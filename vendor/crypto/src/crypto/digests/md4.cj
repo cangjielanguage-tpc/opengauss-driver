@@ -84,21 +84,21 @@ public class MD4 <: Hash & Clonable<MD4> {
         (x ^ y ^ z)
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     private func FF(a: UInt32, b: UInt32, c: UInt32, d: UInt32, m: UInt32, s: UInt32): UInt32 {
         var a1: UInt32 = a + F(b, c, d) + m
         a1 = ROTLEFT(a1, s)
         return a1
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     private func GG(a: UInt32, b: UInt32, c: UInt32, d: UInt32, m: UInt32, s: UInt32): UInt32 {
         var a1: UInt32 = a + G(b, c, d) + m + 0x5a827999
         a1 = ROTLEFT(a1, s)
         return a1
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     private func HH(a: UInt32, b: UInt32, c: UInt32, d: UInt32, m: UInt32, s: UInt32): UInt32 {
         var a1: UInt32 = a + H(b, c, d) + m + 0x6ed9eba1
         a1 = ROTLEFT(a1, s)
@@ -138,7 +138,7 @@ public class MD4 <: Hash & Clonable<MD4> {
         return s
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     func checkSum(): Array<UInt8> {
         var i: Int64 = this.datalen
 
@@ -183,7 +183,7 @@ public class MD4 <: Hash & Clonable<MD4> {
         return hash
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     private func transform() {
         var m: Array<UInt32> = Array<UInt32>(16, {i => 0})
 

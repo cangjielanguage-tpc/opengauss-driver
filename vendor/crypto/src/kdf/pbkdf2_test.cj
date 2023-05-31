@@ -1,6 +1,6 @@
 package kdf
 
-from encoding import hex.toHexString
+from zuchongzhi import hex.toHexString
 from std import unittest.*
 from std import unittest.testmacro.*
 

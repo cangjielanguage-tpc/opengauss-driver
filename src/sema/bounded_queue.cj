@@ -41,7 +41,7 @@ public class BoundedQueue<T> {
         synchronized(m) {
             while (items.size == 0) {
                 // If the queue is empty, wait for the "queue notEmpty" event.
-                var w = m.wait(notEmpty, timeout: UInt64(timeout.nanoseconds()))
+                var w = m.wait(notEmpty, timeout: timeout)
                 if (!w) {
                     return None
                 }

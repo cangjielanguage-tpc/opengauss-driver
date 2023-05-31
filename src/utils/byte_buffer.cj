@@ -471,7 +471,7 @@ public class ByteBuffer <: Collection<UInt8> {
         return val
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     public func getInt32(): Int32 {
         return Int32(getUInt32())
     }
@@ -485,7 +485,7 @@ public class ByteBuffer <: Collection<UInt8> {
         return val
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     public func getInt16(): Int16 {
         return Int16(getUInt16())
     }
@@ -500,7 +500,7 @@ public class ByteBuffer <: Collection<UInt8> {
         return num
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     public func getInt8(): Int8 {
         return Int8(getUInt8())
     }

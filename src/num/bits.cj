@@ -1,49 +1,79 @@
 package num
 
 public func Float16Bits(f: Float16): UInt16 {
-    let mem = CString("12")
-    let pf = CPointer<Float16>(mem.getChars())
+    let arr = Array<Byte>(2, item: 0)
+    let mem = unsafe { acquireArrayRawData(arr) }
+    let pf = CPointer<Float16>(mem.pointer)
     unsafe { pf.write(f) }
     let pui = CPointer<UInt16>(pf)
-    return unsafe { pui.read() }
+    unsafe {
+        let bits = pui.read()
+        releaseArrayRawData(mem)
+        return bits
+    }
 }
 
 public func Float32Bits(f: Float32): UInt32 {
-    let mem = CString("1234")
-    let pf = CPointer<Float32>(mem.getChars())
+    let arr = Array<Byte>(4, item: 0)
+    let mem = unsafe { acquireArrayRawData(arr) }
+    let pf = CPointer<Float32>(mem.pointer)
     unsafe { pf.write(f) }
     let pui = CPointer<UInt32>(pf)
-    return unsafe { pui.read() }
+    unsafe {
+        let bits = pui.read()
+        releaseArrayRawData(mem)
+        return bits
+    }
 }
 
 public func Float64Bits(f: Float64): UInt64 {
-    let mem = CString("12345678")
-    let pf = CPointer<Float64>(mem.getChars())
+    let arr = Array<Byte>(8, item: 0)
+    let mem = unsafe { acquireArrayRawData(arr) }
+    let pf = CPointer<Float64>(mem.pointer)
     unsafe { pf.write(f) }
     let pui = CPointer<UInt64>(pf)
-    return unsafe { pui.read() }
+    unsafe {
+        let bits = pui.read()
+        releaseArrayRawData(mem)
+        return bits
+    }
 }
 
-public func Float16FromBits(n: UInt16) {
-    let mem = CString("12")
-    let pui = CPointer<UInt16>(mem.getChars())
+public func Float16FromBits(n: UInt16): Float16 {
+    let arr = Array<Byte>(2, item: 0)
+    let mem = unsafe { acquireArrayRawData(arr) }
+    let pui = CPointer<UInt16>(mem.pointer)
     unsafe { pui.write(n) }
     let pf = CPointer<Float16>(pui)
-    return unsafe { pf.read() }
+    unsafe {
+        let f = pf.read()
+        releaseArrayRawData(mem)
+        return f
+    }
 }
 
-public func Float32FromBits(n: UInt32) {
-    let mem = CString("1234")
-    let pui = CPointer<UInt32>(mem.getChars())
+public func Float32FromBits(n: UInt32): Float32 {
+    let arr = Array<Byte>(4, item: 0)
+    let mem = unsafe { acquireArrayRawData(arr) }
+    let pui = CPointer<UInt32>(mem.pointer)
     unsafe { pui.write(n) }
     let pf = CPointer<Float32>(pui)
-    return unsafe { pf.read() }
+    unsafe {
+        let f = pf.read()
+        releaseArrayRawData(mem)
+        return f
+    }
 }
 
-public func Float64FromBits(n: UInt64) {
-    let mem = CString("12345678")
-    let pui = CPointer<UInt64>(mem.getChars())
+public func Float64FromBits(n: UInt64): Float64 {
+    let arr = Array<Byte>(8, item: 0)
+    let mem = unsafe { acquireArrayRawData(arr) }
+    let pui = CPointer<UInt64>(mem.pointer)
     unsafe { pui.write(n) }
     let pf = CPointer<Float64>(pui)
-    return unsafe { pf.read() }
+    unsafe {
+        let f = pf.read()
+        releaseArrayRawData(mem)
+        return f
+    }
 }

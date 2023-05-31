@@ -146,7 +146,7 @@ public class BlowFish {
         0x90D4F869,0xA65CDEA0,0x3F09252D,0xC208E69F,0xB74E6132,0xCE77E25B,0x578FDFE3,0x3AC372E6
     ]
 
-    @overflowWrapping
+    @OverflowWrapping
     func F(x: UInt32): UInt32 {
         var t: UInt32 = this.s[Int64(x >> 24)]
         t = t + this.s[256 + Int64((x >> 16) & 0xff)]
@@ -161,7 +161,7 @@ public class BlowFish {
         var r1 = r ^ t1
         (r1, l1)
     }
-    @overflowWrapping
+    @OverflowWrapping
     public func blowfish_encrypt(src: Array<UInt8>, out: Array<UInt8>) {
         var l: UInt32 = 0
         var r: UInt32 = 0
@@ -245,7 +245,7 @@ public class BlowFish {
         out[6] = UInt8(r >> 8)
         out[7] = UInt8(r)
     }
-    @overflowWrapping
+    @OverflowWrapping
     public func blowfish_decrypt(src: Array<UInt8>, out: Array<UInt8>) {
         var l: UInt32 = 0
         var r: UInt32 = 0

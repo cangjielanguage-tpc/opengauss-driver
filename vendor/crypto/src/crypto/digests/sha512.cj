@@ -232,7 +232,7 @@ public class SHA512 <: Hash & Clonable<SHA512> {
     }
 }
 
-@overflowWrapping
+@OverflowWrapping
 func transform(sha: SHA512, data: Array<Byte>) {
     func ROTLEFT(x: UInt64, k: UInt64): UInt64 {
         let n: UInt64 = 64

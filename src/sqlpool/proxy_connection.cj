@@ -5,14 +5,10 @@ from std import random.Random
 public class ProxyConnection <: Connection {
     var delegate: Connection
     var poolEntry: Entry<Connection>
-    let objId: UInt64
 
     public init(conn: Connection, poolEntry: Entry<Connection>) {
         this.delegate = conn
         this.poolEntry = poolEntry
-        let rnd = Random()
-        rnd.setSeed(UInt64(Time.now().unixTimeStamp().milliseconds()))
-        objId = rnd.nextUInt64()
     }
 
     public func discard() {

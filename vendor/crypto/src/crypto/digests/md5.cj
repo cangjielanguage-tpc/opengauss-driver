@@ -85,28 +85,28 @@ public class MD5 <: Hash & Clonable<MD5> {
         (y ^ (x | (!z)))
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     private func FF(a: UInt32, b: UInt32, c: UInt32, d: UInt32, m: UInt32, s: UInt32, t: UInt32): UInt32 {
         var a1: UInt32 = a + F(b, c, d) + m + t
         a1 = b + ROTLEFT(a1, s)
         return a1
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     private func GG(a: UInt32, b: UInt32, c: UInt32, d: UInt32, m: UInt32, s: UInt32, t: UInt32): UInt32 {
         var a1: UInt32 = a + G(b, c, d) + m + t
         a1 = b + ROTLEFT(a1, s)
         return a1
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     private func HH(a: UInt32, b: UInt32, c: UInt32, d: UInt32, m: UInt32, s: UInt32, t: UInt32): UInt32 {
         var a1: UInt32 = a + H(b, c, d) + m + t
         a1 = b + ROTLEFT(a1, s)
         return a1
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     private func II(a: UInt32, b: UInt32, c: UInt32, d: UInt32, m: UInt32, s: UInt32, t: UInt32): UInt32 {
         var a1: UInt32 = a + I(b, c, d) + m + t
         a1 = b + ROTLEFT(a1, s)
@@ -136,7 +136,7 @@ public class MD5 <: Hash & Clonable<MD5> {
         return s
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     func checkSum(): Array<UInt8> {
         var i: Int64 = this.datalen
 
@@ -181,7 +181,7 @@ public class MD5 <: Hash & Clonable<MD5> {
         return hash
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     private func transform() {
         var m: Array<UInt32> = Array<UInt32>(16, {i => 0})
 

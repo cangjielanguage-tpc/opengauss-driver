@@ -27,13 +27,11 @@ extend UInt64 <: BytesExtension<UInt64> {
         return from_le(to_be_bytes())
     }
     public static func from_be(b: Array<UInt8>): UInt64 {
-        return 
-            UInt64(b[7]) | UInt64(b[6]) << 8 | UInt64(b[5]) << 16 | UInt64(b[4]) << 24 | UInt64(b[3]) << 32 |
+        return UInt64(b[7]) | UInt64(b[6]) << 8 | UInt64(b[5]) << 16 | UInt64(b[4]) << 24 | UInt64(b[3]) << 32 |
             UInt64(b[2]) << 40 | UInt64(b[1]) << 48 | UInt64(b[0]) << 56
     }
     public static func from_le(b: Array<UInt8>): UInt64 {
-        return 
-            UInt64(b[0]) | UInt64(b[1]) << 8 | UInt64(b[2]) << 16 | UInt64(b[3]) << 24 | UInt64(b[4]) << 32 |
+        return UInt64(b[0]) | UInt64(b[1]) << 8 | UInt64(b[2]) << 16 | UInt64(b[3]) << 24 | UInt64(b[4]) << 32 |
             UInt64(b[5]) << 40 | UInt64(b[6]) << 48 | UInt64(b[7]) << 56
     }
 }
@@ -46,18 +44,18 @@ extend Int64 <: BytesExtension<Int64> {
         return UInt64(this).to_be_bytes()
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     public func swap_bytes(): Int64 {
-        var reversed = UInt32(this).swap_bytes()
+        var reversed = UInt64(this).swap_bytes()
         return Int64(reversed)
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     public static func from_be(b: Array<UInt8>): Int64 {
         return Int64(UInt64.from_be(b))
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     public static func from_le(b: Array<UInt8>): Int64 {
         return Int64(UInt64.from_le(b))
     }
@@ -100,18 +98,18 @@ extend Int32 <: BytesExtension<Int32> {
         return UInt32(this).to_be_bytes()
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     public func swap_bytes(): Int32 {
         var reversed = UInt32(this).swap_bytes()
         return Int32(reversed)
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     public static func from_be(b: Array<UInt8>): Int32 {
         return Int32(UInt32.from_be(b))
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     public static func from_le(b: Array<UInt8>): Int32 {
         return Int32(UInt32.from_le(b))
     }
@@ -150,18 +148,18 @@ extend Int16 <: BytesExtension<Int16> {
         return UInt16(this).to_be_bytes()
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     public func swap_bytes(): Int16 {
         var reversed = UInt16(this).swap_bytes()
         return Int16(reversed)
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     public static func from_be(b: Array<UInt8>): Int16 {
         return Int16(UInt16.from_be(b))
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     public static func from_le(b: Array<UInt8>): Int16 {
         return Int16(UInt16.from_le(b))
     }

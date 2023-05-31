@@ -199,7 +199,7 @@ public struct SHA256 <: Hash & Clonable<SHA256> {
         }
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     mut func checkSum(): Array<UInt8> {
         var i: Int64 = (this.datalen)
 
@@ -248,7 +248,7 @@ public struct SHA256 <: Hash & Clonable<SHA256> {
         return hash
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     private func transform() {
         var j: Int64 = 0
 

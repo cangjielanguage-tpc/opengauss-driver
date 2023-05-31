@@ -1,16 +1,17 @@
 package tinypool
 
 from std import log.*
+from std import sync.*
 import collections.*
 import slog.*
 
 public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
     let logger = slog.Default()
-    let DEFAULT_CONN_TIMEOUT = Duration.microsecond(30)
+    let DEFAULT_CONN_TIMEOUT = Duration.microsecond * (30)
     let mux = ReentrantMutex()
     let idleEntry: BoundedQueue<Entry<T>>
     let options: Options<T>
-    let ticker: Ticker
+    var ticker: Timer
     var entryCount: Int32
     let objId: UInt64
 
@@ -19,9 +20,9 @@ public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
         idleEntry = BoundedQueue<Entry<T>>(Int64(options.maxSize))
         entryCount = options.maxIdleEntry
         let rnd = Random()
-        rnd.setSeed(UInt64(Time.now().unixTimeStamp().milliseconds()))
+        rnd.seed = UInt64(DateTime.now().toUnixTimeStamp().toMilliseconds())
         objId = rnd.nextUInt64()
-        ticker = Ticker(Duration.hour(), { => ()})
+        ticker = Timer(start: Duration.hour, task: { => ()})
         initIdleEntry()
         backgroundCheckIdleLife()
     }
@@ -58,7 +59,8 @@ public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
     }
 
     func backgroundCheckIdleLife() {
-        ticker.reset(options.checkFreq, checkIdleLife)
+        ticker.cancel()
+        ticker = Timer(start: options.checkFreq, period: options.checkFreq, task: checkIdleLife)
     }
 
     func checkIdleLife(): Unit {
@@ -71,8 +73,8 @@ public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
                 match (item) {
                     case Some(v) =>
                         var idle = v.idleDuration()
-                        if ((idle > options.maxIdleTime && Int32(idleCount) - discardCount > options.maxIdleEntry) || 
-                            (Time.now().unixTimeStamp() - v.creationTime > options.maxLifeTime)) {
+                        if ((idle > options.maxIdleTime && Int32(idleCount) - discardCount > options.maxIdleEntry) || (DateTime.
+                        now().toUnixTimeStamp() - v.creationTime > options.maxLifeTime)) {
                             v.acquire()
                             this.discard(v)
                             discardCount++
@@ -129,11 +131,9 @@ public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
         if (entry.pool as TinyPool<T> != this) {
             throw Exception("the entry is owned by another pool")
         }
-        if (Time.now().unixTimeStamp() - entry.creationTime > options.maxLifeTime) {
-            discard(entry)
-        } else {
-            idleEntry.put(entry)
-        }
+
+        idleEntry.put(entry)
+
         return
     }
 

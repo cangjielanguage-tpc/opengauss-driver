@@ -19,7 +19,7 @@ public class Semaphore <: Equatable<Semaphore> {
         this.maxSize = maxSize
         state = maxSize
         let rnd = Random()
-        rnd.setSeed(UInt64(Time.now().unixTimeStamp().milliseconds()))
+        rnd.seed = UInt64(DateTime.now().toUnixTimeStamp().toMilliseconds())
         objId = rnd.nextUInt64()
         synchronized(m) {
             semacond = m.newCondition()
@@ -34,7 +34,7 @@ public class Semaphore <: Equatable<Semaphore> {
         return this.objId == rhs.objId
     }
 
-    public func acquire(n: Int64, timeout: UInt64): Option<Int64> {
+    public func acquire(n: Int64, timeout: Duration): Option<Int64> {
         synchronized(m) {
             var cur = state
             while (cur == 0 || cur < n) {

@@ -11,7 +11,7 @@ public func constantTimeCompare(x: Array<Byte>, y: Array<Byte>): Int64 {
     return constantTimeByteEq(v, 0)
 }
 
-@overflowWrapping
+@OverflowWrapping
 public func constantTimeByteEq(x: UInt8, y: UInt8): Int64 {
     return Int64((UInt32(x ^ y) - 1) >> 31)
 }

@@ -445,11 +445,11 @@ public class Stmt <: Statement {
             如果存在该值，将会绑定该值，如果不存在该值，
             绑定 SQL NULL
      */
-    public func setTime(index: Int64, value: Option<time.Time>): Unit {
+    public func setTime(index: Int64, value: Option<time.DateTime>): Unit {
         let bp: BindParameter
         match (value) {
             case Some(v) =>
-                let msecSinceUnixEpoch: Int64 = v.unixTimeStamp().seconds() * 1000000 + v.nanosecond() / 1000
+                let msecSinceUnixEpoch: Int64 = v.toUnixTimeStamp().toSeconds() * 1000000 + v.toUnixTimeStamp().toNanoseconds() / 1000
                 let msecSinceY2K: Int64 = msecSinceUnixEpoch - 946684800 * 1000000
                 bp = BindParameter(8, msecSinceY2K.to_be_bytes())
             case None => bp = BindParameter(-1, [])

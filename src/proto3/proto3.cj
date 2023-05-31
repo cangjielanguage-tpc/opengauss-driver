@@ -4,7 +4,7 @@ from std import io.*
 from std import log.*
 from std import math.*
 from serialization import serialization.*
-from encoding import hex.*
+from zuchongzhi import hex.*
 from encoding import json.*
 import chunkreader.*
 import slog.*

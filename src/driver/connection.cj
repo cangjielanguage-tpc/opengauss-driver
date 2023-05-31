@@ -9,7 +9,7 @@ public class PGConnection <: Connection {
 
     public init(pgConn: PgConn) {
         let rnd = Random()
-        rnd.setSeed(UInt64(Time.now().unixTimeStamp().milliseconds()))
+        rnd.seed = UInt64(DateTime.now().toUnixTimeStamp().toMilliseconds())
         objId = rnd.nextUInt64()
         this.pgConn = pgConn
     }

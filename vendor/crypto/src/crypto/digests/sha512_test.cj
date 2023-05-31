@@ -1,6 +1,6 @@
 package crypto.digests
 
-from encoding import hex.toHexString
+import hex.toHexString
 
 @Test
 public class TestSHA512 {

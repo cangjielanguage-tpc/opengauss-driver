@@ -98,7 +98,7 @@ public class SHA1 <: Hash & Clonable<SHA1> {
         return s
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     func checkSum(): Array<UInt8> {
         var i: Int64 = this.datalen
 
@@ -144,7 +144,7 @@ public class SHA1 <: Hash & Clonable<SHA1> {
         return hash
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     private func transform() {
         var j: Int64 = 0
 

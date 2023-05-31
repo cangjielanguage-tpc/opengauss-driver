@@ -13,18 +13,19 @@ public class Entry<T> {
     let pool: Pool<T>
 
     var creationTime: Duration
-    var lastAccessed: Int64 = 0
+    var lastAccessed: Duration = Duration.Zero
     var poolResetCount: Int32 = 0
     var status: UInt8 = EntryStatusConstructing
 
     public init(pool: Pool<T>, value: T) {
         this.pool = pool
         this.value_ = value
-        let now = Time.now().unixTimeStamp()
+
+        let now = DateTime.now().toUnixTimeStamp()
         let rnd = Random()
-        rnd.setSeed(UInt64(now.milliseconds()))
-        let jitter = Float64(1000) * rnd.nextFloat64()
-        this.creationTime = now + Duration.millisecond(Int64(jitter))
+        rnd.seed = UInt64(now.toMilliseconds())
+        let jitter = Duration.second * rnd.nextFloat64()
+        this.creationTime = now + jitter
     }
 
     public prop let value: T {
@@ -45,13 +46,12 @@ public class Entry<T> {
             throw Exception("entry is not acquired")
         }
         this.status = EntryStatusIdle
-        this.lastAccessed = Time.now().unixTimeStamp().milliseconds()
+        this.lastAccessed = DateTime.now().toUnixTimeStamp()
         pool.release(this)
     }
 
     public func idleDuration(): Duration {
-        var now = Time.now().unixTimeStamp().milliseconds()
-        var diff = now - this.lastAccessed
-        return Duration.nanosecond(diff)
+        var now = DateTime.now().toUnixTimeStamp()
+        return now - this.lastAccessed
     }
 }
