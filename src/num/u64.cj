@@ -9,6 +9,7 @@ public interface BytesExtension<T> {
 }
 
 extend UInt64 <: BytesExtension<UInt64> {
+    @OverflowWrapping
     public func to_le_bytes(): Array<UInt8> {
         var dst = Array<UInt8>(8, item: 0)
         for (i in 0..8) {
@@ -16,6 +17,7 @@ extend UInt64 <: BytesExtension<UInt64> {
         }
         return dst
     }
+    @OverflowWrapping
     public func to_be_bytes(): Array<UInt8> {
         var dst = Array<UInt8>(8, item: 0)
         for (i in 0..8) {
@@ -62,6 +64,7 @@ extend Int64 <: BytesExtension<Int64> {
 }
 
 extend UInt32 <: BytesExtension<UInt32> {
+    @OverflowWrapping
     public func to_le_bytes(): Array<UInt8> {
         var dst = Array<UInt8>(4, item: 0)
         dst[0] = UInt8(this)
@@ -70,6 +73,7 @@ extend UInt32 <: BytesExtension<UInt32> {
         dst[3] = UInt8(this >> 24)
         return dst
     }
+    @OverflowWrapping
     public func to_be_bytes(): Array<UInt8> {
         var dst = Array<UInt8>(4, item: 0)
         dst[0] = UInt8(this >> 24)
@@ -116,12 +120,14 @@ extend Int32 <: BytesExtension<Int32> {
 }
 
 extend UInt16 <: BytesExtension<UInt16> {
+    @OverflowWrapping
     public func to_le_bytes(): Array<UInt8> {
         var dst = Array<UInt8>(2, item: 0)
         dst[0] = UInt8(this)
         dst[1] = UInt8(this >> 8)
         return dst
     }
+    @OverflowWrapping
     public func to_be_bytes(): Array<UInt8> {
         var dst = Array<UInt8>(2, item: 0)
         dst[0] = UInt8(this >> 8)
