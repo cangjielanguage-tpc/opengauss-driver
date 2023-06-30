@@ -23,11 +23,11 @@ public class CommandTag <: ToString {
         let sa = this.s.split(" ")
         if (sa.size == 2) {
             cmd = sa[0]
-            rows = Int64.parse(sa[1])
+            rows = Int64.tryParse(sa[1]) ?? 0
         }
         if (sa.size == 3) {
             cmd = sa[0]
-            rows = Int64.parse(sa[2])
+            rows = Int64.tryParse(sa[2]) ?? 0
         }
     }
     public func rowsAffected(): Int64 {

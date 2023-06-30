@@ -67,7 +67,7 @@ public class Stmt <: Statement {
         }
         if (rr.values.size == 1) {
             let df = rr.values[0]
-            lastInsertId = Int64.parse(String.fromUtf8(df.val))
+            lastInsertId = Int64.tryParse(String.fromUtf8(df.val)) ?? 0
         }
         var ra = RowsAffected(rr.rows(), lastInsertId)
         return ra

@@ -75,11 +75,7 @@ public struct URLParser {
         for (hp in hostinfo.split(',')) {
             let (h, _, p) = hp.partition(':')
             let port = if (p.size > 0) {
-                try {
-                    UInt16.parse(p)
-                } catch (e: Exception) {
-                    0u16
-                }
+                UInt16.tryParse(p) ?? 0
             } else {
                 0u16
             }

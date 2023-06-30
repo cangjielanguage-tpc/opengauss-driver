@@ -24,7 +24,7 @@ public class URL <: ToString {
     }
 
     public func toString(): String {
-        return 
+        return
             "scheme='${scheme}', authority='${authority}', path='${path}', rawQuery='${rawQuery}', params=${params}, fragment='${fragment}'"
     }
 }
@@ -66,11 +66,7 @@ public struct Authority <: ToString {
     }
     public func portNumber(): UInt16 {
         if (this.port.size > 0) {
-            try {
-                return UInt16.parse(this.port)
-            } catch (e: Exception) {
-                return 0
-            }
+            return UInt16.tryParse(this.port) ?? 0
         }
         return 0
     }

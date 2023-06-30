@@ -48,8 +48,8 @@ public struct ErrorResponse <: BackendMessage & Serializable<ErrorResponse> {
                 case 'M' => this.message = v
                 case 'D' => this.detail = v
                 case 'H' => this.hint = v
-                case 'P' => this.position = Int32.parse(v)
-                case 'p' => this.internalPosition = Int32.parse(v)
+                case 'P' => this.position = Int32.tryParse(v) ?? 0
+                case 'p' => this.internalPosition = Int32.tryParse(v) ?? 0
                 case 'q' => this.internalQuery = v
                 case 'W' => this.errCtx = v
                 case 's' => this.schema = v
@@ -58,7 +58,7 @@ public struct ErrorResponse <: BackendMessage & Serializable<ErrorResponse> {
                 case 'd' => this.dataType = v
                 case 'n' => this.constraint = v
                 case 'F' => this.file = v
-                case 'L' => this.line = Int32.parse(v)
+                case 'L' => this.line = Int32.tryParse(v) ?? 0
                 case 'R' => this.routine = v
                 case _ => this.unknownFields.put(t, v)
             }
