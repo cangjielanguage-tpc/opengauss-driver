@@ -3,7 +3,7 @@ package driver
 from std import collection.*
 from std import log.*
 from std import socket.*
-from std import sql.*
+from std import database.sql.*
 from std import sync.*
 from net import tls.*
 import pgconn.*
@@ -24,18 +24,7 @@ let reservedKey = HashSet<String>(
         "verify-full"
     ]
 )
-let pg = {
-     =>
-    register("postgres", PgDriver)
-    register("opengauss", OgDriver)
-}()
 
-func PgDriver(): Driver {
-    return PGDriver("postgres")
-}
-func OgDriver(): Driver {
-    return PGDriver("opengauss")
-}
 public func registerTLSConfig(key: String, config: TlsClientConfig) {
     let lowerKey = key.toAsciiLower()
     let (value, valid) = readBool(lowerKey)
@@ -64,13 +53,37 @@ func readBool(input: String) {
     }
 }
 
+let _ = {
+     =>
+    DriverManager.register("postgres", PGDriver("postgres"))
+    DriverManager.register("opengauss", PGDriver("opengauss"))
+}()
+
 public class PGDriver <: Driver {
-    var scheme = "postgres"
-    public init() {}
+    init() {
+        DriverManager.register("postgres", PGDriver("postgres"))
+        DriverManager.register("opengauss", PGDriver("opengauss"))
+    }
+    private var scheme = "postgres"
     public init(scheme: String) {
         this.scheme = scheme.toAsciiLower()
     }
-    public func openDb(connstr: String): Database {
+    public prop name: String {
+        get() {
+            return "opengauss"
+        }
+    }
+    public prop version: String {
+        get() {
+            return "0.1.0"
+        }
+    }
+    public prop preferredPooling: Bool {
+        get() {
+            return true
+        }
+    }
+    public func open(connstr: String, opts: Array<(String, String)>): Datasource {
         logger.debug("in PGDriver.openDb ${connstr}")
         let urlparse = URLParser(connstr)
         if (let Some(cfg) = urlparse.parse()) {

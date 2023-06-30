@@ -4,7 +4,7 @@ from std import format.*
 from std import log.*
 from std import math.*
 from std import socket.*
-from std import sql.*
+from std import database.sql.*
 import netx.*
 import proto3.*
 import error.*
@@ -88,7 +88,7 @@ public class PgConn {
         this.config = config
         fb = Frontend(cn.r, cn.w)
     }
-    public prop let length: Int64 {
+    public prop length: Int64 {
         get() {
             cn.length
         }

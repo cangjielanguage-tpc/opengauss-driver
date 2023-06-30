@@ -85,17 +85,17 @@ public struct SHA256 <: Hash & Clonable<SHA256> {
     public static func new(): Hash {
         return SHA256()
     }
-    public prop let AlgorithmName: String {
+    public prop AlgorithmName: String {
         get() {
             return "SHA256"
         }
     }
-    public prop let size: Int64 {
+    public prop size: Int64 {
         get() {
             return 32
         }
     }
-    public prop let blockSize: Int64 {
+    public prop blockSize: Int64 {
         get() {
             return 64
         }

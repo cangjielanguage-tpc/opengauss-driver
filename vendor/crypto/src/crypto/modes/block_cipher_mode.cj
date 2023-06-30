@@ -15,10 +15,10 @@ public enum BlockCipherModeEnum {
 
 public interface BlockCipherMode <: BlockCipher {
     // Return the <code cref="BlockCipher"/> underlying this cipher mode.
-    prop let UnderlyingCipher: BlockCipher
+    prop UnderlyingCipher: BlockCipher
 
     // Indicates whether this cipher mode can handle partial blocks.
-    prop let IsPartialBlockOkay: Bool
+    prop IsPartialBlockOkay: Bool
 
     // Reset the cipher mode to the same state as it was after the last init (if there was one).
     func reset(): Unit

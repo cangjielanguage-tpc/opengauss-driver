@@ -4,7 +4,7 @@ from std import sync.*
 from std import time.*
 from std import log.*
 from std import socket.*
-from std import sql.*
+from std import database.sql.*
 from encoding import json.*
 from net import tls.*
 import driver.*
@@ -17,7 +17,7 @@ import slog.*
 
 let logger = slog.Default()
 
-func do_insert(db: Database): Unit {
+func do_insert(db: Datasource): Unit {
     let cn = db.connect()
     let sql = 
         #"INSERT INTO "some_types" ("created_at","updated_at","deleted_at","source") VALUES ('2022-12-29 11:02:25.566','2022-12-29 11:02:25.566',NULL,'Dec 15 11:02:25') RETURNING "id""#
@@ -31,7 +31,7 @@ func do_insert(db: Database): Unit {
     }
 }
 
-func do_query_single(db: Database): Unit {
+func do_query_single(db: Datasource): Unit {
     let cn = db.connect()
     let sql = "SELECT * FROM public.change_logs ORDER BY id ASC"
     try (st = cn.prepareStmt(sql)) {
@@ -48,7 +48,7 @@ func do_query_single(db: Database): Unit {
     }
 }
 
-func do_query1(i: Int64, db: Database) {
+func do_query1(i: Int64, db: Datasource) {
     logger.debug("do_query1 ${i}")
     try {
         let cn = db.connect()
@@ -71,7 +71,7 @@ func do_query1(i: Int64, db: Database) {
     sleep(Duration.second(5).nanoseconds())
 }
 
-func test_parallel_query(db: Database): Unit {
+func test_parallel_query(db: Datasource): Unit {
     let p = db.ping()
 
     let list = ArrayList<Future<Unit>>()
@@ -82,11 +82,11 @@ func test_parallel_query(db: Database): Unit {
         list.append(fut)
     }
     for (fut in list) {
-        fut.getResult()
+        fut.get()
     }
     db.close()
 }
-func multi_query(db: Database) {
+func multi_query(db: Datasource) {
     for (i in 0..40) {
         do_query1(i, db)
     }
@@ -106,7 +106,8 @@ func test_pg(): Unit {
     driver.registerTLSConfig("custom", tlsconfig)
 
     var url = "postgres://gorm:pass@127.0.0.1:5432/loggable?sslmode=disable"
-    let db = sqlpool.openDb("postgres", url)
+    let dm = DriverManager.getDriver("postgres") ?? return
+    let db = drv.open("postgres", url)
     let p = db.ping()
     println("ping postgres OK.")
     // do_query1(2, db)

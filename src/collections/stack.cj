@@ -106,7 +106,7 @@ public class Stack<T> <: Collection<T> {
      * @return Int64 Return stack value
      * @since 0.28.4
      */
-    public override prop let size: Int64 {
+    public override prop size: Int64 {
         get() {
             mySize
         }

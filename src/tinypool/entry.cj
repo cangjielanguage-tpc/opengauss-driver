@@ -28,7 +28,7 @@ public class Entry<T> {
         this.creationTime = now + jitter
     }
 
-    public prop let value: T {
+    public prop value: T {
         get() {
             if (!(status == EntryStatusAcquired)) {
                 throw Exception("entry is not acquired")

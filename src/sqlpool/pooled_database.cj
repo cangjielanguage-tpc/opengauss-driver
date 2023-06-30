@@ -1,7 +1,7 @@
 package sqlpool
 
 from std import time.*
-from std import sql.*
+from std import database.sql.*
 from std import sync.*
 from std import log.*
 import tinypool.*
@@ -9,7 +9,7 @@ import slog.*
 
 let logger = slog.Default()
 
-public class PooledDatabase <: Database {
+public class PooledDatabase <: Datasource {
     let defaultMaxIdleTimeout = Duration.minute * (10)
     let defaultMaxLifetime = Duration.minute * (30)
     let defaultConnTimeout = Duration.second * (30)
@@ -19,9 +19,9 @@ public class PooledDatabase <: Database {
 
     var pool: TinyPool<Connection>
 
-    var database: Database
+    var database: Datasource
 
-    public init(database: Database) {
+    public init(database: Datasource) {
         this.database = database
         func newConn(): Option<Connection> {
             var conn = database.connect()
@@ -42,8 +42,10 @@ public class PooledDatabase <: Database {
         pool = TinyPool<Connection>(opt)
     }
 
+    public func setOption(key: String, value: String) {}
+
     var idleTimeout_ = defaultMaxIdleTimeout
-    public prop var idleTimeout: time.Duration {
+    public mut prop idleTimeout: time.Duration {
         get() {
             idleTimeout_
         }
@@ -53,7 +55,7 @@ public class PooledDatabase <: Database {
     }
 
     var maxLifeTime_ = defaultMaxLifetime
-    public prop var maxLifeTime: time.Duration {
+    public mut prop maxLifeTime: time.Duration {
         get() {
             maxLifeTime_
         }
@@ -63,7 +65,7 @@ public class PooledDatabase <: Database {
     }
 
     var connTimeout_ = defaultConnTimeout
-    public prop var connTimeout: time.Duration {
+    public mut prop connTimeout: time.Duration {
         get() {
             connTimeout_
         }
@@ -73,7 +75,7 @@ public class PooledDatabase <: Database {
     }
 
     var healthCheckPeriod_ = defaultHealthCheckPeriod
-    public prop var healthCheckPeriod: time.Duration {
+    public mut prop healthCheckPeriod: time.Duration {
         get() {
             healthCheckPeriod_
         }
@@ -83,7 +85,7 @@ public class PooledDatabase <: Database {
     }
 
     var maxConn_ = defaultMaxConns
-    public prop var maxConn: Int32 {
+    public mut prop maxConn: Int32 {
         get() {
             maxConn_
         }
@@ -93,7 +95,7 @@ public class PooledDatabase <: Database {
     }
 
     var maxIdleConn_ = defaultMaxIdleConns
-    public prop var maxIdleConn: Int32 {
+    public mut prop maxIdleConn: Int32 {
         get() {
             maxIdleConn_
         }
@@ -103,21 +105,21 @@ public class PooledDatabase <: Database {
     }
 
     var idleConns_ = AtomicInt64(0)
-    public prop let idleConns: Int64 {
+    public prop idleConns: Int64 {
         get() {
             idleConns_.load()
         }
     }
 
     var openConns_ = AtomicInt64(0)
-    public prop let openConns: Int64 {
+    public prop openConns: Int64 {
         get() {
             openConns_.load()
         }
     }
 
     var usedConn_ = AtomicInt64(0)
-    public prop let usedConn: Int64 {
+    public prop usedConn: Int64 {
         get() {
             usedConn_.load()
         }
@@ -138,18 +140,6 @@ public class PooledDatabase <: Database {
      */
     public func close(): Unit {
         database.close()
-    }
-
-    /*
-     * 尝试连通数据库。如果失败会抛出异常
-     */
-    public func ping(): Unit {
-        try (conn = connect()) {
-            try (stmt = conn.prepareStmt(";")) {
-                stmt.execute()
-            }
-        }
-        return
     }
 
     /*

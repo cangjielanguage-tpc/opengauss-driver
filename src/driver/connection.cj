@@ -13,6 +13,18 @@ public class PGConnection <: Connection {
         objId = rnd.nextUInt64()
         this.pgConn = pgConn
     }
+    public func getMetaData(): Map<String, String> {
+        HashMap([])
+    }
+    public func createTransaction() {
+        PGTransaction()
+    }
+
+    public prop state: ConnectionState {
+        get() {
+            ConnectionState.Connected
+        }
+    }
 
     /*
      * 判断资源是否关闭
@@ -34,7 +46,7 @@ public class PGConnection <: Connection {
      * 参数 sql - 预执行的 sql 语句
      * 返回值 Statement - 一个可以执行 sql 语句的实例对象
      */
-    public func prepareStmt(sql: String): Statement {
+    public func prepareStatement(sql: String): Statement {
         let sd = pgConn.prepare(sql.trimAscii(), [])
         match (sd) {
             case Ok(v) =>
@@ -43,22 +55,4 @@ public class PGConnection <: Connection {
             case Err(v) => throw SqlException(v.message)
         }
     }
-
-    /*
-       30.2.4 interface Statement
-       接口 Statement ，sql 语句预执行接口，它绑定了一个 Connection , 继承该接口的 class、interface、
-       struct 也需要遵守该接口中函数的入参及返回值定义。
-     * 开始事务
-     */
-    public func beginTx(): Unit {}
-
-    /*
-     * 提交事务，会结束当前事务
-     */
-    public func commit(): Unit {}
-
-    /*
-     * 回滚事务，会结束当前事务
-     */
-    public func rollback(): Unit {}
 }

@@ -3,7 +3,7 @@ package crypto
 // Base interface for a symmetric key block cipher.
 public interface BlockCipher <: Algorithm {
     // 分组加密的块大小
-    prop let blockSize: Int64
+    prop blockSize: Int64
 
     func Init(cidir: CipherDirection, parameters: CipherParameters): Unit
 

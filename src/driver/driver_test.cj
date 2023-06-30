@@ -2,7 +2,7 @@ package driver
 
 from std import collection.*
 from std import log.*
-from std import sql.*
+from std import database.sql.*
 from std import unittest.*
 from std import unittest.testmacro.*
 import sqlpool.*
@@ -11,7 +11,7 @@ import slog.*
 @Test
 public class TestDriver {
     let logger = slog.Default()
-    func query(i: Int64, db: Database) {
+    func query(i: Int64, db: Datasource) {
         try {
             let conn = db.connect()
             let sql = "select url from shortened_urls where id=$1"
@@ -53,7 +53,7 @@ public class TestDriver {
             list.append(fut)
         }
         for (fut in list) {
-            fut.getResult()
+            fut.get()
         }
         db.close()
     }

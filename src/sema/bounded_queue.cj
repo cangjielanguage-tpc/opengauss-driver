@@ -18,7 +18,7 @@ public class BoundedQueue<T> {
         }
     }
 
-    public prop let size: Int64 {
+    public prop size: Int64 {
         get() {
             synchronized(m) {
                 return items.size

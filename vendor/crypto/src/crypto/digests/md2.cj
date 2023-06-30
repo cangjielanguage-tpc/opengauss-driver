@@ -37,17 +37,17 @@ public class MD2 <: Hash & Clonable<MD2> {
     public static func new(): Hash {
         return MD2()
     }
-    public prop let AlgorithmName: String {
+    public prop AlgorithmName: String {
         get() {
             return "MD2"
         }
     }
-    public prop let size: Int64 {
+    public prop size: Int64 {
         get() {
             return 16
         }
     }
-    public prop let blockSize: Int64 {
+    public prop blockSize: Int64 {
         get() {
             return 16
         }

@@ -197,7 +197,7 @@ public class ByteBuffer <: Collection<UInt8> {
         return this.buf.iterator()
     }
 
-    public prop let size: Int64 {
+    public prop size: Int64 {
         get() {
             return this.buf.size
         }

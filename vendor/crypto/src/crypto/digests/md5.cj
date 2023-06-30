@@ -14,17 +14,17 @@ public class MD5 <: Hash & Clonable<MD5> {
     public static func new(): Hash {
         return MD5()
     }
-    public prop let AlgorithmName: String {
+    public prop AlgorithmName: String {
         get() {
             return "MD5"
         }
     }
-    public prop let size: Int64 {
+    public prop size: Int64 {
         get() {
             return 16
         }
     }
-    public prop let blockSize: Int64 {
+    public prop blockSize: Int64 {
         get() {
             return 64
         }

@@ -3,10 +3,10 @@ package crypto
 // Hash interface
 public interface Hash <: Algorithm {
     // 生成的摘要信息长度，单位字节
-    prop let size: Int64
+    prop size: Int64
 
     // hash块长度，单位字节
-    prop let blockSize: Int64
+    prop blockSize: Int64
 
     // 使用给定的buffer更新hash对象
     mut func update(buffer: Array<Byte>): Unit

@@ -18,7 +18,7 @@ public class Queue<T> {
         items = Array<T>(maxSize, {i => unsafe { zeroValue<T>() }})
     }
 
-    public prop let size: Int64 {
+    public prop size: Int64 {
         get() {
             return count
         }

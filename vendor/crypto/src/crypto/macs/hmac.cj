@@ -35,17 +35,17 @@ public class HMac <: Hash {
         }
         ipadDigest.update(ipad)
     }
-    public prop let AlgorithmName: String {
+    public prop AlgorithmName: String {
         get() {
             return ipadDigest.AlgorithmName + "/HMac"
         }
     }    
-    public prop let size: Int64 {
+    public prop size: Int64 {
         get() {
             return opadDigest.size
         }
     }
-    public prop let blockSize: Int64 {
+    public prop blockSize: Int64 {
         get() {
             return ipadDigest.blockSize
         }

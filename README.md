@@ -18,9 +18,9 @@ opengauss-driver是纯仓颉语言实现的[openGauss](https://opengauss.org/)�
 
 ```cangjie
 from opengauss import driver.*
-from std import sql.*
+from std import database.sql.*
 
-func do_insert(db: Database): Unit {
+func do_insert(db: Datasource): Unit {
     let cn = db.connect()
     let sql = 
         #"INSERT INTO "some_types" ("created_at","updated_at","deleted_at","source") VALUES ('2022-12-29 11:02:25.566','2022-12-29 11:02:25.566',NULL,'Dec 15 11:02:25') RETURNING "id""#
@@ -34,7 +34,7 @@ func do_insert(db: Database): Unit {
     }
 }
 
-func do_query_single(db: Database): Unit {
+func do_query_single(db: Datasource): Unit {
     let cn = db.connect()
     let sql = "SELECT * FROM public.change_logs ORDER BY id ASC"
     try (st = cn.prepareStmt(sql)) {

@@ -3,7 +3,7 @@ package driver
 import num.*
 import netx.*
 
-public class PGDB <: Database {
+public class PGDB <: Datasource {
     var tlscfg = Option<TlsClientConfig>.None
     var config = Config()
     public init(config: Config) {
@@ -12,6 +12,7 @@ public class PGDB <: Database {
     public func setTlsConfig(tlscfg: TlsClientConfig) {
         this.tlscfg = tlscfg
     }
+    public func setOption(key: String, value: String) {}
 
     /*
      * 判断资源是否关闭

@@ -15,17 +15,17 @@ public class SHA1 <: Hash & Clonable<SHA1> {
     public static func new(): Hash {
         return SHA1()
     }
-    public prop let AlgorithmName: String {
+    public prop AlgorithmName: String {
         get() {
             return "SHA1"
         }
     }
-    public prop let size: Int64 {
+    public prop size: Int64 {
         get() {
             return 20
         }
     }
-    public prop let blockSize: Int64 {
+    public prop blockSize: Int64 {
         get() {
             return 64
         }

@@ -27,7 +27,6 @@ public class ProxyConnection <: Connection {
      * 关闭资源
      */
     public func close(): Unit {
-        delegate.rollback()
         poolEntry.release()
     }
 
@@ -36,31 +35,19 @@ public class ProxyConnection <: Connection {
      * 参数 sql - 预执行的 sql 语句
      * 返回值 Statement - 一个可以执行 sql 语句的实例对象
      */
-    public func prepareStmt(sql: String): Statement {
-        return delegate.prepareStmt(sql)
+    public func prepareStatement(sql: String): Statement {
+        return delegate.prepareStatement(sql)
+    }
+    public func getMetaData() {
+        delegate.getMetaData()
+    }
+    public func createTransaction() {
+        delegate.createTransaction()
     }
 
-    /*
-       30.2.4 interface Statement
-       接口 Statement ，sql 语句预执行接口，它绑定了一个 Connection , 继承该接口的 class、interface、
-       struct 也需要遵守该接口中函数的入参及返回值定义。
-     * 开始事务
-     */
-    public func beginTx(): Unit {
-        delegate.beginTx()
-    }
-
-    /*
-     * 提交事务，会结束当前事务
-     */
-    public func commit(): Unit {
-        delegate.commit()
-    }
-
-    /*
-     * 回滚事务，会结束当前事务
-     */
-    public func rollback(): Unit {
-        delegate.rollback()
+    public prop state: ConnectionState {
+        get() {
+            delegate.state
+        }
     }
 }

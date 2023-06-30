@@ -44,7 +44,7 @@ public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
             list.append(fut)
         }
         for (fut in list) {
-            fut.getResult()
+            fut.get()
         }
     }
 

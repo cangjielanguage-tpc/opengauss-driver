@@ -105,17 +105,17 @@ public class SHA512 <: Hash & Clonable<SHA512> {
     public static func new(): Hash {
         return SHA512()
     }
-    public prop let AlgorithmName: String {
+    public prop AlgorithmName: String {
         get() {
             return "SHA512"
         }
     }
-    public prop let size: Int64 {
+    public prop size: Int64 {
         get() {
             return SHA512_HASH_SIZE
         }
     }
-    public prop let blockSize: Int64 {
+    public prop blockSize: Int64 {
         get() {
             return SHA512_MESSAGE_BLOCK_SIZE
         }

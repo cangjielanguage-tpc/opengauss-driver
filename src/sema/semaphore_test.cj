@@ -23,7 +23,7 @@ public class TestSemaphore {
             list.append(fut)
         }
         for (fut in list) {
-            fut.getResult()
+            fut.get()
         }
     }
 

@@ -1,6 +1,5 @@
 package driver
 
-
 import utils.formatTS
 
 public class Rows <: QueryResult {
@@ -27,9 +26,9 @@ public class Rows <: QueryResult {
     /*
      * 返回 SELECT 结果列个数
      */
-    public prop let columnCount: Int64 {
+    public prop columnInfos: Array<ColumnInfo> {
         get() {
-            return rr.columns.size
+            []
         }
     }
 
@@ -38,7 +37,7 @@ public class Rows <: QueryResult {
      * 当返回 false 时结束。当是 false 时调用其它 get 函数会抛异常。
      * 返回值 Bool - 存在下一行则返回true，否则返回false
      */
-    public func next(): Bool {
+    public func next(values: Array<SqlDbType>): Bool {
         return rr.nextRow()
     }
 
@@ -370,7 +369,8 @@ public class Rows <: QueryResult {
                         case _ =>
                             return DateTime.ofEpoch(
                                 second: microsecFromUnixEpochToY2K / 1000000 + microsecSinceY2K / 1000000,
-                                nanosecond: (microsecFromUnixEpochToY2K % 1000000 * 1000) + (microsecSinceY2K % 1000000 * 1000)
+                                nanosecond: (microsecFromUnixEpochToY2K % 1000000 * 1000) +
+                                    (microsecSinceY2K % 1000000 * 1000)
                             )
                     }
                 }
@@ -385,7 +385,8 @@ public class Rows <: QueryResult {
                         case _ =>
                             return DateTime.ofEpoch(
                                 second: microsecFromUnixEpochToY2K / 1000000 + microsecSinceY2K / 1000000,
-                                nanosecond: (microsecFromUnixEpochToY2K % 1000000 * 1000) + (microsecSinceY2K % 1000000 * 1000)
+                                nanosecond: (microsecFromUnixEpochToY2K % 1000000 * 1000) +
+                                    (microsecSinceY2K % 1000000 * 1000)
                             )
                     }
                 }

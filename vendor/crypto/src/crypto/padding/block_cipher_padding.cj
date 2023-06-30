@@ -17,7 +17,7 @@ public interface IBlockCipherPadding {
     func Init(random: SecureRandom): Unit
 
     /// <summary>The name of the algorithm this padder implements.</summary>
-    prop let PaddingName: String
+    prop PaddingName: String
 
     /// <summary>Add padding to the passed in block.</summary>
     /// <param name="input">the block to add padding to.</param>

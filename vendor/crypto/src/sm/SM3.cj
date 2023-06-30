@@ -38,17 +38,17 @@ public class SM3 <: Hash {
     public init() {
         reset()
     }
-    public prop let AlgorithmName: String {
+    public prop AlgorithmName: String {
         get() {
             return "SM3"
         }
     }
-    public prop let size: Int64 {
+    public prop size: Int64 {
         get() {
             return SM3_HASH_SIZE
         }
     }
-    public prop let blockSize: Int64 {
+    public prop blockSize: Int64 {
         get() {
             return SM3_BLOCK_SIZE
         }

@@ -8,7 +8,7 @@ public enum CipherDirection {
 }
 
 public interface Algorithm {
-    prop let AlgorithmName: String
+    prop AlgorithmName: String
 }
 
 // Base interface for a ciphers that do not require data to be block aligned.
@@ -16,10 +16,10 @@ public interface Algorithm {
 public interface Cipher <: Algorithm & Clonable<Cipher> {
 
     // Gets the stream for reading data processed.
-    prop let InputStream: io.InputStream
+    prop InputStream: io.InputStream
 
     // Gets the stream for writing data to be processed.
-    prop let OutputStream: io.OutputStream
+    prop OutputStream: io.OutputStream
     
     // Return the size of the output buffer required for a Write() plus a
     // close() with the write() being passed inputLen bytes.

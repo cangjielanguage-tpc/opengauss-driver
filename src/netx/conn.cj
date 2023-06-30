@@ -7,9 +7,9 @@ from std import time.*
 from net import tls.*
 
 public interface Conn {
-    prop let r: InputStream
-    prop let w: OutputStream
-    prop let length: Int64
+    prop r: InputStream
+    prop w: OutputStream
+    prop length: Int64
     func toString(): String
     func isClosed(): Bool
     func close(): Unit
@@ -23,24 +23,24 @@ public interface Conn {
 }
 
 extend Socket <: Conn {
-    public prop let r: InputStream {
+    public prop r: InputStream {
         get() {
             this
         }
     }
-    public prop let w: OutputStream {
+    public prop w: OutputStream {
         get() {
             this
         }
     }
 }
 extend TlsSocket <: Conn {
-    public prop let r: InputStream {
+    public prop r: InputStream {
         get() {
             this
         }
     }
-    public prop let w: OutputStream {
+    public prop w: OutputStream {
         get() {
             this
         }
