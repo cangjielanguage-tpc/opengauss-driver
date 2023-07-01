@@ -45,18 +45,7 @@ public class Stmt <: Statement {
             return 0
         }
     }
-    func grow(n: Int64) {
-        let oldCap = values.size
-        if (n <= oldCap) {
-            return
-        }
-        var newCap = n
-        let newArr = Array<BindParameter>(newCap, item: unsafe { zeroValue<BindParameter>() })
-        if (oldCap > 0) {
-            values.copyTo(newArr, 0, 0, oldCap)
-        }
-        values = newArr
-    }
+    
 
     public func update(params: Array<SqlDbType>): UpdateResult {
         var lastInsertId = 0
@@ -77,6 +66,53 @@ public class Stmt <: Statement {
         let rr = cn.execPrepared(stDesc, values)
         var qa = Rows(rr)
         return qa
+    }
+
+    func bindParams(param: SqlDbType) {
+        match (param) {
+            case p: SqlNullableDbType => bindNullableParams(p)
+            case p: SqlChar => ()
+            case p: SqlVarchar => ()
+            case p: SqlBinary => ()
+            case p: SqlVarBinary => ()
+            case p: SqlBlob => ()
+            case p: SqlClob => ()
+            case p: SqlByte => ()
+            case p: SqlSmallInt => ()
+            case p: SqlIntger => ()
+            case p: SqlBigInt => ()
+            case p: SqlReal => ()
+            case p: SqlDouble => ()
+            case p: SqlDate => ()
+            case p: SqlTime => ()
+            case p: SqlTimeTz => ()
+            case p: SqlTimestamp => ()
+            case p: SqlInterval => ()
+            case _ => throw SqlException("unsupported type ${param.name}")
+        }
+    }
+
+    func bindNullableParams(param: SqlNullableDbType) {
+        match (param) {
+            case p: SqlNullableChar => ()
+            case p: SqlNullableVarchar => ()
+            case p: SqlNullableBinary => ()
+            case p: SqlNullableVarBinary => ()
+            case p: SqlNullableBlob => ()
+            case p: SqlNullableClob => ()
+            case p: SqlNullableByte => ()
+            case p: SqlNullableSmallInt => ()
+            case p: SqlNullableIntger => ()
+            case p: SqlNullableBigInt => ()
+            case p: SqlNullableReal => ()
+            case p: SqlNullableDouble => ()
+            case p: SqlNullableDate => ()
+            case p: SqlNullableTime => ()
+            case p: SqlNullableTimeTz => ()
+            case p: SqlNullableTimestamp => ()
+            case p: SqlNullableInterval => ()
+            case _ => throw SqlException("unsupported type ${param.name}")
+        }
     }
 
     /*
@@ -102,7 +138,7 @@ public class Stmt <: Statement {
                 bp = BindParameter(len, val)
             case None => bp = BindParameter(-1, [])
         }
-        grow(index + 1)
+        
         this.values[index] = bp
     }
 
@@ -123,7 +159,7 @@ public class Stmt <: Statement {
                 bp = BindParameter(len, [UInt8(v)])
             case None => bp = BindParameter(-1, [])
         }
-        grow(index + 1)
+        
         this.values[index] = bp
     }
 
@@ -145,7 +181,7 @@ public class Stmt <: Statement {
                 bp = BindParameter(len, val)
             case None => bp = BindParameter(-1, [])
         }
-        grow(index + 1)
+        
         this.values[index] = bp
     }
 
@@ -167,7 +203,7 @@ public class Stmt <: Statement {
                 bp = BindParameter(len, val)
             case None => bp = BindParameter(-1, [])
         }
-        grow(index + 1)
+        
         this.values[index] = bp
     }
 
@@ -189,7 +225,7 @@ public class Stmt <: Statement {
                 bp = BindParameter(len, val)
             case None => bp = BindParameter(-1, [])
         }
-        grow(index + 1)
+        
         this.values[index] = bp
     }
 
@@ -211,7 +247,7 @@ public class Stmt <: Statement {
                 bp = BindParameter(len, val)
             case None => bp = BindParameter(-1, [])
         }
-        grow(index + 1)
+        
         this.values[index] = bp
     }
 
@@ -233,7 +269,7 @@ public class Stmt <: Statement {
                 bp = BindParameter(len, val)
             case None => bp = BindParameter(-1, [])
         }
-        grow(index + 1)
+        
         this.values[index] = bp
     }
 
@@ -255,7 +291,7 @@ public class Stmt <: Statement {
                 bp = BindParameter(len, val)
             case None => bp = BindParameter(-1, [])
         }
-        grow(index + 1)
+        
         this.values[index] = bp
     }
 
@@ -277,7 +313,7 @@ public class Stmt <: Statement {
                 bp = BindParameter(len, val)
             case None => bp = BindParameter(-1, [])
         }
-        grow(index + 1)
+        
         this.values[index] = bp
     }
 
@@ -299,7 +335,7 @@ public class Stmt <: Statement {
                 bp = BindParameter(len, val)
             case None => bp = BindParameter(-1, [])
         }
-        grow(index + 1)
+        
         this.values[index] = bp
     }
 
@@ -321,7 +357,7 @@ public class Stmt <: Statement {
                 bp = BindParameter(len, val)
             case None => bp = BindParameter(-1, [])
         }
-        grow(index + 1)
+        
         this.values[index] = bp
     }
 
@@ -343,7 +379,7 @@ public class Stmt <: Statement {
                 bp = BindParameter(len, val)
             case None => bp = BindParameter(-1, [])
         }
-        grow(index + 1)
+        
         this.values[index] = bp
     }
 
@@ -366,7 +402,7 @@ public class Stmt <: Statement {
                 bp = BindParameter(len, val)
             case None => bp = BindParameter(-1, [])
         }
-        grow(index + 1)
+        
         this.values[index] = bp
     }
 
@@ -388,7 +424,7 @@ public class Stmt <: Statement {
                 bp = BindParameter(len, val)
             case None => bp = BindParameter(-1, [])
         }
-        grow(index + 1)
+        
         this.values[index] = bp
     }
 
@@ -410,20 +446,11 @@ public class Stmt <: Statement {
                 bp = BindParameter(len, val)
             case None => bp = BindParameter(-1, [])
         }
-        grow(index + 1)
+        
         this.values[index] = bp
     }
 
-    /*
-     * 绑定参数，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 set，后值会覆盖前值
-     * value 如果是 None 表示 SQL NULL
-     * 参数 index - 参数所处的位置 index
-     * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-              如果存在该值，将会绑定该值，如果不存在该值，
-              绑定 SQL NULL
-     */
-    public func setStream(index: Int64, value: Option<InputStream>): Unit {}
+    
 
     /*
      * 绑定参数，index 从 0 开始，当 index 不存在会抛异常
@@ -444,7 +471,7 @@ public class Stmt <: Statement {
                 bp = BindParameter(8, msecSinceY2K.to_be_bytes())
             case None => bp = BindParameter(-1, [])
         }
-        grow(index + 1)
+        
         this.values[index] = bp
     }
 }

@@ -5,10 +5,12 @@ from std import random.Random
 public class ProxyConnection <: Connection {
     var delegate: Connection
     var poolEntry: Entry<Connection>
+    let closed = AtomicBool(true)
 
     public init(conn: Connection, poolEntry: Entry<Connection>) {
         this.delegate = conn
         this.poolEntry = poolEntry
+        closed.store(false)
     }
 
     public func discard() {
@@ -20,13 +22,17 @@ public class ProxyConnection <: Connection {
      * 返回值 Bool - 如果已经关闭返回 true，否则返回 false
      */
     public func isClosed(): Bool {
-        return delegate.isClosed()
+        closed.load()
     }
 
     /*
      * 关闭资源
      */
     public func close(): Unit {
+        if (isClosed()) {
+            return
+        }
+        closed.store(true)
         poolEntry.release()
     }
 

@@ -4,7 +4,7 @@ from std import random.Random
 
 public class PGConnection <: Connection {
     let objId: UInt64
-    var closed = AtomicBool(false)
+    var closed = AtomicBool(true)
     let pgConn: PgConn
 
     public init(pgConn: PgConn) {
@@ -12,6 +12,7 @@ public class PGConnection <: Connection {
         rnd.seed = UInt64(DateTime.now().toUnixTimeStamp().toMilliseconds())
         objId = rnd.nextUInt64()
         this.pgConn = pgConn
+        closed.store(false)
     }
     public func getMetaData(): Map<String, String> {
         HashMap([])
@@ -38,7 +39,11 @@ public class PGConnection <: Connection {
      * 关闭资源
      */
     public func close(): Unit {
+        if (isClosed()) {
+            return
+        }
         closed.store(true)
+        pgConn.close()
     }
 
     /*
