@@ -138,7 +138,7 @@ public class Rows <: QueryResult {
             case 18 =>
                 let v = (outer as SqlChar ?? return)
                 v.value = String.fromUtf8(df.val)
-            case 1043 =>
+            case 1043 | 25 | 114 | 142 =>
                 let v = (outer as SqlVarchar ?? return)
                 v.value = String.fromUtf8(df.val)
             case 17 =>
