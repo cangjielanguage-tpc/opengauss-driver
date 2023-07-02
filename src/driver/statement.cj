@@ -7,13 +7,12 @@ from std import format.*
 public class Stmt <: Statement {
     let stDesc: StmtDescription
     let cn: PgConn
-    var values: Array<BindParameter>
+
     var closed = false
 
     public init(stDesc: StmtDescription, cn: PgConn) {
         this.stDesc = stDesc
         this.cn = cn
-        values = Array<BindParameter>(stDesc.paramOIDs.size, item: unsafe { zeroValue<BindParameter>() })
     }
 
     /*
@@ -45,15 +44,18 @@ public class Stmt <: Statement {
             return 0
         }
     }
-    
 
     public func update(params: Array<SqlDbType>): UpdateResult {
-        var lastInsertId = 0
-        let rr = cn.execPrepared(stDesc, values)
+        let values = ArrayList<BindParameter>()
+        for (p in params) {
+            values.append(bindParams(p))
+        }
+        let rr = cn.execPrepared(stDesc, values.toArray())
         let (cmdtag, err) = rr.close()
         if (err != "") {
             throw SqlException(err)
         }
+        var lastInsertId = 0
         if (rr.values.size == 1) {
             let df = rr.values[0]
             lastInsertId = Int64.tryParse(String.fromUtf8(df.val)) ?? 0
@@ -63,71 +65,141 @@ public class Stmt <: Statement {
     }
 
     public func query(params: Array<SqlDbType>): QueryResult {
-        let rr = cn.execPrepared(stDesc, values)
+        let values = ArrayList<BindParameter>()
+        for (p in params) {
+            values.append(bindParams(p))
+        }
+        let rr = cn.execPrepared(stDesc, values.toArray())
         var qa = Rows(rr)
         return qa
     }
 
-    func bindParams(param: SqlDbType) {
+    func bindParams(param: SqlDbType): BindParameter {
         match (param) {
             case p: SqlNullableDbType => bindNullableParams(p)
-            case p: SqlChar => ()
-            case p: SqlVarchar => ()
-            case p: SqlBinary => ()
-            case p: SqlVarBinary => ()
-            case p: SqlBlob => ()
-            case p: SqlClob => ()
-            case p: SqlByte => ()
-            case p: SqlSmallInt => ()
-            case p: SqlIntger => ()
-            case p: SqlBigInt => ()
-            case p: SqlReal => ()
-            case p: SqlDouble => ()
-            case p: SqlDate => ()
-            case p: SqlTime => ()
-            case p: SqlTimeTz => ()
-            case p: SqlTimestamp => ()
-            case p: SqlInterval => ()
-            case _ => throw SqlException("unsupported type ${param.name}")
+            case p: SqlChar => bindValue(p.value)
+            case p: SqlVarchar => bindValue(p.value)
+            case p: SqlBinary => bindValue(p.value)
+            case p: SqlVarBinary => bindValue(p.value)
+            case p: SqlBlob => bindValue(p.value)
+            case p: SqlClob => bindValue(p.value)
+            case p: SqlBool => bindValue(p.value)
+            case p: SqlByte => bindValue(p.value)
+            case p: SqlSmallInt => bindValue(p.value)
+            case p: SqlIntger => bindValue(p.value)
+            case p: SqlBigInt => bindValue(p.value)
+            case p: SqlReal => bindValue(p.value)
+            case p: SqlDouble => bindValue(p.value)
+            case p: SqlDate => bindValue(p.value)
+            case p: SqlTime => bindValue(p.value)
+            case p: SqlTimeTz => bindValue(p.value)
+            case p: SqlTimestamp => bindValue(p.value)
+            case p: SqlInterval => bindValue(p.value)
+            case _ => throw SqlException("not supported type ${param.name}")
         }
     }
 
-    func bindNullableParams(param: SqlNullableDbType) {
+    func bindNullableParams(param: SqlNullableDbType): BindParameter {
         match (param) {
-            case p: SqlNullableChar => ()
-            case p: SqlNullableVarchar => ()
-            case p: SqlNullableBinary => ()
-            case p: SqlNullableVarBinary => ()
-            case p: SqlNullableBlob => ()
-            case p: SqlNullableClob => ()
-            case p: SqlNullableByte => ()
-            case p: SqlNullableSmallInt => ()
-            case p: SqlNullableIntger => ()
-            case p: SqlNullableBigInt => ()
-            case p: SqlNullableReal => ()
-            case p: SqlNullableDouble => ()
-            case p: SqlNullableDate => ()
-            case p: SqlNullableTime => ()
-            case p: SqlNullableTimeTz => ()
-            case p: SqlNullableTimestamp => ()
-            case p: SqlNullableInterval => ()
-            case _ => throw SqlException("unsupported type ${param.name}")
+            case p: SqlNullableChar =>
+                match (p.value) {
+                    case Some(v) => return bindValue(v)
+                    case None => ()
+                }
+            case p: SqlNullableVarchar =>
+                match (p.value) {
+                    case Some(v) => return bindValue(v)
+                    case None => ()
+                }
+            case p: SqlNullableBinary =>
+                match (p.value) {
+                    case Some(v) => return bindValue(v)
+                    case None => ()
+                }
+            case p: SqlNullableVarBinary =>
+                match (p.value) {
+                    case Some(v) => return bindValue(v)
+                    case None => ()
+                }
+            case p: SqlNullableBlob =>
+                match (p.value) {
+                    case Some(v) => return bindValue(v)
+                    case None => ()
+                }
+            case p: SqlNullableClob =>
+                match (p.value) {
+                    case Some(v) => return bindValue(v)
+                    case None => ()
+                }
+            case p: SqlNullableBool =>
+                match (p.value) {
+                    case Some(v) => return bindValue(v)
+                    case None => ()
+                }
+            case p: SqlNullableByte =>
+                match (p.value) {
+                    case Some(v) => return bindValue(v)
+                    case None => ()
+                }
+            case p: SqlNullableSmallInt =>
+                match (p.value) {
+                    case Some(v) => return bindValue(v)
+                    case None => ()
+                }
+            case p: SqlNullableIntger =>
+                match (p.value) {
+                    case Some(v) => return bindValue(v)
+                    case None => ()
+                }
+            case p: SqlNullableBigInt =>
+                match (p.value) {
+                    case Some(v) => return bindValue(v)
+                    case None => ()
+                }
+            case p: SqlNullableReal =>
+                match (p.value) {
+                    case Some(v) => return bindValue(v)
+                    case None => ()
+                }
+            case p: SqlNullableDouble =>
+                match (p.value) {
+                    case Some(v) => return bindValue(v)
+                    case None => ()
+                }
+            case p: SqlNullableDate =>
+                match (p.value) {
+                    case Some(v) => return bindValue(v)
+                    case None => ()
+                }
+            case p: SqlNullableTime =>
+                match (p.value) {
+                    case Some(v) => return bindValue(v)
+                    case None => ()
+                }
+            case p: SqlNullableTimeTz =>
+                match (p.value) {
+                    case Some(v) => return bindValue(v)
+                    case None => ()
+                }
+            case p: SqlNullableTimestamp =>
+                match (p.value) {
+                    case Some(v) => return bindValue(v)
+                    case None => ()
+                }
+            case p: SqlNullableInterval =>
+                match (p.value) {
+                    case Some(v) => return bindValue(v)
+                    case None => ()
+                }
+            case _ => throw SqlException("not supported type ${param.name}")
         }
+
+        return BindParameter(-1, [])
     }
 
-    /*
-     * 绑定参数，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 set，后值会覆盖前值
-     * value 如果是 None 表示 SQL NULL
-     * 参数 index - 参数所处的位置 index
-     * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-              如果存在该值，将会绑定该值，如果不存在该值，
-              绑定 SQL NULL
-     */
-    public func setBool(index: Int64, value: Option<Bool>): Unit {
-        let bp: BindParameter
+    func bindValue(value: Any): BindParameter {
         match (value) {
-            case Some(v) =>
+            case v: Bool =>
                 let val: Array<UInt8>
                 if (v) {
                     val = b"true"
@@ -135,343 +207,44 @@ public class Stmt <: Statement {
                     val = b"false"
                 }
                 let len: Int32 = Int32(val.size)
-                bp = BindParameter(len, val)
-            case None => bp = BindParameter(-1, [])
-        }
-        
-        this.values[index] = bp
-    }
-
-    /*
-     * 绑定参数，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 set，后值会覆盖前值
-     * value 如果是 None 表示 SQL NULL
-     * 参数 index - 参数所处的位置 index
-     * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-              如果存在该值，将会绑定该值，如果不存在该值，
-              绑定 SQL NULL
-     */
-    public func setInt8(index: Int64, value: Option<Int8>): Unit {
-        let bp: BindParameter
-        match (value) {
-            case Some(v) =>
+                return BindParameter(len, val)
+            case v: Int8 =>
                 let len: Int32 = 1
-                bp = BindParameter(len, [UInt8(v)])
-            case None => bp = BindParameter(-1, [])
-        }
-        
-        this.values[index] = bp
-    }
-
-    /*
-     * 绑定参数，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 set，后值会覆盖前值
-     * value 如果是 None 表示 SQL NULL
-     * 参数 index - 参数所处的位置 index
-     * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-              如果存在该值，将会绑定该值，如果不存在该值，
-              绑定 SQL NULL
-     */
-    public func setInt16(index: Int64, value: Option<Int16>): Unit {
-        let bp: BindParameter
-        match (value) {
-            case Some(v) =>
+                return BindParameter(len, [UInt8(v)])
+            case v: Int16 =>
                 let val = v.to_be_bytes()
                 let len: Int32 = Int32(val.size)
-                bp = BindParameter(len, val)
-            case None => bp = BindParameter(-1, [])
-        }
-        
-        this.values[index] = bp
-    }
-
-    /*
-     * 绑定参数，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 set，后值会覆盖前值
-     * value 如果是 None 表示 SQL NULL
-     * 参数 index - 参数所处的位置 index
-     * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-              如果存在该值，将会绑定该值，如果不存在该值，
-              绑定 SQL NULL
-     */
-    public func setInt32(index: Int64, value: Option<Int32>): Unit {
-        let bp: BindParameter
-        match (value) {
-            case Some(v) =>
+                return BindParameter(len, val)
+            case v: Int32 =>
                 let val = v.to_be_bytes()
                 let len: Int32 = Int32(val.size)
-                bp = BindParameter(len, val)
-            case None => bp = BindParameter(-1, [])
-        }
-        
-        this.values[index] = bp
-    }
-
-    /*
-     * 绑定参数，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 set，后值会覆盖前值
-     * value 如果是 None 表示 SQL NULL
-     * 参数 index - 参数所处的位置 index
-     * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-              如果存在该值，将会绑定该值，如果不存在该值，
-              绑定 SQL NULL
-     */
-    public func setInt64(index: Int64, value: Option<Int64>): Unit {
-        let bp: BindParameter
-        match (value) {
-            case Some(v) =>
+                return BindParameter(len, val)
+            case v: Int64 =>
                 let val = v.to_be_bytes()
                 let len: Int32 = Int32(val.size)
-                bp = BindParameter(len, val)
-            case None => bp = BindParameter(-1, [])
-        }
-        
-        this.values[index] = bp
-    }
-
-    /*
-     * 绑定参数，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 set，后值会覆盖前值
-     * value 如果是 None 表示 SQL NULL
-     * 参数 index - 参数所处的位置 index
-     * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-              如果存在该值，将会绑定该值，如果不存在该值，
-              绑定 SQL NULL
-     */
-    public func setUInt8(index: Int64, value: Option<UInt8>): Unit {
-        let bp: BindParameter
-        match (value) {
-            case Some(v) =>
-                let val = [v]
-                let len: Int32 = Int32(val.size)
-                bp = BindParameter(len, val)
-            case None => bp = BindParameter(-1, [])
-        }
-        
-        this.values[index] = bp
-    }
-
-    /*
-     * 绑定参数，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 set，后值会覆盖前值
-     * value 如果是 None 表示 SQL NULL
-     * 参数 index - 参数所处的位置 index
-     * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-              如果存在该值，将会绑定该值，如果不存在该值，
-              绑定 SQL NULL
-     */
-    public func setUInt16(index: Int64, value: Option<UInt16>): Unit {
-        let bp: BindParameter
-        match (value) {
-            case Some(v) =>
-                let val = v.to_be_bytes()
-                let len: Int32 = Int32(val.size)
-                bp = BindParameter(len, val)
-            case None => bp = BindParameter(-1, [])
-        }
-        
-        this.values[index] = bp
-    }
-
-    /*
-     * 绑定参数，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 set，后值会覆盖前值
-     * value 如果是 None 表示 SQL NULL
-     * 参数 index - 参数所处的位置 index
-     * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-              如果存在该值，将会绑定该值，如果不存在该值，
-              绑定 SQL NULL
-     */
-    public func setUInt32(index: Int64, value: Option<UInt32>): Unit {
-        let bp: BindParameter
-        match (value) {
-            case Some(v) =>
-                let val = v.to_be_bytes()
-                let len: Int32 = Int32(val.size)
-                bp = BindParameter(len, val)
-            case None => bp = BindParameter(-1, [])
-        }
-        
-        this.values[index] = bp
-    }
-
-    /*
-     * 绑定参数，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 set，后值会覆盖前值
-     * value 如果是 None 表示 SQL NULL
-     * 参数 index - 参数所处的位置 index
-     * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-              如果存在该值，将会绑定该值，如果不存在该值，
-              绑定 SQL NULL
-     */
-    public func setUInt64(index: Int64, value: Option<UInt64>): Unit {
-        let bp: BindParameter
-        match (value) {
-            case Some(v) =>
-                let val = v.to_be_bytes()
-                let len: Int32 = Int32(val.size)
-                bp = BindParameter(len, val)
-            case None => bp = BindParameter(-1, [])
-        }
-        
-        this.values[index] = bp
-    }
-
-    /*
-     * 绑定参数，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 set，后值会覆盖前值
-     * value 如果是 None 表示 SQL NULL
-     * 参数 index - 参数所处的位置 index
-     * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-              如果存在该值，将会绑定该值，如果不存在该值，
-              绑定 SQL NULL
-     */
-    public func setFloat16(index: Int64, value: Option<Float16>): Unit {
-        let bp: BindParameter
-        match (value) {
-            case Some(v) =>
-                let val = Float16Bits(v).to_be_bytes()
-                let len: Int32 = Int32(val.size)
-                bp = BindParameter(len, val)
-            case None => bp = BindParameter(-1, [])
-        }
-        
-        this.values[index] = bp
-    }
-
-    /*
-     * 绑定参数，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 set，后值会覆盖前值
-     * value 如果是 None 表示 SQL NULL
-     * 参数 index - 参数所处的位置 index
-     * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-              如果存在该值，将会绑定该值，如果不存在该值，
-              绑定 SQL NULL
-     */
-    public func setFloat32(index: Int64, value: Option<Float32>): Unit {
-        let bp: BindParameter
-        match (value) {
-            case Some(v) =>
+                return BindParameter(len, val)
+            case v: Float32 =>
                 let val = Float32Bits(v).to_be_bytes()
                 let len: Int32 = Int32(val.size)
-                bp = BindParameter(len, val)
-            case None => bp = BindParameter(-1, [])
-        }
-        
-        this.values[index] = bp
-    }
-
-    /*
-     * 绑定参数，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 set，后值会覆盖前值
-     * value 如果是 None 表示 SQL NULL
-     * 参数 index - 参数所处的位置 index
-     * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-              如果存在该值，将会绑定该值，如果不存在该值，
-              绑定 SQL NULL
-     */
-    public func setFloat64(index: Int64, value: Option<Float64>): Unit {
-        let bp: BindParameter
-        match (value) {
-            case Some(v) =>
+                return BindParameter(len, val)
+            case v: Float64 =>
                 let val = Float64Bits(v).to_be_bytes()
                 let len: Int32 = Int32(val.size)
-                bp = BindParameter(len, val)
-            case None => bp = BindParameter(-1, [])
-        }
-        
-        this.values[index] = bp
-    }
-
-    /*
-     * 绑定参数，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 set，后值会覆盖前值
-     * value 如果是 None 表示 SQL NULL
-     * 参数 index - 参数所处的位置 index
-     * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-              如果存在该值，将会绑定该值，如果不存在该值，
-              绑定 SQL NULL
-     */
-    public func setChar(index: Int64, value: Option<Char>): Unit {
-        let bp: BindParameter
-        match (value) {
-            case Some(v) =>
-                let len: Int32 = Int32(Char.utf8Size(v))
-                let val = Array<UInt8>(3, item: 0)
-                Char.intoUtf8Array(v, val, 0)
-                bp = BindParameter(len, val)
-            case None => bp = BindParameter(-1, [])
-        }
-        
-        this.values[index] = bp
-    }
-
-    /*
-     * 绑定参数，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 set，后值会覆盖前值
-     * value 如果是 None 表示 SQL NULL
-     * 参数 index - 参数所处的位置 index
-     * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-              如果存在该值，将会绑定该值，如果不存在该值，
-              绑定 SQL NULL
-     */
-    public func setString(index: Int64, value: Option<String>): Unit {
-        let bp: BindParameter
-        match (value) {
-            case Some(v) =>
+                return BindParameter(len, val)
+            case v: String =>
                 let val = v.toUtf8Array()
                 let len: Int32 = Int32(val.size)
-                bp = BindParameter(len, val)
-            case None => bp = BindParameter(-1, [])
-        }
-        
-        this.values[index] = bp
-    }
-
-    /*
-     * 绑定参数，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 set，后值会覆盖前值
-     * value 如果是 None 表示 SQL NULL
-     * 参数 index - 参数所处的位置 index
-     * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-              如果存在该值，将会绑定该值，如果不存在该值，
-              绑定 SQL NULL
-     */
-    public func setBytes(index: Int64, value: Option<Array<Byte>>): Unit {
-        let bp: BindParameter
-        match (value) {
-            case Some(v) =>
+                return BindParameter(len, val)
+            case v: Array<Byte> =>
                 let val = v
                 let len: Int32 = Int32(val.size)
-                bp = BindParameter(len, val)
-            case None => bp = BindParameter(-1, [])
-        }
-        
-        this.values[index] = bp
-    }
-
-    
-
-    /*
-     * 绑定参数，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 set，后值会覆盖前值
-     * value 如果是 None 表示 SQL NULL
-     * 参数 index - 参数所处的位置 index
-     * 参数 value - 绑定指定下标位置的值，是一个 Option 类型。
-              如果存在该值，将会绑定该值，如果不存在该值，
-              绑定 SQL NULL
-     */
-    public func setTime(index: Int64, value: Option<time.DateTime>): Unit {
-        let bp: BindParameter
-        match (value) {
-            case Some(v) =>
+                return BindParameter(len, val)
+            case v: DateTime =>
                 let msecSinceUnixEpoch: Int64 = v.toUnixTimeStamp().toSeconds() * 1000000 +
                     v.toUnixTimeStamp().toNanoseconds() / 1000
                 let msecSinceY2K: Int64 = msecSinceUnixEpoch - 946684800 * 1000000
-                bp = BindParameter(8, msecSinceY2K.to_be_bytes())
-            case None => bp = BindParameter(-1, [])
+                return BindParameter(8, msecSinceY2K.to_be_bytes())
+            case _ => throw SqlException("not supported type")
         }
-        
-        this.values[index] = bp
     }
 }

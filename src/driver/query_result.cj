@@ -38,362 +38,163 @@ public class Rows <: QueryResult {
      * 返回值 Bool - 存在下一行则返回true，否则返回false
      */
     public func next(values: Array<SqlDbType>): Bool {
-        return rr.nextRow()
+        if (rr.nextRow() == false) {
+            return false
+        }
+        for (i in 0..values.size) {
+            fillData(values[i], rr.values[i], rr.columns[i])
+        }
+
+        return true
     }
 
-    /*
-     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 get。None 表示 SQL NULL
-     * 参数 index - 查询结果集的 column 序号
-     * 返回值 Option - None 表示 SQL NULL
-     */
-    public func getBool(index: Int64): Option<Bool> {
-        let colValues = rr.values
-        if (index >= colValues.size) {
-            return None
-        }
-        let df = colValues[index]
+    func fillData(outer: SqlDbType, df: DataField, fd: FieldDescription): Unit {
         if (df.valLen == -1) {
-            return None
-        }
-        match (df.val[0]) {
-            case b't' => true
-            case b'f' => false
-            case _ => None
-        }
-    }
-
-    /*
-     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 get。None 表示 SQL NULL
-     * 参数 index - 查询结果集的 column 序号
-     * 返回值 Option - None 表示 SQL NULL
-     */
-    public func getInt8(index: Int64): Option<Int8> {
-        let colValues = rr.values
-        if (index >= colValues.size) {
-            return None
-        }
-        let df = colValues[index]
-        if (df.valLen == -1) {
-            return None
-        }
-        if (rr.columns[index].fmtCode == 0) {
-            let istr = String.fromUtf8(df.val)
-            return Int8.tryParse(istr)
-        } else {
-            return Int8(df.val[0])
-        }
-    }
-
-    /*
-     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 get。None 表示 SQL NULL
-     * 参数 index - 查询结果集的 column 序号
-     * 返回值 Option - None 表示 SQL NULL
-     */
-    public func getInt16(index: Int64): Option<Int16> {
-        let colValues = rr.values
-        if (index >= colValues.size) {
-            return None
-        }
-        let df = colValues[index]
-        if (rr.columns[index].fmtCode == 0) {
-            let istr = String.fromUtf8(df.val)
-            return Int16.tryParse(istr)
-        } else {
-            match (df.valLen) {
-                case 1 => Int16(df.val[0])
-                case 2 => Int16.from_be(df.val)
-                case _ => return None
+            match (outer) {
+                case v: SqlNullableBool => v.value = None
+                case v: SqlNullableChar => v.value = None
+                case v: SqlNullableVarchar => v.value = None
+                case v: SqlNullableBinary => v.value = None
+                case v: SqlNullableVarBinary => v.value = None
+                case v: SqlNullableBlob => v.value = None
+                case v: SqlNullableClob => v.value = None
+                case v: SqlNullableByte => v.value = None
+                case v: SqlNullableSmallInt => v.value = None
+                case v: SqlNullableIntger => v.value = None
+                case v: SqlNullableBigInt => v.value = None
+                case v: SqlNullableReal => v.value = None
+                case v: SqlNullableDouble => v.value = None
+                case v: SqlNullableDate => v.value = None
+                case v: SqlNullableTime => v.value = None
+                case v: SqlNullableTimeTz => v.value = None
+                case v: SqlNullableTimestamp => v.value = None
+                case v: SqlNullableInterval => v.value = None
+                case _ => throw SqlException("not supported type ${outer.name}")
             }
         }
-    }
-
-    /*
-     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 get。None 表示 SQL NULL
-     * 参数 index - 查询结果集的 column 序号
-     * 返回值 Option - None 表示 SQL NULL
-     */
-    public func getInt32(index: Int64): Option<Int32> {
-        let colValues = rr.values
-        if (index >= colValues.size) {
-            return None
-        }
-        let df = colValues[index]
-        if (rr.columns[index].fmtCode == 0) {
-            let istr = String.fromUtf8(df.val)
-            return Int32.tryParse(istr)
-        } else {
-            match (df.valLen) {
-                case 1 => Int32(df.val[0])
-                case 2 => Int32(Int16.from_be(df.val))
-                case 4 => Int32.from_be(df.val)
-                case _ => return None
-            }
-        }
-    }
-
-    /*
-     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 get。None 表示 SQL NULL
-     * 参数 index - 查询结果集的 column 序号
-     * 返回值 Option - None 表示 SQL NULL
-     */
-    public func getInt64(index: Int64): Option<Int64> {
-        let colValues = rr.values
-        if (index >= colValues.size) {
-            return None
-        }
-        let df = colValues[index]
-        if (rr.columns[index].fmtCode == 0) {
-            let istr = String.fromUtf8(df.val)
-            return Int64.tryParse(istr)
-        } else {
-            match (df.valLen) {
-                case 1 => Int64(df.val[0])
-                case 2 => Int64(Int32(Int16.from_be(df.val)))
-                case 4 => Int64(Int32.from_be(df.val))
-                case 8 => Int64.from_be(df.val)
-                case _ => return None
-            }
-        }
-    }
-
-    /*
-     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 get。None 表示 SQL NULL
-     * 参数 index - 查询结果集的 column 序号
-     * 返回值 Option - None 表示 SQL NULL
-     */
-    public func getUInt8(index: Int64): Option<UInt8> {
-        match (getInt8(index)) {
-            case Some(v) => UInt8(v)
-            case _ => None
-        }
-    }
-
-    /*
-     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 get。None 表示 SQL NULL
-     * 参数 index - 查询结果集的 column 序号
-     * 返回值 Option - None 表示 SQL NULL
-     */
-    public func getUInt16(index: Int64): Option<UInt16> {
-        match (getInt16(index)) {
-            case Some(v) => UInt16(v)
-            case _ => None
-        }
-    }
-
-    /*
-     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 get。None 表示 SQL NULL
-     * 参数 index - 查询结果集的 column 序号
-     * 返回值 Option - None 表示 SQL NULL
-     */
-    public func getUInt32(index: Int64): Option<UInt32> {
-        match (getInt32(index)) {
-            case Some(v) => UInt32(v)
-            case _ => None
-        }
-    }
-
-    /*
-     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 get。None 表示 SQL NULL
-     * 参数 index - 查询结果集的 column 序号
-     * 返回值 Option - None 表示 SQL NULL
-     */
-    public func getUInt64(index: Int64): Option<UInt64> {
-        match (getInt64(index)) {
-            case Some(v) => UInt64(v)
-            case _ => None
-        }
-    }
-
-    /*
-     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 get。None 表示 SQL NULL
-     * 参数 index - 查询结果集的 column 序号
-     * 返回值 Option - None 表示 SQL NULL
-     */
-    public func getFloat16(index: Int64): Option<Float16> {
-        let colValues = rr.values
-        if (index >= colValues.size) {
-            return None
-        }
-        let df = colValues[index]
-        if (df.valLen == -1) {
-            return None
-        }
-        return Float16FromBits(UInt16.from_be(df.val))
-    }
-
-    /*
-     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 get。None 表示 SQL NULL
-     * 参数 index - 查询结果集的 column 序号
-     * 返回值 Option - None 表示 SQL NULL
-     */
-    public func getFloat32(index: Int64): Option<Float32> {
-        let colValues = rr.values
-        if (index >= colValues.size) {
-            return None
-        }
-        let df = colValues[index]
-        if (df.valLen == -1) {
-            return None
-        }
-        return Float32FromBits(UInt32.from_be(df.val))
-    }
-
-    /*
-     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 get。None 表示 SQL NULL
-     * 参数 index - 查询结果集的 column 序号
-     * 返回值 Option - None 表示 SQL NULL
-     */
-    public func getFloat64(index: Int64): Option<Float64> {
-        let colValues = rr.values
-        if (index >= colValues.size) {
-            return None
-        }
-        let df = colValues[index]
-        if (df.valLen == -1) {
-            return None
-        }
-        return Float64FromBits(UInt64.from_be(df.val))
-    }
-
-    /*
-     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 get。None 表示 SQL NULL
-     * 参数 index - 查询结果集的 column 序号
-     * 返回值 Option - None 表示 SQL NULL
-     */
-    public func getChar(index: Int64): Option<Char> {
-        let colValues = rr.values
-        if (index >= colValues.size) {
-            return None
-        }
-        let df = colValues[index]
-        if (df.valLen == -1) {
-            return None
-        }
-        let (c, l) = Char.fromUtf8(df.val, 0)
-        return c
-    }
-
-    /*
-     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 get。None 表示 SQL NULL
-     * 参数 index - 查询结果集的 column 序号
-     * 返回值 Option - None 表示 SQL NULL
-     */
-    public func getString(index: Int64): Option<String> {
-        let colValues = rr.values
-        if (index >= colValues.size) {
-            return None
-        }
-        let df = colValues[index]
-        if (df.valLen == -1) {
-            return None
-        }
-        return String.fromUtf8(df.val)
-    }
-
-    /*
-     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 get。None 表示 SQL NULL
-     * 参数 index - 查询结果集的 column 序号
-     * 返回值 Option - None 表示 SQL NULL
-     */
-    public func getBytes(index: Int64): Option<Array<Byte>> {
-        let colValues = rr.values
-        if (index >= colValues.size) {
-            return None
-        }
-        let df = colValues[index]
-        if (df.valLen == -1) {
-            return None
-        }
-        return df.val
-    }
-
-    /*
-     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 get。None 表示 SQL NULL
-     * 参数 index - 查询结果集的 column 序号
-     * 返回值 Option - None 表示 SQL NULL
-     */
-    public func getStream(index: Int64): Option<InputStream> {
-        return None
-    }
-
-    /*
-     * 访问查询到的 next 指向的行结果，index 指 column 序号，index 从 0 开始，当 index 不存在会抛异常
-     * 可以对同一个位置重复 get。None 表示 SQL NULL
-     * 参数 index - 查询结果集的 column 序号
-     * 返回值 Option - None 表示 SQL NULL
-     */
-    public func getTime(index: Int64): Option<time.DateTime> {
-        let colValues = rr.values
-        if (index >= colValues.size) {
-            return None
-        }
-        let df = colValues[index]
-        if (df.valLen == -1) {
-            return None
-        }
-        let microsecFromUnixEpochToY2K = 946684800 * 1000000
-        let negativeInfinityMicrosecondOffset = -9223372036854775808
-        let infinityMicrosecondOffset = 9223372036854775807
-        match (rr.columns[index].datatypeOid) {
-            case 1114 =>
-                if (rr.columns[index].fmtCode == 0) {
-                    let ts = String.fromUtf8(df.val)
-                    for (fmt in datetimeFormats) {
-                        try {
-                            let t = DateTime.parse(ts, fmt)
-                            return t
-                        } catch (tpe: TimeParseException) {} catch (iobe: IndexOutOfBoundsException) {}
-                    }
-                    return DateTime.parse(ts, "yyyy-MM-dd HH:mm:ss.SS")
+        match (fd.datatypeOid) {
+            case 16 =>
+                let v = (outer as SqlBool ?? return)
+                v.value = match (df.val[0]) {
+                    case b't' => true
+                    case b'f' => false
+                    case _ => throw SqlException("invalid oid 16 value: ${df.val}")
+                }
+            case 21 =>
+                let v = (outer as SqlSmallInt ?? return)
+                v.value = if (fd.fmtCode == 0) {
+                    let istr = String.fromUtf8(df.val)
+                    Int16.parse(istr)
                 } else {
-                    let microsecSinceY2K = Int64.from_be(df.val)
-                    match {
-                        case microsecSinceY2K == infinityMicrosecondOffset => return None
-                        case microsecSinceY2K == negativeInfinityMicrosecondOffset => return None
-                        case _ =>
-                            return DateTime.ofEpoch(
-                                second: microsecFromUnixEpochToY2K / 1000000 + microsecSinceY2K / 1000000,
-                                nanosecond: (microsecFromUnixEpochToY2K % 1000000 * 1000) +
-                                    (microsecSinceY2K % 1000000 * 1000)
-                            )
+                    match (df.valLen) {
+                        case 1 => Int16(df.val[0])
+                        case 2 => Int16.from_be(df.val)
+                        case _ => throw SqlException("invalid length( ${df.valLen}) for oid 21")
                     }
+                }
+            case 23 =>
+                let v = (outer as SqlIntger ?? return)
+                v.value = if (fd.fmtCode == 0) {
+                    let istr = String.fromUtf8(df.val)
+                    Int32.parse(istr)
+                } else {
+                    match (df.valLen) {
+                        case 1 => Int32(df.val[0])
+                        case 2 => Int32(Int16.from_be(df.val))
+                        case 4 => Int32.from_be(df.val)
+                        case _ => throw SqlException("invalid length(${df.valLen}) for oid 23")
+                    }
+                }
+            case 20 =>
+                let v = (outer as SqlBigInt ?? return)
+                v.value = if (fd.fmtCode == 0) {
+                    let istr = String.fromUtf8(df.val)
+                    Int64.parse(istr)
+                } else {
+                    match (df.valLen) {
+                        case 1 => Int64(df.val[0])
+                        case 2 => Int64(Int32(Int16.from_be(df.val)))
+                        case 4 => Int64(Int32.from_be(df.val))
+                        case 8 => Int64.from_be(df.val)
+                        case _ => throw SqlException("invalid length(${df.valLen}) for oid 20")
+                    }
+                }
+            case 700 =>
+                let v = (outer as SqlReal ?? return)
+                v.value = if (fd.fmtCode == 0) {
+                    let istr = String.fromUtf8(df.val)
+                    Float32.parse(istr)
+                } else {
+                    Float32FromBits(UInt32.from_be(df.val))
+                }
+            case 701 =>
+                let v = (outer as SqlDouble ?? return)
+                v.value = if (fd.fmtCode == 0) {
+                    let istr = String.fromUtf8(df.val)
+                    Float64.parse(istr)
+                } else {
+                    Float64FromBits(UInt64.from_be(df.val))
+                }
+            case 18 =>
+                let v = (outer as SqlChar ?? return)
+                v.value = String.fromUtf8(df.val)
+            case 1043 =>
+                let v = (outer as SqlVarchar ?? return)
+                v.value = String.fromUtf8(df.val)
+            case 17 =>
+                let v = (outer as SqlBinary ?? return)
+                v.value = df.val
+            case 1082 => // date
+                let v = (outer as SqlDate ?? return)
+            case 1083 => // time
+                let v = (outer as SqlTime ?? return)
+            case 1266 => // timetz
+                let v = (outer as SqlTimeTz ?? return)
+            case 1114 =>
+                // timestamp
+                let v = (outer as SqlTimestamp ?? return)
+                let microsecSinceY2K = Int64.from_be(df.val)
+                v.value = match {
+                    case microsecSinceY2K == infinityMicrosecondOffset => DateTime.fromUnixTimeStamp(Duration.Max)
+                    case microsecSinceY2K == negativeInfinityMicrosecondOffset =>
+                        DateTime.fromUnixTimeStamp(
+                            Duration.Min
+                        )
+                    case _ =>
+                        DateTime.ofEpoch(
+                            second: microsecFromUnixEpochToY2K / 1000000 + microsecSinceY2K / 1000000,
+                            nanosecond: (microsecFromUnixEpochToY2K % 1000000 * 1000) +
+                                (microsecSinceY2K % 1000000 * 1000)
+                        )
                 }
             case 1184 =>
-                if (rr.columns[index].fmtCode == 0) {
-                    return DateTime.parse(formatTS(String.fromUtf8(df.val)), "yyyy-MM-dd HH:mm:ss.SSZ")
-                } else {
-                    let microsecSinceY2K = Int64.from_be(df.val)
-                    match {
-                        case microsecSinceY2K == infinityMicrosecondOffset => return None
-                        case microsecSinceY2K == negativeInfinityMicrosecondOffset => return None
-                        case _ =>
-                            return DateTime.ofEpoch(
-                                second: microsecFromUnixEpochToY2K / 1000000 + microsecSinceY2K / 1000000,
-                                nanosecond: (microsecFromUnixEpochToY2K % 1000000 * 1000) +
-                                    (microsecSinceY2K % 1000000 * 1000)
-                            )
-                    }
+                // timestamptz
+                let v = (outer as SqlTimestamp ?? return)
+                let microsecSinceY2K = Int64.from_be(df.val)
+                v.value = match {
+                    case microsecSinceY2K == infinityMicrosecondOffset => DateTime.fromUnixTimeStamp(Duration.Max)
+                    case microsecSinceY2K == negativeInfinityMicrosecondOffset =>
+                        DateTime.fromUnixTimeStamp(
+                            Duration.Min
+                        )
+                    case _ =>
+                        DateTime.ofEpoch(
+                            second: microsecFromUnixEpochToY2K / 1000000 + microsecSinceY2K / 1000000,
+                            nanosecond: (microsecFromUnixEpochToY2K % 1000000 * 1000) +
+                                (microsecSinceY2K % 1000000 * 1000)
+                        )
                 }
-            case _ => return None
+            case 1186 => // interval
+                let v = (outer as SqlInterval ?? return)
+            case _ => throw SqlException("not supported oid ${fd.datatypeOid}")
         }
     }
-    let datetimeFormats = [
+
+    private static let microsecFromUnixEpochToY2K = 946684800 * 1000000
+    private static let negativeInfinityMicrosecondOffset = -9223372036854775808
+    private static let infinityMicrosecondOffset = 9223372036854775807
+
+    private static let datetimeFormats = [
         "yyyy-MM-dd",
         "HH:mm:ss",
         "HH:mm:ss.SS",
