@@ -244,8 +244,23 @@ public class PgConn {
         this.namei++
         return "og_${namei.format("")}"
     }
-    public func prepare(query: String, paramOIDs: Array<Int32>): Result<StmtDescription> {
+    func canonicalPlaceholder(sql: String): String {
+        let sqlBytes = sql.toUtf8Array()
+        let sb = ArrayList<Byte>()
+        var count = 1
+        for (b in sqlBytes) {
+            if (b == b'?') {
+                sb.appendAll("$${count}".toUtf8Array())
+                count ++
+            } else {
+                sb.append(b)
+            }
+        }
+        return String.fromUtf8(sb.getRawArray()[0..sb.size])
+    }
+    public func prepare(sql: String, paramOIDs: Array<Int32>): Result<StmtDescription> {
         lock()
+        let query = canonicalPlaceholder(sql)
         let name = genStmtName()
         let parse = Parse(name, query, paramOIDs)
         this.send(parse)
