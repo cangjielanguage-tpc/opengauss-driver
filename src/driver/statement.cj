@@ -241,7 +241,7 @@ public class Stmt <: Statement {
                 return BindParameter(len, val)
             case v: DateTime =>
                 let msecSinceUnixEpoch: Int64 = v.toUnixTimeStamp().toSeconds() * 1000000 +
-                    v.toUnixTimeStamp().toNanoseconds() / 1000
+                    v.nanosecond / 1000
                 let msecSinceY2K: Int64 = msecSinceUnixEpoch - 946684800 * 1000000
                 return BindParameter(8, msecSinceY2K.to_be_bytes())
             case _ => throw SqlException("not supported type")
