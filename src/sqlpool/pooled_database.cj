@@ -7,24 +7,22 @@ from std import log.*
 import tinypool.*
 import slog.*
 
-let logger = slog.Default()
-
-public class PooledDatabase <: Datasource {
-    let defaultMaxIdleTimeout = Duration.minute * (10)
-    let defaultMaxLifetime = Duration.minute * (30)
-    let defaultConnTimeout = Duration.second * (30)
-    let defaultHealthCheckPeriod = Duration.minute * (1)
+public class PooledDatasource <: Datasource {
+    let defaultMaxIdleTimeout = Duration.minute * 10
+    let defaultMaxLifetime = Duration.minute * 30
+    let defaultConnTimeout = Duration.second * 30
+    let defaultHealthCheckPeriod = Duration.minute * 1
     let defaultMaxConns = 10i32
     let defaultMaxIdleConns = 0i32
 
     var pool: TinyPool<Connection>
 
-    var database: Datasource
+    var datasource: Datasource
 
-    public init(database: Datasource) {
-        this.database = database
+    public init(datasource: Datasource) {
+        this.datasource = datasource
         func newConn(): Option<Connection> {
-            var conn = database.connect()
+            var conn = datasource.connect()
             return conn
         }
         func closeConn(conn: Connection): Option<Unit> {
@@ -42,67 +40,35 @@ public class PooledDatabase <: Datasource {
         pool = TinyPool<Connection>(opt)
     }
 
+    public init(datasource: Datasource, poolCfg: PoolConfig) {
+        this.datasource = datasource
+        func newConn(): Option<Connection> {
+            var conn = datasource.connect()
+            return conn
+        }
+        func closeConn(conn: Connection): Option<Unit> {
+            conn.close()
+        }
+        var opt = Options<Connection>(
+            poolCfg.maxIdleEntry,
+            poolCfg.maxSize,
+            poolCfg.maxIdleTime,
+            poolCfg.maxLifeTime,
+            poolCfg.checkFreq,
+            newConn,
+            closeConn
+        )
+        pool = TinyPool<Connection>(opt)
+    }
+
     public func setOption(key: String, value: String) {}
 
     var idleTimeout_ = defaultMaxIdleTimeout
-    public mut prop idleTimeout: time.Duration {
-        get() {
-            idleTimeout_
-        }
-        set(value) {
-            idleTimeout_ = value
-        }
-    }
-
     var maxLifeTime_ = defaultMaxLifetime
-    public mut prop maxLifeTime: time.Duration {
-        get() {
-            maxLifeTime_
-        }
-        set(value) {
-            maxLifeTime_ = value
-        }
-    }
-
     var connTimeout_ = defaultConnTimeout
-    public mut prop connTimeout: time.Duration {
-        get() {
-            connTimeout_
-        }
-        set(value) {
-            connTimeout_ = value
-        }
-    }
-
     var healthCheckPeriod_ = defaultHealthCheckPeriod
-    public mut prop healthCheckPeriod: time.Duration {
-        get() {
-            healthCheckPeriod_
-        }
-        set(value) {
-            healthCheckPeriod_ = value
-        }
-    }
-
     var maxConn_ = defaultMaxConns
-    public mut prop maxConn: Int32 {
-        get() {
-            maxConn_
-        }
-        set(value) {
-            maxConn_ = value
-        }
-    }
-
-    var maxIdleConn_ = defaultMaxIdleConns
-    public mut prop maxIdleConn: Int32 {
-        get() {
-            maxIdleConn_
-        }
-        set(value) {
-            maxIdleConn_ = value
-        }
-    }
+    var maxIdleConn_ = defaultMaxIdleConns   
 
     var idleConns_ = AtomicInt64(0)
     public prop idleConns: Int64 {
@@ -132,14 +98,14 @@ public class PooledDatabase <: Datasource {
      * 返回值 Bool - 如果已经关闭返回 true，否则返回 false
      */
     public func isClosed(): Bool {
-        return database.isClosed()
+        return datasource.isClosed()
     }
 
     /*
      * 关闭资源
      */
     public func close(): Unit {
-        database.close()
+        datasource.close()
     }
 
     /*
@@ -147,7 +113,7 @@ public class PooledDatabase <: Datasource {
      * 返回值 Connection - 数据库连接实例
      */
     public func connect(): Connection {
-        var item = pool.acquire(Duration.Zero)
+        var item = pool.acquire(connTimeout_)
         match (item) {
             case Some(entry) => return ProxyConnection(entry.value, entry)
             case None => throw SqlException("can not acquire conn")
