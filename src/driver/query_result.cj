@@ -90,6 +90,7 @@ public class Rows <: QueryResult {
                 case v: SqlNullableInterval => v.value = None
                 case _ => throw SqlException("not supported type ${outer.name}")
             }
+            return
         }
         match (fd.datatypeOid) {
             case 16 | 1000 =>
