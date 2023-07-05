@@ -22,13 +22,31 @@ public class Rows <: QueryResult {
     public func close(): Unit {
         rr.close()
     }
+    func fd2column(fd: FieldDescription): ColumnInfo {
+        var ci = PGColumn()
+        var precision = Int64(fd.datatypeLen)
+        var scale = 0
+        if (fd.datatypeOid == 1700 || fd.datatypeOid == 1231) {
+            var mod = fd.typeModifier - 4
+            precision = Int64((mod >> 16) & 0xffff)
+            scale = Int64(mod & 0xffff)
+        }
+        ci._name = fd.name
+        ci._length = precision
+        ci._scale = scale
+        return ci
+    }
 
     /*
      * 返回 SELECT 结果列个数
      */
     public prop columnInfos: Array<ColumnInfo> {
         get() {
-            []
+            let cis = ArrayList<ColumnInfo>(rr.columns.size)
+            for (fd in rr.columns) {
+                cis.append(fd2column(fd))
+            }
+            return cis.toArray()
         }
     }
 
