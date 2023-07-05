@@ -4,7 +4,7 @@
 
 CREATE TABLE IF NOT EXISTS public.some_types
 (
-    id bigint NOT NULL DEFAULT nextval('some_types_id_seq'::regclass),
+    id serial NOT NULL,
     created_at timestamp with time zone,
     updated_at timestamp with time zone,
     deleted_at timestamp with time zone,
