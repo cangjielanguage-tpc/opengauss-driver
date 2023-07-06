@@ -34,7 +34,7 @@ public class Parser {
             let qrys = remaining.split('?', 2)
             url.rawQuery = qrys[1]
             url.parseQuery()
-            url.path = qrys[0]
+            url.path = percent_decode(qrys[0])
         }
         return url
     }

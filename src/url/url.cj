@@ -18,7 +18,7 @@ public class URL <: ToString {
         for (nv in nvs) {
             let (n, _, v) = nv.partition('=')
             if (n.size > 0) {
-                params.put(n, v)
+                params.put(percent_decode(n), percent_decode(v))
             }
         }
     }
