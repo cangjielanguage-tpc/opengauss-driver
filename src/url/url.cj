@@ -81,7 +81,7 @@ public struct UserInfo <: ToString {
     public init(userinfo: String) {
         var up = userinfo.partition(':')
         username = up[0]
-        password = up[2]
+        password = percent_decode(up[2])
     }
     public func toString(): String {
         return "username='${username}', password='${password}'"
