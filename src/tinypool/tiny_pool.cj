@@ -114,13 +114,12 @@ public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
             entryCount++
             mux.unlock()
             var value = options.constructor()
-
             match (value) {
                 case Some(v) =>
                     let entry = Entry<T>(this, v)
                     entry.acquire()
                     return entry
-                case None => ()
+                case None => throw Exception("constructor entry failed")
             }
         }
         mux.unlock()

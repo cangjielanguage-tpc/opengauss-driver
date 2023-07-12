@@ -200,46 +200,105 @@ public class Rows <: QueryResult {
             case 1266 | 1270 => // timetz
                 let v = (outer as SqlTimeTz ?? return)
             case 1114 | 1115 =>
-                // timestamp
-                let microsecSinceY2K = Int64.from_be(df.val)
-                let dt = match {
-                    case microsecSinceY2K == infinityMicrosecondOffset => DateTime.fromUnixTimeStamp(Duration.Max)
-                    case microsecSinceY2K == negativeInfinityMicrosecondOffset =>
-                        DateTime.fromUnixTimeStamp(
-                            Duration.Min
-                        )
-                    case _ =>
-                        DateTime.ofEpoch(
-                            second: microsecFromUnixEpochToY2K / 1000000 + microsecSinceY2K / 1000000,
-                            nanosecond: (microsecFromUnixEpochToY2K % 1000000 * 1000) +
-                                (microsecSinceY2K % 1000000 * 1000)
-                        )
+                if (fd.fmtCode == 1) {
+                    // timestamp
+                    let microsecSinceY2K = Int64.from_be(df.val)
+                    let dt = match {
+                        case microsecSinceY2K == infinityMicrosecondOffset => DateTime.fromUnixTimeStamp(Duration.Max)
+                        case microsecSinceY2K == negativeInfinityMicrosecondOffset =>
+                            DateTime.fromUnixTimeStamp(
+                                Duration.Min
+                            )
+                        case _ =>
+                            DateTime.ofEpoch(
+                                second: microsecFromUnixEpochToY2K / 1000000 + microsecSinceY2K / 1000000,
+                                nanosecond: (microsecFromUnixEpochToY2K % 1000000 * 1000) +
+                                    (microsecSinceY2K % 1000000 * 1000)
+                            )
+                    }
+                    match (outer) {
+                        case v: SqlTimestamp => v.value = dt
+                        case v: SqlNullableTimestamp => v.value = dt
+                        case _ => ()
+                    }
+                } else {
+                    var dts = String.fromUtf8(df.val)
+                    var bc = false
+                    if (dts.endsWith(" BC")) {
+                        dts = dts[..dts.size - 3]
+                        bc = true
+                    }
+                    var dt: DateTime
+                    for (dtfmt in pgTimestampFormats) {
+                        try {
+                            dt = DateTime.parse(dts, dtfmt)
+                            if (bc) {
+                                let year = -dt.year + 1
+                                dt = DateTime.of(year: year, month: dt.month, dayOfMonth: dt.dayOfMonth, hour: dt.hour,
+                                    minute: dt.minute, second: dt.second, nanosecond: dt.nanosecond, timeZone: dt.zone)
+                            }
+                            match (outer) {
+                                case v: SqlTimestamp => v.value = dt
+                                case v: SqlNullableTimestamp => v.value = dt
+                                case _ => ()
+                            }
+                            return
+                        } catch (e: Exception) {
+                            continue
+                        }
+                    }
+                    throw SqlException("cannot parse ${dts}")
                 }
-                match (outer) {
-                    case v: SqlTimestamp => v.value = dt
-                    case v: SqlNullableTimestamp => v.value = dt
-                    case _ => ()
-                }
+
             case 1184 | 1185 =>
                 // timestamptz
-                let microsecSinceY2K = Int64.from_be(df.val)
-                let dt = match {
-                    case microsecSinceY2K == infinityMicrosecondOffset => DateTime.fromUnixTimeStamp(Duration.Max)
-                    case microsecSinceY2K == negativeInfinityMicrosecondOffset =>
-                        DateTime.fromUnixTimeStamp(
-                            Duration.Min
-                        )
-                    case _ =>
-                        DateTime.ofEpoch(
-                            second: microsecFromUnixEpochToY2K / 1000000 + microsecSinceY2K / 1000000,
-                            nanosecond: (microsecFromUnixEpochToY2K % 1000000 * 1000) +
-                                (microsecSinceY2K % 1000000 * 1000)
-                        )
-                }
-                match (outer) {
-                    case v: SqlTimestamp => v.value = dt
-                    case v: SqlNullableTimestamp => v.value = dt
-                    case _ => ()
+                if (fd.fmtCode == 1) {
+                    let microsecSinceY2K = Int64.from_be(df.val)
+                    let dt = match {
+                        case microsecSinceY2K == infinityMicrosecondOffset => DateTime.fromUnixTimeStamp(Duration.Max)
+                        case microsecSinceY2K == negativeInfinityMicrosecondOffset =>
+                            DateTime.fromUnixTimeStamp(
+                                Duration.Min
+                            )
+                        case _ =>
+                            DateTime.ofEpoch(
+                                second: microsecFromUnixEpochToY2K / 1000000 + microsecSinceY2K / 1000000,
+                                nanosecond: (microsecFromUnixEpochToY2K % 1000000 * 1000) +
+                                    (microsecSinceY2K % 1000000 * 1000)
+                            )
+                    }
+                    match (outer) {
+                        case v: SqlTimestamp => v.value = dt
+                        case v: SqlNullableTimestamp => v.value = dt
+                        case _ => ()
+                    }
+                } else {
+                    var dts = String.fromUtf8(df.val)
+                    var bc = false
+                    if (dts.endsWith(" BC")) {
+                        dts = dts[..dts.size - 3]
+                        bc = true
+                    }
+                    var dt: DateTime
+                    for (dtfmt in pgTimestamptzFormats) {
+                        try {
+                            dt = DateTime.parse(dts, dtfmt)
+                            if (bc) {
+                                let year = -dt.year + 1
+                                dt = DateTime.of(year: year, month: dt.month, dayOfMonth: dt.dayOfMonth, hour: dt.hour,
+                                    minute: dt.minute, second: dt.second, nanosecond: dt.nanosecond, timeZone: dt.zone)
+                            }
+                            match (outer) {
+                                case v: SqlTimestamp => v.value = dt
+                                case v: SqlNullableTimestamp => v.value = dt
+                                case _ => ()
+                            }
+                            return
+                        } catch (e: Exception) {
+                            continue
+                        }
+                    }
+                    throw SqlException("cannot parse ${dts}")
                 }
             case 1186 => // interval
                 let v = (outer as SqlInterval ?? return)

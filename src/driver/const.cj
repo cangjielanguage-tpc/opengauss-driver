@@ -14,3 +14,16 @@ let datetimeFormats = [
     "yyyy-MM-dd HH:mm:ssZZZZ",
     "yyyy-MM-dd HH:mm:ssSSZZZZ"
 ]
+
+let pgTimestampFormats = [
+    "yyyy-MM-dd HH:mm:ss.SSS",
+    "yyyy-MM-dd HH:mm:ss.SS",
+    "yyyy-MM-dd HH:mm:ss.S"
+]
+
+let pgTimestamptzFormats = [
+    "yyyy-MM-dd HH:mm:ss.SSSOOOO",
+    "yyyy-MM-dd HH:mm:ss.SSSO",
+    "yyyy-MM-dd HH:mm:ss.SSOOOO",
+    "yyyy-MM-dd HH:mm:ss.SSO"
+]
