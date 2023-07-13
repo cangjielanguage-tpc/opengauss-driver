@@ -429,16 +429,16 @@ public class ByteBuffer <: Collection<UInt8> {
     }
 
     public func getString(): String {
-        var sb = StringBuilder()
+        var sb = ArrayList<Byte>()
         var c: UInt8 = 0
         while (true) {
             c = getByte()
             if (c == 0) {
                 break
             }
-            sb.append(Char(c))
+            sb.append(c)
         }
-        return sb.toString()
+        return String.fromUtf8(sb.getRawArray()[0..sb.size])
     }
 
     public func getInt64(): Int64 {

@@ -7,16 +7,16 @@ public struct PoolConfig {
     let maxLifeTime: Duration
     let checkFreq: Duration
     public init(
-        maxIdleEntry: Int32,
+        maxIdleSize: Int32,
         maxSize: Int32,
-        maxIdleTime: Duration,
+        idleTimeout: Duration,
         maxLifeTime: Duration,
-        checkFreq: Duration
+        keepaliveTime: Duration
     ) {
-        this.maxIdleEntry = maxIdleEntry
+        this.maxIdleEntry = maxIdleSize
         this.maxSize = maxSize
-        this.maxIdleTime = maxIdleTime
+        this.maxIdleTime = idleTimeout
         this.maxLifeTime = maxLifeTime
-        this.checkFreq = checkFreq   
+        this.checkFreq = keepaliveTime
     }
 }

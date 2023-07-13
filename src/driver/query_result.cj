@@ -228,6 +228,7 @@ public class Rows <: QueryResult {
                         dts = dts[..dts.size - 3]
                         bc = true
                     }
+                    dts = formatTS(dts)
                     var dt: DateTime
                     for (dtfmt in pgTimestampFormats) {
                         try {
@@ -279,6 +280,7 @@ public class Rows <: QueryResult {
                         dts = dts[..dts.size - 3]
                         bc = true
                     }
+                    dts = formatTS(dts)
                     var dt: DateTime
                     for (dtfmt in pgTimestamptzFormats) {
                         try {

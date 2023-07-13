@@ -31,8 +31,37 @@ extend String <: StringExtention {
 }
 
 public func formatTS(ts: String): String {
-    let tss = ts.split('+')
-    let nss = tss[0].split('.')
-    let ns = nss[1].padRight(6, paddingChar: '0')
-    return "${nss[0]}.${ns}+${tss[1]}"
+    let tsit = ts.iterator()
+    let sb = StringBuilder()
+    let nanosb = StringBuilder()
+    var state = 0
+    while (true) {
+        let c = tsit.next() ?? break
+        match {
+            case c == '.' =>
+                sb.append(c)
+                state = 1
+            case c >= '0' || c <= '9' =>
+                if (state == 1) {
+                    nanosb.append(c)
+                } else {
+                    sb.append(c)
+                }
+            case _ =>
+                if (state == 1) {
+                    var nano = nanosb.toString()
+                    nano = nano.padRight(9, paddingChar: '0')
+                    sb.append(nano)
+                    state = 0
+                    nanosb.clear()
+                }
+                sb.append(c)
+        }
+    }
+    if (nanosb.size > 0) {
+        var nano = nanosb.toString()
+        nano = nano.padRight(9, paddingChar: '0')
+        sb.append(nano)
+    }
+    return sb.toString()
 }
