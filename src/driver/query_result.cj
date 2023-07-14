@@ -4,6 +4,8 @@ import utils.formatTS
 
 public class Rows <: QueryResult {
     let rr: ResultReader
+    let closed = AtomicBool(false)
+
     public init(rr: ResultReader) {
         this.rr = rr
     }
@@ -13,13 +15,17 @@ public class Rows <: QueryResult {
      * 返回值 Bool - 如果已经关闭返回 true，否则返回 false
      */
     public func isClosed(): Bool {
-        return rr.isClosed()
+        return closed.load()
     }
 
     /*
      * 关闭资源
      */
     public func close(): Unit {
+        if (isClosed()) {
+            return
+        }
+        closed.store(true)
         rr.close()
     }
     func fd2column(fd: FieldDescription): ColumnInfo {
@@ -58,6 +64,7 @@ public class Rows <: QueryResult {
      */
     public func next(values: Array<SqlDbType>): Bool {
         if (rr.nextRow() == false) {
+            this.close()
             return false
         }
         for (i in 0..values.size) {

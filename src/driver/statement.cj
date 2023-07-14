@@ -8,7 +8,7 @@ public class Stmt <: Statement {
     let stDesc: StmtDescription
     let cn: PgConn
 
-    var closed = false
+    let closed = AtomicBool(false)
 
     public init(stDesc: StmtDescription, cn: PgConn) {
         this.stDesc = stDesc
@@ -20,17 +20,17 @@ public class Stmt <: Statement {
      * 返回值 Bool - 如果已经关闭返回 true，否则返回 false
      */
     public func isClosed(): Bool {
-        return closed
+        return closed.load()
     }
 
     /*
      * 关闭资源
      */
     public func close(): Unit {
-        if (closed) {
+        if (isClosed()) {
             return
         }
-        closed = true
+        closed.store(true)
         cn.closeStmt(stDesc.name)
     }
 
