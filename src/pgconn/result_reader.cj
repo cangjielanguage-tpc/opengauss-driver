@@ -63,7 +63,11 @@ public class ResultReader {
             let m = receiveMessage()
             logger.debug("in close recv cc ${m}")
             match (m) {
-                case Some(msg) => ()
+                case Some(msg) =>
+                    match (msg) {
+                        case bm: DataRow => this.values = bm.fields.clone()
+                        case _ => ()
+                    }
                 case None => return (CommandTag(""), err)
             }
         }
@@ -134,6 +138,6 @@ public class ResultReader {
         }
         this.commandTag = commandTag
         this.commandConcluded = true
-        this.values = []
+        // this.values = []
     }
 }

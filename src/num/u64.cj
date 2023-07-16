@@ -95,9 +95,11 @@ extend UInt32 <: BytesExtension<UInt32> {
 }
 
 extend Int32 <: BytesExtension<Int32> {
+    @OverflowWrapping
     public func to_le_bytes(): Array<UInt8> {
         return UInt32(this).to_le_bytes()
     }
+    @OverflowWrapping
     public func to_be_bytes(): Array<UInt8> {
         return UInt32(this).to_be_bytes()
     }
