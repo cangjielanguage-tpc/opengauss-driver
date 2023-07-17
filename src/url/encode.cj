@@ -53,13 +53,13 @@ func percent_decode(str: String, q!: Bool = false): String {
                 }
             case '+' where q =>
                 if (escape) {
-                    sb.appendFromUtf8(buffer.getRawArray()[0..buffer.size])
+                    sb.appendFromUtf8(unsafe { buffer.getRawArray()[0..buffer.size] })
                 }
                 sb.append(' ')
                 escape = false
             case _ =>
                 if (escape) {
-                    sb.appendFromUtf8(buffer.getRawArray()[0..buffer.size])
+                    sb.appendFromUtf8(unsafe { buffer.getRawArray()[0..buffer.size] })
                 }
                 sb.append(c)
                 escape = false
@@ -67,7 +67,7 @@ func percent_decode(str: String, q!: Bool = false): String {
         i++
     }
     if (escape) {
-        sb.appendFromUtf8(buffer.getRawArray()[0..buffer.size])
+        sb.appendFromUtf8(unsafe { buffer.getRawArray()[0..buffer.size] })
     }
     return sb.toString()
 }

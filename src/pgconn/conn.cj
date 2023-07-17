@@ -251,12 +251,12 @@ public class PgConn {
         for (b in sqlBytes) {
             if (b == b'?') {
                 sb.appendAll("$${count}".toUtf8Array())
-                count ++
+                count++
             } else {
                 sb.append(b)
             }
         }
-        return String.fromUtf8(sb.getRawArray()[0..sb.size])
+        return String.fromUtf8(unsafe { sb.getRawArray()[0..sb.size] })
     }
     public func prepare(sql: String, paramOIDs: Array<Int32>): Result<StmtDescription> {
         lock()

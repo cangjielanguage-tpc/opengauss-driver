@@ -438,7 +438,7 @@ public class ByteBuffer <: Collection<UInt8> {
             }
             sb.append(c)
         }
-        return String.fromUtf8(sb.getRawArray()[0..sb.size])
+        return String.fromUtf8(unsafe { sb.getRawArray()[0..sb.size] })
     }
 
     public func getInt64(): Int64 {
