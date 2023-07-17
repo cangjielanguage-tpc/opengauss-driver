@@ -186,7 +186,25 @@ public class Rows <: QueryResult {
                     case v: SqlNullableDouble => v.value = value
                     case _ => ()
                 }
-            case 18 | 1043 | 1009 | 1015 | 25 | 114 | 142 | 143 | 199 =>
+            case 1009 | 1015 =>
+                let ah = ArrayHeader()
+                var rp = ah.decode(df.val)
+                let elementCount = cardinality(ah.dimensions)
+                let elems = ArrayList<String>()
+                for (i in 0..elementCount) {
+                    let elemLen = Int64(Int32.from_be(df.val[rp..]))
+                    rp += 4
+                    let elem = String.fromUtf8(df.val[rp..rp + elemLen])
+                    rp += elemLen
+                    elems.append(elem)
+                }
+                match (outer) {
+                    case v: SqlArray<String> =>
+                        v.value = elems.toArray()
+                        v.dimension = ah.numDims
+                    case _ => ()
+                }
+            case 18 | 1043 | 25 | 114 | 142 | 143 | 199 =>
                 match (outer) {
                     case v: SqlChar => v.value = String.fromUtf8(df.val)
                     case v: SqlNullableChar => v.value = String.fromUtf8(df.val)
