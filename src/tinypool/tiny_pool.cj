@@ -18,7 +18,7 @@ public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
     public init(options: Options<T>) {
         this.options = options
         idleEntry = BoundedQueue<Entry<T>>(Int64(options.maxSize))
-        entryCount = options.maxIdleEntry
+        entryCount = options.maxIdleSize
         let rnd = Random()
         rnd.seed = UInt64(DateTime.now().toUnixTimeStamp().toMilliseconds())
         objId = rnd.nextUInt64()
@@ -37,7 +37,7 @@ public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
 
     func initIdleEntry(): Unit {
         let list = ArrayList<Future<Unit>>()
-        for (i in 0..options.maxIdleEntry) {
+        for (i in 0..options.maxIdleSize) {
             let fut = spawn {
                  => createEntry()
             }
@@ -60,7 +60,7 @@ public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
 
     func backgroundCheckIdleLife() {
         ticker.cancel()
-        ticker = Timer(start: options.checkFreq, period: options.checkFreq, task: checkIdleLife)
+        ticker = Timer(start: options.keepAliveTime, period: options.keepAliveTime, task: checkIdleLife)
     }
 
     func checkIdleLife(): Unit {
@@ -73,7 +73,7 @@ public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
                 match (item) {
                     case Some(v) =>
                         var idle = v.idleDuration()
-                        if ((idle > options.maxIdleTime && Int32(idleCount) - discardCount > options.maxIdleEntry) || (DateTime.
+                        if ((idle > options.idleTimeout && Int32(idleCount) - discardCount > options.maxIdleSize) || (DateTime.
                         now().toUnixTimeStamp() - v.creationTime > options.maxLifeTime)) {
                             v.acquire()
                             this.discard(v)

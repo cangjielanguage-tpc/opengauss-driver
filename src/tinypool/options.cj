@@ -1,11 +1,11 @@
 package tinypool
 
 public struct Options<T> {
-    let maxIdleEntry: Int32
+    let maxIdleSize: Int32
     let maxSize: Int32
-    let maxIdleTime: Duration
+    let idleTimeout: Duration
     let maxLifeTime: Duration
-    let checkFreq: Duration
+    let keepAliveTime: Duration
     let constructor: () -> Option<T>
     let destructor: (T) -> Option<Unit>
     public init(
@@ -13,15 +13,15 @@ public struct Options<T> {
         maxSize: Int32,
         maxIdleTime: Duration,
         maxLifeTime: Duration,
-        checkFreq: Duration,
+        keepAliveTime: Duration,
         constructor: () -> Option<T>,
         destructor: (T) -> Option<Unit>
     ) {
-        this.maxIdleEntry = maxIdleEntry
+        this.maxIdleSize = maxIdleEntry
         this.maxSize = maxSize
-        this.maxIdleTime = maxIdleTime
+        this.idleTimeout = maxIdleTime
         this.maxLifeTime = maxLifeTime
-        this.checkFreq = checkFreq
+        this.keepAliveTime = keepAliveTime
         this.constructor = constructor
         this.destructor = destructor
     }

@@ -1,22 +1,22 @@
 package sqlpool
 
 public struct PoolConfig {
-    let maxIdleEntry: Int32
+    let maxIdleSize: Int32
     let maxSize: Int32
-    let maxIdleTime: Duration
+    let idleTimeout: Duration
     let maxLifeTime: Duration
-    let checkFreq: Duration
+    let keepAliveTime: Duration
     public init(
         maxIdleSize: Int32,
         maxSize: Int32,
         idleTimeout: Duration,
         maxLifeTime: Duration,
-        keepaliveTime: Duration
+        keepAliveTime: Duration
     ) {
-        this.maxIdleEntry = maxIdleSize
+        this.maxIdleSize = maxIdleSize
         this.maxSize = maxSize
-        this.maxIdleTime = idleTimeout
+        this.idleTimeout = idleTimeout
         this.maxLifeTime = maxLifeTime
-        this.checkFreq = keepaliveTime
+        this.keepAliveTime = keepAliveTime
     }
 }

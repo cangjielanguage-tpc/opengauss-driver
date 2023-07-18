@@ -50,11 +50,11 @@ public class PooledDatasource <: Datasource {
             conn.close()
         }
         var opt = Options<Connection>(
-            poolCfg.maxIdleEntry,
+            poolCfg.maxIdleSize,
             poolCfg.maxSize,
-            poolCfg.maxIdleTime,
+            poolCfg.idleTimeout,
             poolCfg.maxLifeTime,
-            poolCfg.checkFreq,
+            poolCfg.keepAliveTime,
             newConn,
             closeConn
         )
