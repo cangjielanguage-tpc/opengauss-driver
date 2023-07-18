@@ -190,16 +190,20 @@ public class Rows <: QueryResult {
                 let ah = ArrayHeader()
                 var rp = ah.decode(df.val)
                 let elementCount = cardinality(ah.dimensions)
-                let elems = ArrayList<String>()
+                let elems = ArrayList<?String>()
                 for (i in 0..elementCount) {
                     let elemLen = Int64(Int32.from_be(df.val[rp..]))
                     rp += 4
-                    let elem = String.fromUtf8(df.val[rp..rp + elemLen])
-                    rp += elemLen
-                    elems.append(elem)
+                    if (elemLen >= 0) {
+                        let elem = String.fromUtf8(df.val[rp..rp + elemLen])
+                        rp += elemLen
+                        elems.append(elem)
+                    } else {
+                      elems.append(None)
+                    }
                 }
                 match (outer) {
-                    case v: SqlArray<String> =>
+                    case v: SqlArray<?String> =>
                         v.value = elems.toArray()
                         v.dimension = ah.numDims
                     case _ => ()
