@@ -405,6 +405,7 @@ public class PgConn {
     func unlock() {
         match (status) {
             case ConnStatus.Busy => status = ConnStatus.Idle
+            case ConnStatus.Closed => ()
             case _ => throw SqlException("BUG: cannot unlock unlocked connection")
         }
     }
