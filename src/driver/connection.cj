@@ -13,6 +13,7 @@ public class PGConnection <: Connection {
         objId = rnd.nextUInt64()
         this.pgConn = pgConn
         closed.store(false)
+        logger.debug("driver conn[${objId}] created")
     }
     public func getMetaData(): Map<String, String> {
         HashMap([])
@@ -44,6 +45,7 @@ public class PGConnection <: Connection {
         }
         closed.store(true)
         pgConn.close()
+        logger.debug("driver conn[${objId}] closed")
     }
 
     /*
