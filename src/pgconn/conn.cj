@@ -171,7 +171,11 @@ public class PgConn {
                 let pm = PasswordMessage(config.password)
                 this.send(pm)
                 this.flush()
-            case bm: AuthenticationMD5Password => bm
+            case bm: AuthenticationMD5Password =>
+                let digestedPassword = authMd5(config.user, config.password, bm.data)
+                let pm = PasswordMessage(digestedPassword)
+                this.send(pm)
+                this.flush()
             case bm: AuthenticationSCMCredential => bm
             case bm: AuthenticationGSS => bm
             case bm: AuthenticationGSSContinue => bm
