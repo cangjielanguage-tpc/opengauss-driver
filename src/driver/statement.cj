@@ -253,7 +253,7 @@ public class Stmt <: Statement {
                 return BindParameter(len, val)
             case v: DateTime =>
                 match (oid) {
-                    case 1082 | 1182 =>
+                    case 1082 =>
                         // date
                         let ymd = DateTime.of(year: v.year, month: v.month, dayOfMonth: v.dayOfMonth, hour: 0,
                             minute: 0, second: 0, nanosecond: 0, timeZone: TimeZone.UTC)
@@ -268,13 +268,11 @@ public class Stmt <: Statement {
                         throw SqlException("current not support convert to time[${oid}]")
                     case 1266 | 1270 => // timetz 
                         throw SqlException("current not support convert to timetz[${oid}]")
-                    case 1114 | 1115 =>
+                    case 1114 | 1184 =>
                         // timestamp
                         let msecSinceUnixEpoch: Int64 = v.toUnixTimeStamp().toSeconds() * 1000000 + v.nanosecond / 1000
                         let msecSinceY2K: Int64 = msecSinceUnixEpoch - microsecFromUnixEpochToY2K
                         return BindParameter(8, msecSinceY2K.to_be_bytes())
-                    case 1184 | 1185 => // timestamptz 
-                        throw SqlException("current not support convert to timestamptz[${oid}]")
                     case _ => throw SqlException("DateTime[${v}] can't convert to ${oid}")
                 }
 
