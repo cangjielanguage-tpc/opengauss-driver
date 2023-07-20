@@ -144,7 +144,7 @@ public class Rows <: QueryResult {
                     case v: SqlNullableIntger => v.value = value
                     case _ => ()
                 }
-            case 20 | 1016 =>
+            case 20 =>
                 let value = if (fd.fmtCode == 0) {
                     let istr = String.fromUtf8(df.val)
                     Int64.parse(istr)
@@ -162,7 +162,7 @@ public class Rows <: QueryResult {
                     case v: SqlNullableBigInt => v.value = value
                     case _ => ()
                 }
-            case 700 | 1021 =>
+            case 700 =>
                 let value = if (fd.fmtCode == 0) {
                     let istr = String.fromUtf8(df.val)
                     Float32.parse(istr)
@@ -174,7 +174,7 @@ public class Rows <: QueryResult {
                     case v: SqlNullableReal => v.value = value
                     case _ => ()
                 }
-            case 701 | 1022 =>
+            case 701 =>
                 let value = if (fd.fmtCode == 0) {
                     let istr = String.fromUtf8(df.val)
                     Float64.parse(istr)
@@ -184,6 +184,34 @@ public class Rows <: QueryResult {
                 match (outer) {
                     case v: SqlDouble => v.value = value
                     case v: SqlNullableDouble => v.value = value
+                    case _ => ()
+                }
+            case 1005 | 1007 | 1016 =>
+                let ah = ArrayHeader()
+                var rp = ah.decode(df.val)
+                let elementCount = cardinality(ah.dimensions)
+                let elems = ArrayList<?Int64>()
+                for (i in 0..elementCount) {
+                    let elemLen = Int64(Int32.from_be(df.val[rp..]))
+                    rp += 4
+                    if (elemLen >= 0) {
+                        let elem = match (elemLen) {
+                            case 1 => Int64(df.val[rp])
+                            case 2 => Int64(Int16.from_be(df.val[rp..rp + elemLen]))
+                            case 4 => Int64(Int32.from_be(df.val[rp..rp + elemLen]))
+                            case 8 => Int64.from_be(df.val[rp..rp + elemLen])
+                            case _ => throw SqlException("invalid length(${elemLen}) for oid(${fd.datatypeOid})")
+                        }
+                        rp += elemLen
+                        elems.append(elem)
+                    } else {
+                        elems.append(None)
+                    }
+                }
+                match (outer) {
+                    case v: SqlArray<?Int64> =>
+                        v.value = elems.toArray()
+                        v.dimension = ah.numDims
                     case _ => ()
                 }
             case 1009 | 1015 =>
@@ -199,7 +227,7 @@ public class Rows <: QueryResult {
                         rp += elemLen
                         elems.append(elem)
                     } else {
-                      elems.append(None)
+                        elems.append(None)
                     }
                 }
                 match (outer) {
