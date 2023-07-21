@@ -18,7 +18,8 @@ let datetimeFormats = [
 let pgTimestampFormats = [
     "yyyy-MM-dd HH:mm:ss.SSS",
     "yyyy-MM-dd HH:mm:ss.SS",
-    "yyyy-MM-dd HH:mm:ss.S"
+    "yyyy-MM-dd HH:mm:ss.S",
+    "yyyy-MM-dd HH:mm:ss"
 ]
 
 let pgTimestamptzFormats = [
