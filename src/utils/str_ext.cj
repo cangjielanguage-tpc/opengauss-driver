@@ -50,7 +50,7 @@ public func formatTS(ts: String): String {
             case _ =>
                 if (state == 1) {
                     var nano = nanosb.toString()
-                    nano = nano.padRight(9, paddingChar: '0')
+                    nano = nano.padRight(3, paddingChar: '0')
                     sb.append(nano)
                     state = 0
                     nanosb.clear()
@@ -60,7 +60,7 @@ public func formatTS(ts: String): String {
     }
     if (nanosb.size > 0) {
         var nano = nanosb.toString()
-        nano = nano.padRight(9, paddingChar: '0')
+        nano = nano.padRight(3, paddingChar: '0')
         sb.append(nano)
     }
     return sb.toString()
