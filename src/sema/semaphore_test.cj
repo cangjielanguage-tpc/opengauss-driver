@@ -3,6 +3,7 @@ package sema
 from std import unittest.*
 from std import unittest.testmacro.*
 from std import collection.*
+from std import time.*
 
 @Test
 public class TestSemaphore {
@@ -30,12 +31,12 @@ public class TestSemaphore {
     func sell_ticket2(id: Int64, sema: Semaphore, tickets: Queue<Int64>) {
         println("cur id is ${id}")
         while (true) {
-            var flag = sema.acquire(1, 1 * 1000 * 1000 * 1000)
+            var flag = sema.acquire(1, Duration.second)
             match (flag) {
                 case Some(v) =>
                     if (tickets.size > 0) {
                         let no = tickets.get() ?? 0
-                        sleep(1000 * 1000 * 1000)
+                        sleep(Duration.second)
                         println("${id} sell tickno ${no}")
                         sema.release(1)
                     } else {

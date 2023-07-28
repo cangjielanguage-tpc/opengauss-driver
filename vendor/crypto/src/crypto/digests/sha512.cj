@@ -11,10 +11,10 @@ public class SHA512 <: Hash & Clonable<SHA512> {
     let HASH_ARRAY_LEN = 8
     let MAX_VAL: UInt64 = 0xFFFFFFFFFFFFFFFF
 
-    var data: Array<UInt8> = Array<UInt8>(128, {i => 0})
+    var data: Array<UInt8> = Array<UInt8>(128, item: 0)
     var curlen: Int64 = 0
     var length: Int64 = 0
-    var state: Array<UInt64> = Array<UInt64>(8, {i => 0})
+    var state: Array<UInt64> = Array<UInt64>(8, item: 0)
     let k: Array<UInt64> = [
         0x428A2F98D728AE22,
         0x7137449123EF65CD,
@@ -98,7 +98,7 @@ public class SHA512 <: Hash & Clonable<SHA512> {
         0x6C44198C4A475817
     ]
 
-    var hash: Array<UInt8> = Array<UInt8>(64, {i => 0})
+    var hash: Array<UInt8> = Array<UInt8>(64, item: 0)
     public init() {
         reset()
     }
@@ -155,7 +155,7 @@ public class SHA512 <: Hash & Clonable<SHA512> {
      */
     public static func digest(stream: InputStream): String {
         var sha512 = SHA512()
-        let buf = Array<UInt8>(1024, {i => 0})
+        let buf = Array<UInt8>(1024, item: 0)
 
         var count = stream.read(buf)
         while (count > 0) {
@@ -265,8 +265,8 @@ func transform(sha: SHA512, data: Array<Byte>) {
     func B2U64(val: UInt8, sh: UInt8): UInt64 {
         return UInt64(val) << sh
     }
-    var reg: Array<UInt64> = Array<UInt64>(8, {i => 0})
-    var W: Array<UInt64> = Array<UInt64>(80, {i => 0})
+    var reg: Array<UInt64> = Array<UInt64>(8, item: 0)
+    var W: Array<UInt64> = Array<UInt64>(80, item: 0)
 
     var p = data
     while (p.size >= 128) {

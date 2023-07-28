@@ -2,7 +2,7 @@ package chunkreader
 
 from std import collection.*
 from std import io.*
-from zuchongzhi import hex.*
+from encoding import hex.*
 import slog.*
 
 public class ChunkReader {

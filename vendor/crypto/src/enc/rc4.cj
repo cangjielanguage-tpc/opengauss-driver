@@ -5,7 +5,7 @@ package enc
  * 基于： https://github.com/B-Con/crypto-algorithms
  */
 public class RC4 {
-    var state: Array<Byte> = Array<Byte>(256, {i => 0})
+    var state: Array<Byte> = Array<Byte>(256, item: 0)
     init() {}
 
     @OverflowWrapping

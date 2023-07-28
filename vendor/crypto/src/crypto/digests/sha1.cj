@@ -6,12 +6,12 @@ package crypto.digests
  * 基于： https://github.com/B-Con/crypto-algorithms
  */
 public class SHA1 <: Hash & Clonable<SHA1> {
-    var data: Array<UInt8> = Array<UInt8>(64, {i => 0})
+    var data: Array<UInt8> = Array<UInt8>(64, item: 0)
     var datalen: Int64 = 0
     var bitlen: Int64 = 0
     var state: Array<UInt32> = [0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xc3d2e1f0]
     var k: Array<UInt32> = [0x5a827999, 0x6ed9eba1, 0x8f1bbcdc, 0xca62c1d6]
-    var hash: Array<UInt8> = Array<UInt8>(20, {i => 0})
+    var hash: Array<UInt8> = Array<UInt8>(20, item: 0)
     public static func new(): Hash {
         return SHA1()
     }
@@ -56,7 +56,7 @@ public class SHA1 <: Hash & Clonable<SHA1> {
      */
     public static func digest(stream: InputStream): String {
         var sha1 = SHA1()
-        let buf = Array<UInt8>(1024, {i => 0})
+        let buf = Array<UInt8>(1024, item: 0)
 
         // let tempBuf = RefArray<UInt8>(1024, {i =>0})
         var count = stream.read(buf)
@@ -148,7 +148,7 @@ public class SHA1 <: Hash & Clonable<SHA1> {
     private func transform() {
         var j: Int64 = 0
 
-        var m: Array<UInt32> = Array<UInt32>(80, {i => 0})
+        var m: Array<UInt32> = Array<UInt32>(80, item: 0)
         for (i in 0..16) {
             m[i] = (UInt32(this.data[j]) << 24) + (UInt32(this.data[j + 1]) << 16) + (UInt32(this.data[j + 2]) << 8) +
                 UInt32(this.data[j + 3])

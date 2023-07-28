@@ -68,7 +68,7 @@ public class PooledDatasource <: Datasource {
     var connTimeout_ = defaultConnTimeout
     var healthCheckPeriod_ = defaultHealthCheckPeriod
     var maxConn_ = defaultMaxConns
-    var maxIdleConn_ = defaultMaxIdleConns   
+    var maxIdleConn_ = defaultMaxIdleConns
 
     var idleConns_ = AtomicInt64(0)
     public prop idleConns: Int64 {

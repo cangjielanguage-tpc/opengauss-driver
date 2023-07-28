@@ -84,7 +84,7 @@ public class SM3 <: Hash {
      */
     public static func digest(stream: InputStream): String {
         var h = SM3()
-        let buf = Array<UInt8>(1024, {i => 0})
+        let buf = Array<UInt8>(1024, item: 0)
 
         // let tempBuf = RefArray<UInt8>(1024, {i =>0})
         var count = stream.read(buf)

@@ -5,8 +5,8 @@ package enc
  * 基于： https://github.com/B-Con/crypto-algorithms
  */
 public class BlowFish {
-    var p: Array<UInt32> = Array<UInt32>(18, {i => 0})
-    var s: Array<UInt32> = Array<UInt32>(1024, {i => 0})
+    var p: Array<UInt32> = Array<UInt32>(18, item: 0)
+    var s: Array<UInt32> = Array<UInt32>(1024, item: 0)
     let p_perm: Array<UInt32> = [
         0x243F6A88,0x85A308D3,0x13198A2E,0x03707344,0xA4093822,0x299F31D0,0x082EFA98,
         0xEC4E6C89,0x452821E6,0x38D01377,0xBE5466CF,0x34E90C6C,0xC0AC29B7,0xC97C50DD,
@@ -331,7 +331,7 @@ public class BlowFish {
 
     func blowfish_key_setup(user_key: Array<UInt8>) {
         var len: Int64 = user_key.size
-        var block: Array<UInt8> = Array<UInt8>(8, {i => 0})
+        var block: Array<UInt8> = Array<UInt8>(8, item: 0)
 
         for (i in 0..18) {
             this.p[i] = p_perm[i]

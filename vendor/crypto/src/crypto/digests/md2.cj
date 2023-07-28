@@ -6,11 +6,11 @@ package crypto.digests
  * 基于： https://github.com/B-Con/crypto-algorithms
  */
 public class MD2 <: Hash & Clonable<MD2> {
-    var data: Array<UInt8> = Array<UInt8>(16, {i => 0})
-    var state: Array<UInt8> = Array<UInt8>(48, {i => 0})
-    var checksum: Array<UInt8> = Array<UInt8>(16, {i => 0})
+    var data: Array<UInt8> = Array<UInt8>(16, item: 0)
+    var state: Array<UInt8> = Array<UInt8>(48, item: 0)
+    var checksum: Array<UInt8> = Array<UInt8>(16, item: 0)
     var len = 0
-    var hash: Array<UInt8> = Array<UInt8>(16, {i => 0})
+    var hash: Array<UInt8> = Array<UInt8>(16, item: 0)
 
     // 256
     let sList: Array<UInt8> = [
@@ -53,9 +53,9 @@ public class MD2 <: Hash & Clonable<MD2> {
         }
     }
     public func reset(): Unit {
-        data = Array<UInt8>(16, {i => 0})
-        state = Array<UInt8>(48, {i => 0})
-        checksum = Array<UInt8>(16, {i => 0})
+        data = Array<UInt8>(16, item: 0)
+        state = Array<UInt8>(48, item: 0)
+        checksum = Array<UInt8>(16, item: 0)
         len = 0
     }
 
@@ -79,7 +79,7 @@ public class MD2 <: Hash & Clonable<MD2> {
      */
     public static func digest(stream: InputStream): String {
         var md2 = MD2()
-        let buf = Array<UInt8>(1024, {i => 0})
+        let buf = Array<UInt8>(1024, item: 0)
 
         // let tempBuf = Array<UInt8>(1024, {i =>0})
         var count = stream.read(buf)

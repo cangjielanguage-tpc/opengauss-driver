@@ -6,11 +6,11 @@ package crypto.digests
  * 基于： https://github.com/B-Con/crypto-algorithms
  */
 public class MD5 <: Hash & Clonable<MD5> {
-    var data: Array<UInt8> = Array<UInt8>(64, {i => 0})
+    var data: Array<UInt8> = Array<UInt8>(64, item: 0)
     var datalen: Int64 = 0
     var bitlen: Int64 = 0
     var state: Array<UInt32> = [0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476]
-    var hash: Array<UInt8> = Array<UInt8>(16, {i => 0})
+    var hash: Array<UInt8> = Array<UInt8>(16, item: 0)
     public static func new(): Hash {
         return MD5()
     }
@@ -55,7 +55,7 @@ public class MD5 <: Hash & Clonable<MD5> {
      */
     public static func digest(stream: InputStream): String {
         var md5 = MD5()
-        let buf = Array<UInt8>(1024, {i => 0})
+        let buf = Array<UInt8>(1024, item: 0)
 
         // let tempBuf = RefArray<UInt8>(1024, {i =>0})
         var count = stream.read(buf)
@@ -183,7 +183,7 @@ public class MD5 <: Hash & Clonable<MD5> {
 
     @OverflowWrapping
     private func transform() {
-        var m: Array<UInt32> = Array<UInt32>(16, {i => 0})
+        var m: Array<UInt32> = Array<UInt32>(16, item: 0)
 
         var j: Int64 = 0
         for (i in 0..16) {

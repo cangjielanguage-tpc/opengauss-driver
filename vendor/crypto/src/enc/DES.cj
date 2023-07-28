@@ -134,7 +134,7 @@ public class DES {
 
     func f(stateParam: UInt32, key: Array<UInt8>): UInt32 {
         // BYTE lrgstate[6]; //,i;
-        var lrgstate = Array<UInt8>(6, {i => 0})
+        var lrgstate = Array<UInt8>(6, item: 0)
 
         // WORD t1,t2;
         var t1: UInt32 = 0
@@ -267,7 +267,7 @@ public class DES {
 
     public func des_crypt(buf: Array<UInt8>, out: Array<UInt8>, key: Array<UInt8>): Unit {
         // WORD state[2],idx,t;
-        var state: Array<UInt32> = Array<UInt32>(2, {i => 0})
+        var state: Array<UInt32> = Array<UInt32>(2, item: 0)
         var t: UInt32 = 0
 
         IP(state, buf);

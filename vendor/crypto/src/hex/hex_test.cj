@@ -1,5 +1,6 @@
 package hex
 
+from std import collection.*
 from std import unittest.*
 from std import unittest.testmacro.*
 

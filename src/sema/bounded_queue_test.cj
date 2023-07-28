@@ -29,10 +29,10 @@ public class TestBoundedQueue {
         println("cur id is ${id}")
 
         while (true) {
-            var flag = sema.get(1000 * 1000 * 1000)
+            var flag = sema.get(Duration.second)
             match (flag) {
                 case Some(v) =>
-                    sleep(1000 * 1000 * 1000)
+                    sleep(Duration.second)
                     println("${id} sell tickno ${v}")
                 case None => break
             }
