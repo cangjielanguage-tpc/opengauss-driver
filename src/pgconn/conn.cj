@@ -5,7 +5,7 @@ from std import log.*
 from std import math.*
 from std import socket.*
 from std import database.sql.*
-import netx.*
+from net import tls.*
 import proto3.*
 import error.*
 import slog.*
@@ -37,9 +37,11 @@ enum ConnStatus <: Equatable<ConnStatus> {
     }
 }
 
-func startTls(socket: Socket, tlscfg: TlsClientConfig): Socket {
+func startTls(socket: TcpSocket, tlscfg: TlsClientConfig): TlsSocket {
     let sslReq = SSLRequest()
     socket.write(sslReq.encode())
+    socket.flush()
+    logger.debug("send sslReq ${sslReq}")
     let buf = Array<UInt8>(1, item: 0)
     let len = socket.read(buf)
     if (len != 1) {
@@ -49,20 +51,18 @@ func startTls(socket: Socket, tlscfg: TlsClientConfig): Socket {
         throw SqlException("server refused TLS connection")
     }
 
-    // TODO: wait Cangjie Std Library support pass conn to TlsClient
-    // let conn = TlsSocket(socket, config.TlsClientConfig)
-    return socket
+    let conn = TlsSocket.client(socket, session: None, clientConfig: tlscfg)
+    return conn
 }
 
 public func connect(config: Config): PgConn {
-    let socket = Socket(TCP, config.host, config.port)
-    match (config.connTimeout) {
-        case Some(t) => socket.connect(t)
-        case None => socket.connect()
-    }
-    let conn: Conn
+    let socket = TcpSocket(config.host, config.port)
+    socket.connect(timeout: config.connTimeout)
+    let conn: StreamingSocket
     if (let Some(tlscfg) = config.tlsconfig) {
-        conn = startTls(socket, tlscfg)
+        let tls = startTls(socket, tlscfg)
+        tls.handshake(timeout: config.connTimeout)
+        conn = tls
     } else {
         conn = socket
     }
@@ -74,7 +74,7 @@ public func connect(config: Config): PgConn {
 public class PgConn {
     let config: Config
     let fb: Frontend
-    var cn: Conn
+    var cn: StreamingSocket
     var pid: Int32 = 0
     var secretKey: Int32 = 0
     var params = HashMap<String, String>()
@@ -83,10 +83,10 @@ public class PgConn {
     var peekedMsg: ?proto3.BackendMessage = None
     var status = ConnStatus.Connecting
 
-    public init(cn: Conn, config: Config) {
+    public init(cn: StreamingSocket, config: Config) {
         this.cn = cn
         this.config = config
-        fb = Frontend(cn.r, cn.w)
+        fb = Frontend(cn, cn)
     }
     public prop length: Int64 {
         get() {

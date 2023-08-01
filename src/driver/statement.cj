@@ -98,7 +98,7 @@ public class Stmt <: Statement {
             case p: SqlBool => bindValue(p.value, oid)
             case p: SqlByte => bindValue(p.value, oid)
             case p: SqlSmallInt => bindValue(p.value, oid)
-            case p: SqlIntger => bindValue(p.value, oid)
+            case p: SqlInteger => bindValue(p.value, oid)
             case p: SqlBigInt => bindValue(p.value, oid)
             case p: SqlReal => bindValue(p.value, oid)
             case p: SqlDouble => bindValue(p.value, oid)
@@ -158,7 +158,7 @@ public class Stmt <: Statement {
                     case Some(v) => return bindValue(v, oid)
                     case None => ()
                 }
-            case p: SqlNullableIntger =>
+            case p: SqlNullableInteger =>
                 match (p.value) {
                     case Some(v) => return bindValue(v, oid)
                     case None => ()

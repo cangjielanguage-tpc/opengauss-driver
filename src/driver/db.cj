@@ -1,7 +1,6 @@
 package driver
 
 import num.*
-import netx.*
 
 public class PGDB <: Datasource {
     var tlscfg = Option<TlsClientConfig>.None

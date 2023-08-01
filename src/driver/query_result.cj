@@ -1,5 +1,6 @@
 package driver
 
+from std import convert.*
 import utils.formatTS
 
 public class Rows <: QueryResult {
@@ -86,7 +87,7 @@ public class Rows <: QueryResult {
                 case v: SqlNullableClob => v.value = None
                 case v: SqlNullableByte => v.value = None
                 case v: SqlNullableSmallInt => v.value = None
-                case v: SqlNullableIntger => v.value = None
+                case v: SqlNullableInteger => v.value = None
                 case v: SqlNullableBigInt => v.value = None
                 case v: SqlNullableReal => v.value = None
                 case v: SqlNullableDouble => v.value = None
@@ -140,8 +141,8 @@ public class Rows <: QueryResult {
                     }
                 }
                 match (outer) {
-                    case v: SqlIntger => v.value = value
-                    case v: SqlNullableIntger => v.value = value
+                    case v: SqlInteger => v.value = value
+                    case v: SqlNullableInteger => v.value = value
                     case _ => ()
                 }
             case 20 =>

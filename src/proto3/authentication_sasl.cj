@@ -16,7 +16,7 @@ public struct AuthenticationSASL <: AuthenticationMessage & Serializable<Authent
         this.code = AuthCode.of(Int32.from_be(buf))
         while (buf.size > 0) {
             if (let Some(idx) = io.indexOf(buf, 0u8, start: 0)) {
-                let mechanism = String.fromUtf8(buf[0..idx])
+                let mechanism = String.fromUtf8(buf[0..idx]).trimAscii()
                 if (mechanism != "") {
                     mechanismList.append(mechanism)
                 }

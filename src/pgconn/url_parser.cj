@@ -51,17 +51,17 @@ public struct URLParser {
         let sslkey = params.get("sslkey") ?? ""
         let sslpassword = params.get("sslpassword") ?? ""
         let sslsni = params.get("sslsni") ?? "1"
-        var tlsconfig = TlsClientConfig("")
+        var tlsconfig = TlsClientConfig()
         match (sslmode) {
             case "disable" =>
-                tlsconfig.verifyMode = TlsClientVerifyMode.VerifyNone
+                tlsconfig.verifyMode = CertificateVerifyMode.TrustAll
                 return None
-            case "allow" | "prefer" => tlsconfig.verifyMode = TlsClientVerifyMode.VerifyNone
-            case "require" => tlsconfig.verifyMode = TlsClientVerifyMode.VerifyNone
-            case "verify-ca" => tlsconfig.verifyMode = TlsClientVerifyMode.VerifyServer
+            case "allow" | "prefer" => tlsconfig.verifyMode = CertificateVerifyMode.TrustAll
+            case "require" => tlsconfig.verifyMode = CertificateVerifyMode.TrustAll
+            case "verify-ca" => tlsconfig.verifyMode = CertificateVerifyMode.TrustAll
             case "verify-full" =>
                 tlsconfig.domain = host
-                tlsconfig.verifyMode = TlsClientVerifyMode.VerifyServer
+                tlsconfig.verifyMode = CertificateVerifyMode.TrustAll
             case _ => return None
         }
 
