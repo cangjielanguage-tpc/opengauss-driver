@@ -1,6 +1,11 @@
 package driver
 
 public class PGTransaction <: Transaction {
+    let cn: PgConn
+    init(cn: PgConn) {
+        this.cn = cn
+    }
+
     private var _isoLevel = TransactionIsoLevel.Default
     public mut prop isoLevel: TransactionIsoLevel {
         get() {
@@ -29,15 +34,46 @@ public class PGTransaction <: Transaction {
         }
     }
 
-    public func begin(): Unit {}
+    public func begin(): Unit {
+        let sb = StringBuilder("begin")
+        match (this._isoLevel) {
+            case TransactionIsoLevel.Default => sb.append(" read uncommitted ")
+            case TransactionIsoLevel.ReadUncommitted => sb.append(" isolation level read uncommitted ")
+            case TransactionIsoLevel.ReadCommitted => sb.append(" isolation level read committed ")
+            case TransactionIsoLevel.RepeatableRead => sb.append(" isolation level repeatable read ")
+            case TransactionIsoLevel.Snapshot => sb.append(" isolation level repeatable read ")
+            case TransactionIsoLevel.Serializable => sb.append(" isolation level serializable ")
+            case TransactionIsoLevel.Linearizable => ()
+            case TransactionIsoLevel.Chaos => ()
+        }
+        match (this._accessMode) {
+            case TransactionAccessMode.ReadOnly => sb.append(" read only ")
+            case TransactionAccessMode.ReadWrite => sb.append(" read write ")
+        }
+        // match (this._deferrableMode) {
+        //     case TransactionDeferrableMode.NotDeferrable => sb.append(" NOT DEFERRABLE ")
+        //     case TransactionDeferrableMode.Deferrable => sb.append(" DEFERRABLE ")
+        // }
+        cn.exec(sb.toString())
+    }
 
-    public func commit(): Unit {}
+    public func commit(): Unit {
+        cn.exec("commit")
+    }
 
-    public func rollback(): Unit {}
+    public func rollback(): Unit {
+        cn.exec("rollback")
+    }
 
-    public func save(savePointName: String): Unit {}
+    public func save(savePointName: String): Unit {
+        cn.exec("SAVEPOINT ${savePointName}")
+    }
 
-    public func rollback(savepointName: String): Unit {}
+    public func rollback(savePointName: String): Unit {
+        cn.exec("ROLLBACK TO SAVEPOINT ${savePointName}")
+    }
 
-    public func release(savePointName: String): Unit {}
+    public func release(savePointName: String): Unit {
+        cn.exec("RELEASE SAVEPOINT ${savePointName}")
+    }
 }

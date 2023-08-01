@@ -105,7 +105,7 @@ func test_og(): Unit {
 }
 func test_pg(): Unit {
     logger.level = LogLevel.DEBUG
-    var tlsconfig = TlsClientConfig("root.crt")
+    var tlsconfig = TlsClientConfig()
 
     // tlsconfig.privateKeyFile = "client.key"
     // tlsconfig.certificateChainFile = "client.crt"

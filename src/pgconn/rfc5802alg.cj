@@ -1,6 +1,6 @@
 package pgconn
 
-from zuchongzhi import hex.*
+from encoding import hex.*
 from zuchongzhi import crypto.digests.{SHA1}
 from zuchongzhi import sm.{SM3}, bits.{xor}
 

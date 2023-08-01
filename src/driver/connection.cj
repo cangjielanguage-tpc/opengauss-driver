@@ -19,7 +19,7 @@ public class PGConnection <: Connection {
         HashMap([])
     }
     public func createTransaction() {
-        PGTransaction()
+        PGTransaction(pgConn)
     }
 
     public prop state: ConnectionState {

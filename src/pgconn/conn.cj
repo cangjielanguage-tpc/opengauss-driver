@@ -356,6 +356,23 @@ public class PgConn {
         this.flush()
         rr.readUntilRowDescription()
     }
+    func simpleExec(sql: String): ResultReader {
+        let rr = execExtendedPrefix()
+        if (rr.closed) {
+            return rr
+        }
+        let query = proto3.Query(sql)
+        this.send(query)
+        rr.readUntilRowDescription()
+        return rr
+    }
+    public func exec(sql: String) {
+        let rr = simpleExec(sql)
+        let (cmdtag, err) = rr.close()
+        if (err != "") {
+            throw SqlException(err)
+        }
+    }
     public func send(msg: FrontendMessage) {
         fb.sendMessage(msg)
     }
