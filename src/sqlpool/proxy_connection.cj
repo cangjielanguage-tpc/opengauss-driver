@@ -42,12 +42,18 @@ public class ProxyConnection <: Connection {
      * 返回值 Statement - 一个可以执行 sql 语句的实例对象
      */
     public func prepareStatement(sql: String): Statement {
+        if (isClosed()) {
+            throw SqlException("connection closed")
+        }
         return delegate.prepareStatement(sql)
     }
     public func getMetaData() {
         delegate.getMetaData()
     }
     public func createTransaction() {
+        if (isClosed()) {
+            throw SqlException("connection closed")
+        }
         delegate.createTransaction()
     }
 
