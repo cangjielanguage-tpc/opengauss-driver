@@ -41,7 +41,7 @@ public class ResultReader {
             let m = receiveMessage()
             match (m) {
                 case Some(msg) =>
-                    logger.debug("in next recv ${msg}")
+                    logger.debug("pgconn[${cn.objId}] in next recv ${msg}")
                     match (msg) {
                         case bm: DataRow =>
                             this.values = bm.fields
@@ -61,7 +61,7 @@ public class ResultReader {
 
         while (!commandConcluded) {
             let m = receiveMessage()
-            logger.debug("in close recv cc ${m}")
+            logger.debug("pgconn[${cn.objId}] in close recv cc ${m}")
             match (m) {
                 case Some(msg) =>
                     match (msg) {
@@ -75,7 +75,7 @@ public class ResultReader {
             let m = receiveMessage()
             match (m) {
                 case Some(msg) =>
-                    logger.debug("in close recv rest ${msg}")
+                    logger.debug("pgconn[${cn.objId}] in close recv rest ${msg}")
                     match (msg) {
                         case bm: ErrorResponse => err = bm.getMessage()
                         case bm: ReadyForQuery =>
@@ -91,14 +91,14 @@ public class ResultReader {
     func readUntilRowDescription() {
         while (!commandConcluded) {
             if (let Some(msg) = cn.peekMessage()) {
-                logger.debug("in readURD peek ${msg}")
+                logger.debug("pgconn[${cn.objId}] in readURD peek ${msg}")
                 match (msg) {
                     case bm: DataRow => return
                     case _ => ()
                 }
             }
             if (let Some(msg) = receiveMessage()) {
-                logger.debug("in readURD recv ${msg}")
+                logger.debug("pgconn[${cn.objId}] in readURD recv ${msg}")
                 if (msg is RowDescription) {
                     return
                 }

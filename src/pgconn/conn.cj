@@ -5,6 +5,7 @@ from std import log.*
 from std import math.*
 from std import socket.*
 from std import database.sql.*
+from std import sync.AtomicInt64
 from net import tls.*
 import proto3.*
 import error.*
@@ -71,6 +72,8 @@ public func connect(config: Config): PgConn {
     return pgConn
 }
 
+let objIdSeed = AtomicInt64(1)
+
 public class PgConn {
     let config: Config
     let fb: Frontend
@@ -82,6 +85,7 @@ public class PgConn {
     var namei: Int64 = 0
     var peekedMsg: ?proto3.BackendMessage = None
     var status = ConnStatus.Connecting
+    let objId = objIdSeed.fetchAdd(1)
 
     public init(cn: StreamingSocket, config: Config) {
         this.cn = cn
@@ -133,7 +137,7 @@ public class PgConn {
     func readUntilReadyForQuery() {
         while (true) {
             if (let Ok(msg) = receiveMessage()) {
-                logger.debug("in readURFQ recv ${msg}")
+                logger.debug("pgconn[${objId}] in readURFQ recv ${msg}")
                 if (msg is ReadyForQuery) {
                     return
                 }
@@ -215,7 +219,7 @@ public class PgConn {
         this.flush()
         while (true) {
             let m = receiveMessage()
-            logger.debug("in startup recv ${m}")
+            logger.debug("pgconn[${objId}] in startup recv ${m}")
             match (m) {
                 case Ok(msg) =>
                     match (msg) {
@@ -280,7 +284,7 @@ public class PgConn {
 
         while (true) {
             let m = receiveMessage()
-            logger.debug("in prepare recv ${m}")
+            logger.debug("pgconn[${objId}] in prepare recv ${m}")
             match (m) {
                 case Ok(msg) =>
                     match (msg) {
@@ -374,6 +378,7 @@ public class PgConn {
         }
     }
     public func send(msg: FrontendMessage) {
+        logger.debug("pgconn[${objId}] send ${msg}")
         fb.sendMessage(msg)
     }
     func receiveMessage(): Result<BackendMessage> {

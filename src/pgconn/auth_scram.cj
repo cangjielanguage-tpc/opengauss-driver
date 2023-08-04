@@ -27,7 +27,7 @@ extend PgConn {
     }
     func rxSASLContinue(): AuthenticationSASLContinue {
         let m = receiveMessage()
-        logger.debug("in rxSASLContinue recv ${m}")
+        logger.debug("pgconn[${objId}] in rxSASLContinue recv ${m}")
         match (m) {
             case Ok(msg) =>
                 match (msg) {
@@ -41,7 +41,7 @@ extend PgConn {
     }
     func rxSASLFinal(): AuthenticationSASLFinal {
         let m = receiveMessage()
-        logger.debug("in rxSASLFinal recv ${m}")
+        logger.debug("pgconn[${objId}] in rxSASLFinal recv ${m}")
         match (m) {
             case Ok(msg) =>
                 match (msg) {
