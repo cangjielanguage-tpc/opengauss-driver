@@ -35,7 +35,7 @@ public class SqlArray<T> <: SqlDbType {
 class ArrayHeader <: ToString {
     var numDims = 0
     var containsNull = false
-    var elementOID: UInt32 = 0
+    var elementOID: Int32 = 0
     var dimensions = Array<ArrayDimension>()
 
     func decode(val: Array<Byte>) {
@@ -47,7 +47,7 @@ class ArrayHeader <: ToString {
         rp += 4
         this.containsNull = UInt32.from_be(val[rp..]) == 1
         rp += 4
-        this.elementOID = UInt32.from_be(val[rp..])
+        this.elementOID = Int32.from_be(val[rp..])
         rp += 4
         this.dimensions = Array<ArrayDimension>(numDims, item: ArrayDimension())
         if (val.size < 12 + numDims * 8) {

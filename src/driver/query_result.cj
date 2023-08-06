@@ -101,268 +101,119 @@ public class Rows <: QueryResult {
             return
         }
         match (fd.datatypeOid) {
-            case 16 | 1000 =>
-                let value = match (df.val[0]) {
-                    case b't' => true
-                    case b'f' => false
-                    case _ => throw SqlException("invalid oid 16 value: ${df.val}")
-                }
-                match (outer) {
-                    case v: SqlBool => v.value = value
-                    case v: SqlNullableBool => v.value = value
-                    case _ => ()
-                }
-            case 21 =>
-                let value = if (fd.fmtCode == 0) {
-                    let istr = String.fromUtf8(df.val)
-                    Int16.parse(istr)
-                } else {
-                    match (df.valLen) {
-                        case 1 => Int16(df.val[0])
-                        case 2 => Int16.from_be(df.val)
-                        case _ => throw SqlException("invalid length( ${df.valLen}) for oid 21")
-                    }
-                }
-                match (outer) {
-                    case v: SqlSmallInt => v.value = value
-                    case v: SqlNullableSmallInt => v.value = value
-                    case _ => ()
-                }
-            case 23 =>
-                let value = if (fd.fmtCode == 0) {
-                    let istr = String.fromUtf8(df.val)
-                    Int32.parse(istr)
-                } else {
-                    match (df.valLen) {
-                        case 1 => Int32(df.val[0])
-                        case 2 => Int32(Int16.from_be(df.val))
-                        case 4 => Int32.from_be(df.val)
-                        case _ => throw SqlException("invalid length(${df.valLen}) for oid 23")
-                    }
-                }
-                match (outer) {
-                    case v: SqlInteger => v.value = value
-                    case v: SqlNullableInteger => v.value = value
-                    case _ => ()
-                }
-            case 20 =>
-                let value = if (fd.fmtCode == 0) {
-                    let istr = String.fromUtf8(df.val)
-                    Int64.parse(istr)
-                } else {
-                    match (df.valLen) {
-                        case 1 => Int64(df.val[0])
-                        case 2 => Int64(Int32(Int16.from_be(df.val)))
-                        case 4 => Int64(Int32.from_be(df.val))
-                        case 8 => Int64.from_be(df.val)
-                        case _ => throw SqlException("invalid length(${df.valLen}) for oid 20")
-                    }
-                }
-                match (outer) {
-                    case v: SqlBigInt => v.value = value
-                    case v: SqlNullableBigInt => v.value = value
-                    case _ => ()
-                }
-            case 700 =>
-                let value = if (fd.fmtCode == 0) {
-                    let istr = String.fromUtf8(df.val)
-                    Float32.parse(istr)
-                } else {
-                    Float32FromBits(UInt32.from_be(df.val))
-                }
-                match (outer) {
-                    case v: SqlReal => v.value = value
-                    case v: SqlNullableReal => v.value = value
-                    case _ => ()
-                }
-            case 701 =>
-                let value = if (fd.fmtCode == 0) {
-                    let istr = String.fromUtf8(df.val)
-                    Float64.parse(istr)
-                } else {
-                    Float64FromBits(UInt64.from_be(df.val))
-                }
-                match (outer) {
-                    case v: SqlDouble => v.value = value
-                    case v: SqlNullableDouble => v.value = value
-                    case _ => ()
-                }
-            case 1005 | 1007 | 1016 =>
+            case 1000 | 1001 | 1002 | 1005 | 1007 | 1016 | 1009 | 199 | 143 | 1021 | 1022 | 1015 | 1182 | 1183 | 1115 | 1185 | 1270 =>
                 let ah = ArrayHeader()
                 var rp = ah.decode(df.val)
                 let elementCount = cardinality(ah.dimensions)
-                let elems = ArrayList<?Int64>()
+                let elems = ArrayList<?Any>()
                 for (i in 0..elementCount) {
                     let elemLen = Int64(Int32.from_be(df.val[rp..]))
                     rp += 4
                     if (elemLen >= 0) {
-                        let elem = match (elemLen) {
-                            case 1 => Int64(df.val[rp])
-                            case 2 => Int64(Int16.from_be(df.val[rp..rp + elemLen]))
-                            case 4 => Int64(Int32.from_be(df.val[rp..rp + elemLen]))
-                            case 8 => Int64.from_be(df.val[rp..rp + elemLen])
-                            case _ => throw SqlException("invalid length(${elemLen}) for oid(${fd.datatypeOid})")
+                        match (PGTypeMap.get(ah.elementOID)) {
+                            case Some(fromFunc) =>
+                                let elem = fromFunc(df.val[rp..rp + elemLen], fd.fmtCode)
+                                elems.append(elem)
+                            case None => ()
                         }
                         rp += elemLen
-                        elems.append(elem)
                     } else {
                         elems.append(None)
                     }
                 }
-                match (outer) {
-                    case v: SqlArray<?Int64> =>
-                        v.value = elems.toArray()
-                        v.dimension = ah.numDims
-                    case _ => ()
-                }
-            case 1009 | 1015 =>
-                let ah = ArrayHeader()
-                var rp = ah.decode(df.val)
-                let elementCount = cardinality(ah.dimensions)
-                let elems = ArrayList<?String>()
-                for (i in 0..elementCount) {
-                    let elemLen = Int64(Int32.from_be(df.val[rp..]))
-                    rp += 4
-                    if (elemLen >= 0) {
-                        let elem = String.fromUtf8(df.val[rp..rp + elemLen])
-                        rp += elemLen
-                        elems.append(elem)
-                    } else {
-                        elems.append(None)
-                    }
-                }
-                match (outer) {
-                    case v: SqlArray<?String> =>
-                        v.value = elems.toArray()
-                        v.dimension = ah.numDims
-                    case _ => ()
-                }
-            case 18 | 1043 | 25 | 114 | 142 | 143 | 199 =>
-                match (outer) {
-                    case v: SqlChar => v.value = String.fromUtf8(df.val)
-                    case v: SqlNullableChar => v.value = String.fromUtf8(df.val)
-                    case v: SqlVarchar => v.value = String.fromUtf8(df.val)
-                    case v: SqlNullableVarchar => v.value = String.fromUtf8(df.val)
-                    case _ => ()
-                }
-            case 17 | 1001 =>
-                match (outer) {
-                    case v: SqlBinary => v.value = df.val
-                    case v: SqlNullableBinary => v.value = df.val
-                    case _ => ()
-                }
-            case 1082 | 1182 => // date
-                let v = (outer as SqlDate ?? return)
-            case 1083 | 1183 => // time
-                let v = (outer as SqlTime ?? return)
-            case 1266 | 1270 => // timetz
-                let v = (outer as SqlTimeTz ?? return)
-            case 1114 | 1115 =>
-                if (fd.fmtCode == 1) {
-                    // timestamp
-                    let microsecSinceY2K = Int64.from_be(df.val)
-                    let dt = match {
-                        case microsecSinceY2K == infinityMicrosecondOffset => DateTime.fromUnixTimeStamp(Duration.Max)
-                        case microsecSinceY2K == negativeInfinityMicrosecondOffset =>
-                            DateTime.fromUnixTimeStamp(
-                                Duration.Min
-                            )
-                        case _ =>
-                            DateTime.ofEpoch(
-                                second: microsecFromUnixEpochToY2K / 1000000 + microsecSinceY2K / 1000000,
-                                nanosecond: (microsecFromUnixEpochToY2K % 1000000 * 1000) +
-                                    (microsecSinceY2K % 1000000 * 1000)
-                            )
-                    }
-                    match (outer) {
-                        case v: SqlTimestamp => v.value = dt
-                        case v: SqlNullableTimestamp => v.value = dt
-                        case _ => ()
-                    }
-                } else {
-                    var dts = String.fromUtf8(df.val)
-                    var bc = false
-                    if (dts.endsWith(" BC")) {
-                        dts = dts[..dts.size - 3]
-                        bc = true
-                    }
-                    dts = formatTS(dts)
-                    var dt: DateTime
-                    for (dtfmt in pgTimestampFormats) {
-                        try {
-                            dt = DateTime.parse(dts, dtfmt)
-                            if (bc) {
-                                let year = -dt.year + 1
-                                dt = DateTime.of(year: year, month: dt.month, dayOfMonth: dt.dayOfMonth, hour: dt.hour,
-                                    minute: dt.minute, second: dt.second, nanosecond: dt.nanosecond, timeZone: dt.zone)
-                            }
-                            match (outer) {
-                                case v: SqlTimestamp => v.value = dt
-                                case v: SqlNullableTimestamp => v.value = dt
-                                case _ => ()
-                            }
-                            return
-                        } catch (e: Exception) {
-                            continue
+            case _ => ()
+        }
+        match (PGTypeMap.get(fd.datatypeOid)) {
+            case Some(fromFunc) =>
+                let v = fromFunc(df.val, fd.fmtCode)
+                match (v) {
+                    case value: Bool =>
+                        match (outer) {
+                            case v: SqlBool => v.value = value
+                            case v: SqlNullableBool => v.value = value
+                            case _ => throw SqlException("not supported type ${outer.name}")
                         }
-                    }
-                    throw SqlException("cannot parse ${dts}")
-                }
-
-            case 1184 | 1185 =>
-                // timestamptz
-                if (fd.fmtCode == 1) {
-                    let microsecSinceY2K = Int64.from_be(df.val)
-                    let dt = match {
-                        case microsecSinceY2K == infinityMicrosecondOffset => DateTime.fromUnixTimeStamp(Duration.Max)
-                        case microsecSinceY2K == negativeInfinityMicrosecondOffset =>
-                            DateTime.fromUnixTimeStamp(
-                                Duration.Min
-                            )
-                        case _ =>
-                            DateTime.ofEpoch(
-                                second: microsecFromUnixEpochToY2K / 1000000 + microsecSinceY2K / 1000000,
-                                nanosecond: (microsecFromUnixEpochToY2K % 1000000 * 1000) +
-                                    (microsecSinceY2K % 1000000 * 1000)
-                            )
-                    }
-                    match (outer) {
-                        case v: SqlTimestamp => v.value = dt
-                        case v: SqlNullableTimestamp => v.value = dt
-                        case _ => ()
-                    }
-                } else {
-                    var dts = String.fromUtf8(df.val)
-                    var bc = false
-                    if (dts.endsWith(" BC")) {
-                        dts = dts[..dts.size - 3]
-                        bc = true
-                    }
-                    dts = formatTS(dts)
-                    var dt: DateTime
-                    for (dtfmt in pgTimestamptzFormats) {
-                        try {
-                            dt = DateTime.parse(dts, dtfmt)
-                            if (bc) {
-                                let year = -dt.year + 1
-                                dt = DateTime.of(year: year, month: dt.month, dayOfMonth: dt.dayOfMonth, hour: dt.hour,
-                                    minute: dt.minute, second: dt.second, nanosecond: dt.nanosecond, timeZone: dt.zone)
-                            }
-                            match (outer) {
-                                case v: SqlTimestamp => v.value = dt
-                                case v: SqlNullableTimestamp => v.value = dt
-                                case _ => ()
-                            }
-                            return
-                        } catch (e: Exception) {
-                            continue
+                    case value: String =>
+                        match (outer) {
+                            case v: SqlChar => v.value = value
+                            case v: SqlVarchar => v.value = value
+                            case v: SqlNullableChar => v.value = value
+                            case v: SqlNullableVarchar => v.value = value
+                            case _ => throw SqlException("not supported type ${outer.name}")
                         }
-                    }
-                    throw SqlException("cannot parse ${dts}")
+                    case value: Array<Byte> =>
+                        match (outer) {
+                            case v: SqlBinary => v.value = value
+                            case v: SqlVarBinary => v.value = value
+                            case v: SqlNullableBinary => v.value = value
+                            case v: SqlNullableVarBinary => v.value = value
+                            case _ => throw SqlException("not supported type ${outer.name}")
+                        }
+                    case value: InputStream =>
+                        match (outer) {
+                            case v: SqlBlob => v.value = value
+                            case v: SqlClob => v.value = value
+                            case v: SqlNullableBlob => v.value = value
+                            case v: SqlNullableClob => v.value = value
+                            case _ => throw SqlException("not supported type ${outer.name}")
+                        }
+                    case value: Int8 =>
+                        match (outer) {
+                            case v: SqlByte => v.value = value
+                            case v: SqlNullableByte => v.value = value
+                            case _ => throw SqlException("not supported type ${outer.name}")
+                        }
+                    case value: Int16 =>
+                        match (outer) {
+                            case v: SqlSmallInt => v.value = value
+                            case v: SqlNullableSmallInt => v.value = value
+                            case _ => throw SqlException("not supported type ${outer.name}")
+                        }
+                    case value: Int32 =>
+                        match (outer) {
+                            case v: SqlInteger => v.value = value
+                            case v: SqlNullableInteger => v.value = value
+                            case _ => throw SqlException("not supported type ${outer.name}")
+                        }
+                    case value: Int64 =>
+                        match (outer) {
+                            case v: SqlBigInt => v.value = value
+                            case v: SqlNullableBigInt => v.value = value
+                            case _ => throw SqlException("not supported type ${outer.name}")
+                        }
+                    case value: Float32 =>
+                        match (outer) {
+                            case v: SqlReal => v.value = value
+                            case v: SqlNullableReal => v.value = value
+                            case _ => throw SqlException("not supported type ${outer.name}")
+                        }
+                    case value: Float64 =>
+                        match (outer) {
+                            case v: SqlDouble => v.value = value
+                            case v: SqlNullableDouble => v.value = value
+                            case _ => throw SqlException("not supported type ${outer.name}")
+                        }
+                    case value: DateTime =>
+                        match (outer) {
+                            case v: SqlDate => v.value = value
+                            case v: SqlTime => v.value = value
+                            case v: SqlTimeTz => v.value = value
+                            case v: SqlTimestamp => v.value = value
+                            case v: SqlNullableDate => v.value = value
+                            case v: SqlNullableTime => v.value = value
+                            case v: SqlNullableTimeTz => v.value = value
+                            case v: SqlNullableTimestamp => v.value = value
+                            case _ => throw SqlException("not supported type ${outer.name}")
+                        }
+                    case value: Duration =>
+                        match (outer) {
+                            case v: SqlInterval => v.value = value
+                            case v: SqlNullableInterval => v.value = value
+                            case _ => throw SqlException("not supported type ${outer.name}")
+                        }
+                    case _ => throw SqlException("not supported type ${outer.name}")
                 }
-            case 1186 => // interval
-                let v = (outer as SqlInterval ?? return)
-            case _ => throw SqlException("not supported oid ${fd.datatypeOid}")
+            case _ => throw SqlException("not supported type ${oid2typename(fd.datatypeOid)}")
         }
     }
 }
