@@ -1,4 +1,4 @@
-package driver
+package pgconn
 
 public class SqlArray<T> <: SqlDbType {
     private var _value: Array<T>
@@ -32,13 +32,13 @@ public class SqlArray<T> <: SqlDbType {
     }
 }
 
-class ArrayHeader <: ToString {
+public class ArrayHeader <: ToString {
     var numDims = 0
     var containsNull = false
     var elementOID: Int32 = 0
     var dimensions = Array<ArrayDimension>()
 
-    func decode(val: Array<Byte>) {
+    public func decode(val: Array<Byte>) {
         if (val.size < 12) {
             throw SqlException("")
         }

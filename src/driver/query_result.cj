@@ -2,6 +2,7 @@ package driver
 
 from std import convert.*
 import utils.formatTS
+public import pgconn.{SqlArray}
 
 public class Rows <: QueryResult {
     let rr: ResultReader
@@ -102,25 +103,20 @@ public class Rows <: QueryResult {
         }
         match (fd.datatypeOid) {
             case 1000 | 1001 | 1002 | 1005 | 1007 | 1016 | 1009 | 199 | 143 | 1021 | 1022 | 1015 | 1182 | 1183 | 1115 | 1185 | 1270 =>
-                let ah = ArrayHeader()
-                var rp = ah.decode(df.val)
-                let elementCount = cardinality(ah.dimensions)
-                let elems = ArrayList<?Any>()
-                for (i in 0..elementCount) {
-                    let elemLen = Int64(Int32.from_be(df.val[rp..]))
-                    rp += 4
-                    if (elemLen >= 0) {
-                        match (PGTypeMap.get(ah.elementOID)) {
-                            case Some(fromFunc) =>
-                                let elem = fromFunc(df.val[rp..rp + elemLen], fd.fmtCode)
-                                elems.append(elem)
-                            case None => ()
-                        }
-                        rp += elemLen
-                    } else {
-                        elems.append(None)
-                    }
+                match (outer) {
+                    case v: SqlArray<?Bool> => v.value = getSqlArrayValue<Bool>(df.val, fd.fmtCode)
+                    case v: SqlArray<?Float32> => v.value = getSqlArrayValue<Float32>(df.val, fd.fmtCode)
+                    case v: SqlArray<?Float64> => v.value = getSqlArrayValue<Float64>(df.val, fd.fmtCode)
+                    case v: SqlArray<?Int8> => v.value = getSqlArrayValue<Int8>(df.val, fd.fmtCode)
+                    case v: SqlArray<?Int16> => v.value = getSqlArrayValue<Int16>(df.val, fd.fmtCode)
+                    case v: SqlArray<?Int32> => v.value = getSqlArrayValue<Int32>(df.val, fd.fmtCode)
+                    case v: SqlArray<?Int64> => v.value = getSqlArrayValue<Int64>(df.val, fd.fmtCode)
+                    case v: SqlArray<?String> => v.value = getSqlArrayValue<String>(df.val, fd.fmtCode)
+                    case v: SqlArray<?Array<UInt8>> => v.value = getSqlArrayValue<Array<UInt8>>(df.val, fd.fmtCode)
+                    case v: SqlArray<?DateTime> => v.value = getSqlArrayValue<DateTime>(df.val, fd.fmtCode)
+                    case _ => throw SqlException("not supported type ${outer.name}")
                 }
+                return
             case _ => ()
         }
         match (PGTypeMap.get(fd.datatypeOid)) {

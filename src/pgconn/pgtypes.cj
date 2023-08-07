@@ -1,6 +1,7 @@
 package pgconn
 
 from std import collection.*
+import num.*
 
 struct PGType {
     static let PGbool: Int32 = 16
@@ -39,20 +40,20 @@ struct PGType {
     static let PG_timetz: Int32 = 1270
 }
 
-func PGbool(val: Array<Byte>, fmtCode: Int16): Any {
+func PGbool(val: Array<Byte>, fmtCode: Int16): ToString {
     match (val[0]) {
         case b't' => true
         case b'f' => false
         case _ => throw SqlException("invalid oid 16 value: ${val}")
     }
 }
-func PGbytea(val: Array<Byte>, fmtCode: Int16): Any {
+func PGbytea(val: Array<Byte>, fmtCode: Int16): ToString {
     val
 }
-func PGchar(val: Array<Byte>, fmtCode: Int16): Any {
+func PGchar(val: Array<Byte>, fmtCode: Int16): ToString {
     String.fromUtf8(val)
 }
-func PGint2(val: Array<Byte>, fmtCode: Int16): Any {
+func PGint2(val: Array<Byte>, fmtCode: Int16): ToString {
     if (fmtCode == 0) {
         let istr = String.fromUtf8(val)
         Int16.parse(istr)
@@ -64,7 +65,7 @@ func PGint2(val: Array<Byte>, fmtCode: Int16): Any {
         }
     }
 }
-func PGint4(val: Array<Byte>, fmtCode: Int16): Any {
+func PGint4(val: Array<Byte>, fmtCode: Int16): ToString {
     if (fmtCode == 0) {
         let istr = String.fromUtf8(val)
         Int32.parse(istr)
@@ -77,7 +78,7 @@ func PGint4(val: Array<Byte>, fmtCode: Int16): Any {
         }
     }
 }
-func PGint8(val: Array<Byte>, fmtCode: Int16): Any {
+func PGint8(val: Array<Byte>, fmtCode: Int16): ToString {
     if (fmtCode == 0) {
         let istr = String.fromUtf8(val)
         Int64.parse(istr)
@@ -91,7 +92,7 @@ func PGint8(val: Array<Byte>, fmtCode: Int16): Any {
         }
     }
 }
-func PGfloat4(val: Array<Byte>, fmtCode: Int16): Any {
+func PGfloat4(val: Array<Byte>, fmtCode: Int16): ToString {
     if (fmtCode == 0) {
         let istr = String.fromUtf8(val)
         Float32.parse(istr)
@@ -99,7 +100,7 @@ func PGfloat4(val: Array<Byte>, fmtCode: Int16): Any {
         Float32FromBits(UInt32.from_be(val))
     }
 }
-func PGfloat8(val: Array<Byte>, fmtCode: Int16): Any {
+func PGfloat8(val: Array<Byte>, fmtCode: Int16): ToString {
     if (fmtCode == 0) {
         let istr = String.fromUtf8(val)
         Float64.parse(istr)
@@ -107,10 +108,10 @@ func PGfloat8(val: Array<Byte>, fmtCode: Int16): Any {
         Float64FromBits(UInt64.from_be(val))
     }
 }
-func PGdate(val: Array<Byte>, fmtCode: Int16): Any {}
-func PGtime(val: Array<Byte>, fmtCode: Int16): Any {}
-func PGtimetz(val: Array<Byte>, fmtCode: Int16): Any {}
-func PGtimestamp(val: Array<Byte>, fmtCode: Int16): Any {
+func PGdate(val: Array<Byte>, fmtCode: Int16): ToString {}
+func PGtime(val: Array<Byte>, fmtCode: Int16): ToString {}
+func PGtimetz(val: Array<Byte>, fmtCode: Int16): ToString {}
+func PGtimestamp(val: Array<Byte>, fmtCode: Int16): ToString {
     if (fmtCode == 1) {
         let microsecSinceY2K = Int64.from_be(val)
         match {
@@ -150,7 +151,7 @@ func PGtimestamp(val: Array<Byte>, fmtCode: Int16): Any {
         throw SqlException("cannot parse ${dts}")
     }
 }
-func PGtimestamptz(val: Array<Byte>, fmtCode: Int16): Any {
+func PGtimestamptz(val: Array<Byte>, fmtCode: Int16): ToString {
     if (fmtCode == 1) {
         let microsecSinceY2K = Int64.from_be(val)
         match {
@@ -231,23 +232,50 @@ public func oid2typename(datatypeOid: Int32): String {
     }
 }
 
-public let PGTypeMap: Map<Int32, (Array<Byte>, Int16) -> Any> =
-    HashMap<Int32, (Array<Byte>, Int16) -> Any>([
-    (PGType.PGbool, PGbool),
-    (PGType.PGbytea, PGbytea),
-    (PGType.PGchar, PGchar),
-    (PGType.PGint2, PGint2),
-    (PGType.PGint4, PGint4),
-    (PGType.PGint8, PGint8),
-    (PGType.PGtext, PGchar),
-    (PGType.PGjson, PGchar),
-    (PGType.PGxml, PGchar),
-    (PGType.PGfloat4, PGfloat4),
-    (PGType.PGfloat8, PGfloat8),
-    (PGType.PGvarchar, PGchar),
-    (PGType.PGdate, PGdate),
-    (PGType.PGtime, PGtime),
-    (PGType.PGtimestamp, PGtimestamp),
-    (PGType.PGtimestamptz, PGtimestamptz),
-    (PGType.PGtimetz, PGtimetz)
-])
+public let PGTypeMap: Map<Int32, (Array<Byte>, Int16) -> ToString> = HashMap<Int32, (Array<Byte>, Int16) -> ToString>(
+    [
+        (PGType.PGbool, PGbool),
+        (PGType.PGbytea, PGbytea),
+        (PGType.PGchar, PGchar),
+        (PGType.PGint2, PGint2),
+        (PGType.PGint4, PGint4),
+        (PGType.PGint8, PGint8),
+        (PGType.PGtext, PGchar),
+        (PGType.PGjson, PGchar),
+        (PGType.PGxml, PGchar),
+        (PGType.PGfloat4, PGfloat4),
+        (PGType.PGfloat8, PGfloat8),
+        (PGType.PGvarchar, PGchar),
+        (PGType.PGdate, PGdate),
+        (PGType.PGtime, PGtime),
+        (PGType.PGtimestamp, PGtimestamp),
+        (PGType.PGtimestamptz, PGtimestamptz),
+        (PGType.PGtimetz, PGtimetz)
+    ]
+)
+
+public func getSqlArrayValue<T>(val: Array<Byte>, fmtCode: Int16): Array<?T> {
+    let ah = ArrayHeader()
+    var rp = ah.decode(val)
+    let elementCount = cardinality(ah.dimensions)
+    let elems = ArrayList<?T>()
+    for (i in 0..elementCount) {
+        let elemLen = Int64(Int32.from_be(val[rp..]))
+        rp += 4
+        if (elemLen >= 0) {
+            match (PGTypeMap.get(ah.elementOID)) {
+                case Some(fromFunc) =>
+                    let elem = fromFunc(val[rp..rp + elemLen], fmtCode)
+                    match (elem) {
+                        case v: T => elems.append(v)
+                        case _ => throw SqlException("can not convert ${ah.elementOID} value[${elem}] to T")
+                    }
+                case None => throw SqlException("not supported oid ${ah.elementOID}")
+            }
+            rp += elemLen
+        } else {
+            elems.append(None)
+        }
+    }
+    return elems.toArray()
+}
