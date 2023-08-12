@@ -62,4 +62,19 @@ public class PGConnection <: Connection {
             case Err(v) => throw SqlException(v.message)
         }
     }
+
+    public func update(sql: String, params: Array<SqlDbType>): UpdateResult {
+        let rr = pgConn.simpleExec(sql)
+        let (cmdtag, err) = rr.close()
+        if (err != "") {
+            throw SqlException(err)
+        }
+        var ra = RowsAffected(rr.rows(), 0)
+        return ra
+    }
+    public func query(sql: String, params: Array<SqlDbType>): QueryResult {
+        let rr = pgConn.simpleExec(sql)
+        var qr = Rows(rr)
+        return qr
+    }
 }

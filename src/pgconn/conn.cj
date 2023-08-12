@@ -360,7 +360,7 @@ public class PgConn {
         this.flush()
         rr.readUntilRowDescription()
     }
-    func simpleExec(sql: String): ResultReader {
+    public func simpleExec(sql: String): ResultReader {
         let rr = execExtendedPrefix()
         if (rr.closed) {
             return rr
