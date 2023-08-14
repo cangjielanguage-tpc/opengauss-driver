@@ -435,4 +435,45 @@ public class PgConn {
             case _ => throw SqlException("BUG: cannot unlock unlocked connection")
         }
     }
+    func scramAuth(mechanisms: Array<String>, password: String) {
+        let sc = scramClient(mechanisms, password)
+        let saslInitResp = SASLInitialResponse("SCRAM-SHA-256", sc.clientFirstMessage())
+        send(saslInitResp)
+        flush()
+        let saslContinue = rxSASLContinue()
+        sc.recvContinueMsg(saslContinue.data)
+        let saslResponse = SASLResponse(sc.clientFinalMessage().toUtf8Array())
+        send(saslResponse)
+        flush()
+        let saslFinal = rxSASLFinal()
+        return sc.recvFinalMsg(saslFinal.data)
+    }
+    func rxSASLContinue(): AuthenticationSASLContinue {
+        let m = receiveMessage()
+        logger.debug("pgconn[${objId}] in rxSASLContinue recv ${m}")
+        match (m) {
+            case Ok(msg) =>
+                match (msg) {
+                    case bm: AuthenticationSASLContinue => return bm
+                    case bm: ErrorResponse => throw SqlException(bm.getMessage())
+                    case _ => ()
+                }
+            case _ => ()
+        }
+        throw SqlException("expected AuthenticationSASLContinue message but received unexpected message ${m}")
+    }
+    func rxSASLFinal(): AuthenticationSASLFinal {
+        let m = receiveMessage()
+        logger.debug("pgconn[${objId}] in rxSASLFinal recv ${m}")
+        match (m) {
+            case Ok(msg) =>
+                match (msg) {
+                    case bm: AuthenticationSASLFinal => return bm
+                    case bm: ErrorResponse => throw SqlException(bm.getMessage())
+                    case _ => ()
+                }
+            case _ => ()
+        }
+        throw SqlException("expected AuthenticationSASLFinal message but received unexpected message ${m}")
+    }
 }

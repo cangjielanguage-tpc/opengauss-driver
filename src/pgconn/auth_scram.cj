@@ -11,50 +11,6 @@ from serialization import serialization.*
 from encoding import json.*
 import subtle.*
 
-extend PgConn {
-    func scramAuth(mechanisms: Array<String>, password: String) {
-        let sc = scramClient(mechanisms, password)
-        let saslInitResp = SASLInitialResponse("SCRAM-SHA-256", sc.clientFirstMessage())
-        send(saslInitResp)
-        flush()
-        let saslContinue = rxSASLContinue()
-        sc.recvContinueMsg(saslContinue.data)
-        let saslResponse = SASLResponse(sc.clientFinalMessage().toUtf8Array())
-        send(saslResponse)
-        flush()
-        let saslFinal = rxSASLFinal()
-        return sc.recvFinalMsg(saslFinal.data)
-    }
-    func rxSASLContinue(): AuthenticationSASLContinue {
-        let m = receiveMessage()
-        logger.debug("pgconn[${objId}] in rxSASLContinue recv ${m}")
-        match (m) {
-            case Ok(msg) =>
-                match (msg) {
-                    case bm: AuthenticationSASLContinue => return bm
-                    case bm: ErrorResponse => throw SqlException(bm.getMessage())
-                    case _ => ()
-                }
-            case _ => ()
-        }
-        throw SqlException("expected AuthenticationSASLContinue message but received unexpected message ${m}")
-    }
-    func rxSASLFinal(): AuthenticationSASLFinal {
-        let m = receiveMessage()
-        logger.debug("pgconn[${objId}] in rxSASLFinal recv ${m}")
-        match (m) {
-            case Ok(msg) =>
-                match (msg) {
-                    case bm: AuthenticationSASLFinal => return bm
-                    case bm: ErrorResponse => throw SqlException(bm.getMessage())
-                    case _ => ()
-                }
-            case _ => ()
-        }
-        throw SqlException("expected AuthenticationSASLFinal message but received unexpected message ${m}")
-    }
-}
-
 class scramClient <: Serializable<scramClient> {
     let mechanisms: Array<String>
     let password: Array<Byte>
@@ -102,7 +58,8 @@ class scramClient <: Serializable<scramClient> {
         var buf = data
         if (buf[0..2] != b"r=") {
             throw SqlException(
-                "invalid SCRAM server-first-message[${toHexString(buf)}] received from server: did not include r=")
+                "invalid SCRAM server-first-message[${toHexString(buf)}] received from server: did not include r="
+            )
         }
         buf = buf[2..]
         if (let Some(idx) = io.indexOf(buf, b',', start: 0)) {
@@ -113,7 +70,8 @@ class scramClient <: Serializable<scramClient> {
         }
         if (buf[0..2] != b"s=") {
             throw SqlException(
-                "invalid SCRAM server-first-message[${toHexString(buf)}] received from server: did not include s=")
+                "invalid SCRAM server-first-message[${toHexString(buf)}] received from server: did not include s="
+            )
         }
         buf = buf[2..]
         if (let Some(idx) = io.indexOf(buf, b',', start: 0)) {
@@ -125,7 +83,8 @@ class scramClient <: Serializable<scramClient> {
         }
         if (buf[0..2] != b"i=") {
             throw SqlException(
-                "invalid SCRAM server-first-message[${toHexString(buf)}] received from server: did not include i=")
+                "invalid SCRAM server-first-message[${toHexString(buf)}] received from server: did not include i="
+            )
         }
         buf = buf[2..]
         let iterationsStr = buf
@@ -177,15 +136,24 @@ class scramClient <: Serializable<scramClient> {
         return buf
     }
     public func serialize(): DataModel {
-        return DataModelStruct().add(field<Array<String>>("mechanisms", mechanisms)).add(
-            field<String>("password", String.fromUtf8(password))).add(
-            field<String>("clientNonce", String.fromUtf8(clientNonce))).add(
-            field<String>("clientFirstMessageBare", String.fromUtf8(clientFirstMessageBare))).add(
-            field<String>("serverFirstMessage", String.fromUtf8(serverFirstMessage))).add(
-            field<String>("clientAndServerNonce", String.fromUtf8(clientAndServerNonce))).add(
-            field<String>("salt", toHexString(salt))).add(field<Int64>("iterations", iterations)).add(
-            field<String>("saltedPassword", toHexString(saltedPassword))).add(
-            field<String>("authMessage", String.fromUtf8(authMessage)))
+        return
+            DataModelStruct().add(field<Array<String>>("mechanisms", mechanisms)).add(
+            field<String>("password", String.fromUtf8(password))
+        ).add(
+            field<String>("clientNonce", String.fromUtf8(clientNonce))
+        ).add(
+            field<String>("clientFirstMessageBare", String.fromUtf8(clientFirstMessageBare))
+        ).add(
+            field<String>("serverFirstMessage", String.fromUtf8(serverFirstMessage))
+        ).add(
+            field<String>("clientAndServerNonce", String.fromUtf8(clientAndServerNonce))
+        ).add(
+            field<String>("salt", toHexString(salt))
+        ).add(field<Int64>("iterations", iterations)).add(
+            field<String>("saltedPassword", toHexString(saltedPassword))
+        ).add(
+            field<String>("authMessage", String.fromUtf8(authMessage))
+        )
     }
     public static func deserialize(dm: DataModel): scramClient {
         var dms = match (dm) {
