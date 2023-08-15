@@ -15,6 +15,18 @@ public class ChunkReader {
         this.r = r
     }
 
+    func readAtLeast(buf: Array<Byte>, min: Int): Int {
+        var n = 0
+        if (buf.size < min) {
+            return 0
+        }
+        while (n < min) {
+            var nn = r.read(buf[n..])
+            n += nn
+        }
+        n
+    }
+
     public func read(n: Int64): Option<Array<Byte>> {
         if (begin == end) {
             begin = 0
@@ -34,7 +46,7 @@ public class ChunkReader {
             end = end - begin
             begin = 0
         }
-        let rlen = r.read(data[end..])
+        let rlen = readAtLeast(data[end..], minReadlen)
         if (rlen < minReadlen) {
             return None
         }
