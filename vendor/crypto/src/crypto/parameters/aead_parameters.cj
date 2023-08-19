@@ -1,6 +1,6 @@
 package crypto.parameters
 
-import crypto.*
+ from zuchongzhi import crypto.*
 
 //
 public class AeadParameters <: CipherParameters {}

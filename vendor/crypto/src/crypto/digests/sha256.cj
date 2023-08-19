@@ -271,7 +271,6 @@ public struct SHA256 <: Hash & Clonable<SHA256> {
         var f: UInt32 = this.state[5]
         var g: UInt32 = this.state[6]
         var h: UInt32 = this.state[7]
-        var t: UInt32 = 0
 
         for (i in 0..64) {
             var t1 = ((h) + (EP1(e)) + (CH(e, f, g)) + (k[i]) + (m[i]))

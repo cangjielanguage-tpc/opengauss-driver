@@ -1,6 +1,6 @@
 package crypto.padding
 
-from crypto import crypto.*
+from std import random.{Random}
 
 // Padding methods to pad last block.
 public enum BlockCipherPaddingEnum {
@@ -14,7 +14,7 @@ public enum BlockCipherPaddingEnum {
 public interface IBlockCipherPadding {
     /// <summary>Initialise the padder.</summary>
     /// <param name="random">A source of randomness, if any required.</param>
-    func Init(random: SecureRandom): Unit
+    func Init(random: Random): Unit
 
     /// <summary>The name of the algorithm this padder implements.</summary>
     prop PaddingName: String

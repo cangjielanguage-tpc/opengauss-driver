@@ -21,7 +21,7 @@ public class PBKDF2 {
             ndk += copy(dk[ndk..], prf.final())
             let T = dk[(ndk - hashLen)..ndk]
             copy(U, T)
-            for (n in 2..=iter) {
+            for (_ in 2..=iter) {
                 prf.reset()
                 prf.update(U)
                 U = U[0..0]

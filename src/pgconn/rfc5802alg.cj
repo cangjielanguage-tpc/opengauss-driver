@@ -1,8 +1,8 @@
 package pgconn
 
 from encoding import hex.*
-from zuchongzhi import crypto.digests.{SHA1}
-from zuchongzhi import sm.{SM3}, bits.{xor}
+from zuchongzhi import crypto.digests.{SHA1, SM3, SHA256}
+from zuchongzhi import bits.{xor}
 
 public func RFC5802Algorithm(
     password: String,
@@ -25,7 +25,7 @@ public func RFC5802Algorithm(
     if (method == "sha256") {
         storedKey = SHA256.digest(clientKey)
     } else if (method == "sm3") {
-        storedKey = sm.SM3.digest(clientKey)
+        storedKey = SM3.digest(clientKey)
     } else {
         storedKey = clientKey
     }

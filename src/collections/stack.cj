@@ -15,7 +15,6 @@ from std import collection.*
 public class StackIterator<T> <: Iterator<T> {
     private var myPosition: Int64 = -1
     private let myData: ArrayList<T>
-    private let initVersion: Int64
 
     /*
      * The Function is init constructor
@@ -26,7 +25,6 @@ public class StackIterator<T> <: Iterator<T> {
      */
     public init(data: ArrayList<T>) {
         myData = data
-        initVersion = data.version()
     }
 
     /*
@@ -36,10 +34,6 @@ public class StackIterator<T> <: Iterator<T> {
      * @since 0.28.4
      */
     public func next(): Option<T> {
-        if (initVersion != myData.version()) {
-            eprintln("concurrent modification exception")
-            return None
-        }
         myPosition++
         return myData.get(myPosition)
     }

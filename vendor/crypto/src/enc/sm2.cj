@@ -1,4 +1,4 @@
-package sm
+package enc
 
 /**
  * 国密算法SM2

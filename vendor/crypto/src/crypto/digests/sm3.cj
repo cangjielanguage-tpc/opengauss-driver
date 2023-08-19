@@ -1,7 +1,7 @@
-package sm
+package crypto.digests
 
 from std import io.*
-import hex.*
+from encoding import hex.*
 import crypto.{Hash}
 
 /**
@@ -123,28 +123,6 @@ public class SM3 <: Hash {
 
     private static func GG2(e: UInt32, f: UInt32, g: UInt32): UInt32 {
         return UInt32((e & f) | ((!e) & g))
-    }
-
-    // XOR two UInt8 arrays with the same length.
-    private static func xor(right: Array<UInt8>, left: Array<UInt8>): Array<UInt8> {
-        let len = right.size;
-        let result = Array<UInt8>(len, item: 0);
-        for (i in 0..len) {
-            result[i] = (right[i] ^ left[i])
-        }
-        return result
-    }
-
-    // concatenate two arrays.
-    private static func concatenate(prev: Array<UInt8>, next: Array<UInt8>): Array<UInt8> {
-        let len = prev.size + next.size
-        return Array<UInt8>(len, {
-                i => if (i < prev.size) {
-                    prev[i]
-                } else {
-                    next[i - prev.size]
-                }
-            });
     }
 
     /* Hash a single 512-bit block. This is the core of the algorithm. */

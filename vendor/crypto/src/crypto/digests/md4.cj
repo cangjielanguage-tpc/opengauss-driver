@@ -117,14 +117,6 @@ public class MD4 <: Hash & Clonable<MD4> {
         }
     }
 
-    private func toString(): String {
-        var rsMsg = ""
-        for (a in hash) {
-            var msg: String = a.format("02x")
-            rsMsg = rsMsg + msg
-        }
-        return rsMsg
-    }
     public func final(): Array<UInt8> {
         let s = clone()
         return s.checkSum()

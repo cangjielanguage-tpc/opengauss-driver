@@ -1,6 +1,6 @@
 package kdf
 
-from zuchongzhi import hex.toHexString
+from encoding import hex.toHexString
 from std import unittest.*
 from std import unittest.testmacro.*
 
@@ -99,6 +99,7 @@ var sha256TestVectors: Array<testVector> = [
 
 @Test
 public class TestPBKDF2 {
+	
     func testHash(h: () -> Hash, hashName: String, vectors: Array<testVector>) {
         for (v in  vectors) {
             let o = PBKDF2.key(v[0], v[1], v[2], v[3].size, h)
@@ -111,6 +112,7 @@ public class TestPBKDF2 {
         testHash(SHA1.new, "SHA1", sha1TestVectors)
     }
 
+	@TestCase
     func TestWithHMACSHA256(): Unit {
         testHash(SHA256.new, "SHA256", sha256TestVectors)
     }
