@@ -39,9 +39,9 @@ public class Stmt <: Statement {
     /*
      * 预执行 sql 语句中，占位的参数个数
      */
-    public prop parameterCount: Int64 {
+    public prop parameterColumnInfos: Array<ColumnInfo> {
         get() {
-            return 0
+            return []
         }
     }
 

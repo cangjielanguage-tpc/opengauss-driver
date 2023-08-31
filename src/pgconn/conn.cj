@@ -60,7 +60,7 @@ public func connect(config: Config): PgConn {
     let socket = TcpSocket(config.host, config.port)
     socket.connect(timeout: config.connTimeout)
     let conn: StreamingSocket
-    if (let Some(tlscfg) = config.tlsconfig) {
+    if (let Some(tlscfg) <- config.tlsconfig) {
         let tls = startTls(socket, tlscfg)
         tls.handshake(timeout: config.connTimeout)
         conn = tls
@@ -136,7 +136,7 @@ public class PgConn {
     }
     func readUntilReadyForQuery() {
         while (true) {
-            if (let Ok(msg) = receiveMessage()) {
+            if (let Ok(msg) <- receiveMessage()) {
                 logger.debug("pgconn[${objId}] in readURFQ recv ${msg}")
                 if (msg is ReadyForQuery) {
                     return
@@ -338,7 +338,7 @@ public class PgConn {
     }
     func execExtendedPrefix(paramValues: Array<BindParameter>) {
         let rr = ResultReader(this)
-        if (let Some(err) = lock()) {
+        if (let Some(err) <- lock()) {
             rr.closed = true
             return rr
         }

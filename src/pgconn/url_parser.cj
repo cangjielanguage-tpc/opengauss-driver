@@ -9,7 +9,7 @@ public struct URLParser {
         this.connstr = connstr
     }
     public func parse(): Option<Config> {
-        if (let Some(url) = url.Parser.parseURI(connstr)) {
+        if (let Some(url) <- url.Parser.parseURI(connstr)) {
             var cfg = Config()
             let hosts = parseHost(url.authority.hostinfo)
             if (hosts.size > 0) {

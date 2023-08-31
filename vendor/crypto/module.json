@@ -11,5 +11,5 @@
   },
   "foreign_requires": {},
   "output_type": "static",
-  "command_option": ""
+  "command_option": "-Woff unused"
 }

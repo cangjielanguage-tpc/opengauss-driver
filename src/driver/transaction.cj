@@ -6,7 +6,7 @@ public class PGTransaction <: Transaction {
         this.cn = cn
     }
 
-    private var _isoLevel = TransactionIsoLevel.Default
+    private var _isoLevel = TransactionIsoLevel.Unspecified
     public mut prop isoLevel: TransactionIsoLevel {
         get() {
             _isoLevel
@@ -37,7 +37,7 @@ public class PGTransaction <: Transaction {
     public func begin(): Unit {
         let sb = StringBuilder("begin")
         match (this._isoLevel) {
-            case TransactionIsoLevel.Default => sb.append(" read uncommitted ")
+            case TransactionIsoLevel.Unspecified => sb.append(" read uncommitted ")
             case TransactionIsoLevel.ReadUncommitted => sb.append(" isolation level read uncommitted ")
             case TransactionIsoLevel.ReadCommitted => sb.append(" isolation level read committed ")
             case TransactionIsoLevel.RepeatableRead => sb.append(" isolation level repeatable read ")
@@ -47,13 +47,15 @@ public class PGTransaction <: Transaction {
             case TransactionIsoLevel.Chaos => ()
         }
         match (this._accessMode) {
+            case TransactionAccessMode.Unspecified => ()
             case TransactionAccessMode.ReadOnly => sb.append(" read only ")
             case TransactionAccessMode.ReadWrite => sb.append(" read write ")
         }
-        // match (this._deferrableMode) {
-        //     case TransactionDeferrableMode.NotDeferrable => sb.append(" NOT DEFERRABLE ")
-        //     case TransactionDeferrableMode.Deferrable => sb.append(" DEFERRABLE ")
-        // }
+        match (this._deferrableMode) {
+            case TransactionDeferrableMode.Unspecified => ()
+            case TransactionDeferrableMode.NotDeferrable => sb.append(" NOT DEFERRABLE ")
+            case TransactionDeferrableMode.Deferrable => sb.append(" DEFERRABLE ")
+        }
         cn.exec(sb.toString())
     }
 

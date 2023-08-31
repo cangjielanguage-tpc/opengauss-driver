@@ -86,7 +86,7 @@ public class PGDriver <: Driver {
     public func open(connstr: String, opts: Array<(String, String)>): Datasource {
         logger.debug("in PGDriver.openDb ${connstr}")
         let urlparse = URLParser(connstr)
-        if (let Some(cfg) = urlparse.parse()) {
+        if (let Some(cfg) <- urlparse.parse()) {
             logger.debug("${cfg}")
             var config = cfg
             if (this.scheme == "postgres") {
@@ -96,7 +96,7 @@ public class PGDriver <: Driver {
             }
 
             let sslmode = cfg.params.get("sslmode") ?? "prefer"
-            if (let Some(t) = getTlsConfigClone(sslmode)) {
+            if (let Some(t) <- getTlsConfigClone(sslmode)) {
                 config.tlsconfig = t
             }
             return PGDB(config)

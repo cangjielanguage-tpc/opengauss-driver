@@ -90,14 +90,14 @@ public class ResultReader {
     }
     func readUntilRowDescription() {
         while (!commandConcluded) {
-            if (let Some(msg) = cn.peekMessage()) {
+            if (let Some(msg) <- cn.peekMessage()) {
                 logger.debug("pgconn[${cn.objId}] in readURD peek ${msg}")
                 match (msg) {
                     case bm: DataRow => return
                     case _ => ()
                 }
             }
-            if (let Some(msg) = receiveMessage()) {
+            if (let Some(msg) <- receiveMessage()) {
                 logger.debug("pgconn[${cn.objId}] in readURD recv ${msg}")
                 if (msg is RowDescription) {
                     return

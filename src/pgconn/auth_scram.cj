@@ -62,7 +62,7 @@ class scramClient <: Serializable<scramClient> {
             )
         }
         buf = buf[2..]
-        if (let Some(idx) = io.indexOf(buf, b',', start: 0)) {
+        if (let Some(idx) <- io.indexOf(buf, b',', start: 0)) {
             clientAndServerNonce = buf[0..idx]
             buf = buf[idx + 1..]
         } else {
@@ -74,7 +74,7 @@ class scramClient <: Serializable<scramClient> {
             )
         }
         buf = buf[2..]
-        if (let Some(idx) = io.indexOf(buf, b',', start: 0)) {
+        if (let Some(idx) <- io.indexOf(buf, b',', start: 0)) {
             let saltStr = buf[0..idx]
             buf = buf[idx + 1..]
             salt = base64.fromBase64String(String.fromUtf8(saltStr)) ?? []
