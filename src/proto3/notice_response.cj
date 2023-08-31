@@ -28,9 +28,9 @@ public struct NoticeResponse <: BackendMessage & Serializable<NoticeResponse> {
     }
 
     public func serialize(): DataModel {
-        return 
-            DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
-            field<Byte>("filedType", filedType)).add(field<String>("fieldValue", fieldValue))
+        return DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
+            field<Byte>("filedType", filedType)
+        ).add(field<String>("fieldValue", fieldValue))
     }
 
     public static func deserialize(dm: DataModel): NoticeResponse {

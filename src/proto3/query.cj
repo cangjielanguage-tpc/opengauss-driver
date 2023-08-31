@@ -30,7 +30,8 @@ public struct Query <: FrontendMessage & Serializable<Query> {
     public func serialize(): DataModel {
         let t: Char = Char(UInt32(kind))
         return DataModelStruct().add(field<Char>("type", t)).add(field<Int32>("len", len)).add(
-            field<String>("query", query))
+            field<String>("query", query)
+        )
     }
 
     public static func deserialize(dm: DataModel): Query {

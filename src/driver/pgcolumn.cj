@@ -38,4 +38,3 @@ class PGColumn <: ColumnInfo {
         }
     }
 }
-

@@ -72,9 +72,9 @@ public struct DataRow <: BackendMessage & Serializable<DataRow> {
 
     public func serialize(): DataModel {
         let t: Char = Char(UInt32(kind))
-        return 
-            DataModelStruct().add(field<Char>("type", t)).add(field<Int32>("len", len)).add(
-            field<Int16>("fieldNum", fieldNum)).add(field<Array<DataField>>("fields", fields))
+        return DataModelStruct().add(field<Char>("type", t)).add(field<Int32>("len", len)).add(
+            field<Int16>("fieldNum", fieldNum)
+        ).add(field<Array<DataField>>("fields", fields))
     }
 
     public static func deserialize(dm: DataModel): DataRow {

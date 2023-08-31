@@ -30,9 +30,9 @@ public struct FunctionCallResponse <: BackendMessage & Serializable<FunctionCall
     }
 
     public func serialize(): DataModel {
-        return 
-            DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
-            field<Int32>("resultLen", resultLen)).add(field<Array<Byte>>("result", result))
+        return DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
+            field<Int32>("resultLen", resultLen)
+        ).add(field<Array<Byte>>("result", result))
     }
 
     public static func deserialize(dm: DataModel): FunctionCallResponse {

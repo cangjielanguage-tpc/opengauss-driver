@@ -26,7 +26,8 @@ public struct CopyFail <: FrontendMessage & Serializable<CopyFail> {
 
     public func serialize(): DataModel {
         return DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
-            field<String>("errorMsg", errorMsg))
+            field<String>("errorMsg", errorMsg)
+        )
     }
 
     public static func deserialize(dm: DataModel): CopyFail {

@@ -24,8 +24,7 @@ public class URL <: ToString {
     }
 
     public func toString(): String {
-        return
-            "scheme='${scheme}', authority='${authority}', path='${path}', rawQuery='${rawQuery}', params=${params}, fragment='${fragment}'"
+        return "scheme='${scheme}', authority='${authority}', path='${path}', rawQuery='${rawQuery}', params=${params}, fragment='${fragment}'"
     }
 }
 

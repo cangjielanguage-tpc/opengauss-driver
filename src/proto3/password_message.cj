@@ -28,7 +28,8 @@ public struct PasswordMessage <: FrontendMessage & Serializable<PasswordMessage>
 
     public func serialize(): DataModel {
         return DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
-            field<String>("password", password))
+            field<String>("password", password)
+        )
     }
 
     public static func deserialize(dm: DataModel): PasswordMessage {

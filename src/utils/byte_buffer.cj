@@ -120,6 +120,7 @@ public class ByteBuffer <: Collection<UInt8> {
             this.add(UInt32(b >> 32))
         }
     }
+
     @OverflowWrapping
     public func add(b: Int64): Unit {
         this.add(UInt64(b))
@@ -134,6 +135,7 @@ public class ByteBuffer <: Collection<UInt8> {
             this.add(UInt16(b >> 16))
         }
     }
+
     @OverflowWrapping
     public func add(b: Int32): Unit {
         this.add(UInt32(b))
@@ -148,6 +150,7 @@ public class ByteBuffer <: Collection<UInt8> {
             this.add(UInt8(b >> 8))
         }
     }
+
     @OverflowWrapping
     public func add(b: Int16): Unit {
         this.add(UInt16(b))
@@ -161,6 +164,7 @@ public class ByteBuffer <: Collection<UInt8> {
         this.capacity++
         this.limit++
     }
+
     @OverflowWrapping
     public func add(b: Int8): Unit {
         this.add(UInt8(b))

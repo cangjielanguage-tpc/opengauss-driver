@@ -77,16 +77,23 @@ public struct ErrorResponse <: BackendMessage & Serializable<ErrorResponse> {
 
     public func serialize(): DataModel {
         let t: Char = Char(UInt32(kind))
-        return 
-            DataModelStruct().add(field<Char>("type", t)).add(field<Int32>("len", len)).add(
-            field<String>("severity", severity)).add(field<String>("unlocalizedSeverity", unlocalizedSeverity)).add(
-            field<String>("code", code)).add(field<String>("message", message)).add(field<String>("detail", detail)).add(
-            field<String>("hint", hint)).add(field<Int32>("position", position)).add(
-            field<Int32>("internalPosition", internalPosition)).add(field<String>("internalQuery", internalQuery)).add(
-            field<String>("errCtx", errCtx)).add(field<String>("schema", schema)).add(field<String>("table", table)).add(
-            field<String>("column", column)).add(field<String>("dataType", dataType)).add(
-            field<String>("constraint", constraint)).add(field<String>("file", file)).add(field<Int32>("line", line)).
-        add(field<String>("routine", routine)).add(field<HashMap<Char, String>>("unknownFields", unknownFields))
+        return DataModelStruct().add(field<Char>("type", t)).add(field<Int32>("len", len)).add(
+            field<String>("severity", severity)
+        ).add(field<String>("unlocalizedSeverity", unlocalizedSeverity)).add(
+            field<String>("code", code)
+        ).add(field<String>("message", message)).add(field<String>("detail", detail)).add(
+            field<String>("hint", hint)
+        ).add(field<Int32>("position", position)).add(
+            field<Int32>("internalPosition", internalPosition)
+        ).add(field<String>("internalQuery", internalQuery)).add(
+            field<String>("errCtx", errCtx)
+        ).add(field<String>("schema", schema)).add(field<String>("table", table)).add(
+            field<String>("column", column)
+        ).add(field<String>("dataType", dataType)).add(
+            field<String>("constraint", constraint)
+        ).add(field<String>("file", file)).add(field<Int32>("line", line)).add(field<String>("routine", routine)).add(
+            field<HashMap<Char, String>>("unknownFields", unknownFields)
+        )
     }
 
     public static func deserialize(dm: DataModel): ErrorResponse {

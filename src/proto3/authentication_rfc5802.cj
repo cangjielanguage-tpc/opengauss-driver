@@ -55,13 +55,17 @@ public struct AuthenticationRFC5802 <: AuthenticationMessage & Serializable<Auth
     }
 
     public func serialize(): DataModel {
-        return 
-            DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
-            field<Int32>("code", code.value())).add(field<Int32>("pwdMethod", pwdMethod)).add(
-            field<String>("rnd64", String.fromUtf8(rnd64))).add(
-            field<String>("serverSignature", String.fromUtf8(serverSignature))).add(
-            field<String>("token", String.fromUtf8(token))).add(field<Int32>("iterstep", iterstep)).add(
-            field<String>("data", hex.toHexString(data)))
+        return DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
+            field<Int32>("code", code.value())
+        ).add(field<Int32>("pwdMethod", pwdMethod)).add(
+            field<String>("rnd64", String.fromUtf8(rnd64))
+        ).add(
+            field<String>("serverSignature", String.fromUtf8(serverSignature))
+        ).add(
+            field<String>("token", String.fromUtf8(token))
+        ).add(field<Int32>("iterstep", iterstep)).add(
+            field<String>("data", hex.toHexString(data))
+        )
     }
 
     public static func deserialize(dm: DataModel): AuthenticationRFC5802 {

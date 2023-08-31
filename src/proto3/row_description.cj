@@ -31,11 +31,13 @@ public struct FieldDescription <: Serializable<FieldDescription> & ToString {
     }
 
     public func serialize(): DataModel {
-        return 
-            DataModelStruct().add(field<String>("name", name)).add(field<Int32>("tblOid", tblOid)).add(
-            field<Int16>("tblAttrNum", tblAttrNum)).add(field<Int32>("datatypeOid", datatypeOid)).add(
-            field<Int16>("datatypeLen", datatypeLen)).add(field<Int32>("typeModifier", typeModifier)).add(
-            field<Int16>("fmtCode", fmtCode))
+        return DataModelStruct().add(field<String>("name", name)).add(field<Int32>("tblOid", tblOid)).add(
+            field<Int16>("tblAttrNum", tblAttrNum)
+        ).add(field<Int32>("datatypeOid", datatypeOid)).add(
+            field<Int16>("datatypeLen", datatypeLen)
+        ).add(field<Int32>("typeModifier", typeModifier)).add(
+            field<Int16>("fmtCode", fmtCode)
+        )
     }
 
     public static func deserialize(dm: DataModel): FieldDescription {
@@ -94,9 +96,9 @@ public struct RowDescription <: BackendMessage & Serializable<RowDescription> {
 
     public func serialize(): DataModel {
         let t: Char = Char(UInt32(kind))
-        return 
-            DataModelStruct().add(field<Char>("type", t)).add(field<Int32>("len", len)).add(
-            field<Int16>("fieldNum", fieldNum)).add(field<Array<FieldDescription>>("fields", fields))
+        return DataModelStruct().add(field<Char>("type", t)).add(field<Int32>("len", len)).add(
+            field<Int16>("fieldNum", fieldNum)
+        ).add(field<Array<FieldDescription>>("fields", fields))
     }
 
     public static func deserialize(dm: DataModel): RowDescription {

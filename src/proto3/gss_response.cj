@@ -28,7 +28,8 @@ public struct GSSResponse <: FrontendMessage & Serializable<GSSResponse> {
 
     public func serialize(): DataModel {
         return DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
-            field<Array<Byte>>("data", data))
+            field<Array<Byte>>("data", data)
+        )
     }
 
     public static func deserialize(dm: DataModel): GSSResponse {

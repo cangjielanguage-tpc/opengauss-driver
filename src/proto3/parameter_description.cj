@@ -33,9 +33,9 @@ public struct ParameterDescription <: BackendMessage & Serializable<ParameterDes
 
     public func serialize(): DataModel {
         let t: Char = Char(UInt32(kind))
-        return 
-            DataModelStruct().add(field<Char>("type", t)).add(field<Int32>("len", len)).add(
-            field<Int16>("paramNum", paramNum)).add(field<Array<Int32>>("paramOids", paramOids))
+        return DataModelStruct().add(field<Char>("type", t)).add(field<Int32>("len", len)).add(
+            field<Int16>("paramNum", paramNum)
+        ).add(field<Array<Int32>>("paramOids", paramOids))
     }
 
     public static func deserialize(dm: DataModel): ParameterDescription {

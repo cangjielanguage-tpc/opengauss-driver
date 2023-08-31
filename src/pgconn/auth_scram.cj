@@ -136,8 +136,7 @@ class scramClient <: Serializable<scramClient> {
         return buf
     }
     public func serialize(): DataModel {
-        return
-            DataModelStruct().add(field<Array<String>>("mechanisms", mechanisms)).add(
+        return DataModelStruct().add(field<Array<String>>("mechanisms", mechanisms)).add(
             field<String>("password", String.fromUtf8(password))
         ).add(
             field<String>("clientNonce", String.fromUtf8(clientNonce))

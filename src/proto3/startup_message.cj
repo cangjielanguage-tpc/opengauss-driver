@@ -48,7 +48,8 @@ public struct StartupMessage <: FrontendMessage & Serializable<StartupMessage> {
         var protocolVersion = buf.getInt32()
         if (protocolVersion != this.protocolVersion) {
             throw Exception(
-                "Bad startup message version number. Expected ${this.protocolVersion}, got ${protocolVersion}")
+                "Bad startup message version number. Expected ${this.protocolVersion}, got ${protocolVersion}"
+            )
         }
         while (true) {
             var k = buf.getString()
@@ -85,7 +86,8 @@ public struct StartupMessage <: FrontendMessage & Serializable<StartupMessage> {
 
     public func serialize(): DataModel {
         return DataModelStruct().add(field<Int32>("len", len)).add(field<Int32>("protocolVersion", protocolVersion)).add(
-            field<HashMap<String, String>>("parameters", parameters))
+            field<HashMap<String, String>>("parameters", parameters)
+        )
     }
 
     public static func deserialize(dm: DataModel): StartupMessage {
@@ -97,7 +99,8 @@ public struct StartupMessage <: FrontendMessage & Serializable<StartupMessage> {
         var protocolVersion = Int32.deserialize(dms.get("protocolVersion"))
         if (protocolVersion != sm.protocolVersion) {
             throw Exception(
-                "Bad startup message version number. Expected ${sm.protocolVersion}, got ${protocolVersion}")
+                "Bad startup message version number. Expected ${sm.protocolVersion}, got ${protocolVersion}"
+            )
         }
         sm.parameters = HashMap<String, String>.deserialize(dms.get("parameters"))
         return sm

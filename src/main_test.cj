@@ -17,14 +17,14 @@ import slog.*
 
 let logger = slog.Default()
 
-func do_insert(cn: Connection): Unit {    
+func do_insert(cn: Connection): Unit {
     let sql = "INSERT INTO some_types (created_at,updated_at,deleted_at,source) VALUES (?,?,NULL,?) RETURNING id"
     try (st = cn.prepareStatement(sql)) {
         let create_at = SqlTimestamp(DateTime.now())
         let updated_at = SqlTimestamp(DateTime.now())
         let source = SqlVarchar("walawala")
         let ur = st.update(create_at, updated_at, source)
-        logger.info("${ur.rowCount}, ${ur.lastInsertId}")        
+        logger.info("${ur.rowCount}, ${ur.lastInsertId}")
     } catch (e: Exception) {
         logger.error(e.message)
         e.printStackTrace()
@@ -44,7 +44,8 @@ func do_query_single(cn: Connection): Unit {
         let raw_diff = SqlVarchar("")
         while (qr.next(id, create_at, object_id, object_type, raw_object, raw_meta, raw_diff)) {
             logger.info(
-                "${id.value} ${create_at.value} ${object_id.value} ${object_type.value} ${raw_object.value} ${raw_meta.value} ${raw_diff.value}")
+                "${id.value} ${create_at.value} ${object_id.value} ${object_type.value} ${raw_object.value} ${raw_meta.value} ${raw_diff.value}"
+            )
         }
         qr.close()
     } catch (e: Exception) {
@@ -58,7 +59,7 @@ func do_query1(i: Int64, db: Datasource) {
         let cn = db.connect()
         let sql = "SELECT * FROM public.some_types WHERE id = $1 ORDER BY id ASC"
         try (st = cn.prepareStatement(sql)) {
-            let id = SqlBigInt(i%8)
+            let id = SqlBigInt(i % 8)
             let qr = st.query(id)
             let create_at = SqlTimestamp(DateTime.UnixEpoch)
             let updated_at = SqlTimestamp(DateTime.UnixEpoch)
@@ -66,7 +67,8 @@ func do_query1(i: Int64, db: Datasource) {
             let source = SqlVarchar("")
             while (qr.next(id, create_at, updated_at, deleted_at, source)) {
                 logger.info(
-                    "${id.value} ${create_at.value} ${updated_at.value} ${deleted_at.value} ${source.value} ")
+                    "${id.value} ${create_at.value} ${updated_at.value} ${deleted_at.value} ${source.value} "
+                )
             }
             qr.close()
         }
@@ -75,11 +77,10 @@ func do_query1(i: Int64, db: Datasource) {
         logger.error("main exception ${e.message}")
         e.printStackTrace()
     } finally {}
-    sleep(Duration.second* 5)
+    sleep(Duration.second * 5)
 }
 
 func test_parallel_query(db: Datasource): Unit {
-
     let list = ArrayList<Future<Unit>>()
     for (i in 0..40) {
         let fut = spawn {
@@ -114,7 +115,7 @@ func test_pg(): Unit {
     var url = "postgres://gorm:pass@127.0.0.1:5432/loggable?sslmode=disable"
     let drv = DriverManager.getDriver("postgres") ?? return
     let ds = drv.open(url)
-    try(cn = ds.connect()) {
+    try (cn = ds.connect()) {
         do_query_single(cn)
     }
     println("ping postgres OK.")

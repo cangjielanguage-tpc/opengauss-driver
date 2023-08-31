@@ -35,10 +35,11 @@ public struct CopyBothResponse <: BackendMessage & Serializable<CopyBothResponse
     }
 
     public func serialize(): DataModel {
-        return 
-            DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
-            field<Int8>("overallFmt", overallFmt)).add(field<Int16>("colNum", colNum)).add(
-            field<Array<Int16>>("colFmts", colFmts))
+        return DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
+            field<Int8>("overallFmt", overallFmt)
+        ).add(field<Int16>("colNum", colNum)).add(
+            field<Array<Int16>>("colFmts", colFmts)
+        )
     }
 
     public static func deserialize(dm: DataModel): CopyBothResponse {

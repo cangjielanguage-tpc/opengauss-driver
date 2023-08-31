@@ -31,10 +31,11 @@ public struct NotificationResponse <: BackendMessage & Serializable<Notification
     }
 
     public func serialize(): DataModel {
-        return 
-            DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
-            field<Int32>("processID", processID)).add(field<String>("channelName", channelName)).add(
-            field<String>("payload", payload))
+        return DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
+            field<Int32>("processID", processID)
+        ).add(field<String>("channelName", channelName)).add(
+            field<String>("payload", payload)
+        )
     }
 
     public static func deserialize(dm: DataModel): NotificationResponse {

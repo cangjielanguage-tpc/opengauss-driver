@@ -27,7 +27,8 @@ public struct CommandComplete <: BackendMessage & Serializable<CommandComplete> 
     public func serialize(): DataModel {
         let t: Char = Char(UInt32(kind))
         return DataModelStruct().add(field<Char>("type", t)).add(field<Int32>("len", len)).add(
-            field<String>("commandTag", commandTag))
+            field<String>("commandTag", commandTag)
+        )
     }
 
     public static func deserialize(dm: DataModel): CommandComplete {

@@ -29,7 +29,8 @@ public struct AuthenticationGSSContinue <: AuthenticationMessage & Serializable<
 
     public func serialize(): DataModel {
         return DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
-            field<Int32>("code", code.value())).add(field<Array<Byte>>("data", data))
+            field<Int32>("code", code.value())
+        ).add(field<Array<Byte>>("data", data))
     }
 
     public static func deserialize(dm: DataModel): AuthenticationGSSContinue {

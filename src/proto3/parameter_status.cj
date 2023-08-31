@@ -29,9 +29,9 @@ public struct ParameterStatus <: BackendMessage & Serializable<ParameterStatus> 
     }
 
     public func serialize(): DataModel {
-        return 
-            DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
-            field<String>("paramName", paramName)).add(field<String>("paramValue", paramValue))
+        return DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
+            field<String>("paramName", paramName)
+        ).add(field<String>("paramValue", paramValue))
     }
 
     public static func deserialize(dm: DataModel): ParameterStatus {

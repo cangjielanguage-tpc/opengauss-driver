@@ -73,8 +73,8 @@ public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
                 match (item) {
                     case Some(v) =>
                         var idle = v.idleDuration()
-                        if ((idle > options.idleTimeout && Int32(idleCount) - discardCount > options.maxIdleSize) || (DateTime.
-                        now().toUnixTimeStamp() - v.creationTime > options.maxLifeTime)) {
+                        if ((idle > options.idleTimeout && Int32(idleCount) - discardCount > options.maxIdleSize) ||
+                            (DateTime.now().toUnixTimeStamp() - v.creationTime > options.maxLifeTime)) {
                             v.acquire()
                             this.discard(v)
                             discardCount++

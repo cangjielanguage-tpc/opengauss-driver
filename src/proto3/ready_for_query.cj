@@ -25,7 +25,8 @@ public struct ReadyForQuery <: BackendMessage & Serializable<ReadyForQuery> {
     public func serialize(): DataModel {
         let t: Char = Char(UInt32(kind))
         return DataModelStruct().add(field<Char>("type", t)).add(field<Int32>("len", len)).add(
-            field<Byte>("status", status))
+            field<Byte>("status", status)
+        )
     }
 
     public static func deserialize(dm: DataModel): ReadyForQuery {

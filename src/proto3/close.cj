@@ -32,9 +32,9 @@ public struct Close <: FrontendMessage & Serializable<Close> {
 
     public func serialize(): DataModel {
         let t: Char = Char(UInt32(kind))
-        return 
-            DataModelStruct().add(field<Char>("type", t)).add(field<Int32>("len", len)).add(
-            field<Byte>("describe", describe)).add(field<String>("name", name))
+        return DataModelStruct().add(field<Char>("type", t)).add(field<Int32>("len", len)).add(
+            field<Byte>("describe", describe)
+        ).add(field<String>("name", name))
     }
 
     public static func deserialize(dm: DataModel): Close {

@@ -27,9 +27,9 @@ public struct CancelRequest <: FrontendMessage & Serializable<CancelRequest> {
     }
 
     public func serialize(): DataModel {
-        return 
-            DataModelStruct().add(field<Int32>("len", len)).add(field<Int32>("reqCode", reqCode)).add(
-            field<Int32>("processID", processID)).add(field<Int32>("secretkey", secretkey))
+        return DataModelStruct().add(field<Int32>("len", len)).add(field<Int32>("reqCode", reqCode)).add(
+            field<Int32>("processID", processID)
+        ).add(field<Int32>("secretkey", secretkey))
     }
 
     public static func deserialize(dm: DataModel): CancelRequest {

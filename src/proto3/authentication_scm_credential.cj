@@ -22,7 +22,8 @@ public struct AuthenticationSCMCredential <: AuthenticationMessage & Serializabl
 
     public func serialize(): DataModel {
         return DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
-            field<Int32>("code", code.value()))
+            field<Int32>("code", code.value())
+        )
     }
 
     public static func deserialize(dm: DataModel): AuthenticationSCMCredential {

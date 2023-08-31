@@ -31,10 +31,11 @@ public struct NegotiateProtocolVersion <: BackendMessage & Serializable<Negotiat
     }
 
     public func serialize(): DataModel {
-        return 
-            DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
-            field<Int32>("minorProtoVersion", minorProtoVersion)).add(field<Int32>("unknownOptNum", unknownOptNum)).add(
-            field<String>("optionName", optionName))
+        return DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
+            field<Int32>("minorProtoVersion", minorProtoVersion)
+        ).add(field<Int32>("unknownOptNum", unknownOptNum)).add(
+            field<String>("optionName", optionName)
+        )
     }
 
     public static func deserialize(dm: DataModel): NegotiateProtocolVersion {

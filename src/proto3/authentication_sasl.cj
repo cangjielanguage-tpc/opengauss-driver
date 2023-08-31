@@ -47,9 +47,9 @@ public struct AuthenticationSASL <: AuthenticationMessage & Serializable<Authent
     }
 
     public func serialize(): DataModel {
-        return 
-            DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
-            field<Int32>("code", code.value())).add(field<Array<String>>("mechanisms", mechanisms))
+        return DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
+            field<Int32>("code", code.value())
+        ).add(field<Array<String>>("mechanisms", mechanisms))
     }
 
     public static func deserialize(dm: DataModel): AuthenticationSASL {

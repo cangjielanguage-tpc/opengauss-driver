@@ -33,9 +33,9 @@ public struct Execute <: FrontendMessage & Serializable<Execute> {
 
     public func serialize(): DataModel {
         let t: Char = Char(UInt32(kind))
-        return 
-            DataModelStruct().add(field<Char>("type", t)).add(field<Int32>("len", len)).add(
-            field<String>("portalName", portalName)).add(field<Int32>("maxRowNum", maxRowNum))
+        return DataModelStruct().add(field<Char>("type", t)).add(field<Int32>("len", len)).add(
+            field<String>("portalName", portalName)
+        ).add(field<Int32>("maxRowNum", maxRowNum))
     }
 
     public static func deserialize(dm: DataModel): Execute {

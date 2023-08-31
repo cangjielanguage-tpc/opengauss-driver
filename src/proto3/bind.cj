@@ -121,10 +121,14 @@ public struct Bind <: FrontendMessage & Serializable<Bind> {
     public func serialize(): DataModel {
         let t: Char = Char(UInt32(kind))
         return DataModelStruct().add(field<Char>("type", t)).add(field<Int32>("len", len)).add(
-            field<String>("dstPortalName", dstPortalName)).add(field<String>("srcPrepStmtName", srcPrepStmtName)).add(
-            field<Int16>("paramFmtNum", paramFmtNum)).add(field<ArrayList<Int16>>("paramFmts", paramFmts)).add(
-            field<Int16>("paramValNum", paramValNum)).add(field<ArrayList<BindParameter>>("params", params)).add(
-            field<Int16>("resultFmtNum", resultFmtNum)).add(field<ArrayList<Int16>>("resultFmts", resultFmts))
+            field<String>("dstPortalName", dstPortalName)
+        ).add(field<String>("srcPrepStmtName", srcPrepStmtName)).add(
+            field<Int16>("paramFmtNum", paramFmtNum)
+        ).add(field<ArrayList<Int16>>("paramFmts", paramFmts)).add(
+            field<Int16>("paramValNum", paramValNum)
+        ).add(field<ArrayList<BindParameter>>("params", params)).add(
+            field<Int16>("resultFmtNum", resultFmtNum)
+        ).add(field<ArrayList<Int16>>("resultFmts", resultFmts))
     }
 
     public static func deserialize(dm: DataModel): Bind {

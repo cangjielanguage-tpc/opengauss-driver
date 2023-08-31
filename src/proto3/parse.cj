@@ -47,10 +47,11 @@ public struct Parse <: FrontendMessage & Serializable<Parse> {
 
     public func serialize(): DataModel {
         let t: Char = Char(UInt32(kind))
-        return 
-            DataModelStruct().add(field<Char>("type", t)).add(field<Int32>("len", len)).add(field<String>("name", name)).
-        add(field<String>("query", query)).add(field<Int16>("paramNum", paramNum)).add(
-            field<Array<Int32>>("datatypeOid", datatypeOids))
+        return DataModelStruct().add(field<Char>("type", t)).add(field<Int32>("len", len)).add(
+            field<String>("name", name)
+        ).add(field<String>("query", query)).add(field<Int16>("paramNum", paramNum)).add(
+            field<Array<Int32>>("datatypeOid", datatypeOids)
+        )
     }
 
     public static func deserialize(dm: DataModel): Parse {

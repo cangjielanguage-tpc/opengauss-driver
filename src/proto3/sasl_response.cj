@@ -32,7 +32,8 @@ public struct SASLResponse <: FrontendMessage & Serializable<SASLResponse> {
 
     public func serialize(): DataModel {
         return DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
-            field<String>("data", String.fromUtf8(data)))
+            field<String>("data", String.fromUtf8(data))
+        )
     }
 
     public static func deserialize(dm: DataModel): SASLResponse {

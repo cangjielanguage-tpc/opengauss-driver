@@ -82,11 +82,13 @@ public struct FunctionCall <: FrontendMessage & Serializable<FunctionCall> {
     }
 
     public func serialize(): DataModel {
-        return 
-            DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
-            field<Int32>("funcOid", funcOid)).add(field<Int16>("argFmtNum", argFmtNum)).add(
-            field<ArrayList<Int16>>("argFmts", argFmts)).add(field<Int16>("argNum", argNum)).add(
-            field<ArrayList<FunctionArgument>>("args", args)).add(field<Int16>("resultFmt", resultFmt))
+        return DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
+            field<Int32>("funcOid", funcOid)
+        ).add(field<Int16>("argFmtNum", argFmtNum)).add(
+            field<ArrayList<Int16>>("argFmts", argFmts)
+        ).add(field<Int16>("argNum", argNum)).add(
+            field<ArrayList<FunctionArgument>>("args", args)
+        ).add(field<Int16>("resultFmt", resultFmt))
     }
 
     public static func deserialize(dm: DataModel): FunctionCall {

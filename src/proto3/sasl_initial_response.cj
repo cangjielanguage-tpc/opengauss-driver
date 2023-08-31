@@ -39,10 +39,11 @@ public struct SASLInitialResponse <: FrontendMessage & Serializable<SASLInitialR
     }
 
     public func serialize(): DataModel {
-        return 
-            DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
-            field<String>("name", name)).add(field<Int32>("datalen", datalen)).add(
-            field<String>("data", String.fromUtf8(data)))
+        return DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
+            field<String>("name", name)
+        ).add(field<Int32>("datalen", datalen)).add(
+            field<String>("data", String.fromUtf8(data))
+        )
     }
 
     public static func deserialize(dm: DataModel): SASLInitialResponse {
