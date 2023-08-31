@@ -39,7 +39,7 @@ public class HMac <: Hash {
         get() {
             return ipadDigest.AlgorithmName + "/HMac"
         }
-    }    
+    }
     public prop size: Int64 {
         get() {
             return opadDigest.size

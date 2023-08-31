@@ -312,7 +312,7 @@ extend UInt64 {
         return dst
     }
     static func from_be(b: Array<UInt8>): UInt64 {
-        return UInt64(b[7]) | UInt64(b[6]) << 8 | UInt64(b[5]) << 16 | UInt64(b[4]) << 24 | UInt64(b[3]) << 32 | UInt64(b[2])<<
+        return UInt64(b[7]) | UInt64(b[6]) << 8 | UInt64(b[5]) << 16 | UInt64(b[4]) << 24 | UInt64(b[3]) << 32 | UInt64(b[2]) <<
             40 | UInt64(b[1]) << 48 | UInt64(b[0]) << 56
     }
 }

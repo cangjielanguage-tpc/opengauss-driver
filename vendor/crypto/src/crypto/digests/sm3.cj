@@ -148,8 +148,8 @@ public class SM3 <: Hash {
 
         /* get W0~W67  */
         for (j in 0..16) {
-            W[j] = (UInt32(buffer[start + j * 4]) << 24) | (UInt32(buffer[start + j * 4 + 1]) << 16) | (UInt32(buffer[start+
-                        j * 4 + 2]) << 8) | UInt32(buffer[start + j * 4 + 3])
+            W[j] = (UInt32(buffer[start + j * 4]) << 24) | (UInt32(buffer[start + j * 4 + 1]) << 16) |
+                (UInt32(buffer[start + j * 4 + 2]) << 8) | UInt32(buffer[start + j * 4 + 3])
         }
         for (j in 16..68) {
             tmp = rol(W[j - 3], 15) ^ W[j - 9] ^ W[j - 16]

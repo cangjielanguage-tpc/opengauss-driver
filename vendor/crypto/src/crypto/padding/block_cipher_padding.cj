@@ -4,10 +4,10 @@ from std import random.{Random}
 
 // Padding methods to pad last block.
 public enum BlockCipherPaddingEnum {
-    |PKCS5 // Defined in PKCS#5.
-    |PKCS7 // Defined in PKCS#7.
-    |ISO7816 // Defined in ISO/IEC 7816-4.
-    |ANSIX923 // Defined in ANSI X9.23.
+    | PKCS5 // Defined in PKCS#5.
+    | PKCS7 // Defined in PKCS#7.
+    | ISO7816 // Defined in ISO/IEC 7816-4.
+    | ANSIX923 // Defined in ANSI X9.23.
 }
 
 /// <summary>Block cipher padders are expected to conform to this interface.</summary>

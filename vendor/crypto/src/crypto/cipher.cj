@@ -14,13 +14,12 @@ public interface Algorithm {
 // Base interface for a ciphers that do not require data to be block aligned.
 // Note: In cases where the underlying algorithm is block based, these ciphers may add or remove padding as needed.
 public interface Cipher <: Algorithm & Clonable<Cipher> {
-
     // Gets the stream for reading data processed.
     prop InputStream: io.InputStream
 
     // Gets the stream for writing data to be processed.
     prop OutputStream: io.OutputStream
-    
+
     // Return the size of the output buffer required for a Write() plus a
     // close() with the write() being passed inputLen bytes.
     func GetMaxOutputSize(inputLen: Int64): Int64

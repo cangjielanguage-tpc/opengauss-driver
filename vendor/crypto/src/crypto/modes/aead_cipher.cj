@@ -15,9 +15,7 @@ package crypto.modes
 /// </remarks>
 /// <see cref="AeadParameters"/>
 public interface AeadCipher <: Algorithm {
-
     func Init(cidir: CipherDirection, parameters: CipherParameters): Unit
-
 
     func ProcessAadByte(input: Byte): Unit
 

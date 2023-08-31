@@ -11,5 +11,5 @@ public class CryptoException <: Exception {
 
     public override func getClassName(): String {
         return "CryptoException"
-    }    
+    }
 }

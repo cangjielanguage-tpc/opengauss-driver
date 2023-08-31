@@ -30,53 +30,533 @@ public class DES {
         Int64((a & 0x20) | ((a & 0x1f) >> 1) | ((a & 0x01) << 4))
     }
 
-	let sbox1: Array<UInt8> = [
-		14,  4,  13,  1,   2, 15,  11,  8,   3, 10,   6, 12,   5,  9,   0,  7,
-        0, 15,   7,  4,  14,  2,  13,  1,  10,  6,  12, 11,   9,  5,   3,  8,
-        4,  1,  14,  8,  13,  6,   2, 11,  15, 12,   9,  7,   3, 10,   5,  0,
-		15, 12,   8,  2,   4,  9,   1,  7,   5, 11,   3, 14,  10,  0,   6, 13
+    let sbox1: Array<UInt8> = [
+        14,
+        4,
+        13,
+        1,
+        2,
+        15,
+        11,
+        8,
+        3,
+        10,
+        6,
+        12,
+        5,
+        9,
+        0,
+        7,
+        0,
+        15,
+        7,
+        4,
+        14,
+        2,
+        13,
+        1,
+        10,
+        6,
+        12,
+        11,
+        9,
+        5,
+        3,
+        8,
+        4,
+        1,
+        14,
+        8,
+        13,
+        6,
+        2,
+        11,
+        15,
+        12,
+        9,
+        7,
+        3,
+        10,
+        5,
+        0,
+        15,
+        12,
+        8,
+        2,
+        4,
+        9,
+        1,
+        7,
+        5,
+        11,
+        3,
+        14,
+        10,
+        0,
+        6,
+        13
     ]
     let sbox2: Array<UInt8> = [
-		15,  1,   8, 14,   6, 11,   3,  4,   9,  7,   2, 13,  12,  0,   5, 10,
-		3, 13,   4,  7,  15,  2,   8, 14,  12,  0,   1, 10,   6,  9,  11,  5,
-		0, 14,   7, 11,  10,  4,  13,  1,   5,  8,  12,  6,   9,  3,   2, 15,
-		13,  8,  10,  1,   3, 15,   4,  2,  11,  6,   7, 12,   0,  5,  14,  9
+        15,
+        1,
+        8,
+        14,
+        6,
+        11,
+        3,
+        4,
+        9,
+        7,
+        2,
+        13,
+        12,
+        0,
+        5,
+        10,
+        3,
+        13,
+        4,
+        7,
+        15,
+        2,
+        8,
+        14,
+        12,
+        0,
+        1,
+        10,
+        6,
+        9,
+        11,
+        5,
+        0,
+        14,
+        7,
+        11,
+        10,
+        4,
+        13,
+        1,
+        5,
+        8,
+        12,
+        6,
+        9,
+        3,
+        2,
+        15,
+        13,
+        8,
+        10,
+        1,
+        3,
+        15,
+        4,
+        2,
+        11,
+        6,
+        7,
+        12,
+        0,
+        5,
+        14,
+        9
     ]
     let sbox3: Array<UInt8> = [
-        10,  0,   9, 14,   6,  3,  15,  5,   1, 13,  12,  7,  11,  4,   2,  8,
-		13,  7,   0,  9,   3,  4,   6, 10,   2,  8,   5, 14,  12, 11,  15,  1,
-		13,  6,   4,  9,   8, 15,   3,  0,  11,  1,   2, 12,   5, 10,  14,  7,
-		1, 10,  13,  0,   6,  9,   8,  7,   4, 15,  14,  3,  11,  5,   2, 12
+        10,
+        0,
+        9,
+        14,
+        6,
+        3,
+        15,
+        5,
+        1,
+        13,
+        12,
+        7,
+        11,
+        4,
+        2,
+        8,
+        13,
+        7,
+        0,
+        9,
+        3,
+        4,
+        6,
+        10,
+        2,
+        8,
+        5,
+        14,
+        12,
+        11,
+        15,
+        1,
+        13,
+        6,
+        4,
+        9,
+        8,
+        15,
+        3,
+        0,
+        11,
+        1,
+        2,
+        12,
+        5,
+        10,
+        14,
+        7,
+        1,
+        10,
+        13,
+        0,
+        6,
+        9,
+        8,
+        7,
+        4,
+        15,
+        14,
+        3,
+        11,
+        5,
+        2,
+        12
     ]
     let sbox4: Array<UInt8> = [
-		7, 13,  14,  3,   0,  6,   9, 10,   1,  2,   8,  5,  11, 12,   4, 15,
-		13,  8,  11,  5,   6, 15,   0,  3,   4,  7,   2, 12,   1, 10,  14,  9,
-		10,  6,   9,  0,  12, 11,   7, 13,  15,  1,   3, 14,   5,  2,   8,  4,
-		3, 15,   0,  6,  10,  1,  13,  8,   9,  4,   5, 11,  12,  7,   2, 14
+        7,
+        13,
+        14,
+        3,
+        0,
+        6,
+        9,
+        10,
+        1,
+        2,
+        8,
+        5,
+        11,
+        12,
+        4,
+        15,
+        13,
+        8,
+        11,
+        5,
+        6,
+        15,
+        0,
+        3,
+        4,
+        7,
+        2,
+        12,
+        1,
+        10,
+        14,
+        9,
+        10,
+        6,
+        9,
+        0,
+        12,
+        11,
+        7,
+        13,
+        15,
+        1,
+        3,
+        14,
+        5,
+        2,
+        8,
+        4,
+        3,
+        15,
+        0,
+        6,
+        10,
+        1,
+        13,
+        8,
+        9,
+        4,
+        5,
+        11,
+        12,
+        7,
+        2,
+        14
     ]
     let sbox5: Array<UInt8> = [
-		2, 12,   4,  1,   7, 10,  11,  6,   8,  5,   3, 15,  13,  0,  14,  9,
-		14, 11,   2, 12,   4,  7,  13,  1,   5,  0,  15, 10,   3,  9,   8,  6,
-		4,  2,   1, 11,  10, 13,   7,  8,  15,  9,  12,  5,   6,  3,   0, 14,
-		11,  8,  12,  7,   1, 14,   2, 13,   6, 15,   0,  9,  10,  4,   5,  3
+        2,
+        12,
+        4,
+        1,
+        7,
+        10,
+        11,
+        6,
+        8,
+        5,
+        3,
+        15,
+        13,
+        0,
+        14,
+        9,
+        14,
+        11,
+        2,
+        12,
+        4,
+        7,
+        13,
+        1,
+        5,
+        0,
+        15,
+        10,
+        3,
+        9,
+        8,
+        6,
+        4,
+        2,
+        1,
+        11,
+        10,
+        13,
+        7,
+        8,
+        15,
+        9,
+        12,
+        5,
+        6,
+        3,
+        0,
+        14,
+        11,
+        8,
+        12,
+        7,
+        1,
+        14,
+        2,
+        13,
+        6,
+        15,
+        0,
+        9,
+        10,
+        4,
+        5,
+        3
     ]
     let sbox6: Array<UInt8> = [
-		12,  1,  10, 15,   9,  2,   6,  8,   0, 13,   3,  4,  14,  7,   5, 11,
-		10, 15,   4,  2,   7, 12,   9,  5,   6,  1,  13, 14,   0, 11,   3,  8,
-		9, 14,  15,  5,   2,  8,  12,  3,   7,  0,   4, 10,   1, 13,  11,  6,
-		4,  3,   2, 12,   9,  5,  15, 10,  11, 14,   1,  7,   6,  0,   8, 13
+        12,
+        1,
+        10,
+        15,
+        9,
+        2,
+        6,
+        8,
+        0,
+        13,
+        3,
+        4,
+        14,
+        7,
+        5,
+        11,
+        10,
+        15,
+        4,
+        2,
+        7,
+        12,
+        9,
+        5,
+        6,
+        1,
+        13,
+        14,
+        0,
+        11,
+        3,
+        8,
+        9,
+        14,
+        15,
+        5,
+        2,
+        8,
+        12,
+        3,
+        7,
+        0,
+        4,
+        10,
+        1,
+        13,
+        11,
+        6,
+        4,
+        3,
+        2,
+        12,
+        9,
+        5,
+        15,
+        10,
+        11,
+        14,
+        1,
+        7,
+        6,
+        0,
+        8,
+        13
     ]
     let sbox7: Array<UInt8> = [
-		4, 11,   2, 14,  15,  0,   8, 13,   3, 12,   9,  7,   5, 10,   6,  1,
-		13,  0,  11,  7,   4,  9,   1, 10,  14,  3,   5, 12,   2, 15,   8,  6,
-		1,  4,  11, 13,  12,  3,   7, 14,  10, 15,   6,  8,   0,  5,   9,  2,
-		6, 11,  13,  8,   1,  4,  10,  7,   9,  5,   0, 15,  14,  2,   3, 12
+        4,
+        11,
+        2,
+        14,
+        15,
+        0,
+        8,
+        13,
+        3,
+        12,
+        9,
+        7,
+        5,
+        10,
+        6,
+        1,
+        13,
+        0,
+        11,
+        7,
+        4,
+        9,
+        1,
+        10,
+        14,
+        3,
+        5,
+        12,
+        2,
+        15,
+        8,
+        6,
+        1,
+        4,
+        11,
+        13,
+        12,
+        3,
+        7,
+        14,
+        10,
+        15,
+        6,
+        8,
+        0,
+        5,
+        9,
+        2,
+        6,
+        11,
+        13,
+        8,
+        1,
+        4,
+        10,
+        7,
+        9,
+        5,
+        0,
+        15,
+        14,
+        2,
+        3,
+        12
     ]
     let sbox8: Array<UInt8> = [
-		13,  2,   8,  4,   6, 15,  11,  1,  10,  9,   3, 14,   5,  0,  12,  7,
-		1, 15,  13,  8,  10,  3,   7,  4,  12,  5,   6, 11,   0, 14,   9,  2,
-		7, 11,   4,  1,   9, 12,  14,  2,   0,  6,  10, 13,  15,  3,   5,  8,
-		2,  1,  14,  7,   4, 10,   8, 13,  15, 12,   9,  0,   3,  5,   6, 11
+        13,
+        2,
+        8,
+        4,
+        6,
+        15,
+        11,
+        1,
+        10,
+        9,
+        3,
+        14,
+        5,
+        0,
+        12,
+        7,
+        1,
+        15,
+        13,
+        8,
+        10,
+        3,
+        7,
+        4,
+        12,
+        5,
+        6,
+        11,
+        0,
+        14,
+        9,
+        2,
+        7,
+        11,
+        4,
+        1,
+        9,
+        12,
+        14,
+        2,
+        0,
+        6,
+        10,
+        13,
+        15,
+        3,
+        5,
+        8,
+        2,
+        1,
+        14,
+        7,
+        4,
+        10,
+        8,
+        13,
+        15,
+        12,
+        9,
+        0,
+        3,
+        5,
+        6,
+        11
     ]
 
     // Initial (Inv)Permutation step
@@ -84,52 +564,82 @@ public class DES {
         state[0] = BITNUM(buf, 57, 31) | BITNUM(buf, 49, 30) | BITNUM(buf, 41, 29) | BITNUM(buf, 33, 28) | BITNUM(buf,
             25, 27) | BITNUM(buf, 17, 26) | BITNUM(buf, 9, 25) | BITNUM(buf, 1, 24) | BITNUM(buf, 59, 23) | BITNUM(buf,
             51, 22) | BITNUM(buf, 43, 21) | BITNUM(buf, 35, 20) | BITNUM(buf, 27, 19) | BITNUM(buf, 19, 18) | BITNUM(
-            buf, 11, 17) | BITNUM(buf, 3, 16) | BITNUM(buf, 61, 15) | BITNUM(buf, 53, 14) | BITNUM(buf, 45, 13) |
-            BITNUM(buf, 37, 12) | BITNUM(buf, 29, 11) | BITNUM(buf, 21, 10) | BITNUM(buf, 13, 9) | BITNUM(buf, 5, 8) |
-            BITNUM(buf, 63, 7) | BITNUM(buf, 55, 6) | BITNUM(buf, 47, 5) | BITNUM(buf, 39, 4) | BITNUM(buf, 31, 3) |
-            BITNUM(buf, 23, 2) | BITNUM(buf, 15, 1) | BITNUM(buf, 7, 0)
+            buf,
+            11,
+            17
+        ) | BITNUM(buf, 3, 16) | BITNUM(buf, 61, 15) | BITNUM(buf, 53, 14) | BITNUM(buf, 45, 13) | BITNUM(buf, 37, 12) |
+            BITNUM(buf, 29, 11) | BITNUM(buf, 21, 10) | BITNUM(buf, 13, 9) | BITNUM(buf, 5, 8) | BITNUM(buf, 63, 7) |
+            BITNUM(buf, 55, 6) | BITNUM(buf, 47, 5) | BITNUM(buf, 39, 4) | BITNUM(buf, 31, 3) | BITNUM(buf, 23, 2) |
+            BITNUM(buf, 15, 1) | BITNUM(buf, 7, 0)
 
         state[1] = BITNUM(buf, 56, 31) | BITNUM(buf, 48, 30) | BITNUM(buf, 40, 29) | BITNUM(buf, 32, 28) | BITNUM(buf,
             24, 27) | BITNUM(buf, 16, 26) | BITNUM(buf, 8, 25) | BITNUM(buf, 0, 24) | BITNUM(buf, 58, 23) | BITNUM(buf,
             50, 22) | BITNUM(buf, 42, 21) | BITNUM(buf, 34, 20) | BITNUM(buf, 26, 19) | BITNUM(buf, 18, 18) | BITNUM(
-            buf, 10, 17) | BITNUM(buf, 2, 16) | BITNUM(buf, 60, 15) | BITNUM(buf, 52, 14) | BITNUM(buf, 44, 13) |
-            BITNUM(buf, 36, 12) | BITNUM(buf, 28, 11) | BITNUM(buf, 20, 10) | BITNUM(buf, 12, 9) | BITNUM(buf, 4, 8) |
-            BITNUM(buf, 62, 7) | BITNUM(buf, 54, 6) | BITNUM(buf, 46, 5) | BITNUM(buf, 38, 4) | BITNUM(buf, 30, 3) |
-            BITNUM(buf, 22, 2) | BITNUM(buf, 14, 1) | BITNUM(buf, 6, 0)
+            buf,
+            10,
+            17
+        ) | BITNUM(buf, 2, 16) | BITNUM(buf, 60, 15) | BITNUM(buf, 52, 14) | BITNUM(buf, 44, 13) | BITNUM(buf, 36, 12) |
+            BITNUM(buf, 28, 11) | BITNUM(buf, 20, 10) | BITNUM(buf, 12, 9) | BITNUM(buf, 4, 8) | BITNUM(buf, 62, 7) |
+            BITNUM(buf, 54, 6) | BITNUM(buf, 46, 5) | BITNUM(buf, 38, 4) | BITNUM(buf, 30, 3) | BITNUM(buf, 22, 2) |
+            BITNUM(buf, 14, 1) | BITNUM(buf, 6, 0)
     }
 
     func InvIP(state: Array<UInt32>, buf: Array<UInt8>): Unit {
         buf[0] = BITNUMINTR(state[1], 7, 7) | BITNUMINTR(state[0], 7, 6) | BITNUMINTR(state[1], 15, 5) | BITNUMINTR(
-            state[0], 15, 4) | BITNUMINTR(state[1], 23, 3) | BITNUMINTR(state[0], 23, 2) | BITNUMINTR(state[1], 31, 1) |
-            BITNUMINTR(state[0], 31, 0)
+            state[0],
+            15,
+            4
+        ) | BITNUMINTR(state[1], 23, 3) | BITNUMINTR(state[0], 23, 2) | BITNUMINTR(state[1], 31, 1) | BITNUMINTR(
+            state[0], 31, 0)
 
         buf[1] = BITNUMINTR(state[1], 6, 7) | BITNUMINTR(state[0], 6, 6) | BITNUMINTR(state[1], 14, 5) | BITNUMINTR(
-            state[0], 14, 4) | BITNUMINTR(state[1], 22, 3) | BITNUMINTR(state[0], 22, 2) | BITNUMINTR(state[1], 30, 1) |
-            BITNUMINTR(state[0], 30, 0)
+            state[0],
+            14,
+            4
+        ) | BITNUMINTR(state[1], 22, 3) | BITNUMINTR(state[0], 22, 2) | BITNUMINTR(state[1], 30, 1) | BITNUMINTR(
+            state[0], 30, 0)
 
         buf[2] = BITNUMINTR(state[1], 5, 7) | BITNUMINTR(state[0], 5, 6) | BITNUMINTR(state[1], 13, 5) | BITNUMINTR(
-            state[0], 13, 4) | BITNUMINTR(state[1], 21, 3) | BITNUMINTR(state[0], 21, 2) | BITNUMINTR(state[1], 29, 1) |
-            BITNUMINTR(state[0], 29, 0)
+            state[0],
+            13,
+            4
+        ) | BITNUMINTR(state[1], 21, 3) | BITNUMINTR(state[0], 21, 2) | BITNUMINTR(state[1], 29, 1) | BITNUMINTR(
+            state[0], 29, 0)
 
         buf[3] = BITNUMINTR(state[1], 4, 7) | BITNUMINTR(state[0], 4, 6) | BITNUMINTR(state[1], 12, 5) | BITNUMINTR(
-            state[0], 12, 4) | BITNUMINTR(state[1], 20, 3) | BITNUMINTR(state[0], 20, 2) | BITNUMINTR(state[1], 28, 1) |
-            BITNUMINTR(state[0], 28, 0)
+            state[0],
+            12,
+            4
+        ) | BITNUMINTR(state[1], 20, 3) | BITNUMINTR(state[0], 20, 2) | BITNUMINTR(state[1], 28, 1) | BITNUMINTR(
+            state[0], 28, 0)
 
         buf[4] = BITNUMINTR(state[1], 3, 7) | BITNUMINTR(state[0], 3, 6) | BITNUMINTR(state[1], 11, 5) | BITNUMINTR(
-            state[0], 11, 4) | BITNUMINTR(state[1], 19, 3) | BITNUMINTR(state[0], 19, 2) | BITNUMINTR(state[1], 27, 1) |
-            BITNUMINTR(state[0], 27, 0)
+            state[0],
+            11,
+            4
+        ) | BITNUMINTR(state[1], 19, 3) | BITNUMINTR(state[0], 19, 2) | BITNUMINTR(state[1], 27, 1) | BITNUMINTR(
+            state[0], 27, 0)
 
         buf[5] = BITNUMINTR(state[1], 2, 7) | BITNUMINTR(state[0], 2, 6) | BITNUMINTR(state[1], 10, 5) | BITNUMINTR(
-            state[0], 10, 4) | BITNUMINTR(state[1], 18, 3) | BITNUMINTR(state[0], 18, 2) | BITNUMINTR(state[1], 26, 1) |
-            BITNUMINTR(state[0], 26, 0)
+            state[0],
+            10,
+            4
+        ) | BITNUMINTR(state[1], 18, 3) | BITNUMINTR(state[0], 18, 2) | BITNUMINTR(state[1], 26, 1) | BITNUMINTR(
+            state[0], 26, 0)
 
         buf[6] = BITNUMINTR(state[1], 1, 7) | BITNUMINTR(state[0], 1, 6) | BITNUMINTR(state[1], 9, 5) | BITNUMINTR(
-            state[0], 9, 4) | BITNUMINTR(state[1], 17, 3) | BITNUMINTR(state[0], 17, 2) | BITNUMINTR(state[1], 25, 1) |
-            BITNUMINTR(state[0], 25, 0)
+            state[0],
+            9,
+            4
+        ) | BITNUMINTR(state[1], 17, 3) | BITNUMINTR(state[0], 17, 2) | BITNUMINTR(state[1], 25, 1) | BITNUMINTR(
+            state[0], 25, 0)
 
         buf[7] = BITNUMINTR(state[1], 0, 7) | BITNUMINTR(state[0], 0, 6) | BITNUMINTR(state[1], 8, 5) | BITNUMINTR(
-            state[0], 8, 4) | BITNUMINTR(state[1], 16, 3) | BITNUMINTR(state[0], 16, 2) | BITNUMINTR(state[1], 24, 1) |
-            BITNUMINTR(state[0], 24, 0)
+            state[0],
+            8,
+            4
+        ) | BITNUMINTR(state[1], 16, 3) | BITNUMINTR(state[0], 16, 2) | BITNUMINTR(state[1], 24, 1) | BITNUMINTR(
+            state[0], 24, 0)
     }
 
     func f(stateParam: UInt32, key: Array<UInt8>): UInt32 {
@@ -143,14 +653,18 @@ public class DES {
 
         // Expantion Permutation
         t1 = BITNUMINTL(state, 31, 0) | ((state & 0xf0000000) >> 1) | BITNUMINTL(state, 4, 5) | BITNUMINTL(state, 3, 6) |
-            ((state & 0x0f000000) >> 3) | BITNUMINTL(state, 8, 11) | BITNUMINTL(state, 7, 12) | ((state & 0x00f00000) >>
-            5) | BITNUMINTL(state, 12, 17) | BITNUMINTL(state, 11, 18) | ((state & 0x000f0000) >> 7) | BITNUMINTL(
-            state, 16, 23)
+            ((state & 0x0f000000) >> 3) | BITNUMINTL(state, 8, 11) | BITNUMINTL(state, 7, 12) |
+            ((state & 0x00f00000) >> 5) | BITNUMINTL(state, 12, 17) | BITNUMINTL(state, 11, 18) |
+            ((state & 0x000f0000) >> 7) | BITNUMINTL(
+            state,
+            16,
+            23
+        )
 
         t2 = BITNUMINTL(state, 15, 0) | ((state & 0x0000f000) << 15) | BITNUMINTL(state, 20, 5) | BITNUMINTL(state, 19,
-            6) | ((state & 0x00000f00) << 13) | BITNUMINTL(state, 24, 11) | BITNUMINTL(state, 23, 12) | ((state &
-            0x000000f0) << 11) | BITNUMINTL(state, 28, 17) | BITNUMINTL(state, 27, 18) | ((state & 0x0000000f) << 9) |
-            BITNUMINTL(state, 0, 23)
+            6) | ((state & 0x00000f00) << 13) | BITNUMINTL(state, 24, 11) | BITNUMINTL(state, 23, 12) |
+            ((state & 0x000000f0) << 11) | BITNUMINTL(state, 28, 17) | BITNUMINTL(state, 27, 18) |
+            ((state & 0x0000000f) << 9) | BITNUMINTL(state, 0, 23)
 
         lrgstate[0] = UInt8((t1 >> 24) & 0x000000ff)
         lrgstate[1] = UInt8((t1 >> 16) & 0x000000ff)
@@ -168,21 +682,28 @@ public class DES {
         lrgstate[5] ^= key[5]
 
         // S-Box Permutation
-        state = (UInt32(sbox1[SBOXBIT(lrgstate[0] >> 2)]) << 28) | (UInt32(sbox2[SBOXBIT(
-                    ((lrgstate[0] & 0x03) << 4) | (lrgstate[1] >> 4))]) << 24) | (UInt32(sbox3[SBOXBIT(
-                    ((lrgstate[1] & 0x0f) << 2) | (lrgstate[2] >> 6))]) << 20) | (UInt32(sbox4[SBOXBIT(
-                    lrgstate[2] & 0x3f)]) << 16) | (UInt32(sbox5[SBOXBIT(lrgstate[3] >> 2)]) << 12) | (UInt32(sbox6[SBOXBIT(
-                    ((lrgstate[3] & 0x03) << 4) | (lrgstate[4] >> 4))]) << 8) | (UInt32(sbox7[SBOXBIT(
-                    ((lrgstate[4] & 0x0f) << 2) | (lrgstate[5] >> 6))]) << 4) | UInt32(sbox8[SBOXBIT(lrgstate[5] & 0x3f)])
+        state = (UInt32(sbox1[SBOXBIT(lrgstate[0] >> 2)]) << 28) |
+            (UInt32(sbox2[SBOXBIT(
+                    ((lrgstate[0] & 0x03) << 4) | (lrgstate[1] >> 4)
+                )]) << 24) | (UInt32(sbox3[SBOXBIT(
+                    ((lrgstate[1] & 0x0f) << 2) | (lrgstate[2] >> 6)
+                )]) << 20) | (UInt32(sbox4[SBOXBIT(
+                    lrgstate[2] & 0x3f
+                )]) << 16) | (UInt32(sbox5[SBOXBIT(lrgstate[3] >> 2)]) << 12) |
+            (UInt32(sbox6[SBOXBIT(
+                    ((lrgstate[3] & 0x03) << 4) | (lrgstate[4] >> 4)
+                )]) << 8) | (UInt32(sbox7[SBOXBIT(
+                    ((lrgstate[4] & 0x0f) << 2) | (lrgstate[5] >> 6)
+                )]) << 4) | UInt32(sbox8[SBOXBIT(lrgstate[5] & 0x3f)])
 
         // P-Box Permutation
-        state = BITNUMINTL(state, 15, 0) | BITNUMINTL(state, 6, 1) | BITNUMINTL(state, 19, 2) | BITNUMINTL(state, 20, 3)|
+        state = BITNUMINTL(state, 15, 0) | BITNUMINTL(state, 6, 1) | BITNUMINTL(state, 19, 2) | BITNUMINTL(state, 20, 3) |
             BITNUMINTL(state, 28, 4) | BITNUMINTL(state, 11, 5) | BITNUMINTL(state, 27, 6) | BITNUMINTL(state, 16, 7) |
             BITNUMINTL(state, 0, 8) | BITNUMINTL(state, 14, 9) | BITNUMINTL(state, 22, 10) | BITNUMINTL(state, 25, 11) |
             BITNUMINTL(state, 4, 12) | BITNUMINTL(state, 17, 13) | BITNUMINTL(state, 30, 14) | BITNUMINTL(state, 9, 15) |
             BITNUMINTL(state, 1, 16) | BITNUMINTL(state, 7, 17) | BITNUMINTL(state, 23, 18) | BITNUMINTL(state, 13, 19) |
             BITNUMINTL(state, 31, 20) | BITNUMINTL(state, 26, 21) | BITNUMINTL(state, 2, 22) | BITNUMINTL(state, 8, 23) |
-            BITNUMINTL(state, 18, 24) | BITNUMINTL(state, 12, 25) | BITNUMINTL(state, 29, 26) | BITNUMINTL(state, 5, 27)|
+            BITNUMINTL(state, 18, 24) | BITNUMINTL(state, 12, 25) | BITNUMINTL(state, 29, 26) | BITNUMINTL(state, 5, 27) |
             BITNUMINTL(state, 21, 28) | BITNUMINTL(state, 10, 29) | BITNUMINTL(state, 3, 30) | BITNUMINTL(state, 24, 31)
 
         // Return the final state value
@@ -197,14 +718,116 @@ public class DES {
         var C: UInt32 = 0
         var D: UInt32 = 0
         let key_rnd_shift: Array<UInt32> = [1, 1, 2, 2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 2, 2, 1]
-        let key_perm_c:Array<UInt32> = [56,48,40,32,24,16,8,0,57,49,41,33,25,17,
-                                        9,1,58,50,42,34,26,18,10,2,59,51,43,35];
-        let key_perm_d:Array<UInt32> = [62,54,46,38,30,22,14,6,61,53,45,37,29,21,
-                                        13,5,60,52,44,36,28,20,12,4,27,19,11,3];
-        let key_compression:Array<UInt32> = [13,16,10,23,0,4,2,27,14,5,20,9,
-                                             22,18,11,3,25,7,15,6,26,19,12,1,
-                                             40,51,30,36,46,54,29,39,50,44,32,47,
-                                             43,48,38,55,33,52,45,41,49,35,28,31];
+        let key_perm_c: Array<UInt32> = [
+            56,
+            48,
+            40,
+            32,
+            24,
+            16,
+            8,
+            0,
+            57,
+            49,
+            41,
+            33,
+            25,
+            17,
+            9,
+            1,
+            58,
+            50,
+            42,
+            34,
+            26,
+            18,
+            10,
+            2,
+            59,
+            51,
+            43,
+            35
+        ]
+        let key_perm_d: Array<UInt32> = [
+            62,
+            54,
+            46,
+            38,
+            30,
+            22,
+            14,
+            6,
+            61,
+            53,
+            45,
+            37,
+            29,
+            21,
+            13,
+            5,
+            60,
+            52,
+            44,
+            36,
+            28,
+            20,
+            12,
+            4,
+            27,
+            19,
+            11,
+            3
+        ]
+        let key_compression: Array<UInt32> = [
+            13,
+            16,
+            10,
+            23,
+            0,
+            4,
+            2,
+            27,
+            14,
+            5,
+            20,
+            9,
+            22,
+            18,
+            11,
+            3,
+            25,
+            7,
+            15,
+            6,
+            26,
+            19,
+            12,
+            1,
+            40,
+            51,
+            30,
+            36,
+            46,
+            54,
+            29,
+            39,
+            50,
+            44,
+            32,
+            47,
+            43,
+            48,
+            38,
+            55,
+            33,
+            52,
+            45,
+            41,
+            49,
+            35,
+            28,
+            31
+        ]
 
         // Permutated Choice #1 (copy the key in, ignoring parity bits).
         // for (i = 0, j = 31, C = 0; i < 28; ++i, --j)
@@ -228,7 +851,7 @@ public class DES {
 
         // for (i = 0, j = 31, D = 0; i < 28; ++i, --j)
         // 	D |= BITNUM(key,key_perm_d[i],j);
-
+        
         // Generate the 16 subkeys.
         i = 0
         while (i < 16) {

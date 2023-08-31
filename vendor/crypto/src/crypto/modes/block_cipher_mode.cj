@@ -4,13 +4,13 @@ import crypto.*
 
 // Mode for linking blocks.
 public enum BlockCipherModeEnum {
-    |ECB // Electronic Code Book Mode.
-    |CBC // Cipher Block Chaining Mode.
-    |OFB // Output Feed Back Mode.
-    |CFB // Cipher Feed Back Mode.
-    |CTR // Counter Mode.
-    |CCM // Counter with CBC-MAC mode.
-    |GCM // Glaois Counter Mode.
+    | ECB // Electronic Code Book Mode.
+    | CBC // Cipher Block Chaining Mode.
+    | OFB // Output Feed Back Mode.
+    | CFB // Cipher Feed Back Mode.
+    | CTR // Counter Mode.
+    | CCM // Counter with CBC-MAC mode.
+    | GCM // Glaois Counter Mode.
 }
 
 public interface BlockCipherMode <: BlockCipher {
