@@ -30,21 +30,6 @@ public class Rows <: QueryResult {
         closed.store(true)
         rr.close()
     }
-    func fd2column(fd: FieldDescription): ColumnInfo {
-        var ci = PGColumn()
-        var precision = Int64(fd.datatypeLen)
-        var scale = 0
-        if (fd.datatypeOid == 1700 || fd.datatypeOid == 1231) {
-            var mod = fd.typeModifier - 4
-            precision = Int64((mod >> 16) & 0xffff)
-            scale = Int64(mod & 0xffff)
-        }
-        ci._name = fd.name
-        ci._typename = oid2typename(fd.datatypeOid)
-        ci._length = precision
-        ci._scale = scale
-        return ci
-    }
 
     /*
      * 返回 SELECT 结果列个数
