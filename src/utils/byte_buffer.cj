@@ -445,6 +445,19 @@ public class ByteBuffer <: Collection<UInt8> {
         return String.fromUtf8(unsafe { sb.getRawArray()[0..sb.size] })
     }
 
+    public func getNTString(): String {
+        var sb = ArrayList<Char>()
+        var c: UInt8 = 0
+        while (true) {
+            c = getByte()
+            if (c == 0) {
+                break
+            }
+            sb.append(Char(c))
+        }
+        return String(sb)
+    }
+
     public func getInt64(): Int64 {
         return Int64(getUInt64())
     }
