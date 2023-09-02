@@ -3,6 +3,7 @@ package driver
 from std import io.*
 from std import time.*
 from std import format.*
+import utils.{BytesExtension}
 
 public class Stmt <: Statement {
     let stDesc: StmtDescription
