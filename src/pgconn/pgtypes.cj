@@ -44,6 +44,8 @@ func PGbool(val: Array<Byte>, fmtCode: Int16): ToString {
     match (val[0]) {
         case b't' => true
         case b'f' => false
+        case 1 => true
+        case 0 => false
         case _ => throw SqlException("invalid oid 16 value: ${val}")
     }
 }

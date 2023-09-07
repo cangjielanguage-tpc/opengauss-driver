@@ -217,13 +217,13 @@ public class Stmt <: Statement {
     func bindValue(value: Any, oid: Int32): BindParameter {
         match (value) {
             case v: Bool =>
-                let val: Array<UInt8>
+                let val: UInt8
                 if (v) {
-                    val = b"true"
+                    val = 1
                 } else {
-                    val = b"false"
+                    val = 0
                 }
-                let len: Int32 = Int32(val.size)
+                let len: Int32 = 1
                 return BindParameter(len, val)
             case v: Int8 =>
                 let len: Int32 = 1
