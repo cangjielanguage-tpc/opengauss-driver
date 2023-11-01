@@ -24,31 +24,31 @@ class scramClient <: Serializable<scramClient> {
     var authMessage: Array<Byte> = []
     init(mechanisms: Array<String>, password: String) {
         this.mechanisms = mechanisms
-        this.password = password.toUtf8Array()
+        this.password = password.toArray()
         let nonceLen = 16
         let buf = Array<Byte>(nonceLen + encodedLen(nonceLen), item: 0)
         let rand = SecureRandom()
         buf[0..nonceLen] = rand.nextBytes(Int32(nonceLen))
         clientNonce = buf[nonceLen..]
         let b64 = toBase64String(buf[0..nonceLen])
-        clientNonce[..] = b64.toUtf8Array()
+        clientNonce[..] = b64.toArray()
     }
     func encodedLen(n: Int64): Int64 {
         return (n + 2) / 3 * 4 // minimum # 4-char quanta, 3 bytes each
     }
     func clientFirstMessage(): Array<Byte> {
         let clientNonceStr = "n=,r=${String.fromUtf8(clientNonce)}"
-        clientFirstMessageBare = clientNonceStr.toUtf8Array()
-        return "n,,${clientNonceStr}".toUtf8Array()
+        clientFirstMessageBare = clientNonceStr.toArray()
+        return "n,,${clientNonceStr}".toArray()
     }
     func clientFinalMessage(): String {
         let clientFinalMessageWithoutProof = "c=biws,r=${String.fromUtf8(clientAndServerNonce)}"
-        saltedPassword = PBKDF2.key(password, salt, iterations, 32, SHA256.new)
+        saltedPassword = PBKDF2.key(password, salt, iterations, 32, zuchongzhi.crypto.digests.SHA256.new)
         let authMsgAL = ArrayList<Byte>(clientFirstMessageBare)
         authMsgAL.append(b',')
         authMsgAL.appendAll(serverFirstMessage)
         authMsgAL.append(b',')
-        authMsgAL.appendAll(clientFinalMessageWithoutProof.toUtf8Array())
+        authMsgAL.appendAll(clientFinalMessageWithoutProof.toArray())
         authMessage = authMsgAL.toArray()
         let clientProof = computeClientProof(saltedPassword, authMessage)
         return "${clientFinalMessageWithoutProof},p=${String.fromUtf8(clientProof)}"
@@ -115,24 +115,24 @@ class scramClient <: Serializable<scramClient> {
         }
     }
     func computeClientProof(saltedPassword: Array<Byte>, authMessage: Array<Byte>) {
-        let clientKey = HMac.digest(SHA256.new, saltedPassword, b"Client Key")
-        let storedKey = SHA256.digest(clientKey)
-        let clientSignature = HMac.digest(SHA256.new, storedKey, authMessage)
+        let clientKey = HMac.digest(zuchongzhi.crypto.digests.SHA256.new, saltedPassword, b"Client Key")
+        let storedKey = zuchongzhi.crypto.digests.SHA256.digest(clientKey)
+        let clientSignature = HMac.digest(zuchongzhi.crypto.digests.SHA256.new, storedKey, authMessage)
         let clientProof = Array<Byte>(clientSignature.size, item: 0)
         for (i in 0..clientSignature.size) {
             clientProof[i] = clientKey[i] ^ clientSignature[i]
         }
         let buf = Array<Byte>(encodedLen(clientProof.size), item: 0)
         let b64 = toBase64String(clientProof)
-        buf[..] = b64.toUtf8Array()
+        buf[..] = b64.toArray()
         return buf
     }
     func computeServerSignature(saltedPassword: Array<Byte>, authMessage: Array<Byte>): Array<Byte> {
-        let serverKey = HMac.digest(SHA256.new, saltedPassword, b"Server Key")
-        let serverSignature = HMac.digest(SHA256.new, serverKey, authMessage)
+        let serverKey = HMac.digest(zuchongzhi.crypto.digests.SHA256.new, saltedPassword, b"Server Key")
+        let serverSignature = HMac.digest(zuchongzhi.crypto.digests.SHA256.new, serverKey, authMessage)
         let buf = Array<Byte>(encodedLen(serverSignature.size), item: 0)
         let b64 = toBase64String(serverSignature)
-        buf[..] = b64.toUtf8Array()
+        buf[..] = b64.toArray()
         return buf
     }
     public func serialize(): DataModel {

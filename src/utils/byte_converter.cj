@@ -11,7 +11,7 @@ package utils
 
 public class ByteConverter {
     public static func put(dst: Array<UInt8>, index: Int64, b: String) {
-        var a = b.toUtf8Array()
+        var a = b.toArray()
         dst[index + 0..index + a.size] = a
     }
     public static func put(dst: Array<UInt8>, index: Int64, b: Bool) {

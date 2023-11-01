@@ -72,8 +72,8 @@ public struct URLParser {
     }
     func parseHost(hostinfo: String) {
         var hosts = ArrayList<(String, UInt16)>()
-        for (hp in hostinfo.split(',')) {
-            let (h, _, p) = hp.partition(':')
+        for (hp in hostinfo.split(",")) {
+            let (h, _, p) = hp.partition(b':')
             let port = if (p.size > 0) {
                 UInt16.tryParse(p) ?? 0
             } else {

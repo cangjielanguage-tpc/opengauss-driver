@@ -25,13 +25,13 @@ public class Parser {
             url.authority = Authority(authority[0])
             remaining = authority[1]
         }
-        if (remaining.contains('#')) {
-            let frags = remaining.split('#', 2)
+        if (remaining.contains("#")) {
+            let frags = remaining.split("#", 2)
             url.fragment = frags[1]
             remaining = frags[0]
         }
-        if (remaining.contains('?')) {
-            let qrys = remaining.split('?', 2)
+        if (remaining.contains("?")) {
+            let qrys = remaining.split("?", 2)
             url.rawQuery = qrys[1]
             url.parseQuery()
             url.path = percent_decode(qrys[0])
@@ -45,8 +45,8 @@ public class Parser {
         }
         for (i in 0..input.size) {
             let c = input[i]
-            if (c.isAsciiLetter() || c.isAsciiNumber() || c == '+' || c == '-' || c == '.') {}
-            else if (c == ':') {
+            if (c.isAsciiLetter() || c.isAsciiNumber() || c == b'+' || c == b'-' || c == b'.') {}
+            else if (c == b':') {
                 return (input[0..i], input[i + 1..])
             } else {
                 return ("", input)

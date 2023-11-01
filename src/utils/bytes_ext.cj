@@ -259,7 +259,7 @@ extend String <: BigEndianExt<String> & SizeOfExt<String> {
         this.size
     }
     public func to_be_bytes(): Array<UInt8> {
-        return this.toUtf8Array()
+        return this.toArray()
     }
     public static func from_be(b: Array<UInt8>): String {
         match (indexOf(b, 0x00)) {

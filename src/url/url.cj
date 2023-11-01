@@ -14,9 +14,9 @@ public class URL <: ToString {
     public var fragment = ""
 
     func parseQuery() {
-        var nvs = rawQuery.split('&')
+        var nvs = rawQuery.split("&")
         for (nv in nvs) {
-            let (n, _, v) = nv.partition('=')
+            let (n, _, v) = nv.partition(b'=')
             if (n.size > 0) {
                 params.put(percent_decode(n), percent_decode(v))
             }
@@ -36,7 +36,7 @@ public struct Authority <: ToString {
     public var port = ""
     public init(authority: String) {
         // split userinfo
-        let (ui, _, hi) = authority.rpartition('@')
+        let (ui, _, hi) = authority.rpartition(b'@')
         if (ui.size > 0) {
             userinfo = UserInfo(ui)
             hostinfo = hi
@@ -46,19 +46,19 @@ public struct Authority <: ToString {
 
         // split host & port info
         // check if ipv6 addr
-        let (_, _, hps) = hostinfo.partition('[')
+        let (_, _, hps) = hostinfo.partition(b'[')
         if (hps.size > 0) {
             // check right ]
-            var (h, _, pi) = hps.partition(']')
+            var (h, _, pi) = hps.partition(b']')
             if (h.size == 0) {
                 throw Exception("invalid ipv6 host ${hostinfo}")
             }
             hostname = h
-            let (_, _, p) = pi.partition(':')
+            let (_, _, p) = pi.partition(b':')
             port = p
         } else {
             // not ipv6
-            let (h, _, p) = hostinfo.partition(':')
+            let (h, _, p) = hostinfo.partition(b':')
             hostname = h
             port = p
         }
@@ -78,7 +78,7 @@ public struct UserInfo <: ToString {
     public var username = ""
     public var password = ""
     public init(userinfo: String) {
-        var up = userinfo.partition(':')
+        var up = userinfo.partition(b':')
         username = up[0]
         password = percent_decode(up[2])
     }

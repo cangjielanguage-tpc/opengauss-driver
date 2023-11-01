@@ -1,5 +1,5 @@
 {
-  "cjc_version": "0.39.5",
+  "cjc_version": "0.45.2",
   "organization": "cangjie",
   "name": "opengauss",
   "description": "nothing here",
@@ -8,7 +8,8 @@
     "zuchongzhi": {
       "organization": "crypto",
       "version": "1.0.0",
-      "path": "./vendor/crypto"
+      "git": "https://gitee.com/HW-PLLab/crypto.git",
+      "tag": "v0.0.2"
     }
   },
   "package_requires": {

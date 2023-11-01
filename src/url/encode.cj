@@ -35,23 +35,22 @@ func percent_decode(str: String, q!: Bool = false): String {
     while (true) {
         var c = it.next() ?? break
         match (c) {
-            case '%' =>
-                if (str.size >= i + 2) {
-                    let c1 = it.next() ?? ' '
-                    let c2 = it.next() ?? ' '
-                    if (!isHex(c1) || !isHex(c2)) {
-                        throw UrlSyntaxException(str, "invalid URL escape")
-                    } else {
-                        if (!escape) {
-                            buffer.clear()
-                        }
-                        escape = true
-                        buffer.append(hexToDec(c1) << 4 | hexToDec(c2))
-                    }
-                } else {
+            case b'%' => if (str.size >= i + 2) {
+                let c1 = it.next() ?? b' '
+                let c2 = it.next() ?? b' '
+                if (!isHex(c1) || !isHex(c2)) {
                     throw UrlSyntaxException(str, "invalid URL escape")
+                } else {
+                    if (!escape) {
+                        buffer.clear()
+                    }
+                    escape = true
+                    buffer.append(hexToDec(c1) << 4 | hexToDec(c2))
                 }
-            case '+' where q =>
+            } else {
+                throw UrlSyntaxException(str, "invalid URL escape")
+            }
+            case b'+' where q =>
                 if (escape) {
                     sb.appendFromUtf8(unsafe { buffer.getRawArray()[0..buffer.size] })
                 }
@@ -71,16 +70,15 @@ func percent_decode(str: String, q!: Bool = false): String {
     }
     return sb.toString()
 }
-func isHex(c: Char): Bool {
+func isHex(c: Byte): Bool {
     match {
-        case '0' <= c && c <= '9' => return true
-        case 'a' <= c && c <= 'f' => return true
-        case 'A' <= c && c <= 'F' => return true
+        case b'0' <= c && c <= b'9' => return true
+        case b'a' <= c && c <= b'f' => return true
+        case b'A' <= c && c <= b'F' => return true
         case _ => return false
     }
 }
-func hexToDec(c: Char): Byte {
-    var b: Byte = UInt8(UInt32(c))
+func hexToDec(b: Byte): Byte {
     match {
         case b'0' <= b && b <= b'9' => return b - b'0'
         case b'a' <= b && b <= b'f' => return b - b'a' + 10

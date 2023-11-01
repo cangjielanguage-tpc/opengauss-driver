@@ -17,13 +17,13 @@ public func RFC5802Algorithm(
         iter = serverIteration
     }
     let saltBytes = hex.fromHexString(salt) ?? []
-    let k = kdf.PBKDF2.key(password.toUtf8Array(), saltBytes, iter, 32, SHA1.new)
-    let serverKey = HMac.digest(SHA256.new, k, b"Sever Key")
-    let clientKey = HMac.digest(SHA256.new, k, b"Client Key")
+    let k = kdf.PBKDF2.key(password.toArray(), saltBytes, iter, 32, zuchongzhi.crypto.digests.SHA1.new)
+    let serverKey = HMac.digest(zuchongzhi.crypto.digests.SHA256.new, k, b"Sever Key")
+    let clientKey = HMac.digest(zuchongzhi.crypto.digests.SHA256.new, k, b"Client Key")
 
     let storedKey: Array<UInt8>
     if (method == "sha256") {
-        storedKey = SHA256.digest(clientKey)
+        storedKey = zuchongzhi.crypto.digests.SHA256.digest(clientKey)
     } else if (method == "sm3") {
         storedKey = SM3.digest(clientKey)
     } else {
@@ -32,11 +32,11 @@ public func RFC5802Algorithm(
 
     let tokenBytes = hex.fromHexString(token) ?? []
 
-    let clientSignature = HMac.digest(SHA256.new, serverKey, tokenBytes)
+    let clientSignature = HMac.digest(zuchongzhi.crypto.digests.SHA256.new, serverKey, tokenBytes)
     if (serverSignature != "" && serverSignature != toHexString(clientSignature)) {
         return ""
     }
-    let hmacResult = HMac.digest(SHA256.new, storedKey, tokenBytes)
+    let hmacResult = HMac.digest(zuchongzhi.crypto.digests.SHA256.new, storedKey, tokenBytes)
     let h = clientKey.clone()
     xor(h, hmacResult)
 

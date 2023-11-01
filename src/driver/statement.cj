@@ -249,7 +249,7 @@ public class Stmt <: Statement {
                 let len: Int32 = Int32(val.size)
                 return BindParameter(len, val)
             case v: String =>
-                let val = v.toUtf8Array()
+                let val = v.toArray()
                 let len: Int32 = Int32(val.size)
                 return BindParameter(len, val)
             case v: Array<Byte> =>

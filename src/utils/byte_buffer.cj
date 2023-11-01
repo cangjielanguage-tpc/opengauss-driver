@@ -174,7 +174,7 @@ public class ByteBuffer <: Collection<UInt8> {
         if (msg.size == 0) {
             return
         }
-        let arr: Array<UInt8> = msg.toUtf8Array()
+        let arr: Array<UInt8> = msg.toArray()
         for (u in arr) {
             this.add(u)
         }

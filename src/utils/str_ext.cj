@@ -1,30 +1,28 @@
 package utils
 
 public interface StringExtention {
-    func partition(c: Char): (String, Char, String)
-    func rpartition(c: Char): (String, Char, String)
+    func partition(c: Byte): (String, Byte, String)
+    func rpartition(c: Byte): (String, Byte, String)
 }
 
 extend String <: StringExtention {
-    public func partition(c: Char): (String, Char, String) {
+    public func partition(c: Byte): (String, Byte, String) {
         match (this.indexOf(c)) {
-            case Some(i) =>
-                return (this[0..i], c, if (i < this.size - 1) {
-                        this[i + 1..this.size]
-                    } else {
-                        ""
-                    })
+            case Some(i) => return (this[0..i], c, if (i < this.size - 1) {
+                    this[i + 1..this.size]
+                } else {
+                    ""
+                })
             case _ => return ("", c, "")
         }
     }
-    public func rpartition(c: Char): (String, Char, String) {
+    public func rpartition(c: Byte): (String, Byte, String) {
         match (this.lastIndexOf(c)) {
-            case Some(i) =>
-                return (this[0..i], c, if (i < this.size - 1) {
-                        this[i + 1..this.size]
-                    } else {
-                        ""
-                    })
+            case Some(i) => return (this[0..i], c, if (i < this.size - 1) {
+                    this[i + 1..this.size]
+                } else {
+                    ""
+                })
             case _ => return ("", c, "")
         }
     }
@@ -32,26 +30,25 @@ extend String <: StringExtention {
 
 public func formatTS(ts: String): String {
     let tsit = ts.iterator()
-    let sb = StringBuilder()
-    let nanosb = StringBuilder()
+    let sb = ArrayList<Byte>()
+    let nanosb = ArrayList<Byte>()
     var state = 0
     while (true) {
         let c = tsit.next() ?? break
         match {
-            case c == '.' =>
+            case c == b'.' =>
                 sb.append(c)
                 state = 1
-            case c >= '0' || c <= '9' =>
-                if (state == 1) {
-                    nanosb.append(c)
-                } else {
-                    sb.append(c)
-                }
+            case c >= b'0' || c <= b'9' => if (state == 1) {
+                nanosb.append(c)
+            } else {
+                sb.append(c)
+            }
             case _ =>
                 if (state == 1) {
-                    var nano = nanosb.toString()
-                    nano = nano.padRight(3, paddingChar: '0')
-                    sb.append(nano)
+                    var nano = unsafe { String.fromUtf8Unchecked(nanosb.toArray()) }
+                    nano = nano.padRight(3, padding: "0")
+                    sb.appendAll(nano.toArray())
                     state = 0
                     nanosb.clear()
                 }
@@ -59,9 +56,9 @@ public func formatTS(ts: String): String {
         }
     }
     if (nanosb.size > 0) {
-        var nano = nanosb.toString()
-        nano = nano.padRight(3, paddingChar: '0')
-        sb.append(nano)
+        var nano = unsafe { String.fromUtf8Unchecked(nanosb.toArray()) }
+        nano = nano.padRight(3, padding: "0")
+        sb.appendAll(nano.toArray())
     }
-    return sb.toString()
+    return unsafe { String.fromUtf8Unchecked(sb.toArray()) }
 }

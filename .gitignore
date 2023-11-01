@@ -22,3 +22,8 @@ build
 
 .idea
 .vscode
+.cache
+*.macrocall
+.cjpm-history
+module-lock.json
+module-resolve.json

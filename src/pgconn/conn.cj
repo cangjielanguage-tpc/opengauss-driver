@@ -92,11 +92,6 @@ public class PgConn {
         this.config = config
         fb = Frontend(cn, cn)
     }
-    public prop length: Int64 {
-        get() {
-            cn.length
-        }
-    }
     public func toString(): String {
         cn.toString()
     }
@@ -253,12 +248,12 @@ public class PgConn {
         return "og_${namei.format("")}"
     }
     func canonicalPlaceholder(sql: String): String {
-        let sqlBytes = sql.toUtf8Array()
+        let sqlBytes = sql.toArray()
         let sb = ArrayList<Byte>()
         var count = 1
         for (b in sqlBytes) {
             if (b == b'?') {
-                sb.appendAll("$${count}".toUtf8Array())
+                sb.appendAll("$${count}".toArray())
                 count++
             } else {
                 sb.append(b)
@@ -442,7 +437,7 @@ public class PgConn {
         flush()
         let saslContinue = rxSASLContinue()
         sc.recvContinueMsg(saslContinue.data)
-        let saslResponse = SASLResponse(sc.clientFinalMessage().toUtf8Array())
+        let saslResponse = SASLResponse(sc.clientFinalMessage().toArray())
         send(saslResponse)
         flush()
         let saslFinal = rxSASLFinal()
