@@ -60,7 +60,7 @@ func percent_decode(str: String, q!: Bool = false): String {
                 if (escape) {
                     sb.appendFromUtf8(unsafe { buffer.getRawArray()[0..buffer.size] })
                 }
-                sb.append(c)
+                sb.appendFromUtf8(c)
                 escape = false
         }
         i++
