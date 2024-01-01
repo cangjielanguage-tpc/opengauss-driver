@@ -2,6 +2,7 @@ package proto3
 
 from std import unittest.*
 from std import unittest.testmacro.*
+from std import format.*
 
 @Test
 public class TestStartupMessage {
