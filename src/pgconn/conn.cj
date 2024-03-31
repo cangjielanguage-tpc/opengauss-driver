@@ -383,7 +383,7 @@ public class PgConn {
         match (msg) {
             case bm: ReadyForQuery => txStatus = bm.status
             case bm: ParameterStatus => params.put(bm.paramName, bm.paramValue)
-            case bm: ErrorResponse => if (bm.severity == "FATAL") {
+            case bm: ErrorResponse => if (bm.severity == "FATAL" || bm.severity == "ERROR" || bm.severity == "PANIC") {
                 status = ConnStatus.Closed
                 cn.close()
                 return Err(SqlException(bm.getMessage()))
