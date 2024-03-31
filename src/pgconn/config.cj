@@ -2,7 +2,7 @@ package pgconn
 
 from std import collection.*
 from std import time.*
-from net import tls.*
+from net import tls.{TlsClientConfig}
 
 public struct Config <: ToString & Equatable<Config> {
     public var scheme = DBType.Postgres

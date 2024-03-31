@@ -6,7 +6,7 @@ from std import math.*
 from std import socket.*
 from std import database.sql.*
 from std import sync.AtomicInt64
-from net import tls.*
+from net import tls.{TlsClientConfig, TlsSocket}
 import proto3.*
 import error.*
 import slog.*
@@ -114,7 +114,7 @@ public class PgConn {
         }
         status = ConnStatus.Closed
         spawn {
-             =>
+            =>
             let term = Terminate()
             send(term)
             flush()
@@ -179,20 +179,19 @@ public class PgConn {
             case bm: AuthenticationGSS => bm
             case bm: AuthenticationGSSContinue => bm
             case bm: AuthenticationSSPI => bm
-            case bm: AuthenticationRFC5802 =>
-                if (bm.pwdMethod == 0 || bm.pwdMethod == 2) {
-                    let digestedPassword = RFC5802Algorithm(
-                        config.password,
-                        String.fromUtf8(bm.rnd64),
-                        String.fromUtf8(bm.token),
-                        "",
-                        Int64(bm.iterstep),
-                        "sha256"
-                    )
-                    let pm = PasswordMessage(digestedPassword)
-                    this.send(pm)
-                    this.flush()
-                }
+            case bm: AuthenticationRFC5802 => if (bm.pwdMethod == 0 || bm.pwdMethod == 2) {
+                let digestedPassword = RFC5802Algorithm(
+                    config.password,
+                    String.fromUtf8(bm.rnd64),
+                    String.fromUtf8(bm.token),
+                    "",
+                    Int64(bm.iterstep),
+                    "sha256"
+                )
+                let pm = PasswordMessage(digestedPassword)
+                this.send(pm)
+                this.flush()
+            }
             case bm: AuthenticationSASLContinue => bm
             case bm: AuthenticationSASLFinal => bm
             case _ => ()
@@ -216,27 +215,25 @@ public class PgConn {
             let m = receiveMessage()
             logger.debug("pgconn[${objId}] in startup recv ${m}")
             match (m) {
-                case Ok(msg) =>
-                    match (msg) {
-                        case bm: AuthenticationMessage =>
-                            if (config.scheme == DBType.Postgres) {
-                                pgAuth(bm)
-                            } else {
-                                ogAuth(bm)
-                            }
-                        case bm: NegotiateProtocolVersion => bm
-                        case bm: BackendKeyData =>
-                            this.pid = bm.processID
-                            this.secretKey = bm.secretkey
-                        case bm: ParameterStatus => ()
-                        case bm: ReadyForQuery =>
-                            status = ConnStatus.Idle
-                            break
-                        case bm: NoticeResponse => ()
-                        case _ =>
-                            cn.close()
-                            throw SqlException("not support message(${msg}) in startup stage")
+                case Ok(msg) => match (msg) {
+                    case bm: AuthenticationMessage => if (config.scheme == DBType.Postgres) {
+                        pgAuth(bm)
+                    } else {
+                        ogAuth(bm)
                     }
+                    case bm: NegotiateProtocolVersion => bm
+                    case bm: BackendKeyData =>
+                        this.pid = bm.processID
+                        this.secretKey = bm.secretkey
+                    case bm: ParameterStatus => ()
+                    case bm: ReadyForQuery =>
+                        status = ConnStatus.Idle
+                        break
+                    case bm: NoticeResponse => ()
+                    case _ =>
+                        cn.close()
+                        throw SqlException("not support message(${msg}) in startup stage")
+                }
                 case Err(e) =>
                     cn.close()
                     throw e
@@ -281,18 +278,17 @@ public class PgConn {
             let m = receiveMessage()
             logger.debug("pgconn[${objId}] in prepare recv ${m}")
             match (m) {
-                case Ok(msg) =>
-                    match (msg) {
-                        case bm: ParameterDescription => stDesc.paramOIDs = bm.paramOids.clone()
-                        case bm: RowDescription => stDesc.fields = bm.fields.clone()
-                        case bm: ErrorResponse =>
-                            // 这里知道出错了，但是还需要继续接收消息，一直到消息接收完，再去通知上层调用者
-                            // 所以希望时这里记录错误，然后把错误信息返回给调用者，而不是在这里抛异常
-                            ex = SqlException(bm.getMessage())
-                            parseErr = true
-                        case bm: ReadyForQuery => break
-                        case _ => ()
-                    }
+                case Ok(msg) => match (msg) {
+                    case bm: ParameterDescription => stDesc.paramOIDs = bm.paramOids.clone()
+                    case bm: RowDescription => stDesc.fields = bm.fields.clone()
+                    case bm: ErrorResponse =>
+                        // 这里知道出错了，但是还需要继续接收消息，一直到消息接收完，再去通知上层调用者
+                        // 所以希望时这里记录错误，然后把错误信息返回给调用者，而不是在这里抛异常
+                        ex = SqlException(bm.getMessage())
+                        parseErr = true
+                    case bm: ReadyForQuery => break
+                    case _ => ()
+                }
                 case Err(e) =>
                     unlock()
                     return Err(e)
@@ -387,12 +383,11 @@ public class PgConn {
         match (msg) {
             case bm: ReadyForQuery => txStatus = bm.status
             case bm: ParameterStatus => params.put(bm.paramName, bm.paramValue)
-            case bm: ErrorResponse =>
-                if (bm.severity == "FATAL") {
-                    status = ConnStatus.Closed
-                    cn.close()
-                    return Err(SqlException(bm.getMessage()))
-                }
+            case bm: ErrorResponse => if (bm.severity == "FATAL") {
+                status = ConnStatus.Closed
+                cn.close()
+                return Err(SqlException(bm.getMessage()))
+            }
             case bm: NoticeResponse => ()
             case bm: NotificationResponse => ()
             case _ => ()
@@ -447,12 +442,11 @@ public class PgConn {
         let m = receiveMessage()
         logger.debug("pgconn[${objId}] in rxSASLContinue recv ${m}")
         match (m) {
-            case Ok(msg) =>
-                match (msg) {
-                    case bm: AuthenticationSASLContinue => return bm
-                    case bm: ErrorResponse => throw SqlException(bm.getMessage())
-                    case _ => ()
-                }
+            case Ok(msg) => match (msg) {
+                case bm: AuthenticationSASLContinue => return bm
+                case bm: ErrorResponse => throw SqlException(bm.getMessage())
+                case _ => ()
+            }
             case _ => ()
         }
         throw SqlException("expected AuthenticationSASLContinue message but received unexpected message ${m}")
@@ -461,12 +455,11 @@ public class PgConn {
         let m = receiveMessage()
         logger.debug("pgconn[${objId}] in rxSASLFinal recv ${m}")
         match (m) {
-            case Ok(msg) =>
-                match (msg) {
-                    case bm: AuthenticationSASLFinal => return bm
-                    case bm: ErrorResponse => throw SqlException(bm.getMessage())
-                    case _ => ()
-                }
+            case Ok(msg) => match (msg) {
+                case bm: AuthenticationSASLFinal => return bm
+                case bm: ErrorResponse => throw SqlException(bm.getMessage())
+                case _ => ()
+            }
             case _ => ()
         }
         throw SqlException("expected AuthenticationSASLFinal message but received unexpected message ${m}")

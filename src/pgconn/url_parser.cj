@@ -1,5 +1,6 @@
 package pgconn
 
+from net import tls.{CertificateVerifyMode}
 import url.*
 import utils.*
 
