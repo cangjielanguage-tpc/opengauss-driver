@@ -35,6 +35,8 @@ public class Parser {
             url.rawQuery = qrys[1]
             url.parseQuery()
             url.path = percent_decode(qrys[0])
+        } else {
+            url.path = remaining
         }
         return url
     }
