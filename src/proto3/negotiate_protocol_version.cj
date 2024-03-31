@@ -14,7 +14,9 @@ public struct NegotiateProtocolVersion <: BackendMessage & Serializable<Negotiat
 
         this.minorProtoVersion = buf.getInt32()
         this.unknownOptNum = buf.getInt32()
-        this.optionName = buf.getString()
+        if (unknownOptNum > 0) {
+            this.optionName = buf.getString()
+        }
     }
 
     public func encode(): Array<UInt8> {
@@ -32,10 +34,8 @@ public struct NegotiateProtocolVersion <: BackendMessage & Serializable<Negotiat
 
     public func serialize(): DataModel {
         return DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
-            field<Int32>("minorProtoVersion", minorProtoVersion)
-        ).add(field<Int32>("unknownOptNum", unknownOptNum)).add(
-            field<String>("optionName", optionName)
-        )
+            field<Int32>("minorProtoVersion", minorProtoVersion)).add(field<Int32>("unknownOptNum", unknownOptNum)).add(
+            field<String>("optionName", optionName))
     }
 
     public static func deserialize(dm: DataModel): NegotiateProtocolVersion {
