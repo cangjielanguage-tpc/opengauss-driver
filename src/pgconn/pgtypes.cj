@@ -15,6 +15,7 @@ struct PGType {
     static let PGxml: Int32 = 142
     static let PGfloat4: Int32 = 700
     static let PGfloat8: Int32 = 701
+    static let PGbpchar: Int32 = 1042
     static let PGvarchar: Int32 = 1043
     static let PGnvarchar2: Int32 = 3969
     static let PGdate: Int32 = 1082
@@ -208,6 +209,7 @@ public func oid2typename(datatypeOid: Int32): String {
         case 142 => "SqlVarchar"
         case 700 => "SqlReal"
         case 701 => "SqlDouble"
+        case 1042 => "SqlChar"
         case 1043 => "SqlVarchar"
         case 1082 => "SqlDate"
         case 1083 => "SqlTime"
@@ -246,6 +248,7 @@ public let PGTypeMap: Map<Int32, (Array<Byte>, Int16) -> ToString> = HashMap<Int
         (PGType.PGint8, PGint8),
         (PGType.PGtext, PGchar),
         (PGType.PGjson, PGchar),
+        (PGType.PGbpchar, PGchar),
         (PGType.PGnvarchar2, PGchar),
         (PGType.PGxml, PGchar),
         (PGType.PGfloat4, PGfloat4),
