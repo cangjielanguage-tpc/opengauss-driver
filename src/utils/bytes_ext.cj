@@ -10,16 +10,21 @@ public interface SizeOfExt<T> {
     func sizeOf(): Int64
 }
 
+public interface SwapEndianExt<T> {
+    func swap_bytes(): T
+}
+
 public interface BigEndianExt<T> {
     func to_be_bytes(): Array<UInt8>
     static func from_be(b: Array<UInt8>): T
 }
 
-public interface BytesExtension<T> <: BigEndianExt<T> & SizeOfExt<T> {
-    func swap_bytes(): T
+public interface LitterEndianExt<T> {
     func to_le_bytes(): Array<UInt8>
     static func from_le(b: Array<UInt8>): T
 }
+
+public interface BytesExtension<T> <: BigEndianExt<T> & LitterEndianExt<T> & SwapEndianExt<T> & SizeOfExt<T> {}
 
 extend UInt64 <: BytesExtension<UInt64> {
     public func sizeOf(): Int64 {
