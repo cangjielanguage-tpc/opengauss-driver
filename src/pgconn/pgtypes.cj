@@ -13,6 +13,7 @@ package opengauss.pgconn
 
 import std.binary.*
 import std.collection.*
+import std.math.numeric.*
 import opengauss.utils.*
 
 struct PGType {
@@ -208,6 +209,14 @@ func PGtimestamptz(val: Array<Byte>, fmtCode: Int16): ToString {
         throw SqlException("cannot parse ${dts}")
     }
 }
+func PGNumeric(val: Array<Byte>, fmtCode: Int16): ToString {
+    if (fmtCode == 0) {
+        let istr = String.fromUtf8(val)
+        Decimal(istr)
+    } else {
+        throw SqlException("current not supported")
+    }
+}
 
 public func oid2typename(datatypeOid: Int32): String {
     match (datatypeOid) {
@@ -229,6 +238,7 @@ public func oid2typename(datatypeOid: Int32): String {
         case 1114 => "SqlTimestamp"
         case 1184 => "SqlTimestamp"
         case 1266 => "SqlTimeTz"
+        case 1700 => "SqlDecimal"
         case 3969 => "SqlVarchar"
         case 1000 => "Array<SqlBool>"
         case 1001 => "Array<SqlVarBinary>"
@@ -271,7 +281,8 @@ public let PGTypeMap: Map<Int32, (Array<Byte>, Int16) -> ToString> = HashMap<Int
         (PGType.PGtime, PGtime),
         (PGType.PGtimestamp, PGtimestamp),
         (PGType.PGtimestamptz, PGtimestamptz),
-        (PGType.PGtimetz, PGtimetz)
+        (PGType.PGtimetz, PGtimetz),
+        (PGType.PG_numeric, PGNumeric)
     ]
 )
 
