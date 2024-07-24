@@ -9,9 +9,9 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package pgconn
+package opengauss.pgconn
 
-from std import sync.AtomicBool
+internal import std.sync.AtomicBool
 
 public class SM3 <: Digest & Resource {
     static const SM3_DIGEST_LENGTH = 32

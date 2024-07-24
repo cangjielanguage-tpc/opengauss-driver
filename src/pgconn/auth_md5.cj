@@ -9,10 +9,10 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package pgconn
+package opengauss.pgconn
 
-from std import crypto.digest.*
-from crypto import digest.{MD5, SHA256}
+internal import std.crypto.digest.*
+internal import crypto.digest.{MD5, SHA256}
 
 func authMd5(username: String, password: String, salt: Array<Byte>): String {
     // concat('md5', md5(concat(md5(concat(password, username)), random-salt)))

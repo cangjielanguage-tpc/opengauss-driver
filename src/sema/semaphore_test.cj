@@ -9,12 +9,14 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package sema
+package opengauss.sema
 
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import collection.*
-from std import time.*
+import std.unittest.*
+import std.unittest.testmacro.*
+internal import std.collection.*
+internal import std.time.*
+import opengauss.collections.*
+
 
 @Test
 public class TestSemaphore {

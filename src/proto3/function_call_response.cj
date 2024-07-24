@@ -9,7 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package proto3
+package opengauss.proto3
 
 public struct FunctionCallResponse <: BackendMessage & Serializable<FunctionCallResponse> {
     var kind = b'V'
@@ -36,7 +36,7 @@ public struct FunctionCallResponse <: BackendMessage & Serializable<FunctionCall
         buf.add(resultLen)
         buf.add(result)
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
+        arr[1..5] = UInt32(arr.size - 1).toBeBytes()
         return arr
     }
 

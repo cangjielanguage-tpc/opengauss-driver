@@ -9,11 +9,12 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package proto3
+package opengauss.proto3
 
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import format.*
+import std.format.*
+import std.unittest.*
+import std.unittest.testmacro.*
+
 
 @Test
 public class TestStartupMessage {

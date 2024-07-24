@@ -9,7 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package pgconn
+package opengauss.pgconn
 
 let microsecFromUnixEpochToY2K = 946684800 * 1000000
 let negativeInfinityMicrosecondOffset = -9223372036854775808

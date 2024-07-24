@@ -9,7 +9,10 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package pgconn
+package opengauss.pgconn
+
+import std.math
+import std.binary.*
 
 // PBKDF2 password salt algorithm
 public class PBKDF2 {
@@ -17,14 +20,15 @@ public class PBKDF2 {
         let prf = HMac(h, password)
         let hashLen = prf.size
         let numBlocks = (keyLen + hashLen - 1) / hashLen
-
+        let blockBytesArray = Array<Byte>(4, item: 0)
         let dk = Array<Byte>(numBlocks * hashLen, item: 0)
         var ndk = 0
         var U = Array<Byte>(hashLen, item: 0)
         for (block in 1..=numBlocks) {
             prf.reset()
             prf.write(salt)
-            prf.write(UInt32(block).to_be_bytes())
+            UInt32(block).writeBigEndian(blockBytesArray)
+            prf.write(blockBytesArray)
             ndk += copy(dk[ndk..], prf.finish())
             let T = dk[(ndk - hashLen)..ndk]
             copy(U, T)

@@ -9,7 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package proto3
+package opengauss.proto3
 
 public struct AuthenticationMD5Password <: AuthenticationMessage & Serializable<AuthenticationMD5Password> {
     var kind = b'R'
@@ -19,7 +19,7 @@ public struct AuthenticationMD5Password <: AuthenticationMessage & Serializable<
 
     public init() {}
 
-    public init(kind: Char, data: Array<Byte>) {}
+    public init(kind: Rune, data: Array<Byte>) {}
 
     public mut func decode(data: Array<UInt8>): Unit {
         var buf = ByteBuffer(data)

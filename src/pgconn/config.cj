@@ -9,11 +9,11 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package pgconn
+package opengauss.pgconn
 
-from std import collection.*
-from std import time.*
-from net import tls.{TlsClientConfig}
+internal import std.collection.*
+internal import std.time.*
+import net.tls.{TlsClientConfig}
 
 public struct Config <: ToString & Equatable<Config> {
     public var scheme = DBType.Postgres

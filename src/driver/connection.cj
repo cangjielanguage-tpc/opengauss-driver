@@ -9,9 +9,9 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package driver
+package opengauss.driver
 
-from std import random.Random
+internal import std.random.Random
 
 public class PGConnection <: Connection {
     let objId: UInt64

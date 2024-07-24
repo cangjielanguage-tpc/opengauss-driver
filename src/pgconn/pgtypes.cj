@@ -9,10 +9,11 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package pgconn
+package opengauss.pgconn
 
-from std import collection.*
-import num.*
+import std.binary.*
+import std.collection.*
+import opengauss.utils.*
 
 struct PGType {
     static let PGbool: Int32 = 16
@@ -75,7 +76,7 @@ func PGint2(val: Array<Byte>, fmtCode: Int16): ToString {
     } else {
         match (val.size) {
             case 1 => Int16(val[0])
-            case 2 => Int16.from_be(val)
+            case 2 => Int16.readBigEndian(val)
             case _ => throw SqlException("invalid length( ${val.size}) for oid 21")
         }
     }
@@ -87,8 +88,8 @@ func PGint4(val: Array<Byte>, fmtCode: Int16): ToString {
     } else {
         match (val.size) {
             case 1 => Int32(val[0])
-            case 2 => Int32(Int16.from_be(val))
-            case 4 => Int32.from_be(val)
+            case 2 => Int32(Int16.readBigEndian(val))
+            case 4 => Int32.readBigEndian(val)
             case _ => throw SqlException("invalid length(${val.size}) for oid 23")
         }
     }
@@ -100,9 +101,9 @@ func PGint8(val: Array<Byte>, fmtCode: Int16): ToString {
     } else {
         match (val.size) {
             case 1 => Int64(val[0])
-            case 2 => Int64(Int32(Int16.from_be(val)))
-            case 4 => Int64(Int32.from_be(val))
-            case 8 => Int64.from_be(val)
+            case 2 => Int64(Int32(Int16.readBigEndian(val)))
+            case 4 => Int64(Int32.readBigEndian(val))
+            case 8 => Int64.readBigEndian(val)
             case _ => throw SqlException("invalid length(${val.size}) for oid 20")
         }
     }
@@ -112,7 +113,7 @@ func PGfloat4(val: Array<Byte>, fmtCode: Int16): ToString {
         let istr = String.fromUtf8(val)
         Float32.parse(istr)
     } else {
-        Float32FromBits(UInt32.from_be(val))
+        Float32.fromBits(UInt32.readBigEndian(val))
     }
 }
 func PGfloat8(val: Array<Byte>, fmtCode: Int16): ToString {
@@ -120,7 +121,7 @@ func PGfloat8(val: Array<Byte>, fmtCode: Int16): ToString {
         let istr = String.fromUtf8(val)
         Float64.parse(istr)
     } else {
-        Float64FromBits(UInt64.from_be(val))
+        Float64.fromBits(UInt64.readBigEndian(val))
     }
 }
 func PGdate(val: Array<Byte>, fmtCode: Int16): ToString {}
@@ -128,7 +129,7 @@ func PGtime(val: Array<Byte>, fmtCode: Int16): ToString {}
 func PGtimetz(val: Array<Byte>, fmtCode: Int16): ToString {}
 func PGtimestamp(val: Array<Byte>, fmtCode: Int16): ToString {
     if (fmtCode == 1) {
-        let microsecSinceY2K = Int64.from_be(val)
+        let microsecSinceY2K = Int64.readBigEndian(val)
         match {
             case microsecSinceY2K == infinityMicrosecondOffset => DateTime.fromUnixTimeStamp(Duration.Max)
             case microsecSinceY2K == negativeInfinityMicrosecondOffset =>
@@ -168,7 +169,7 @@ func PGtimestamp(val: Array<Byte>, fmtCode: Int16): ToString {
 }
 func PGtimestamptz(val: Array<Byte>, fmtCode: Int16): ToString {
     if (fmtCode == 1) {
-        let microsecSinceY2K = Int64.from_be(val)
+        let microsecSinceY2K = Int64.readBigEndian(val)
         match {
             case microsecSinceY2K == infinityMicrosecondOffset => DateTime.fromUnixTimeStamp(Duration.Max)
             case microsecSinceY2K == negativeInfinityMicrosecondOffset =>
@@ -279,7 +280,7 @@ public func getSqlArrayValue<T>(val: Array<Byte>, fmtCode: Int16): Array<?T> {
     let elementCount = cardinality(ah.dimensions)
     let elems = ArrayList<?T>()
     for (i in 0..elementCount) {
-        let elemLen = Int64(Int32.from_be(val[rp..]))
+        let elemLen = Int64(Int32.readBigEndian(val[rp..]))
         rp += 4
         if (elemLen >= 0) {
             match (PGTypeMap.get(ah.elementOID)) {

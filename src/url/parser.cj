@@ -9,11 +9,11 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package url
+package opengauss.url
 
-from std import log.*
-from std import math.*
-import slog.*
+internal import std.log.*
+internal import std.math.*
+import opengauss.slog
 
 let logger = slog.Default()
 
@@ -79,8 +79,8 @@ public class Parser {
         return (input[start..delim], input[delim..])
     }
 
-    static func isCtl(c: Char): Bool {
+    static func isCtl(c: Rune): Bool {
         var cv = UInt32(c)
-        return cv < UInt32(' ') || cv == 0x7F
+        return cv < UInt32(r' ') || cv == 0x7F
     }
 }

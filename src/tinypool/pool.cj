@@ -9,12 +9,12 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package tinypool
+package opengauss.tinypool
 
-from std import sync.*
-from std import time.*
-from std import collection.*
-import sema.*
+internal import std.sync.*
+internal import std.time.*
+internal import std.collection.*
+import opengauss.sema.*
 
 public interface Pool<T> {
     func acquire(timeout: Duration): Option<Entry<T>>

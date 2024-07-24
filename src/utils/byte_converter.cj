@@ -18,7 +18,7 @@
  * @file The file byte converter class.
  */
 
-package utils
+package opengauss.utils
 
 public class ByteConverter {
     public static func put(dst: Array<UInt8>, index: Int64, b: String) {

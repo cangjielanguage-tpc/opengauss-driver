@@ -9,11 +9,11 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package pgconn
+package opengauss.pgconn
 
-from net import tls.{CertificateVerifyMode}
-import url.*
-import utils.*
+internal import net.tls.{CertificateVerifyMode, TlsClientConfig}
+import opengauss.url
+import opengauss.utils.*
 
 public struct URLParser {
     let connstr: String

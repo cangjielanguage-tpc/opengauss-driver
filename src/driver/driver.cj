@@ -9,18 +9,18 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package driver
+package opengauss.driver
 
-from std import collection.*
-from std import log.*
-from std import socket.*
-from std import database.sql.*
-from std import sync.*
-from net import tls.*
-import pgconn.*
-import proto3.*
-import sqlpool.*
-import slog.*
+internal import std.collection.*
+internal import std.log.*
+internal import std.socket.*
+internal import std.database.sql.*
+internal import std.sync.*
+internal import net.tls.*
+internal import opengauss.pgconn.*
+internal import opengauss.proto3.*
+internal import opengauss.sqlpool.*
+import opengauss.slog
 
 let logger = slog.Default()
 let tlsConfigMux = ReentrantMutex()

@@ -9,12 +9,13 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package tinypool
+package opengauss.tinypool
 
-from std import log.*
-from std import sync.*
-import collections.*
-import slog.*
+internal import std.log.*
+internal import std.sync.*
+import std.sync.*
+import opengauss.sema.*
+import opengauss.slog
 
 public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
     let logger = slog.Default()
@@ -33,7 +34,7 @@ public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
         let rnd = Random()
         rnd.seed = UInt64(DateTime.now().toUnixTimeStamp().toMilliseconds())
         objId = rnd.nextUInt64()
-        ticker = Timer(start: Duration.hour, task: { => ()})
+        ticker = Timer.once(Duration.hour, { => ()})
         initIdleEntry()
         backgroundCheckIdleLife()
     }
@@ -71,7 +72,7 @@ public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
 
     func backgroundCheckIdleLife() {
         ticker.cancel()
-        ticker = Timer(start: options.keepAliveTime, period: options.keepAliveTime, task: checkIdleLife)
+        ticker = Timer.repeat(options.keepAliveTime, options.keepAliveTime, checkIdleLife)
     }
 
     func checkIdleLife(): Unit {

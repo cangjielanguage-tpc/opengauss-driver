@@ -9,7 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package proto3
+package opengauss.proto3
 
 class Backend {
     let cr: ChunkReader
@@ -29,7 +29,7 @@ class Backend {
         }
 
         let t = buf[0]
-        let remainlen = Int64(Int32.from_be(buf[1..])) - 4
+        let remainlen = Int64(Int32.readBigEndian(buf[1..])) - 4
 
         obuf = cr.read(remainlen)
         match (obuf) {

@@ -9,15 +9,15 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package driver
+package opengauss.driver
 
-from std import collection.*
-from std import log.*
-from std import database.sql.*
-from std import unittest.*
-from std import unittest.testmacro.*
-import sqlpool.*
-import slog.*
+internal import std.collection.*
+internal import std.log.*
+internal import std.database.sql.*
+internal import std.unittest.*
+import std.unittest.testmacro.*
+import opengauss.sqlpool.*
+import opengauss.slog
 
 @Test
 public class TestDriver {

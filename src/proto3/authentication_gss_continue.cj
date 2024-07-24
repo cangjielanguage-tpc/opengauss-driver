@@ -9,7 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package proto3
+package opengauss.proto3
 
 public struct AuthenticationGSSContinue <: AuthenticationMessage & Serializable<AuthenticationGSSContinue> {
     var kind = b'R'
@@ -19,7 +19,7 @@ public struct AuthenticationGSSContinue <: AuthenticationMessage & Serializable<
 
     public init() {}
 
-    public init(kind: Char, data: Array<Byte>) {}
+    public init(kind: Rune, data: Array<Byte>) {}
 
     public mut func decode(data: Array<UInt8>): Unit {
         var buf = ByteBuffer(data)
@@ -34,7 +34,7 @@ public struct AuthenticationGSSContinue <: AuthenticationMessage & Serializable<
         buf.add(code.value())
         buf.add(this.data)
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
+        arr[1..5] = UInt32(arr.size - 1).toBeBytes()
         return arr
     }
 

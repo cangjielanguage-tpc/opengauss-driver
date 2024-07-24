@@ -9,9 +9,9 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package sqlpool
+package opengauss.sqlpool
 
-from std import random.Random
+internal import std.random.Random
 
 public class ProxyConnection <: Connection {
     var delegate: Connection

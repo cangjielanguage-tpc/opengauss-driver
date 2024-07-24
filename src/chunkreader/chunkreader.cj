@@ -9,12 +9,12 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package chunkreader
+package opengauss.chunkreader
 
-from std import collection.*
-from std import io.*
-from encoding import hex.*
-import slog.*
+internal import std.collection.*
+internal import std.io.*
+internal import encoding.hex.*
+import opengauss.slog
 
 public class ChunkReader {
     let logger = slog.Default()
@@ -62,7 +62,7 @@ public class ChunkReader {
             return None
         }
 
-        // logger.debug("read ${rlen} ${hex.toHexString(data[end..end+rlen])}")
+        // logger.debug("read ${rlen} ${toHexString(data[end..end+rlen])}")
         end += rlen
         var buf = data[begin..begin + n]
         begin += n

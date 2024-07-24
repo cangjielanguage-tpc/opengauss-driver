@@ -9,9 +9,9 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package sema
+package opengauss.sema
 
-import collections.*
+import opengauss.collections.*
 
 public class BoundedQueue<T> {
     let m: MultiConditionMonitor = MultiConditionMonitor()

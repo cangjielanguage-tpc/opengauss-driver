@@ -9,11 +9,11 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package driver
+package opengauss.driver
 
-from std import convert.*
-import utils.formatTS
-public import pgconn.{SqlArray}
+internal import std.convert.*
+internal import opengauss.utils.formatTS
+public import opengauss.pgconn.{SqlArray}
 
 public class Rows <: QueryResult {
     let rr: ResultReader

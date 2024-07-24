@@ -9,10 +9,10 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package slog
+package opengauss.slog
 
-from std import log.*
-from std import sync.*
+import std.log.*
+import std.sync.*
 
 let logger = Box<Logger>(SimpleLogger())
 var defaultLogger = AtomicReference<Box<Logger>>(logger)

@@ -9,7 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package proto3
+package opengauss.proto3
 
 public struct Execute <: FrontendMessage & Serializable<Execute> {
     var kind = b'E'
@@ -38,13 +38,13 @@ public struct Execute <: FrontendMessage & Serializable<Execute> {
         buf.add(0u8)
         buf.add(maxRowNum)
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
+        arr[1..5] = UInt32(arr.size - 1).toBeBytes()
         return arr
     }
 
     public func serialize(): DataModel {
-        let t: Char = Char(UInt32(kind))
-        return DataModelStruct().add(field<Char>("type", t)).add(field<Int32>("len", len)).add(
+        let t: Rune = Rune(UInt32(kind))
+        return DataModelStruct().add(field<Rune>("type", t)).add(field<Int32>("len", len)).add(
             field<String>("portalName", portalName)
         ).add(field<Int32>("maxRowNum", maxRowNum))
     }

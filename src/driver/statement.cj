@@ -9,12 +9,13 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package driver
+package opengauss.driver
 
-from std import io.*
-from std import time.*
-from std import format.*
-import utils.{BytesExtension}
+import std.binary.*
+internal import std.io.*
+internal import std.time.*
+internal import std.format.*
+internal import opengauss.utils.{BytesExtension}
 
 public class Stmt <: Statement {
     let stDesc: StmtDescription
@@ -81,7 +82,7 @@ public class Stmt <: Statement {
             } else {
                 lastInsertId = match (rr.columns[0].datatypeOid) {
                     case 23 => // int4
-                        Int64(Int32.from_be(df.val))
+                        Int64(Int32.readBigEndian(df.val))
                     case _ => 0
                 }
             }
@@ -240,23 +241,23 @@ public class Stmt <: Statement {
                 let len: Int32 = 1
                 return BindParameter(len, [UInt8(v)])
             case v: Int16 =>
-                let val = v.to_be_bytes()
+                let val = v.toBeBytes()
                 let len: Int32 = Int32(val.size)
                 return BindParameter(len, val)
             case v: Int32 =>
-                let val = v.to_be_bytes()
+                let val = v.toBeBytes()
                 let len: Int32 = Int32(val.size)
                 return BindParameter(len, val)
             case v: Int64 =>
-                let val = v.to_be_bytes()
+                let val = v.toBeBytes()
                 let len: Int32 = Int32(val.size)
                 return BindParameter(len, val)
             case v: Float32 =>
-                let val = Float32Bits(v).to_be_bytes()
+                let val = v.toBits().toBeBytes()
                 let len: Int32 = Int32(val.size)
                 return BindParameter(len, val)
             case v: Float64 =>
-                let val = Float64Bits(v).to_be_bytes()
+                let val = v.toBits().toBeBytes()
                 let len: Int32 = Int32(val.size)
                 return BindParameter(len, val)
             case v: String =>
@@ -279,7 +280,7 @@ public class Stmt <: Statement {
                             nanosecond: 0, timeZone: TimeZone.UTC).toUnixTimeStamp()
                         let secSinceDateEpoch = (ymdUnix - dateEpoch).toSeconds()
                         let daysSinceDateEpoch = secSinceDateEpoch / 86400
-                        return BindParameter(4, Int32(daysSinceDateEpoch).to_be_bytes())
+                        return BindParameter(4, Int32(daysSinceDateEpoch).toBeBytes())
                     case 1083 | 1183 => // time 
                         throw SqlException("current not support convert to time[${oid}]")
                     case 1266 | 1270 => // timetz 
@@ -288,7 +289,7 @@ public class Stmt <: Statement {
                         // timestamp
                         let msecSinceUnixEpoch: Int64 = v.toUnixTimeStamp().toSeconds() * 1000000 + v.nanosecond / 1000
                         let msecSinceY2K: Int64 = msecSinceUnixEpoch - microsecFromUnixEpochToY2K
-                        return BindParameter(8, msecSinceY2K.to_be_bytes())
+                        return BindParameter(8, msecSinceY2K.toBeBytes())
                     case _ => throw SqlException("DateTime[${v}] can't convert to ${oid}")
                 }
 

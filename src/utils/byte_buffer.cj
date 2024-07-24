@@ -18,11 +18,11 @@
  * @file The file ByteBuffer class.
  */
 
-package utils
+package opengauss.utils
 
-from std import collection.*
-from std import math.*
-from std import format.*
+internal import std.collection.*
+internal import std.math.*
+internal import std.format.*
 
 /**
  * The class is ByteBuffer inherited from Collection<UInt8>
@@ -457,14 +457,14 @@ public class ByteBuffer <: Collection<UInt8> {
     }
 
     public func getNTString(): String {
-        var sb = ArrayList<Char>()
+        var sb = ArrayList<Rune>()
         var c: UInt8 = 0
         while (true) {
             c = getByte()
             if (c == 0) {
                 break
             }
-            sb.append(Char(c))
+            sb.append(Rune(c))
         }
         return String(sb)
     }

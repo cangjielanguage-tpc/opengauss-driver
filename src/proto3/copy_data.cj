@@ -9,7 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package proto3
+package opengauss.proto3
 
 public struct CopyData <: FrontendMessage & BackendMessage & Serializable<CopyData> {
     var kind = b'd'
@@ -33,7 +33,7 @@ public struct CopyData <: FrontendMessage & BackendMessage & Serializable<CopyDa
         buf.add(len)
         buf.add(data)
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
+        arr[1..5] = UInt32(arr.size - 1).toBeBytes()
         return arr
     }
 

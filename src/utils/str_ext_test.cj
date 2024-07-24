@@ -9,10 +9,10 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package utils
+package opengauss.utils
 
-from std import unittest.* //testfame
-from std import unittest.testmacro.* //macro_Defintion
+import std.unittest.* //testfame
+import std.unittest.testmacro.* //macro_Defintion
 
 @Test
 func test_partition(): Unit {

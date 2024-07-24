@@ -9,11 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package proto3
-
-from std import collection.*
-import utils.*
-import num.*
+package opengauss.proto3
 
 let DriverSetting = HashSet<String>(
     [
@@ -91,7 +87,7 @@ public struct StartupMessage <: FrontendMessage & Serializable<StartupMessage> {
         }
         buf.add(0u8)
         var arr = Array<UInt8>(buf.getBuf())
-        arr[0..4] = UInt32(arr.size).to_be_bytes()
+        arr[0..4] = UInt32(arr.size).toBeBytes()
         return arr
     }
 

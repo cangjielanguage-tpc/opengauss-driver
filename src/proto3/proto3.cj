@@ -9,16 +9,20 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package proto3
+package opengauss.proto3
 
-from std import io.*
-from std import log.*
-from std import math.*
-from serialization import serialization.*
-from encoding import hex.*
-from encoding import json.*
-import chunkreader.*
-import slog.*
+internal import std.binary.*
+internal import std.io.*
+internal import std.log.*
+internal import std.math.*
+internal import serialization.serialization.*
+internal import encoding.hex.*
+internal import encoding.json.*
+internal import opengauss.chunkreader.*
+internal import std.collection.*
+internal import opengauss.utils.*
+
+import opengauss.slog
 
 let DEFAULT_BUFFER_LENGTH = 1024
 
@@ -92,16 +96,16 @@ public class Frontend {
         }
 
         let t = buf[0]
-        let remainlen = Int32(UInt32.from_be(buf[1..])) - 4
+        let remainlen = Int32(UInt32.readBigEndian(buf[1..])) - 4
 
-        // logger.debug("read buf: ${hex.toHexString(buf)} t: ${t} len: ${remainlen}")
+        // logger.debug("read buf: ${toHexString(buf)} t: ${t} len: ${remainlen}")
         obuf = cr.read(Int64(remainlen))
         match (obuf) {
             case Some(v) => buf = v
             case None => return None
         }
 
-        // logger.debug("read buf v: ${hex.toHexString(buf)}")
+        // logger.debug("read buf v: ${toHexString(buf)}")
         return (t, buf)
     }
 
@@ -128,9 +132,9 @@ public class Frontend {
                     case b'N' => msg = NoticeResponse()
                     case b'R' =>
                         msg = if (buf.size > 4) {
-                            getAuthMessage(dbType, Int32.from_be(buf[0..4]))
+                            getAuthMessage(dbType, Int32.readBigEndian(buf[0..4]))
                         } else {
-                            getAuthMessage(dbType, Int32.from_be(buf[0..4]))
+                            getAuthMessage(dbType, Int32.readBigEndian(buf[0..4]))
                         }
                     case b's' => msg = PortalSuspended()
                     case b'S' => msg = ParameterStatus()

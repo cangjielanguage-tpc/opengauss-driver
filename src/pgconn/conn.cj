@@ -9,18 +9,19 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package pgconn
+package opengauss.pgconn
 
-from std import format.*
-from std import log.*
-from std import math.*
-from std import socket.*
-from std import database.sql.*
-from std import sync.AtomicInt64
-from net import tls.{TlsClientConfig, TlsSocket}
-import proto3.*
-import error.*
-import slog.*
+internal import std.format.*
+internal import std.log.*
+internal import std.math.*
+internal import std.socket.*
+internal import std.database.sql.*
+internal import std.sync.AtomicInt64
+import net.tls.{TlsClientConfig, TlsSocket}
+internal import opengauss.proto3.*
+internal import opengauss.error.*
+import opengauss.proto3
+import opengauss.slog
 
 let logger = slog.Default()
 

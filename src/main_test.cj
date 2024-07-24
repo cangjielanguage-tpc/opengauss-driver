@@ -9,22 +9,25 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-from std import collection.*
-from std import format.*
-from std import sync.*
-from std import time.*
-from std import log.*
-from std import socket.*
-from std import database.sql.*
-from encoding import json.*
-from net import tls.*
-import driver.*
-import pgconn.*
-import sema.*
-import collections.*
-import url.*
-import sqlpool.*
-import slog.*
+
+package opengauss
+
+internal import std.collection.*
+internal import std.format.*
+internal import std.sync.*
+internal import std.time.*
+internal import std.log.*
+internal import std.socket.*
+internal import std.database.sql.*
+internal import encoding.json.*
+internal import net.tls.*
+import opengauss.driver.*
+import opengauss.pgconn.*
+import opengauss.sema.*
+import opengauss.collections.*
+import opengauss.url.*
+import opengauss.sqlpool.*
+import opengauss.slog
 
 let logger = slog.Default()
 
@@ -121,7 +124,7 @@ func test_pg(): Unit {
 
     // tlsconfig.privateKeyFile = "client.key"
     // tlsconfig.certificateChainFile = "client.crt"
-    driver.registerTLSConfig("custom", tlsconfig)
+    registerTLSConfig("custom", tlsconfig)
 
     var url = "postgres://gorm:pass@127.0.0.1:5432/loggable?sslmode=disable"
     let drv = DriverManager.getDriver("postgres") ?? return

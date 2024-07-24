@@ -9,9 +9,9 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package driver
+package opengauss.driver
 
-import num.*
+import opengauss.pgconn
 
 public class PGDB <: Datasource {
     var tlscfg = Option<TlsClientConfig>.None

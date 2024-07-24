@@ -9,13 +9,13 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package sema
+package opengauss.sema
 
-from std import log.*
-from std import random.*
-from std import sync.*
-from std import time.*
-import slog.*
+internal import std.log.*
+internal import std.random.*
+internal import std.sync.*
+internal import std.time.*
+import opengauss.slog
 
 public class Semaphore <: Equatable<Semaphore> {
     let logger = slog.Default()

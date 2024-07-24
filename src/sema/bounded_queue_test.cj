@@ -9,11 +9,11 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package sema
+package opengauss.sema
 
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import collection.*
+import std.unittest.*
+import std.unittest.testmacro.*
+import std.collection.*
 
 @Test
 public class TestBoundedQueue {

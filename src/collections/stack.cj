@@ -9,14 +9,14 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package collections
+package opengauss.collections
 
 /**
  * @file
  *
  * Operation of stack data structure.
  */
-from std import collection.*
+internal import std.collection.*
 
 /*
  * This class Stack
@@ -49,15 +49,6 @@ public class StackIterator<T> <: Iterator<T> {
         return myData.get(myPosition)
     }
 
-    /*
-     * Stack iterator
-     *
-     * @return The return type of Iterator<T>
-     * @since 0.28.4
-     */
-    public func iterator(): Iterator<T> {
-        return this
-    }
 }
 
 /**

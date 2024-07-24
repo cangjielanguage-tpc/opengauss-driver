@@ -9,7 +9,9 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package pgconn
+package opengauss.pgconn
+
+import std.binary.*
 
 public class SqlArray<T> <: SqlDbType {
     private var _value: Array<T>
@@ -54,20 +56,20 @@ public class ArrayHeader <: ToString {
             throw SqlException("")
         }
         var rp = 0
-        this.numDims = Int64(Int32.from_be(val[rp..]))
+        this.numDims = Int64(Int32.readBigEndian(val[rp..]))
         rp += 4
-        this.containsNull = UInt32.from_be(val[rp..]) == 1
+        this.containsNull = UInt32.readBigEndian(val[rp..]) == 1
         rp += 4
-        this.elementOID = Int32.from_be(val[rp..])
+        this.elementOID = Int32.readBigEndian(val[rp..])
         rp += 4
         this.dimensions = Array<ArrayDimension>(numDims, item: ArrayDimension())
         if (val.size < 12 + numDims * 8) {
             throw SqlException("")
         }
         for (i in 0..numDims) {
-            this.dimensions[i].length = Int32.from_be(val[rp..])
+            this.dimensions[i].length = Int32.readBigEndian(val[rp..])
             rp += 4
-            this.dimensions[i].lowerBound = Int32.from_be(val[rp..])
+            this.dimensions[i].lowerBound = Int32.readBigEndian(val[rp..])
             rp += 4
         }
         return rp

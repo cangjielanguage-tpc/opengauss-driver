@@ -9,7 +9,9 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package utils
+package opengauss.utils
+
+import std.binary.*
 
 public struct ParseBuf {
     let data: Array<Byte>
@@ -25,8 +27,8 @@ public struct ParseBuf {
         pos += n
     }
 
-    public mut func parse<T>(): T where T <: BigEndianExt<T> & SizeOfExt<T> {
-        let v = T.from_be(data[pos..])
+    public mut func parse<T>(): T where T <: BigEndianOrder<T> & SizeOfExt<T> {
+        let v = T.readBigEndian(data[pos..])
         pos += v.sizeOf()
         return v
     }

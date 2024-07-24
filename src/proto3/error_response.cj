@@ -9,9 +9,9 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package proto3
+package opengauss.proto3
 
-from std import convert.*
+internal import std.convert.*
 
 // ErrorResponse represents an error communicating with the server.
 //
@@ -38,7 +38,7 @@ public struct ErrorResponse <: BackendMessage & Serializable<ErrorResponse> {
     var file = ""
     var line = 0i32
     var routine = ""
-    var unknownFields = HashMap<Char, String>()
+    var unknownFields = HashMap<Rune, String>()
 
     public init() {}
 
@@ -50,7 +50,7 @@ public struct ErrorResponse <: BackendMessage & Serializable<ErrorResponse> {
             if (b == 0) {
                 break
             }
-            var t = Char(b)
+            var t = Rune(b)
             var v = buf.getNTString()
             match (t) {
                 case 'S' => this.severity = v
@@ -82,13 +82,13 @@ public struct ErrorResponse <: BackendMessage & Serializable<ErrorResponse> {
         buf.add(kind)
         buf.add(len)
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
+        arr[1..5] = UInt32(arr.size - 1).toBeBytes()
         return arr
     }
 
     public func serialize(): DataModel {
-        let t: Char = Char(UInt32(kind))
-        return DataModelStruct().add(field<Char>("type", t)).add(field<Int32>("len", len)).add(
+        let t: Rune = Rune(UInt32(kind))
+        return DataModelStruct().add(field<Rune>("type", t)).add(field<Int32>("len", len)).add(
             field<String>("severity", severity)
         ).add(field<String>("unlocalizedSeverity", unlocalizedSeverity)).add(
             field<String>("code", code)
@@ -103,7 +103,7 @@ public struct ErrorResponse <: BackendMessage & Serializable<ErrorResponse> {
         ).add(field<String>("dataType", dataType)).add(
             field<String>("constraint", constraint)
         ).add(field<String>("file", file)).add(field<Int32>("line", line)).add(field<String>("routine", routine)).add(
-            field<HashMap<Char, String>>("unknownFields", unknownFields)
+            field<HashMap<Rune, String>>("unknownFields", unknownFields)
         )
     }
 

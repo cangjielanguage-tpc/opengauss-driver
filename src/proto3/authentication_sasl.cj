@@ -9,7 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package proto3
+package opengauss.proto3
 
 public struct AuthenticationSASL <: AuthenticationMessage & Serializable<AuthenticationSASL> {
     var kind = b'R'
@@ -19,14 +19,14 @@ public struct AuthenticationSASL <: AuthenticationMessage & Serializable<Authent
 
     public init() {}
 
-    public init(kind: Char, data: Array<Byte>) {}
+    public init(kind: Rune, data: Array<Byte>) {}
 
     public mut func decode(data: Array<UInt8>): Unit {
         let mechanismList = ArrayList<String>()
         var buf = data
-        this.code = AuthCode.of(Int32.from_be(buf))
+        this.code = AuthCode.of(Int32.readBigEndian(buf))
         while (buf.size > 0) {
-            if (let Some(idx) <- io.indexOf(buf, 0u8, start: 0)) {
+            if (let Some(idx) <- buf.indexOf(0u8)) {
                 let mechanism = String.fromUtf8(buf[0..idx]).trimAscii()
                 if (mechanism != "") {
                     mechanismList.append(mechanism)
@@ -53,7 +53,7 @@ public struct AuthenticationSASL <: AuthenticationMessage & Serializable<Authent
         }
 
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
+        arr[1..5] = UInt32(arr.size - 1).toBeBytes()
         return arr
     }
 

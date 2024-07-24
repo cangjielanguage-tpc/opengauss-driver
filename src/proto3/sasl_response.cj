@@ -9,7 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package proto3
+package opengauss.proto3
 
 public struct SASLResponse <: FrontendMessage & Serializable<SASLResponse> {
     var kind = b'p'
@@ -37,7 +37,7 @@ public struct SASLResponse <: FrontendMessage & Serializable<SASLResponse> {
         buf.add(len)
         buf.add(data)
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
+        arr[1..5] = UInt32(arr.size - 1).toBeBytes()
         return arr
     }
 

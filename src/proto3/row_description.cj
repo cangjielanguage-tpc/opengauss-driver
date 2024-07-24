@@ -9,7 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package proto3
+package opengauss.proto3
 
 public struct FieldDescription <: Serializable<FieldDescription> & ToString {
     public var name: String = ""
@@ -101,13 +101,13 @@ public struct RowDescription <: BackendMessage & Serializable<RowDescription> {
             filed.encode(buf)
         }
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
+        arr[1..5] = UInt32(arr.size - 1).toBeBytes()
         return arr
     }
 
     public func serialize(): DataModel {
-        let t: Char = Char(UInt32(kind))
-        return DataModelStruct().add(field<Char>("type", t)).add(field<Int32>("len", len)).add(
+        let t: Rune = Rune(UInt32(kind))
+        return DataModelStruct().add(field<Rune>("type", t)).add(field<Int32>("len", len)).add(
             field<Int16>("fieldNum", fieldNum)
         ).add(field<Array<FieldDescription>>("fields", fields))
     }

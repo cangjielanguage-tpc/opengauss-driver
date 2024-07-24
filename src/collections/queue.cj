@@ -9,9 +9,9 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package collections
+package opengauss.collections
 
-from std import sync.*
+internal import std.sync.*
 
 // Queue class, MT unsafe
 public class Queue<T> {

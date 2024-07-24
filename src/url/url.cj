@@ -9,11 +9,11 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package url
+package opengauss.url
 
-from std import collection.*
-from std import convert.*
-import utils.*
+internal import std.collection.*
+internal import std.convert.*
+import opengauss.utils.*
 
 // scheme:[//authority]path;params[?query][#fragment]
 public class URL <: ToString {
