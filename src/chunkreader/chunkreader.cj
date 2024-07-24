@@ -11,9 +11,9 @@
  */
 package opengauss.chunkreader
 
-internal import std.collection.*
-internal import std.io.*
-internal import encoding.hex.*
+import std.collection.*
+import std.io.*
+import encoding.hex.*
 import opengauss.slog
 
 public class ChunkReader {

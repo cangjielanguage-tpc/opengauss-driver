@@ -25,6 +25,7 @@ public struct Config <: ToString & Equatable<Config> {
     public var connTimeout: Option<Duration> = None
     public var tlsconfig: Option<TlsClientConfig> = None
     public var params = HashMap<String, String>()
+    var binary_parameters = false
 
     public operator func ==(rhs: Config): Bool {
         match ((tlsconfig, rhs.tlsconfig)) {

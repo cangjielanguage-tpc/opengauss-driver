@@ -9,6 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
+ 
 package opengauss.pgconn
 
 internal import std.format.*
@@ -313,13 +314,18 @@ public class PgConn {
         unlock()
         return Ok(stDesc)
     }
-    public func execParams(query: String, paramValues: Array<BindParameter>, paramOIDs: Array<Int32>): ResultReader {
+    func execParams(query: String, paramValues: Array<BindParameter>, paramOIDs: Array<Int32>): ResultReader {
         let rr = execExtendedPrefix(paramValues)
         if (rr.closed) {
             return rr
         }
-        let paramFmts = Array<Int16>(paramValues.size, item: 1)
-        let resultFormats = Array<Int16>(paramValues.size, item: 1)
+        let fmt: Int16 = if (config.binary_parameters) {
+            1
+        } else {
+            0
+        }
+        let paramFmts = Array<Int16>(paramValues.size, item: fmt)
+        let resultFormats = Array<Int16>(paramValues.size, item: fmt)
         let parse = Parse("", query, paramOIDs)
         this.send(parse)
         let bind = Bind("", "", paramFmts, paramValues, resultFormats)
@@ -332,8 +338,23 @@ public class PgConn {
         if (rr.closed) {
             return rr
         }
-        let paramFmts = Array<Int16>(paramValues.size, item: 1)
-        let resultFormats = Array<Int16>(sd.fields.size, item: 1)
+        let fmt: Int16 = if (config.binary_parameters) {
+            1
+        } else {
+            0
+        }
+        let paramFmts = Array<Int16>(paramValues.size, item: fmt)
+        for (i in 0..sd.paramOIDs.size) {
+            if (sd.paramOIDs[i] == PGType.PG_numeric) {
+                paramFmts[i] = 0
+            }
+        }
+        let resultFormats = Array<Int16>(sd.fields.size, item: fmt)
+        for (i in 0..sd.fields.size) {
+            if (sd.fields[i].datatypeOid == PGType.PG_numeric) {
+                resultFormats[i] = 0
+            }
+        }
         let bind = Bind("", sd.name, paramFmts, paramValues, resultFormats)
         this.send(bind)
         execExtendedSuffix(rr)

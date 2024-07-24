@@ -54,9 +54,11 @@ public class Stmt <: Statement {
      */
     public prop parameterColumnInfos: Array<ColumnInfo> {
         get() {
-            let cis = ArrayList<ColumnInfo>(stDesc.fields.size)
-            for (fd in stDesc.fields) {
-                cis.append(fd2column(fd))
+            let cis = ArrayList<ColumnInfo>(stDesc.paramOIDs.size)
+            for (oid in stDesc.paramOIDs) {
+                var ci = PGColumn()
+                ci._typename = oid2typename(oid)
+                cis.append(ci)
             }
             return cis.toArray()
         }

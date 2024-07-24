@@ -42,6 +42,13 @@ public struct URLParser {
             }
 
             cfg.password = url.authority.userinfo.password
+            
+            match (cfg.params.get("binary_parameters")) {
+                case Some(bin) => if (bin == "1" || bin.toAsciiLower() == "true" || bin.toAsciiLower() == "yes") {
+                    cfg.binary_parameters = true
+                }
+                case _ => ()    
+            }
             for ((k, v) in url.params) {
                 if (k == "dbname") {
                     cfg.params.put("database", v)
