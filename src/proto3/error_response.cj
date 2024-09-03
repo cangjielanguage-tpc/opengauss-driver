@@ -51,7 +51,7 @@ public struct ErrorResponse <: BackendMessage & Serializable<ErrorResponse> {
                 break
             }
             var t = Char(b)
-            var v = buf.getNTString()
+            var v = buf.getString()
             match (t) {
                 case 'S' => this.severity = v
                 case 'V' => this.unlocalizedSeverity = v

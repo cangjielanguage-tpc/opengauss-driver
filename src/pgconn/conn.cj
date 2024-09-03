@@ -394,7 +394,7 @@ public class PgConn {
         match (msg) {
             case bm: ReadyForQuery => txStatus = bm.status
             case bm: ParameterStatus => params.put(bm.paramName, bm.paramValue)
-            case bm: ErrorResponse => if (bm.severity == "FATAL" || bm.severity == "ERROR" || bm.severity == "PANIC") {
+            case bm: ErrorResponse => if (bm.severity.toAsciiUpper() == "FATAL"){  // || bm.severity == "ERROR" || bm.severity == "PANIC") {
                 status = ConnStatus.Closed
                 cn.close()
                 return Err(SqlException(bm.getMessage()))
@@ -458,7 +458,7 @@ public class PgConn {
                 case bm: ErrorResponse => throw SqlException(bm.getMessage())
                 case _ => ()
             }
-            case _ => ()
+            case Err(e) => throw e
         }
         throw SqlException("expected AuthenticationSASLContinue message but received unexpected message ${m}")
     }
@@ -471,7 +471,7 @@ public class PgConn {
                 case bm: ErrorResponse => throw SqlException(bm.getMessage())
                 case _ => ()
             }
-            case _ => ()
+            case Err(e) => throw e
         }
         throw SqlException("expected AuthenticationSASLFinal message but received unexpected message ${m}")
     }
