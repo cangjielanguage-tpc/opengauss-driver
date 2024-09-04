@@ -6,7 +6,7 @@ from std import math.*
 from std import socket.*
 from std import database.sql.*
 from std import sync.AtomicInt64
-from net import tls.*
+from net import tls.{TlsClientConfig, TlsSocket}
 import proto3.*
 import error.*
 import slog.*
@@ -453,7 +453,7 @@ public class PgConn {
                     case bm: ErrorResponse => throw SqlException(bm.getMessage())
                     case _ => ()
                 }
-            case _ => ()
+            case Err(e) => throw e
         }
         throw SqlException("expected AuthenticationSASLContinue message but received unexpected message ${m}")
     }
@@ -467,7 +467,7 @@ public class PgConn {
                     case bm: ErrorResponse => throw SqlException(bm.getMessage())
                     case _ => ()
                 }
-            case _ => ()
+            case Err(e) => throw e
         }
         throw SqlException("expected AuthenticationSASLFinal message but received unexpected message ${m}")
     }

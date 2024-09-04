@@ -50,9 +50,12 @@ public class Rows <: QueryResult {
      * 返回值 Bool - 存在下一行则返回true，否则返回false
      */
     public func next(values: Array<SqlDbType>): Bool {
-        if (rr.nextRow() == false) {
-            this.close()
-            return false
+        match (rr.nextRow()) {
+            case Ok(m) => if (m == false) {
+                this.close()
+                return false
+            }
+            case Err(e) => throw e
         }
         for (i in 0..values.size) {
             fillData(values[i], rr.values[i], rr.columns[i])

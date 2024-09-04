@@ -1,8 +1,6 @@
 package pgconn
 
 from encoding import hex.*
-from zuchongzhi import crypto.digests.{SHA1, SM3, SHA256}
-from zuchongzhi import bits.{xor}
 
 public func RFC5802Algorithm(
     password: String,
@@ -17,26 +15,26 @@ public func RFC5802Algorithm(
         iter = serverIteration
     }
     let saltBytes = hex.fromHexString(salt) ?? []
-    let k = kdf.PBKDF2.key(password.toArray(), saltBytes, iter, 32, zuchongzhi.crypto.digests.SHA1.new)
-    let serverKey = HMac.digest(zuchongzhi.crypto.digests.SHA256.new, k, b"Sever Key")
-    let clientKey = HMac.digest(zuchongzhi.crypto.digests.SHA256.new, k, b"Client Key")
+    let k = PBKDF2.key(password.toArray(), saltBytes, iter, 32, newSHA1)
+    let serverKey = HMac.digest(newSHA256, k, b"Sever Key")
+    let clientKey = HMac.digest(newSHA256, k, b"Client Key")
 
     let storedKey: Array<UInt8>
     if (method == "sha256") {
-        storedKey = zuchongzhi.crypto.digests.SHA256.digest(clientKey)
+        storedKey = digest(SHA256(), clientKey)
     } else if (method == "sm3") {
-        storedKey = SM3.digest(clientKey)
+        storedKey = digest(SM3(), clientKey)
     } else {
         storedKey = clientKey
     }
 
     let tokenBytes = hex.fromHexString(token) ?? []
 
-    let clientSignature = HMac.digest(zuchongzhi.crypto.digests.SHA256.new, serverKey, tokenBytes)
+    let clientSignature = HMac.digest(newSHA256, serverKey, tokenBytes)
     if (serverSignature != "" && serverSignature != toHexString(clientSignature)) {
         return ""
     }
-    let hmacResult = HMac.digest(zuchongzhi.crypto.digests.SHA256.new, storedKey, tokenBytes)
+    let hmacResult = HMac.digest(newSHA256, storedKey, tokenBytes)
     let h = clientKey.clone()
     xor(h, hmacResult)
 

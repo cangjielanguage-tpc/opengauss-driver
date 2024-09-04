@@ -4,14 +4,7 @@
   "name": "opengauss",
   "description": "nothing here",
   "version": "1.0.0",
-  "requires": {
-    "zuchongzhi": {
-      "organization": "crypto",
-      "version": "1.0.0",
-      "git": "https://gitee.com/HW-PLLab/crypto.git",
-      "tag": "v0.0.2"
-    }
-  },
+  "requires": {},
   "package_requires": {
     "path_option": [],
     "package_option": {}

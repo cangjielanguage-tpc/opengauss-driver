@@ -3,9 +3,7 @@ package pgconn
 from std import convert.*
 from std import io.*
 from crypto import crypto.{SecureRandom}
-from zuchongzhi import crypto.digests.{SHA256}
-from zuchongzhi import kdf.{PBKDF2}
-from zuchongzhi import crypto.macs.HMac
+from crypto import digest.{SHA256, SHA1}
 from encoding import base64.*
 from serialization import serialization.*
 from encoding import json.*
@@ -43,7 +41,7 @@ class scramClient <: Serializable<scramClient> {
     }
     func clientFinalMessage(): String {
         let clientFinalMessageWithoutProof = "c=biws,r=${String.fromUtf8(clientAndServerNonce)}"
-        saltedPassword = PBKDF2.key(password, salt, iterations, 32, zuchongzhi.crypto.digests.SHA256.new)
+        saltedPassword = PBKDF2.key(password, salt, iterations, 32, newSHA256)
         let authMsgAL = ArrayList<Byte>(clientFirstMessageBare)
         authMsgAL.append(b',')
         authMsgAL.appendAll(serverFirstMessage)
@@ -58,8 +56,7 @@ class scramClient <: Serializable<scramClient> {
         var buf = data
         if (buf[0..2] != b"r=") {
             throw SqlException(
-                "invalid SCRAM server-first-message[${toHexString(buf)}] received from server: did not include r="
-            )
+                "invalid SCRAM server-first-message[${toHexString(buf)}] received from server: did not include r=")
         }
         buf = buf[2..]
         if (let Some(idx) <- io.indexOf(buf, b',', start: 0)) {
@@ -70,8 +67,7 @@ class scramClient <: Serializable<scramClient> {
         }
         if (buf[0..2] != b"s=") {
             throw SqlException(
-                "invalid SCRAM server-first-message[${toHexString(buf)}] received from server: did not include s="
-            )
+                "invalid SCRAM server-first-message[${toHexString(buf)}] received from server: did not include s=")
         }
         buf = buf[2..]
         if (let Some(idx) <- io.indexOf(buf, b',', start: 0)) {
@@ -83,8 +79,7 @@ class scramClient <: Serializable<scramClient> {
         }
         if (buf[0..2] != b"i=") {
             throw SqlException(
-                "invalid SCRAM server-first-message[${toHexString(buf)}] received from server: did not include i="
-            )
+                "invalid SCRAM server-first-message[${toHexString(buf)}] received from server: did not include i=")
         }
         buf = buf[2..]
         let iterationsStr = buf
@@ -115,9 +110,9 @@ class scramClient <: Serializable<scramClient> {
         }
     }
     func computeClientProof(saltedPassword: Array<Byte>, authMessage: Array<Byte>) {
-        let clientKey = HMac.digest(zuchongzhi.crypto.digests.SHA256.new, saltedPassword, b"Client Key")
-        let storedKey = zuchongzhi.crypto.digests.SHA256.digest(clientKey)
-        let clientSignature = HMac.digest(zuchongzhi.crypto.digests.SHA256.new, storedKey, authMessage)
+        let clientKey = HMac.digest(newSHA256, saltedPassword, b"Client Key")
+        let storedKey = digest(SHA256(), clientKey)
+        let clientSignature = HMac.digest(newSHA256, storedKey, authMessage)
         let clientProof = Array<Byte>(clientSignature.size, item: 0)
         for (i in 0..clientSignature.size) {
             clientProof[i] = clientKey[i] ^ clientSignature[i]
@@ -128,8 +123,8 @@ class scramClient <: Serializable<scramClient> {
         return buf
     }
     func computeServerSignature(saltedPassword: Array<Byte>, authMessage: Array<Byte>): Array<Byte> {
-        let serverKey = HMac.digest(zuchongzhi.crypto.digests.SHA256.new, saltedPassword, b"Server Key")
-        let serverSignature = HMac.digest(zuchongzhi.crypto.digests.SHA256.new, serverKey, authMessage)
+        let serverKey = HMac.digest(newSHA256, saltedPassword, b"Server Key")
+        let serverSignature = HMac.digest(newSHA256, serverKey, authMessage)
         let buf = Array<Byte>(encodedLen(serverSignature.size), item: 0)
         let b64 = toBase64String(serverSignature)
         buf[..] = b64.toArray()
@@ -137,22 +132,14 @@ class scramClient <: Serializable<scramClient> {
     }
     public func serialize(): DataModel {
         return DataModelStruct().add(field<Array<String>>("mechanisms", mechanisms)).add(
-            field<String>("password", String.fromUtf8(password))
-        ).add(
-            field<String>("clientNonce", String.fromUtf8(clientNonce))
-        ).add(
-            field<String>("clientFirstMessageBare", String.fromUtf8(clientFirstMessageBare))
-        ).add(
-            field<String>("serverFirstMessage", String.fromUtf8(serverFirstMessage))
-        ).add(
-            field<String>("clientAndServerNonce", String.fromUtf8(clientAndServerNonce))
-        ).add(
-            field<String>("salt", toHexString(salt))
-        ).add(field<Int64>("iterations", iterations)).add(
-            field<String>("saltedPassword", toHexString(saltedPassword))
-        ).add(
-            field<String>("authMessage", String.fromUtf8(authMessage))
-        )
+            field<String>("password", String.fromUtf8(password))).add(
+            field<String>("clientNonce", String.fromUtf8(clientNonce))).add(
+            field<String>("clientFirstMessageBare", String.fromUtf8(clientFirstMessageBare))).add(
+            field<String>("serverFirstMessage", String.fromUtf8(serverFirstMessage))).add(
+            field<String>("clientAndServerNonce", String.fromUtf8(clientAndServerNonce))).add(
+            field<String>("salt", toHexString(salt))).add(field<Int64>("iterations", iterations)).add(
+            field<String>("saltedPassword", toHexString(saltedPassword))).add(
+            field<String>("authMessage", String.fromUtf8(authMessage)))
     }
     public static func deserialize(dm: DataModel): scramClient {
         var dms = match (dm) {
@@ -165,4 +152,12 @@ class scramClient <: Serializable<scramClient> {
     public func toString() {
         return this.serialize().toJson().toJsonString()
     }
+}
+
+func newSHA256(): SHA256 {
+    SHA256()
+}
+
+func newSHA1(): SHA1 {
+    SHA1()
 }

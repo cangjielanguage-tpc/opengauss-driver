@@ -36,22 +36,23 @@ public class ResultReader {
             }
         }
     }
-    public func nextRow(): Bool {
+    public func nextRow(): Result<Bool> {
         while (!this.commandConcluded) {
             let m = receiveMessage()
             match (m) {
-                case Some(msg) =>
+                case Ok(msg) =>
                     logger.debug("pgconn[${cn.objId}] in next recv ${msg}")
                     match (msg) {
                         case bm: DataRow =>
                             this.values = bm.fields
-                            return true
+                            return Ok(true)
+                        case bm: ErrorResponse => return Err(SqlException(bm.getMessage()))
                         case _ => ()
                     }
-                case None => return false
+                case Err(e) => return Err(e)
             }
         }
-        return false
+        return Ok(false)
     }
     public func close(): (CommandTag, String) {
         if (closed) {
@@ -63,18 +64,18 @@ public class ResultReader {
             let m = receiveMessage()
             logger.debug("pgconn[${cn.objId}] in close recv cc ${m}")
             match (m) {
-                case Some(msg) =>
+                case Ok(msg) =>
                     match (msg) {
                         case bm: DataRow => this.values = bm.fields.clone()
                         case _ => ()
                     }
-                case None => return (CommandTag(""), err)
+                case Err(e) => return (CommandTag(""), err)
             }
         }
         while (true) {
             let m = receiveMessage()
             match (m) {
-                case Some(msg) =>
+                case Ok(msg) =>
                     logger.debug("pgconn[${cn.objId}] in close recv rest ${msg}")
                     match (msg) {
                         case bm: ErrorResponse => err = bm.getMessage()
@@ -83,7 +84,7 @@ public class ResultReader {
                             return (commandTag, err)
                         case _ => ()
                     }
-                case None => return (CommandTag(""), err)
+                case Err(e) => return (CommandTag(""), err)
             }
         }
         return (commandTag, err)
@@ -97,7 +98,7 @@ public class ResultReader {
                     case _ => ()
                 }
             }
-            if (let Some(msg) <- receiveMessage()) {
+            if (let Ok(msg) <- receiveMessage()) {
                 logger.debug("pgconn[${cn.objId}] in readURD recv ${msg}")
                 if (msg is RowDescription) {
                     return
@@ -105,7 +106,7 @@ public class ResultReader {
             }
         }
     }
-    func receiveMessage(): ?BackendMessage {
+    func receiveMessage(): Result<BackendMessage> {
         let msg: BackendMessage
         let m = cn.receiveMessage()
         match (m) {
@@ -113,7 +114,7 @@ public class ResultReader {
             case _ =>
                 concludeCommand(CommandTag(""), "recv timeout")
                 closed = true
-                return None
+                return m
         }
 
         match (msg) {
@@ -124,7 +125,7 @@ public class ResultReader {
             case _ => ()
         }
 
-        return msg
+        return m
     }
     public func isClosed(): Bool {
         return closed

@@ -27,3 +27,5 @@ build
 .cjpm-history
 module-lock.json
 module-resolve.json
+target
+cjpm.lock
