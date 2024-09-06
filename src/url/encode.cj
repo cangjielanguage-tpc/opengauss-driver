@@ -27,7 +27,7 @@ func percent_encode(b: Byte): String {
 }
 
 func percent_decode(str: String, q!: Bool = false): String {
-    let sb = StringBuilder()
+    let sb = ArrayList<Byte>()
     let it = str.iterator()
     let buffer = ArrayList<Byte>()
     var escape = false
@@ -52,13 +52,13 @@ func percent_decode(str: String, q!: Bool = false): String {
             }
             case b'+' where q =>
                 if (escape) {
-                    sb.appendFromUtf8(unsafe { buffer.getRawArray()[0..buffer.size] })
+                    unsafe { sb.appendAll(buffer.getRawArray()[0..buffer.size]) }
                 }
-                sb.append(' ')
+                sb.append(b' ')
                 escape = false
             case _ =>
                 if (escape) {
-                    sb.appendFromUtf8(unsafe { buffer.getRawArray()[0..buffer.size] })
+                    unsafe { sb.appendAll(buffer.getRawArray()[0..buffer.size])}
                 }
                 sb.append(c)
                 escape = false
@@ -66,9 +66,9 @@ func percent_decode(str: String, q!: Bool = false): String {
         i++
     }
     if (escape) {
-        sb.appendFromUtf8(unsafe { buffer.getRawArray()[0..buffer.size] })
+        unsafe { sb.appendAll(buffer.getRawArray()[0..buffer.size]) }
     }
-    return sb.toString()
+    return unsafe{ String.fromUtf8Unchecked(sb.getRawArray()[0..sb.size]) }
 }
 func isHex(c: Byte): Bool {
     match {
