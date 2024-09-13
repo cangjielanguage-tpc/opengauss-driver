@@ -15,7 +15,7 @@ public struct ParseBuf {
     }
 
     public mut func parse<T>(): T where T <: BigEndianExt<T> & SizeOfExt<T> {
-        let v = T.from_be(data[pos..])
+        let v = T.fromBeBytes(data[pos..])
         pos += v.sizeOf()
         return v
     }

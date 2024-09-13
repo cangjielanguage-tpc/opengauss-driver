@@ -11,7 +11,7 @@ public struct PasswordMessage <: FrontendMessage & Serializable<PasswordMessage>
 
     public mut func decode(data: Array<UInt8>): Unit {
         var buf = ByteBuffer(data)
-        this.password = buf.getString()
+        this.password = buf.getNTString()
     }
 
     // concat('md5', md5(concat(md5(concat(password, username)), random-salt)))
@@ -22,7 +22,7 @@ public struct PasswordMessage <: FrontendMessage & Serializable<PasswordMessage>
         buf.add(password)
         buf.add(0u8)
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
+        UInt32(arr.size - 1).toBeBytes(arr[1..5])
         return arr
     }
 

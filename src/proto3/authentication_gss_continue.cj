@@ -13,7 +13,7 @@ public struct AuthenticationGSSContinue <: AuthenticationMessage & Serializable<
     public mut func decode(data: Array<UInt8>): Unit {
         var buf = ByteBuffer(data)
         this.code = AuthCode.of(buf.getInt32())
-        buf.get(this.data, 0, 4)
+        buf.read(this.data)
     }
 
     public func encode(): Array<UInt8> {
@@ -23,7 +23,7 @@ public struct AuthenticationGSSContinue <: AuthenticationMessage & Serializable<
         buf.add(code.value())
         buf.add(this.data)
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
+        UInt32(arr.size - 1).toBeBytes(arr[1..5])
         return arr
     }
 

@@ -52,8 +52,8 @@ public struct StartupMessage <: FrontendMessage & Serializable<StartupMessage> {
             )
         }
         while (true) {
-            var k = buf.getString()
-            var v = buf.getString()
+            var k = buf.getNTString()
+            var v = buf.getNTString()
             parameters.put(k, v)
             if (buf.remaining() == 1) {
                 var term = buf.getByte()
@@ -80,7 +80,7 @@ public struct StartupMessage <: FrontendMessage & Serializable<StartupMessage> {
         }
         buf.add(0u8)
         var arr = Array<UInt8>(buf.getBuf())
-        arr[0..4] = UInt32(arr.size).to_be_bytes()
+        UInt32(arr.size).toBeBytes(arr[0..4])
         return arr
     }
 

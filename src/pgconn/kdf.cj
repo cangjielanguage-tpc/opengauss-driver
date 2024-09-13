@@ -24,7 +24,9 @@ public class PBKDF2 {
         for (block in 1..=numBlocks) {
             prf.reset()
             prf.write(salt)
-            prf.write(UInt32(block).to_be_bytes())
+            let arr = Array<Byte>(4, item: 0)
+            UInt32(block).toBeBytes(arr)
+            prf.write(arr)
             ndk += copy(dk[ndk..], prf.finish())
             let T = dk[(ndk - hashLen)..ndk]
             copy(U, T)

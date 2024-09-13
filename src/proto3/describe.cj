@@ -16,7 +16,7 @@ public struct Describe <: FrontendMessage & Serializable<Describe> {
         var buf = ByteBuffer(data)
 
         this.describe = buf.getByte()
-        this.name = buf.getString()
+        this.name = buf.getNTString()
     }
 
     public func encode(): Array<UInt8> {
@@ -27,7 +27,7 @@ public struct Describe <: FrontendMessage & Serializable<Describe> {
         buf.add(name)
         buf.add(0u8)
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
+        UInt32(arr.size - 1).toBeBytes(arr[1..5])
         return arr
     }
 

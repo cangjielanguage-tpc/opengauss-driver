@@ -14,7 +14,7 @@ public struct NegotiateProtocolVersion <: BackendMessage & Serializable<Negotiat
 
         this.minorProtoVersion = buf.getInt32()
         this.unknownOptNum = buf.getInt32()
-        this.optionName = buf.getString()
+        this.optionName = buf.getNTString()
     }
 
     public func encode(): Array<UInt8> {
@@ -26,7 +26,7 @@ public struct NegotiateProtocolVersion <: BackendMessage & Serializable<Negotiat
         buf.add(optionName)
         buf.add(0u8)
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
+        UInt32(arr.size - 1).toBeBytes(arr[1..5])
         return arr
     }
 

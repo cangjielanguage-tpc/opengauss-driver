@@ -18,7 +18,7 @@ class Backend {
         }
 
         let t = buf[0]
-        let remainlen = Int64(Int32.from_be(buf[1..])) - 4
+        let remainlen = Int64(Int32.fromBeBytes(buf[1..])) - 4
 
         obuf = cr.read(remainlen)
         match (obuf) {

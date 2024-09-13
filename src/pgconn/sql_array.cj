@@ -43,20 +43,20 @@ public class ArrayHeader <: ToString {
             throw SqlException("")
         }
         var rp = 0
-        this.numDims = Int64(Int32.from_be(val[rp..]))
+        this.numDims = Int64(Int32.fromBeBytes(val[rp..]))
         rp += 4
-        this.containsNull = UInt32.from_be(val[rp..]) == 1
+        this.containsNull = UInt32.fromBeBytes(val[rp..]) == 1
         rp += 4
-        this.elementOID = Int32.from_be(val[rp..])
+        this.elementOID = Int32.fromBeBytes(val[rp..])
         rp += 4
         this.dimensions = Array<ArrayDimension>(numDims, item: ArrayDimension())
         if (val.size < 12 + numDims * 8) {
             throw SqlException("")
         }
         for (i in 0..numDims) {
-            this.dimensions[i].length = Int32.from_be(val[rp..])
+            this.dimensions[i].length = Int32.fromBeBytes(val[rp..])
             rp += 4
-            this.dimensions[i].lowerBound = Int32.from_be(val[rp..])
+            this.dimensions[i].lowerBound = Int32.fromBeBytes(val[rp..])
             rp += 4
         }
         return rp

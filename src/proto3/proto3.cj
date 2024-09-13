@@ -81,7 +81,7 @@ public class Frontend {
         }
 
         let t = buf[0]
-        let remainlen = Int32(UInt32.from_be(buf[1..])) - 4
+        let remainlen = Int32(UInt32.fromBeBytes(buf[1..])) - 4
 
         // logger.debug("read buf: ${hex.toHexString(buf)} t: ${t} len: ${remainlen}")
         obuf = cr.read(Int64(remainlen))
@@ -117,9 +117,9 @@ public class Frontend {
                     case b'N' => msg = NoticeResponse()
                     case b'R' =>
                         msg = if (buf.size > 4) {
-                            getAuthMessage(dbType, Int32.from_be(buf[0..4]))
+                            getAuthMessage(dbType, Int32.fromBeBytes(buf[0..4]))
                         } else {
-                            getAuthMessage(dbType, Int32.from_be(buf[0..4]))
+                            getAuthMessage(dbType, Int32.fromBeBytes(buf[0..4]))
                         }
                     case b's' => msg = PortalSuspended()
                     case b'S' => msg = ParameterStatus()

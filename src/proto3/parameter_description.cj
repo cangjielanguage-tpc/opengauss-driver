@@ -27,7 +27,7 @@ public struct ParameterDescription <: BackendMessage & Serializable<ParameterDes
             buf.add(this.paramOids[i])
         }
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
+        UInt32(arr.size - 1).toBeBytes(arr[1..5])
         return arr
     }
 

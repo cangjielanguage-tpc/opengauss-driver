@@ -8,7 +8,7 @@ public struct DataField <: Serializable<DataField> & ToString {
         valLen = buf.getInt32()
         if (valLen > 0) {
             this.val = Array<Byte>(Int64(valLen), item: 0)
-            buf.get(this.val, 0, Int64(valLen))
+            buf.read(this.val)
         }
     }
 
@@ -66,7 +66,7 @@ public struct DataRow <: BackendMessage & Serializable<DataRow> {
             filed.encode(buf)
         }
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
+        UInt32(arr.size - 1).toBeBytes(arr[1..5])
         return arr
     }
 

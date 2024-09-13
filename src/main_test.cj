@@ -14,8 +14,10 @@ import collections.*
 import url.*
 import sqlpool.*
 import slog.*
+import proto3.*
 
 let logger = slog.Default()
+
 
 func do_insert(cn: Connection): Unit {
     let sql = "INSERT INTO some_types (created_at,updated_at,deleted_at,source) VALUES (?,?,NULL,?) RETURNING id"
@@ -53,6 +55,7 @@ func do_query_single(cn: Connection): Unit {
         e.printStackTrace()
     }
 }
+
 func do_query1(i: Int64, db: Datasource) {
     logger.info("do_query1 ${i}")
     try {
@@ -66,9 +69,7 @@ func do_query1(i: Int64, db: Datasource) {
             let deleted_at = SqlTimestamp(DateTime.UnixEpoch)
             let source = SqlVarchar("")
             while (qr.next(id, create_at, updated_at, deleted_at, source)) {
-                logger.info(
-                    "${id.value} ${create_at.value} ${updated_at.value} ${deleted_at.value} ${source.value} "
-                )
+                logger.info("${id.value} ${create_at.value} ${updated_at.value} ${deleted_at.value} ${source.value} ")
             }
             qr.close()
         }
@@ -84,7 +85,7 @@ func test_parallel_query(db: Datasource): Unit {
     let list = ArrayList<Future<Unit>>()
     for (i in 0..40) {
         let fut = spawn {
-             => do_query1(i, db)
+            => do_query1(i, db)
         }
         list.append(fut)
     }
@@ -93,17 +94,20 @@ func test_parallel_query(db: Datasource): Unit {
     }
     db.close()
 }
+
 func multi_query(db: Datasource) {
     for (i in 0..40) {
         do_query1(i, db)
     }
 }
+
 func test_og(): Unit {
     var url = "opengauss://gorm:pass@127.0.0.1:5432/loggable?sslmode=disable"
     let drv = DriverManager.getDriver("postgres") ?? return
     let ds = drv.open(url)
     println("connect opengauss OK.")
 }
+
 func test_pg(): Unit {
     logger.level = LogLevel.DEBUG
     var tlsconfig = TlsClientConfig()

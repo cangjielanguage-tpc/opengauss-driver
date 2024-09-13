@@ -9,6 +9,7 @@
 
 package utils
 
+from std import io.*
 from std import collection.*
 from std import math.*
 from std import format.*
@@ -18,107 +19,106 @@ from std import format.*
  * @author liyanqing14
  * @since 0.29.3
  */
-public class ByteBuffer <: Collection<UInt8> {
-    protected var buf: ArrayList<UInt8> = ArrayList<UInt8>()
-    protected var offset: Int64 = 0
-    protected var isReadOnly: Bool = false
-
-    protected var mycapacity = 16
-
-    /* Invariants: mark <= position <= limit <= capacity */
-    public var mark: Int64 = -1
-    public var position: Int64 = 0
-    public var limit: Int64 = 0
-    public var capacity: Int64 = 0
-
-    protected var address: Int64 = 0
-
-    protected var bigEndian: Bool = false
+public class ByteBuffer {
+    static const CAP = 32
+    var buf: Array<Byte>
+    var start: Int64
+    var _length: Int64
 
     public init() {
-        this.buf = ArrayList<UInt8>()
-        this.bigEndian = true
+        this(CAP)
     }
 
     public init(len: Int64) {
-        this.buf = if (len < 0) {
-            ArrayList<UInt8>()
+        buf = Array<Byte>(len, item: 0)
+        start = 0
+        _length = 0
+    }
+    public init(src: Array<Byte>) {
+        buf = src
+        start = 0
+        _length = src.size
+    }
+
+    public func bytes(): Array<Byte> {
+        return buf.slice(start, _length)
+    }
+
+    public func read(n: Int64): Array<Byte> {
+        let arr = buf.slice(start, n)
+        start += n
+        _length -= n
+        return arr
+    }
+    public func read(buffer: Array<Byte>) {
+        let bufSize = buffer.size
+        let len = if (bufSize < _length) {
+            bufSize
         } else {
-            ArrayList<UInt8>(len)
+            _length
         }
-        this.bigEndian = true
+        buf.copyTo(buffer, start, 0, len)
+        start += len
+        _length -= len
     }
-
-    private init(capacity: Int64, limit: Int64) {
-        this(-1, 0, limit, capacity, ArrayList<UInt8>(capacity, {i => 0}), 0)
-        this.bigEndian = true
-    }
-
-    private init(mark: Int64, position: Int64, limit: Int64, capacity: Int64) {
-        if (capacity < 0) {
-            throw Exception("cap < 0")
+    public func readByte(): ?Byte {
+        if (_length == 0) {
+            return None
         }
-        this.capacity = capacity
-        if (mark >= 0) {
-            if (mark > position) {
-                throw Exception("mark > position: ( ${mark} > ${position} )")
-            }
-            this.mark = mark
+        let val = buf[start]
+        start++
+        _length--
+        return val
+    }
+    public func write(buffer: Array<Byte>) {
+        let bufSize = buffer.size
+        reserve(bufSize)
+        if (_length >= 0) {
+            buffer.copyTo(buf, 0, start + _length, bufSize)
+            _length += bufSize
+        } else {
+            buffer.copyTo(buf, 0, start, bufSize)
+            _length += bufSize
         }
-        setLimit(limit)
-        setPosition(position)
     }
-
-    private init(
-        mark: Int64,
-        position: Int64,
-        limit: Int64,
-        capacity: Int64,
-        buf: ArrayList<UInt8>,
-        offset: Int64
-    ) {
-        this(mark, position, limit, capacity)
-        this.buf = buf
-        this.offset = offset
-    }
-
-    public init(buffs: Collection<UInt8>) {
-        this(-1, 0, buffs.size, buffs.size)
-        this.buf = ArrayList<UInt8>(buffs.size)
-        for (b in buffs) {
-            this.buf.append(b)
+    public func reserve(addition: Int64) {
+        if (addition < 0) {
+            return
         }
-        this.bigEndian = true
-    }
-
-    public init(buffs: Collection<UInt8>, isBig: Bool) {
-        this.buf = ArrayList<UInt8>(buffs.size)
-        for (b in buffs) {
-            this.buf.append(b)
+        if (_length >= 0 && buf.size - start - _length >= addition) {
+            return
         }
-        this.bigEndian = isBig
-    }
-
-    public init(isBig: Bool) {
-        this.buf = ArrayList<UInt8>()
-        this.bigEndian = isBig
-    }
-
-    public static func allocate(capacity: Int64): ByteBuffer {
-        if (capacity < 0) {
-            throw Exception("capacity less than 0!")
+        if (_length < 0 && buf.size - start >= addition) {
+            return
         }
-        return ByteBuffer(capacity, capacity)
+        let growSize = if (_length >= 0) {
+            checkGrowSize(buf.size, addition)
+        } else {
+            checkGrowSize(start, addition)
+        }
+        grow(growSize)
     }
-
+    private func grow(minCap: Int64) {
+        let oldcap = buf.size
+        var newcap = checkGrowSize(oldcap, (oldcap >> 1))
+        if (newcap < minCap) {
+            newcap = minCap
+        }
+        let newbuf = Array<Byte>(newcap, item: 0)
+        buf.copyTo(newbuf, 0, 0, start + _length)
+        this.buf = newbuf
+    }
+    private func checkGrowSize(oldSize: Int64, newSize: Int64): Int64 {
+        try {
+            return oldSize + newSize
+        } catch (e: OverflowException) {
+            throw e
+        }
+    }
     public func add(b: UInt64): Unit {
-        if (this.bigEndian) {
-            this.add(UInt32(b >> 32))
-            this.add(UInt32(b & 0xffffffff))
-        } else {
-            this.add(UInt32(b & 0xffffffff))
-            this.add(UInt32(b >> 32))
-        }
+        reserve(8)
+        b.toBeBytes(buf[_length..])
+        _length += 8
     }
 
     @OverflowWrapping
@@ -127,13 +127,9 @@ public class ByteBuffer <: Collection<UInt8> {
     }
 
     public func add(b: UInt32): Unit {
-        if (this.bigEndian) {
-            this.add(UInt16(b >> 16))
-            this.add(UInt16(b & 0xffff))
-        } else {
-            this.add(UInt16(b & 0xffff))
-            this.add(UInt16(b >> 16))
-        }
+        reserve(4)
+        b.toBeBytes(buf[_length..])
+        _length += 4
     }
 
     @OverflowWrapping
@@ -142,13 +138,9 @@ public class ByteBuffer <: Collection<UInt8> {
     }
 
     public func add(b: UInt16): Unit {
-        if (this.bigEndian) {
-            this.add(UInt8(b >> 8))
-            this.add(UInt8(b & 0xff))
-        } else {
-            this.add(UInt8(b & 0xff))
-            this.add(UInt8(b >> 8))
-        }
+        reserve(2)
+        b.toBeBytes(buf[_length..])
+        _length += 2
     }
 
     @OverflowWrapping
@@ -157,12 +149,9 @@ public class ByteBuffer <: Collection<UInt8> {
     }
 
     public func add(b: UInt8): Unit {
-        this.buf.append(b)
-        if (this.buf.size == this.mycapacity) {
-            this.mycapacity = this.mycapacity << 1
-        }
-        this.capacity++
-        this.limit++
+        reserve(1)
+        b.toBeBytes(buf[_length..])
+        _length += 1
     }
 
     @OverflowWrapping
@@ -174,31 +163,11 @@ public class ByteBuffer <: Collection<UInt8> {
         if (msg.size == 0) {
             return
         }
-        let arr: Array<UInt8> = msg.toArray()
-        for (u in arr) {
-            this.add(u)
-        }
+        unsafe { write(msg.rawData()) }
     }
 
     public func add(arr: Array<UInt8>): Unit {
-        if (arr.size == 0) {
-            return
-        }
-        for (u in arr) {
-            this.add(u)
-        }
-    }
-
-    public func getCurAvail(): Int64 {
-        return this.mycapacity - this.buf.size
-    }
-
-    public func isEmpty(): Bool {
-        return this.buf.size == 0
-    }
-
-    public func iterator(): Iterator<UInt8> {
-        return this.buf.iterator()
+        write(arr)
     }
 
     public prop size: Int64 {
@@ -207,284 +176,49 @@ public class ByteBuffer <: Collection<UInt8> {
         }
     }
 
-    public func slice(range: Range<Int64>): ByteBuffer {
-        let newbuf: ArrayList<UInt8> = this.buf.slice(range)
-        return ByteBuffer(newbuf)
-    }
-
-    public func isNull(): Bool {
-        return this.capacity == 0
-    }
-
-    public func getLimit(): Int64 {
-        return this.limit
-    }
-
-    public func getCapacity(): Int64 {
-        return this.capacity
-    }
-
-    public func getPosition(): Int64 {
-        return this.position
-    }
-
-    public func setPosition(newPosition: Int64): ByteBuffer {
-        if (newPosition > limit || newPosition < 0) {
-            throw Exception("newPosition = ${newPosition}")
-        }
-        if (mark > newPosition) {
-            mark = -1
-        }
-        position = newPosition
-        return this
-    }
-
-    public func setLimit(newLimit: Int64): ByteBuffer {
-        if (newLimit > capacity || newLimit < 0) {
-            throw Exception("newLimit = ${newLimit}")
-        }
-        limit = newLimit
-        if (position > newLimit) {
-            position = newLimit
-        }
-        if (mark > newLimit) {
-            mark = -1
-        }
-        return this
-    }
-
     public func remaining(): Int64 {
-        var rem: Int64 = limit - position
-        if (rem < 0) {
-            rem = 0
-        }
-        return rem
+        return _length
     }
 
-    public func equals(ob: ByteBuffer): Bool {
-        let thisPos: Int64 = this.position
-        let thisRem: Int64 = this.limit - thisPos
-        let obPos: Int64 = ob.getPosition()
-        let obRem: Int64 = ob.getLimit() - obPos
-        if (thisRem < 0 || thisRem != obRem) {
-            return false
-        }
-        return this.buf == ob.buf
-    }
-
-    public func put(flags: UInt8): ByteBuffer {
-        buf[ix(nextPutIndex())] = flags
-        return this
-    }
-
-    public func put(i: Int64, x: UInt8): ByteBuffer {
-        buf[ix(checkIndex(i))] = x
-        return this
-    }
-    func checkIndex(i: Int64): Int64 {
-        if ((i < 0) || (i >= limit)) {
-            throw IndexOutOfBoundsException("i = ${i}")
-        }
-        return i
-    }
-
-    public func put(src: Array<UInt8>): ByteBuffer {
-        return put(src, 0, src.size)
-    }
-
-    public func put(src: Array<UInt8>, offset: Int64, length: Int64): ByteBuffer {
-        let num: Int64 = src.size
-        if ((num | offset | num) < 0 || length > num - offset) {
-            throw Exception("the num is error: src.size() = ${num}, offset = ${offset}, length = ${length}")
-        }
-        let pos: Int64 = getPosition()
-        if (length > getLimit() - pos) {
-            throw Exception("buffer over flow, length > limit() - pos")
-        }
-        putArray(pos, src, offset, length);
-        setPosition(pos + length)
-        return this
-    }
-
-    private func putArray(index: Int64, src: Array<UInt8>, offset: Int64, length: Int64): ByteBuffer {
-        let end: Int64 = offset + length
-        var indexi: Int64 = offset
-        var indexj: Int64 = index
-        for (i in offset..end) {
-            this.put(indexj, src[indexi])
-            indexi++
-            indexj++
-        }
-        return this
-    }
-
-    protected func ix(num: Int64): Int64 {
-        return num + offset
-    }
-
-    protected func nextPutIndex(): Int64 {
-        let p: Int64 = position
-        if (p >= limit) {
-            throw Exception("p >= limit")
-        }
-        this.position = p + 1
-        return p
-    }
-
-    protected func nextPutIndex(num: Int64): Int64 {
-        let p: Int64 = position
-        if (limit - p < num) {
-            throw Exception("Over flow the buf!")
-        }
-        this.position = p + num
-        return p
-    }
-
-    public func put(src: ByteBuffer): ByteBuffer {
-        var srcPos: Int64 = src.getPosition()
-        var srcLim: Int64 = src.getLimit()
-        var srcRem: Int64 = 0
-        if (srcPos <= srcLim) {
-            srcRem = srcLim - srcPos
-        }
-        var pos: Int64 = this.position
-        var lim: Int64 = this.limit
-        var rem: Int64 = 0
-        if (pos <= lim) {
-            rem = lim - pos
-        }
-        if (srcRem > rem) {
-            throw Exception("BufferOverflow")
-        }
-        var srcBase: ArrayList<UInt8> = src.base()
-
-        if (srcBase.isEmpty()) {
-            throw Exception("ByteBuffer src is empty.")
-        }
-
-        var base: ArrayList<UInt8> = base()
-        if (base.isEmpty()) {
-            throw Exception("this ByteBuffer is empty.")
-        }
-
-        var srcAddr: Int64 = src.address + (srcPos << 0)
-        var addr: Int64 = this.address + (pos << 0)
-        var len: Int64 = srcRem << 0
-        if (len > 0) {
-            for (i in 0..len) {
-                base[addr + i] = srcBase[srcAddr + i]
-            }
-        }
-        setPosition(pos + srcRem)
-        src.setPosition(srcPos + srcRem)
-        return this
-    }
-
-    private func base(): ArrayList<UInt8> {
-        return this.buf
-    }
-
-    public func getBuf(): ArrayList<UInt8> {
-        return this.buf.clone()
-    }
-
-    public func hasRemaining(): Bool {
-        return this.position < this.limit
-    }
-
-    static func checkBounds(off: Int64, len: Int64, size: Int64): Unit {
-        if ((off | len | (off + len) | (size - (off + len))) < 0) {
-            throw IndexOutOfBoundsException()
-        }
-    }
-
-    public func get(dst: Array<UInt8>, offset: Int64, length: Int64): ByteBuffer {
-        checkBounds(offset, length, dst.size)
-        if (length > remaining()) {
-            throw IndexOutOfBoundsException()
-        }
-        let end: Int64 = offset + length
-        for (i in offset..end) {
-            dst[i] = get()
-        }
-        return this
+    public func getBuf(): Array<UInt8> {
+        return bytes()
     }
 
     public func get(): UInt8 {
-        return buf[nextGetIndex()]
-    }
-
-    public func nextGetIndex(): Int64 {
-        if (position >= limit) {
-            throw Exception("position >= limit")
-        }
-        let num: Int64 = position
-        position++
-        return num
-    }
-
-    public func nextGetIndex(num: Int64): Int64 {
-        if (limit - position < num) {
-            throw Exception("limit - position < num")
-        }
-        let nums: Int64 = position
-        position += num
-        return nums
-    }
-
-    public func getString(): String {
-        var sb = ArrayList<Byte>()
-        var c: UInt8 = 0
-        while (true) {
-            c = getByte()
-            if (c == 0) {
-                break
-            }
-            sb.append(c)
-        }
-        return String.fromUtf8(unsafe { sb.getRawArray()[0..sb.size] })
+        return readByte().getOrThrow()
     }
 
     public func getNTString(): String {
-        var sb = ArrayList<Char>()
-        var c: UInt8 = 0
-        while (true) {
-            c = getByte()
-            if (c == 0) {
-                break
-            }
-            sb.append(Char(c))
+        match (indexOf(buf[start..], 0)) {
+            case Some(i) =>
+                let s = unsafe { String.fromUtf8Unchecked(buf[start..start + i]) }
+                start += i + 1
+                _length -= (i + 1)
+                return s
+            case _ => return ""
         }
-        return String(sb)
-    }
-
-    public func getInt64(): Int64 {
-        return Int64(getUInt64())
     }
 
     public func getUInt64(): UInt64 {
         if (remaining() < 8) {
             throw Exception("remaining() < 8")
         }
-        var val: UInt64 = UInt64(getByte())
-        val = (val << 8) + UInt64(getByte())
-        val = (val << 8) + UInt64(getByte())
-        val = (val << 8) + UInt64(getByte())
-        val = (val << 8) + UInt64(getByte())
-        val = (val << 8) + UInt64(getByte())
-        val = (val << 8) + UInt64(getByte())
-        val = (val << 8) + UInt64(getByte())
+        let val = UInt64.fromBeBytes(buf[start..])
+        start += 8
+        _length -= 8
         return val
     }
 
+    public func getInt64(): Int64 {
+        return Int64(getUInt64())
+    }
     public func getUInt32(): UInt32 {
         if (remaining() < 4) {
             throw Exception("remaining() < 4")
         }
-        var val: UInt32 = UInt32(getByte())
-        val = (val << 8) + UInt32(getByte())
-        val = (val << 8) + UInt32(getByte())
-        val = (val << 8) + UInt32(getByte())
+        let val = UInt32.fromBeBytes(buf[start..])
+        start += 4
+        _length -= 4
         return val
     }
 
@@ -497,8 +231,9 @@ public class ByteBuffer <: Collection<UInt8> {
         if (remaining() < 2) {
             throw Exception("remaining() < 2")
         }
-        var val: UInt16 = UInt16(getByte())
-        val = (val << 8) + UInt16(getByte())
+        let val = UInt16.fromBeBytes(buf[start..])
+        start += 2
+        _length -= 2
         return val
     }
 
@@ -512,92 +247,14 @@ public class ByteBuffer <: Collection<UInt8> {
         return num
     }
 
-    public func getByte(): Byte {
-        let num: Byte = getUInt8()
-        return num
-    }
-
     @OverflowWrapping
     public func getInt8(): Int8 {
         return Int8(getUInt8())
     }
 
-    /**
-     * The Function is flip
-     *
-     * @return Type of ByteBuffer
-     * @since 0.29.3
-     */
-    public func flip(): ByteBuffer {
-        limit = position
-        position = 0
-        mark = -1
-        return this
-    }
-
-    /**
-     * The Function is putShort
-     *
-     * @param num of Int16
-     *
-     * @return Type of ByteBuffer
-     * @since 0.29.3
-     */
-    public func putShort(num: Int16): ByteBuffer {
-        putShortParts(
-            UInt8((num >> 0) & 0xff),
-            UInt8((num >> 8) & 0xff)
-        )
-        return this
-    }
-
-    /**
-     * The Function is putInt
-     *
-     * @param num of Int64
-     *
-     * @return Type of ByteBuffer
-     * @since 0.29.3
-     */
-    public func putInt(num: Int64): ByteBuffer {
-        putIntParts(
-            UInt8((num >> 0) & 0xff),
-            UInt8((num >> 8) & 0xff),
-            UInt8((num >> 16) & 0xff),
-            UInt8((num >> 24) & 0xff)
-        )
-        return this
-    }
-
-    private func putShortParts(i0: UInt8, i1: UInt8): Unit {
-        putByte(i1)
-        putByte(i0)
-    }
-
-    private func putIntParts(i0: UInt8, i1: UInt8, i2: UInt8, i3: UInt8): Unit {
-        putByte(i3)
-        putByte(i2)
-        putByte(i1)
-        putByte(i0)
-    }
-
-    private func putByte(offset: Int64, val: UInt8): Unit {
-        buf.set(offset, val)
-        position++
-    }
-
-    private func putByte(val: UInt8): Unit {
-        buf.set(position, val)
-        position++
-    }
-
-    public func reset(): Unit {
-        this.buf = ArrayList<UInt8>()
-        this.offset = 0
-        this.mark = -1
-        this.position = 0
-        this.limit = 0
-        this.capacity = 0
+    public func getByte(): Byte {
+        let num: Byte = getUInt8()
+        return num
     }
 }
 
@@ -608,6 +265,6 @@ extend ByteBuffer <: ToString {
             sb.append(buf[i].format("#x"))
             sb.append(" ")
         }
-        return "bigEndian=${bigEndian}, buf=${sb.toString()}"
+        return "buf=${sb.toString()}"
     }
 }

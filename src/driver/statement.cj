@@ -72,7 +72,7 @@ public class Stmt <: Statement {
             } else {
                 lastInsertId = match (rr.columns[0].datatypeOid) {
                     case 23 => // int4
-                        Int64(Int32.from_be(df.val))
+                        Int64(Int32.fromBeBytes(df.val))
                     case _ => 0
                 }
             }
@@ -120,96 +120,78 @@ public class Stmt <: Statement {
 
     func bindNullableParams(param: SqlNullableDbType, oid: Int32): BindParameter {
         match (param) {
-            case p: SqlNullableChar =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableVarchar =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableBinary =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableVarBinary =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableBlob =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableClob =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableBool =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableByte =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableSmallInt =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableInteger =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableBigInt =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableReal =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableDouble =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableDate =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableTime =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableTimeTz =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableTimestamp =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableInterval =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
+            case p: SqlNullableChar => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableVarchar => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableBinary => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableVarBinary => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableBlob => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableClob => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableBool => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableByte => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableSmallInt => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableInteger => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableBigInt => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableReal => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableDouble => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableDate => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableTime => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableTimeTz => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableTimestamp => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableInterval => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
             case _ => throw SqlException("not supported type ${param.name}")
         }
 
@@ -231,25 +213,30 @@ public class Stmt <: Statement {
                 let len: Int32 = 1
                 return BindParameter(len, [UInt8(v)])
             case v: Int16 =>
-                let val = v.to_be_bytes()
-                let len: Int32 = Int32(val.size)
-                return BindParameter(len, val)
+                let val = Array<Byte>(16, item: 0)
+                let valLen = v.toBeBytes(val)
+                let len = Int32(valLen)
+                return BindParameter(len, val[..valLen])
             case v: Int32 =>
-                let val = v.to_be_bytes()
-                let len: Int32 = Int32(val.size)
-                return BindParameter(len, val)
+                let val = Array<Byte>(16, item: 0)
+                let valLen = v.toBeBytes(val)
+                let len = Int32(valLen)
+                return BindParameter(len, val[..valLen])
             case v: Int64 =>
-                let val = v.to_be_bytes()
-                let len: Int32 = Int32(val.size)
-                return BindParameter(len, val)
+                let val = Array<Byte>(16, item: 0)
+                let valLen = v.toBeBytes(val)
+                let len = Int32(valLen)
+                return BindParameter(len, val[..valLen])
             case v: Float32 =>
-                let val = Float32Bits(v).to_be_bytes()
-                let len: Int32 = Int32(val.size)
-                return BindParameter(len, val)
+                let val = Array<Byte>(16, item: 0)
+                let valLen = Float32Bits(v).toBeBytes(val)
+                let len = Int32(valLen)
+                return BindParameter(len, val[..valLen])
             case v: Float64 =>
-                let val = Float64Bits(v).to_be_bytes()
-                let len: Int32 = Int32(val.size)
-                return BindParameter(len, val)
+                let val = Array<Byte>(16, item: 0)
+                let valLen = Float64Bits(v).toBeBytes(val)
+                let len = Int32(valLen)
+                return BindParameter(len, val[..valLen])
             case v: String =>
                 let val = v.toArray()
                 let len: Int32 = Int32(val.size)
@@ -258,31 +245,34 @@ public class Stmt <: Statement {
                 let val = v
                 let len: Int32 = Int32(val.size)
                 return BindParameter(len, val)
-            case v: DateTime =>
-                match (oid) {
-                    case 1082 =>
-                        // date
-                        let ymd = DateTime.of(year: v.year, month: v.month, dayOfMonth: v.dayOfMonth, hour: 0,
-                            minute: 0, second: 0, nanosecond: 0, timeZone: TimeZone.UTC)
-                        let ymdUnix = ymd.toUnixTimeStamp()
-                        let dateEpoch =
-                            DateTime.of(year: 2000, month: 1, dayOfMonth: 1, hour: 0, minute: 0, second: 0,
-                            nanosecond: 0, timeZone: TimeZone.UTC).toUnixTimeStamp()
-                        let secSinceDateEpoch = (ymdUnix - dateEpoch).toSeconds()
-                        let daysSinceDateEpoch = secSinceDateEpoch / 86400
-                        return BindParameter(4, Int32(daysSinceDateEpoch).to_be_bytes())
-                    case 1083 | 1183 => // time 
-                        throw SqlException("current not support convert to time[${oid}]")
-                    case 1266 | 1270 => // timetz 
-                        throw SqlException("current not support convert to timetz[${oid}]")
-                    case 1114 | 1184 =>
-                        // timestamp
-                        let msecSinceUnixEpoch: Int64 = v.toUnixTimeStamp().toSeconds() * 1000000 + v.nanosecond / 1000
-                        let msecSinceY2K: Int64 = msecSinceUnixEpoch - microsecFromUnixEpochToY2K
-                        return BindParameter(8, msecSinceY2K.to_be_bytes())
-                    case _ => throw SqlException("DateTime[${v}] can't convert to ${oid}")
-                }
-
+            case v: DateTime => match (oid) {
+                case 1082 =>
+                    // date
+                    let ymd = DateTime.of(year: v.year, month: v.month, dayOfMonth: v.dayOfMonth, hour: 0, minute: 0,
+                        second: 0, nanosecond: 0, timeZone: TimeZone.UTC)
+                    let ymdUnix = ymd.toUnixTimeStamp()
+                    let dateEpoch = DateTime.of(year: 2000, month: 1, dayOfMonth: 1, hour: 0, minute: 0, second: 0,
+                        nanosecond: 0, timeZone: TimeZone.UTC).toUnixTimeStamp()
+                    let secSinceDateEpoch = (ymdUnix - dateEpoch).toSeconds()
+                    let daysSinceDateEpoch = secSinceDateEpoch / 86400
+                    let val = Array<Byte>(16, item: 0)
+                    let valLen = Int32(daysSinceDateEpoch).toBeBytes(val)
+                    let len = Int32(valLen)
+                    return BindParameter(len, val[..valLen])
+                case 1083 | 1183 => // time 
+                    throw SqlException("current not support convert to time[${oid}]")
+                case 1266 | 1270 => // timetz 
+                    throw SqlException("current not support convert to timetz[${oid}]")
+                case 1114 | 1184 =>
+                    // timestamp
+                    let msecSinceUnixEpoch: Int64 = v.toUnixTimeStamp().toSeconds() * 1000000 + v.nanosecond / 1000
+                    let msecSinceY2K: Int64 = msecSinceUnixEpoch - microsecFromUnixEpochToY2K
+                    let val = Array<Byte>(16, item: 0)
+                    let valLen = msecSinceY2K.toBeBytes(val)
+                    let len = Int32(valLen)
+                    return BindParameter(len, val[..valLen])
+                case _ => throw SqlException("DateTime[${v}] can't convert to ${oid}")
+            }
             case _ => throw SqlException("not supported type")
         }
     }

@@ -14,7 +14,7 @@ public struct AuthenticationSASLContinue <: AuthenticationMessage & Serializable
         var buf = ByteBuffer(data)
         this.code = AuthCode.of(buf.getInt32())
         this.data = Array<Byte>(buf.size - 4, item: 0)
-        buf.get(this.data, 0, buf.size - 4)
+        buf.read(this.data)
     }
 
     public func encode(): Array<UInt8> {
@@ -24,7 +24,7 @@ public struct AuthenticationSASLContinue <: AuthenticationMessage & Serializable
         buf.add(code.value())
         buf.add(this.data)
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
+        UInt32(arr.size - 1).toBeBytes(arr[1..5])
         return arr
     }
 

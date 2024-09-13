@@ -10,7 +10,7 @@ public struct CommandComplete <: BackendMessage & Serializable<CommandComplete> 
     public mut func decode(data: Array<UInt8>): Unit {
         var buf = ByteBuffer(data)
 
-        this.commandTag = buf.getString()
+        this.commandTag = buf.getNTString()
     }
 
     public func encode(): Array<UInt8> {
@@ -20,7 +20,7 @@ public struct CommandComplete <: BackendMessage & Serializable<CommandComplete> 
         buf.add(commandTag)
         buf.add(0u8)
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
+        UInt32(arr.size - 1).toBeBytes(arr[1..5])
         return arr
     }
 

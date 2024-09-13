@@ -14,7 +14,7 @@ public struct FunctionCallResponse <: BackendMessage & Serializable<FunctionCall
         this.resultLen = buf.getInt32()
         if (this.resultLen > 0) {
             this.result = Array<Byte>(Int64(resultLen), item: 0)
-            buf.get(this.result, 0, Int64(resultLen))
+            buf.read(this.result)
         }
     }
 
@@ -25,7 +25,7 @@ public struct FunctionCallResponse <: BackendMessage & Serializable<FunctionCall
         buf.add(resultLen)
         buf.add(result)
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
+        UInt32(arr.size - 1).toBeBytes(arr[1..5])
         return arr
     }
 

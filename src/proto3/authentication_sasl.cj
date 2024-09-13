@@ -13,7 +13,7 @@ public struct AuthenticationSASL <: AuthenticationMessage & Serializable<Authent
     public mut func decode(data: Array<UInt8>): Unit {
         let mechanismList = ArrayList<String>()
         var buf = data
-        this.code = AuthCode.of(Int32.from_be(buf))
+        this.code = AuthCode.of(Int32.fromBeBytes(buf))
         while (buf.size > 0) {
             if (let Some(idx) <- io.indexOf(buf, 0u8, start: 0)) {
                 let mechanism = String.fromUtf8(buf[0..idx]).trimAscii()
@@ -42,7 +42,7 @@ public struct AuthenticationSASL <: AuthenticationMessage & Serializable<Authent
         }
 
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
+        UInt32(arr.size - 1).toBeBytes(arr[1..5])
         return arr
     }
 
