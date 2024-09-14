@@ -26,7 +26,7 @@ public struct Execute <: FrontendMessage & Serializable<Execute> {
     public mut func decode(data: Array<UInt8>): Unit {
         var buf = ByteBuffer(data)
 
-        this.portalName = buf.getString()
+        this.portalName = buf.getNTString()
         this.maxRowNum = buf.getInt32()
     }
 
@@ -38,7 +38,7 @@ public struct Execute <: FrontendMessage & Serializable<Execute> {
         buf.add(0u8)
         buf.add(maxRowNum)
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).toBeBytes()
+        UInt32(arr.size - 1).toBeBytes(arr[1..5])
         return arr
     }
 

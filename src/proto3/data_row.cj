@@ -19,7 +19,7 @@ public struct DataField <: Serializable<DataField> & ToString {
         valLen = buf.getInt32()
         if (valLen > 0) {
             this.val = Array<Byte>(Int64(valLen), item: 0)
-            buf.get(this.val, 0, Int64(valLen))
+            buf.read(this.val)
         }
     }
 
@@ -62,9 +62,9 @@ public struct DataRow <: BackendMessage & Serializable<DataRow> {
         this.fieldNum = buf.getInt16()
         fields = Array<DataField>(Int64(fieldNum), item: unsafe { zeroValue<DataField>() })
         for (i in 0..Int64(fieldNum)) {
-            var filed = DataField()
-            filed.decode(buf)
-            this.fields[i] = filed
+            var field = DataField()
+            field.decode(buf)
+            this.fields[i] = field
         }
     }
 
@@ -73,11 +73,11 @@ public struct DataRow <: BackendMessage & Serializable<DataRow> {
         buf.add(kind)
         buf.add(len)
         buf.add(fieldNum)
-        for (filed in fields) {
-            filed.encode(buf)
+        for (field in fields) {
+            field.encode(buf)
         }
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).toBeBytes()
+        UInt32(arr.size - 1).toBeBytes(arr[1..5])
         return arr
     }
 

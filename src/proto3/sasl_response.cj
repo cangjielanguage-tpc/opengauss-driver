@@ -27,7 +27,7 @@ public struct SASLResponse <: FrontendMessage & Serializable<SASLResponse> {
 
         if (this.len > 4) {
             this.data = Array<Byte>(Int64(len - 4), item: 0)
-            buf.get(this.data, 0, Int64(len - 4))
+            buf.read(this.data)
         }
     }
 
@@ -37,7 +37,7 @@ public struct SASLResponse <: FrontendMessage & Serializable<SASLResponse> {
         buf.add(len)
         buf.add(data)
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).toBeBytes()
+        UInt32(arr.size - 1).toBeBytes(arr[1..5])
         return arr
     }
 

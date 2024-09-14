@@ -22,8 +22,8 @@ public struct ParameterStatus <: BackendMessage & Serializable<ParameterStatus> 
     public mut func decode(data: Array<UInt8>): Unit {
         var buf = ByteBuffer(data)
 
-        this.paramName = buf.getString()
-        this.paramValue = buf.getString()
+        this.paramName = buf.getNTString()
+        this.paramValue = buf.getNTString()
     }
 
     public func encode(): Array<UInt8> {
@@ -35,7 +35,7 @@ public struct ParameterStatus <: BackendMessage & Serializable<ParameterStatus> 
         buf.add(paramValue)
         buf.add(0u8)
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).toBeBytes()
+        UInt32(arr.size - 1).toBeBytes(arr[1..5])
         return arr
     }
 

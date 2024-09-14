@@ -21,7 +21,7 @@ public struct FieldDescription <: Serializable<FieldDescription> & ToString {
     public var fmtCode = 0i16
 
     public mut func decode(buf: ByteBuffer): Unit {
-        this.name = buf.getString()
+        this.name = buf.getNTString()
         this.tblOid = buf.getInt32()
         this.tblAttrNum = buf.getInt16()
         this.datatypeOid = buf.getInt32()
@@ -101,7 +101,7 @@ public struct RowDescription <: BackendMessage & Serializable<RowDescription> {
             filed.encode(buf)
         }
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).toBeBytes()
+        UInt32(arr.size - 1).toBeBytes(arr[1..5])
         return arr
     }
 

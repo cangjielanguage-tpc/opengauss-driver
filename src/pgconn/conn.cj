@@ -475,12 +475,13 @@ public class PgConn {
         let m = receiveMessage()
         logger.debug("pgconn[${objId}] in rxSASLContinue recv ${m}")
         match (m) {
-            case Ok(msg) => match (msg) {
-                case bm: AuthenticationSASLContinue => return bm
-                case bm: ErrorResponse => throw SqlException(bm.getMessage())
-                case _ => ()
-            }
-            case _ => ()
+            case Ok(msg) =>
+                match (msg) {
+                    case bm: AuthenticationSASLContinue => return bm
+                    case bm: ErrorResponse => throw SqlException(bm.getMessage())
+                    case _ => ()
+                }
+            case Err(e) => throw e
         }
         throw SqlException("expected AuthenticationSASLContinue message but received unexpected message ${m}")
     }
@@ -488,12 +489,13 @@ public class PgConn {
         let m = receiveMessage()
         logger.debug("pgconn[${objId}] in rxSASLFinal recv ${m}")
         match (m) {
-            case Ok(msg) => match (msg) {
-                case bm: AuthenticationSASLFinal => return bm
-                case bm: ErrorResponse => throw SqlException(bm.getMessage())
-                case _ => ()
-            }
-            case _ => ()
+            case Ok(msg) =>
+                match (msg) {
+                    case bm: AuthenticationSASLFinal => return bm
+                    case bm: ErrorResponse => throw SqlException(bm.getMessage())
+                    case _ => ()
+                }
+            case Err(e) => throw e
         }
         throw SqlException("expected AuthenticationSASLFinal message but received unexpected message ${m}")
     }

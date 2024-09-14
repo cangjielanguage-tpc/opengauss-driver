@@ -53,7 +53,7 @@ public struct AuthenticationSASL <: AuthenticationMessage & Serializable<Authent
         }
 
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).toBeBytes()
+        UInt32(arr.size - 1).toBeBytes(arr[1..5])
         return arr
     }
 

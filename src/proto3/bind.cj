@@ -25,7 +25,7 @@ public struct BindParameter <: Serializable<BindParameter> {
         this.len = buf.getInt32()
         if (this.len > 0) {
             this.val = Array<Byte>(Int64(len), item: 0)
-            buf.get(this.val, 0, Int64(len))
+            buf.read(this.val)
         }
     }
 
@@ -83,8 +83,8 @@ public struct Bind <: FrontendMessage & Serializable<Bind> {
     public mut func decode(data: Array<UInt8>): Unit {
         var buf = ByteBuffer(data)
 
-        this.dstPortalName = buf.getString()
-        this.srcPrepStmtName = buf.getString()
+        this.dstPortalName = buf.getNTString()
+        this.srcPrepStmtName = buf.getNTString()
         this.paramFmtNum = buf.getInt16()
         this.paramFmts = ArrayList<Int16>(Int64(paramFmtNum))
         for (i in 0..Int64(paramFmtNum)) {
@@ -125,7 +125,7 @@ public struct Bind <: FrontendMessage & Serializable<Bind> {
             buf.add(this.resultFmts[i])
         }
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).toBeBytes()
+        UInt32(arr.size - 1).toBeBytes(arr[1..5])
         return arr
     }
 

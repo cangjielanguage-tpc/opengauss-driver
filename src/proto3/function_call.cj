@@ -18,7 +18,7 @@ public struct FunctionArgument <: Serializable<FunctionArgument> {
     public mut func decode(buf: ByteBuffer): Unit {
         this.len = buf.getInt32()
         this.val = Array<Byte>(Int64(len), item: 0)
-        buf.get(this.val, 0, Int64(len))
+        buf.read(this.val)
     }
 
     public func encode(buf: ByteBuffer) {
@@ -88,7 +88,7 @@ public struct FunctionCall <: FrontendMessage & Serializable<FunctionCall> {
         }
         buf.add(resultFmt)
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).toBeBytes()
+        UInt32(arr.size - 1).toBeBytes(arr[1..5])
         return arr
     }
 

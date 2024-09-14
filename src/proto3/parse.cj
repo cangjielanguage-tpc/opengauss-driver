@@ -30,8 +30,8 @@ public struct Parse <: FrontendMessage & Serializable<Parse> {
     public mut func decode(data: Array<UInt8>): Unit {
         var buf = ByteBuffer(data)
 
-        this.name = buf.getString()
-        this.query = buf.getString()
+        this.name = buf.getNTString()
+        this.query = buf.getNTString()
         this.paramNum = buf.getInt16()
         this.datatypeOids = Array<Int32>(Int64(paramNum), item: 0)
         for (i in 0..Int64(paramNum)) {
@@ -52,7 +52,7 @@ public struct Parse <: FrontendMessage & Serializable<Parse> {
             buf.add(datatypeOid)
         }
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).toBeBytes()
+        UInt32(arr.size - 1).toBeBytes(arr[1..5])
         return arr
     }
 

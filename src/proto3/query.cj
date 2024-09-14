@@ -24,7 +24,7 @@ public struct Query <: FrontendMessage & Serializable<Query> {
     public mut func decode(data: Array<UInt8>): Unit {
         var buf = ByteBuffer(data)
 
-        this.query = buf.getString()
+        this.query = buf.getNTString()
     }
 
     public func encode(): Array<UInt8> {
@@ -34,7 +34,7 @@ public struct Query <: FrontendMessage & Serializable<Query> {
         buf.add(query)
         buf.add(0u8)
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).toBeBytes()
+        UInt32(arr.size - 1).toBeBytes(arr[1..5])
         return arr
     }
 

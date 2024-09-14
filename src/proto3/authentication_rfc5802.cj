@@ -40,11 +40,11 @@ public struct AuthenticationRFC5802 <: AuthenticationMessage & Serializable<Auth
             //     buf.get(this.token, 0, 8)
             //     this.iterstep = buf.getInt32()
             // }
-            buf.get(this.rnd64, 0, 64)
-            buf.get(this.token, 0, 8)
+            buf.read(this.rnd64)
+            buf.read(this.token)
             this.iterstep = buf.getInt32()
         } else { // if (pwdMethod == 1) 
-            buf.get(this.data, 0, 4)
+            buf.read(this.data)
         }
     }
 
