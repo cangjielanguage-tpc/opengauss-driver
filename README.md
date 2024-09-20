@@ -17,9 +17,9 @@ opengauss-driver是纯仓颉语言实现的[openGauss](https://opengauss.org/)�
 1. 支持完整的仓颉database包的接口
 2. 与数据库通信以文本通信为主，二进制通信为辅
 3. 支持尽可能多的SqlDataType与数据库类型之间的转换
-4. 支持配置主备集群实例到连接串中，并且自动把DDL、DML、DCL发给主实例。另外，transaction事务也会连接主实例来完成。[连接数据库主备集群说明](/CLUSTER.md)
-5. 提供插件机制，方便扩展自定义功能。[插件说明](/INTERX.md)
-6. 提供更多的数据库连接配置。[连接配置说明](/CONFIG.md)
+4. 支持配置主备集群实例到连接串中，并且自动把DDL、DML、DCL发给主实例。另外，transaction事务也会连接主实例来完成。[连接数据库主备集群说明](CLUSTER.md)
+5. 提供插件机制，方便扩展自定义功能。[插件说明](INTERX.md)
+6. 提供更多的数据库连接配置。[连接配置说明](CONFIG.md)
 
 注：当前提供的是module.json，这个在仓颉0.50.3执行cjpm时，自动转换为cjpm.toml文件
 
