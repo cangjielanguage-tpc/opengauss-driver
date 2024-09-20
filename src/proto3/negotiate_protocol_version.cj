@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -9,7 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.proto3
+package proto3
 
 public struct NegotiateProtocolVersion <: BackendMessage & Serializable<NegotiateProtocolVersion> {
     var kind = b'v'
@@ -25,9 +25,7 @@ public struct NegotiateProtocolVersion <: BackendMessage & Serializable<Negotiat
 
         this.minorProtoVersion = buf.getInt32()
         this.unknownOptNum = buf.getInt32()
-        if (unknownOptNum > 0) {
-            this.optionName = buf.getString()
-        }
+        this.optionName = buf.getString()
     }
 
     public func encode(): Array<UInt8> {
@@ -39,14 +37,16 @@ public struct NegotiateProtocolVersion <: BackendMessage & Serializable<Negotiat
         buf.add(optionName)
         buf.add(0u8)
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).toBeBytes()
+        arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
         return arr
     }
 
     public func serialize(): DataModel {
         return DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
-            field<Int32>("minorProtoVersion", minorProtoVersion)).add(field<Int32>("unknownOptNum", unknownOptNum)).add(
-            field<String>("optionName", optionName))
+            field<Int32>("minorProtoVersion", minorProtoVersion)
+        ).add(field<Int32>("unknownOptNum", unknownOptNum)).add(
+            field<String>("optionName", optionName)
+        )
     }
 
     public static func deserialize(dm: DataModel): NegotiateProtocolVersion {

@@ -1,0 +1,15 @@
+{
+  "cjc_version": "0.45.2",
+  "organization": "Beijing Baolande Software Corporation",
+  "name": "opengauss_driver",
+  "description": "opengauss driver for cangjie",
+  "version": "0.1.2",
+  "package_requires": {
+    "path_option": [],
+    "package_option": {}
+  },
+  "foreign_requires": {},
+  "output_type": "static",
+  "command_option": "-Woff unused --diagnostic-format=noColor",
+  "link_option": "-lcrypto"
+}

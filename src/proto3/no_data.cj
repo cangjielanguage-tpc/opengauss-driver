@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -9,7 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.proto3
+package proto3
 
 public struct NoData <: BackendMessage & Serializable<NoData> {
     var kind = b'n'
@@ -30,8 +30,8 @@ public struct NoData <: BackendMessage & Serializable<NoData> {
     }
 
     public func serialize(): DataModel {
-        let t: Rune = Rune(UInt32(kind))
-        return DataModelStruct().add(field<Rune>("type", t)).add(field<Int32>("len", len))
+        let t: Char = Char(UInt32(kind))
+        return DataModelStruct().add(field<Char>("type", t)).add(field<Int32>("len", len))
     }
 
     public static func deserialize(dm: DataModel): NoData {

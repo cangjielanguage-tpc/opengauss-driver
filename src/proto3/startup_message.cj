@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -9,7 +9,11 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.proto3
+package proto3
+
+from std import collection.*
+import utils.*
+import num.*
 
 let DriverSetting = HashSet<String>(
     [
@@ -20,10 +24,20 @@ let DriverSetting = HashSet<String>(
         "sslcert",
         "sslkey",
         "sslrootcert",
+        "sslpassword",
+        "sslsni",
         "fallback_application_name",
         "connect_timeout",
+        "connection_timeout",
         "disable_prepared_binary_result",
-        "binary_parameters"
+        "binary_parameters",
+        "balance",
+        "shuffle_addrs",
+        "priority_addrs",
+        "read_timeout",
+        "write_timeout",
+        "send_buffer_size",
+        "receive_buffer_size"
     ]
 )
 
@@ -87,7 +101,7 @@ public struct StartupMessage <: FrontendMessage & Serializable<StartupMessage> {
         }
         buf.add(0u8)
         var arr = Array<UInt8>(buf.getBuf())
-        arr[0..4] = UInt32(arr.size).toBeBytes()
+        arr[0..4] = UInt32(arr.size).to_be_bytes()
         return arr
     }
 

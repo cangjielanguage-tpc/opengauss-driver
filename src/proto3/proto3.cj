@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -9,20 +9,16 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.proto3
+package proto3
 
-internal import std.binary.*
-internal import std.io.*
-internal import std.log.*
-internal import std.math.*
-internal import serialization.serialization.*
-internal import encoding.hex.*
-internal import encoding.json.*
-internal import opengauss.chunkreader.*
-internal import std.collection.*
-internal import opengauss.utils.*
-
-import opengauss.slog
+from std import io.*
+from std import log.*
+from std import math.*
+from serialization import serialization.*
+from encoding import hex.*
+from encoding import json.*
+import chunkreader.*
+import slog.*
 
 let DEFAULT_BUFFER_LENGTH = 1024
 
@@ -96,16 +92,16 @@ public class Frontend {
         }
 
         let t = buf[0]
-        let remainlen = Int32(UInt32.readBigEndian(buf[1..])) - 4
+        let remainlen = Int32(UInt32.from_be(buf[1..])) - 4
 
-        // logger.debug("read buf: ${toHexString(buf)} t: ${t} len: ${remainlen}")
+        // logger.debug("read buf: ${hex.toHexString(buf)} t: ${t} len: ${remainlen}")
         obuf = cr.read(Int64(remainlen))
         match (obuf) {
             case Some(v) => buf = v
             case None => return None
         }
 
-        // logger.debug("read buf v: ${toHexString(buf)}")
+        // logger.debug("read buf v: ${hex.toHexString(buf)}")
         return (t, buf)
     }
 
@@ -132,9 +128,9 @@ public class Frontend {
                     case b'N' => msg = NoticeResponse()
                     case b'R' =>
                         msg = if (buf.size > 4) {
-                            getAuthMessage(dbType, Int32.readBigEndian(buf[0..4]))
+                            getAuthMessage(dbType, Int32.from_be(buf[0..4]))
                         } else {
-                            getAuthMessage(dbType, Int32.readBigEndian(buf[0..4]))
+                            getAuthMessage(dbType, Int32.from_be(buf[0..4]))
                         }
                     case b's' => msg = PortalSuspended()
                     case b'S' => msg = ParameterStatus()
@@ -147,6 +143,13 @@ public class Frontend {
                     case _ => throw Exception("unknown message type ${t}")
                 }
                 msg.decode(buf)
+
+                // CommandComplete特殊处理，目前先只打印日志，以后可能会涉及sql队列的处理等一些特殊操作
+                let commandComplete = msg as CommandComplete
+                match(msg as CommandComplete) {
+                    case Some(v) => logger.debug("command complete: ${v.commandTag}")
+                    case _ => ()
+                }
 
                 // logger.debug("receive ${msg}[${buf.size + 5}]")
                 return msg
@@ -170,7 +173,11 @@ public class Frontend {
                     case DBType.OpenGauss => AuthenticationRFC5802()
                     case _ => AuthenticationSASL()
                 }
-            case 11 => msg = AuthenticationSASLContinue()
+            case 11 =>
+                msg = match (dbType) {
+                    case DBType.OpenGauss => AuthenticationRFC5802()
+                    case _ => AuthenticationSASLContinue()
+                }
             case 12 => msg = AuthenticationSASLFinal()
             case _ => throw Exception("not support authentication code ${code}")
         }

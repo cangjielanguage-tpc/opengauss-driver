@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -9,20 +9,11 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-/*
- * Copyright (c) Cangjie Library Team 2022-2022. All rights reserved.
- * Description:
- */
+package utils
 
-/**
- * @file The file ByteBuffer class.
- */
-
-package opengauss.utils
-
-internal import std.collection.*
-internal import std.math.*
-internal import std.format.*
+from std import collection.*
+from std import math.*
+from std import format.*
 
 /**
  * The class is ByteBuffer inherited from Collection<UInt8>
@@ -457,14 +448,14 @@ public class ByteBuffer <: Collection<UInt8> {
     }
 
     public func getNTString(): String {
-        var sb = ArrayList<Rune>()
+        var sb = ArrayList<Char>()
         var c: UInt8 = 0
         while (true) {
             c = getByte()
             if (c == 0) {
                 break
             }
-            sb.append(Rune(c))
+            sb.append(Char(c))
         }
         return String(sb)
     }

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -9,17 +9,18 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.chunkreader
+package chunkreader
 
-internal import std.collection.*
-internal import std.io.*
-internal import encoding.hex.*
-import opengauss.slog
+from std import collection.*
+from std import io.*
+from encoding import hex.*
+import slog.*
 
+const CHUNK_BUF_LENGTH: Int64 = 4096
 public class ChunkReader {
     let logger = slog.Default()
     let r: InputStream
-    var data = Array<Byte>(4096, item: 0)
+    var data = Array<Byte>(CHUNK_BUF_LENGTH, item: 0)
     var begin: Int64 = 0
     var end: Int64 = 0
     public init(r: InputStream) {
@@ -33,9 +34,30 @@ public class ChunkReader {
         }
         while (n < min) {
             var nn = r.read(buf[n..])
+            if (nn <= 0) {
+                throw IOException("cannot read data. read length is ${nn}")
+            }
             n += nn
         }
         n
+    }
+
+    public func readToEnd(): Array<Byte> {
+        if (begin == end) {
+            begin = 0
+            end = 0
+        }
+        let buflen = 1024 * 1024
+        var readlen = r.read(data[end..])
+        while (readlen == data.size - end) {
+            end = data.size
+            growto(data.size + CHUNK_BUF_LENGTH)
+            readlen = r.read(data[end..])
+        }
+        end += readlen
+        let ret = data[begin..end]
+        begin = end
+        return ret
     }
 
     public func read(n: Int64): Option<Array<Byte>> {
@@ -49,7 +71,7 @@ public class ChunkReader {
             return buf
         }
         if (data.size < n) {
-            grow(n)
+            growto(n)
         }
         let minReadlen = n - (end - begin)
         if (data.size - end < minReadlen) {
@@ -62,14 +84,14 @@ public class ChunkReader {
             return None
         }
 
-        // logger.debug("read ${rlen} ${toHexString(data[end..end+rlen])}")
+        // logger.debug("read ${rlen} ${hex.toHexString(data[end..end+rlen])}")
         end += rlen
         var buf = data[begin..begin + n]
         begin += n
         return buf
     }
 
-    func grow(n: Int64) {
+    func growto(n: Int64) {
         let oldCap = data.size
         if (n <= oldCap) {
             return

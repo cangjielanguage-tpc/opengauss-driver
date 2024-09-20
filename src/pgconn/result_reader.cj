@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -9,19 +9,22 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.pgconn
+package pgconn
 
 public class ResultReader {
     var cn: PgConn
+    let stname: String
     public var columns = Array<FieldDescription>()
     public var values = Array<DataField>()
     public var commandTag = CommandTag("")
     var closed = false
     var commandConcluded = false
+    var hasReadyForQuery = false
     var err = ""
 
-    public init(cn: PgConn) {
+    public init(cn: PgConn, stname: String) {
         this.cn = cn
+        this.stname = stname
     }
     public func update(): Bool {
         return commandTag.command() != "SELECT" && commandTag.command() != "FETCH"
@@ -57,6 +60,15 @@ public class ResultReader {
                         case bm: DataRow =>
                             this.values = bm.fields
                             return true
+                        case bm: ErrorResponse => 
+                            try {
+                                // 先关闭reader，再往外抛出异常，避免外部没有关闭close而导致消息混乱
+                                close()
+                            } catch (ex: Exception) {
+                                logger.warn("close error while nextRow. ${ex.toString()}")
+                            } finally {
+                                throw SqlException(bm.getMessage())
+                            }
                         case _ => ()
                     }
                 case None => return false
@@ -74,13 +86,17 @@ public class ResultReader {
             let m = receiveMessage()
             logger.debug("pgconn[${cn.objId}] in close recv cc ${m}")
             match (m) {
-                case Some(msg) =>
-                    match (msg) {
-                        case bm: DataRow => this.values = bm.fields.clone()
-                        case _ => ()
-                    }
+                case Some(msg) => match (msg) {
+                    case bm: DataRow => this.values = bm.fields.clone()
+                    case _ => ()
+                }
                 case None => return (CommandTag(""), err)
             }
+        }
+        if (hasReadyForQuery) {
+            // 已经收到过ReadyForQuery消息
+            cn.unlock(stname)
+            return (commandTag, err)
         }
         while (true) {
             let m = receiveMessage()
@@ -90,7 +106,7 @@ public class ResultReader {
                     match (msg) {
                         case bm: ErrorResponse => err = bm.getMessage()
                         case bm: ReadyForQuery =>
-                            cn.unlock()
+                            cn.unlock(stname)
                             return (commandTag, err)
                         case _ => ()
                     }
@@ -121,15 +137,24 @@ public class ResultReader {
         let m = cn.receiveMessage()
         match (m) {
             case Ok(v) => msg = v
-            case _ =>
-                concludeCommand(CommandTag(""), "recv timeout")
+            case Err(v) =>
+                concludeCommand(CommandTag(""), v.message)
                 closed = true
                 return None
+            // case _ =>
+            //     concludeCommand(CommandTag(""), "recv timeout")
+            //     closed = true
+            //     return None
         }
 
         match (msg) {
             case bm: RowDescription => this.columns = bm.fields
             case bm: CommandComplete => this.concludeCommand(CommandTag(bm.commandTag), "")
+            // 虽然说，按照消息顺序，应该先有CommandComplete，再有ReadyForQuery，但是为了避免一些意外情况，
+            // 这里还是增加了ReadyForQuery的处理，避免ReadyForQuery的意外遗漏导致close时处理出现问题
+            case bm: ReadyForQuery =>
+                this.concludeCommand(CommandTag(""), "")
+                this.hasReadyForQuery = true
             case bm: EmptyQueryResponse => this.concludeCommand(CommandTag(""), "")
             case bm: ErrorResponse => this.concludeCommand(CommandTag(""), bm.getMessage())
             case _ => ()

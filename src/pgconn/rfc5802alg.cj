@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -9,9 +9,9 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.pgconn
+package pgconn
 
-internal import encoding.hex.*
+from encoding import hex.*
 
 public func RFC5802Algorithm(
     password: String,
@@ -25,10 +25,10 @@ public func RFC5802Algorithm(
     if (serverIteration > 0) {
         iter = serverIteration
     }
-    let saltBytes = fromHexString(salt) ?? []
+    let saltBytes = hex.fromHexString(salt) ?? []
     let k = PBKDF2.key(password.toArray(), saltBytes, iter, 32, newSHA1)
-    let serverKey = HMac.digest(newSHA256, k, "Sever Key".toArray())
-    let clientKey = HMac.digest(newSHA256, k, "Client Key".toArray())
+    let serverKey = HMac.digest(newSHA256, k, b"Sever Key")
+    let clientKey = HMac.digest(newSHA256, k, b"Client Key")
 
     let storedKey: Array<UInt8>
     if (method == "sha256") {
@@ -39,7 +39,7 @@ public func RFC5802Algorithm(
         storedKey = clientKey
     }
 
-    let tokenBytes = fromHexString(token) ?? []
+    let tokenBytes = hex.fromHexString(token) ?? []
 
     let clientSignature = HMac.digest(newSHA256, serverKey, tokenBytes)
     if (serverSignature != "" && serverSignature != toHexString(clientSignature)) {

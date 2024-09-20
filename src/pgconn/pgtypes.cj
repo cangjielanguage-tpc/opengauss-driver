@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -9,11 +9,11 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.pgconn
+package pgconn
 
-import std.binary.*
-import std.collection.*
-import opengauss.utils.*
+from std import collection.*
+import num.*
+import utils.bytesToString
 
 struct PGType {
     static let PGbool: Int32 = 16
@@ -27,9 +27,7 @@ struct PGType {
     static let PGxml: Int32 = 142
     static let PGfloat4: Int32 = 700
     static let PGfloat8: Int32 = 701
-    static let PGbpchar: Int32 = 1042
     static let PGvarchar: Int32 = 1043
-    static let PGnvarchar2: Int32 = 3969
     static let PGdate: Int32 = 1082
     static let PGtime: Int32 = 1083
     static let PGtimestamp: Int32 = 1114
@@ -76,7 +74,7 @@ func PGint2(val: Array<Byte>, fmtCode: Int16): ToString {
     } else {
         match (val.size) {
             case 1 => Int16(val[0])
-            case 2 => Int16.readBigEndian(val)
+            case 2 => Int16.from_be(val)
             case _ => throw SqlException("invalid length( ${val.size}) for oid 21")
         }
     }
@@ -88,8 +86,8 @@ func PGint4(val: Array<Byte>, fmtCode: Int16): ToString {
     } else {
         match (val.size) {
             case 1 => Int32(val[0])
-            case 2 => Int32(Int16.readBigEndian(val))
-            case 4 => Int32.readBigEndian(val)
+            case 2 => Int32(Int16.from_be(val))
+            case 4 => Int32.from_be(val)
             case _ => throw SqlException("invalid length(${val.size}) for oid 23")
         }
     }
@@ -101,9 +99,9 @@ func PGint8(val: Array<Byte>, fmtCode: Int16): ToString {
     } else {
         match (val.size) {
             case 1 => Int64(val[0])
-            case 2 => Int64(Int32(Int16.readBigEndian(val)))
-            case 4 => Int64(Int32.readBigEndian(val))
-            case 8 => Int64.readBigEndian(val)
+            case 2 => Int64(Int32(Int16.from_be(val)))
+            case 4 => Int64(Int32.from_be(val))
+            case 8 => Int64.from_be(val)
             case _ => throw SqlException("invalid length(${val.size}) for oid 20")
         }
     }
@@ -113,7 +111,7 @@ func PGfloat4(val: Array<Byte>, fmtCode: Int16): ToString {
         let istr = String.fromUtf8(val)
         Float32.parse(istr)
     } else {
-        Float32.fromBits(UInt32.readBigEndian(val))
+        Float32FromBits(UInt32.from_be(val))
     }
 }
 func PGfloat8(val: Array<Byte>, fmtCode: Int16): ToString {
@@ -121,15 +119,23 @@ func PGfloat8(val: Array<Byte>, fmtCode: Int16): ToString {
         let istr = String.fromUtf8(val)
         Float64.parse(istr)
     } else {
-        Float64.fromBits(UInt64.readBigEndian(val))
+        Float64FromBits(UInt64.from_be(val))
     }
 }
-func PGdate(val: Array<Byte>, fmtCode: Int16): ToString {}
-func PGtime(val: Array<Byte>, fmtCode: Int16): ToString {}
-func PGtimetz(val: Array<Byte>, fmtCode: Int16): ToString {}
+func PGdate(val: Array<Byte>, fmtCode: Int16): ToString {
+    return PGtimestamp(val, 0)
+}
+func PGtime(val: Array<Byte>, fmtCode: Int16): ToString {
+    let current = time.DateTime.now()
+    return PGtimestamp("${current.year.format("04")}-${current.month.value().format("02")}-${current.dayOfMonth.format("02")} ${bytesToString(val)}".toArray(), 0)
+}
+func PGtimetz(val: Array<Byte>, fmtCode: Int16): ToString {
+    let current = time.DateTime.now()
+    return PGtimestamptz("${current.year.format("04")}-${current.month.value().format("02")}-${current.dayOfMonth.format("02")} ${bytesToString(val)}".toArray(), 0)
+}
 func PGtimestamp(val: Array<Byte>, fmtCode: Int16): ToString {
     if (fmtCode == 1) {
-        let microsecSinceY2K = Int64.readBigEndian(val)
+        let microsecSinceY2K = Int64.from_be(val)
         match {
             case microsecSinceY2K == infinityMicrosecondOffset => DateTime.fromUnixTimeStamp(Duration.Max)
             case microsecSinceY2K == negativeInfinityMicrosecondOffset =>
@@ -144,16 +150,17 @@ func PGtimestamp(val: Array<Byte>, fmtCode: Int16): ToString {
         }
     } else {
         var dts = String.fromUtf8(val)
+        dts = dts.trimAscii()
         var bc = false
         if (dts.endsWith(" BC")) {
             dts = dts[..dts.size - 3]
             bc = true
         }
-        dts = formatTS(dts)
+        var dtstmp = formatTS(dts)
         var dt: DateTime
         for (dtfmt in pgTimestampFormats) {
             try {
-                dt = DateTime.parse(dts, dtfmt)
+                dt = DateTime.parse(dtstmp, dtfmt)
                 if (bc) {
                     let year = -dt.year + 1
                     dt = DateTime.of(year: year, month: dt.month, dayOfMonth: dt.dayOfMonth, hour: dt.hour,
@@ -169,7 +176,7 @@ func PGtimestamp(val: Array<Byte>, fmtCode: Int16): ToString {
 }
 func PGtimestamptz(val: Array<Byte>, fmtCode: Int16): ToString {
     if (fmtCode == 1) {
-        let microsecSinceY2K = Int64.readBigEndian(val)
+        let microsecSinceY2K = Int64.from_be(val)
         match {
             case microsecSinceY2K == infinityMicrosecondOffset => DateTime.fromUnixTimeStamp(Duration.Max)
             case microsecSinceY2K == negativeInfinityMicrosecondOffset =>
@@ -184,16 +191,17 @@ func PGtimestamptz(val: Array<Byte>, fmtCode: Int16): ToString {
         }
     } else {
         var dts = String.fromUtf8(val)
+        dts = dts.trimAscii()
         var bc = false
         if (dts.endsWith(" BC")) {
             dts = dts[..dts.size - 3]
             bc = true
         }
-        dts = formatTS(dts)
+        var dtstmp = formatTS(dts)
         var dt: DateTime
         for (dtfmt in pgTimestamptzFormats) {
             try {
-                dt = DateTime.parse(dts, dtfmt)
+                dt = DateTime.parse(dtstmp, dtfmt)
                 if (bc) {
                     let year = -dt.year + 1
                     dt = DateTime.of(year: year, month: dt.month, dayOfMonth: dt.dayOfMonth, hour: dt.hour,
@@ -205,6 +213,26 @@ func PGtimestamptz(val: Array<Byte>, fmtCode: Int16): ToString {
             }
         }
         throw SqlException("cannot parse ${dts}")
+    }
+}
+
+public func bytesToDateTime(u8arr: Array<Byte>): DateTime {
+    return bytesToDateTime(u8arr, 0, u8arr.size)
+}
+
+public func bytesToDateTime(u8arr: Array<Byte>, pos: Int64, count: Int64): DateTime {
+    let ret = PGtimestamp(u8arr[pos..pos+count], 0)
+    match (ret) {
+        case v: DateTime => return v
+        case _ => throw SqlException("cannot parse ${u8arr[pos..pos+count]} to DateTime")
+    }
+}
+
+public func stringToDateTime(str: String): DateTime {
+    let ret = PGtimestamp(str.toArray(), 0)
+    match (ret) {
+        case v: DateTime => return v
+        case _ => throw SqlException("cannot parse ${str} to DateTime")
     }
 }
 
@@ -221,14 +249,12 @@ public func oid2typename(datatypeOid: Int32): String {
         case 142 => "SqlVarchar"
         case 700 => "SqlReal"
         case 701 => "SqlDouble"
-        case 1042 => "SqlChar"
         case 1043 => "SqlVarchar"
         case 1082 => "SqlDate"
         case 1083 => "SqlTime"
         case 1114 => "SqlTimestamp"
         case 1184 => "SqlTimestamp"
         case 1266 => "SqlTimeTz"
-        case 3969 => "SqlVarchar"
         case 1000 => "Array<SqlBool>"
         case 1001 => "Array<SqlVarBinary>"
         case 1002 => "Array<SqlChar>"
@@ -246,7 +272,9 @@ public func oid2typename(datatypeOid: Int32): String {
         case 1115 => "Array<SqlTimestamp>"
         case 1185 => "Array<SqlTimestamp>"
         case 1270 => "Array<SqlTimeTz>"
-        case _ => throw SqlException("not supported oid ${datatypeOid}")
+        //case _ => throw SqlException("not supported oid ${datatypeOid}")
+        // 不认识的oid一律使用SqlVarchar替代
+        case _ => "SqlVarchar"
     }
 }
 
@@ -260,8 +288,6 @@ public let PGTypeMap: Map<Int32, (Array<Byte>, Int16) -> ToString> = HashMap<Int
         (PGType.PGint8, PGint8),
         (PGType.PGtext, PGchar),
         (PGType.PGjson, PGchar),
-        (PGType.PGbpchar, PGchar),
-        (PGType.PGnvarchar2, PGchar),
         (PGType.PGxml, PGchar),
         (PGType.PGfloat4, PGfloat4),
         (PGType.PGfloat8, PGfloat8),
@@ -280,7 +306,7 @@ public func getSqlArrayValue<T>(val: Array<Byte>, fmtCode: Int16): Array<?T> {
     let elementCount = cardinality(ah.dimensions)
     let elems = ArrayList<?T>()
     for (i in 0..elementCount) {
-        let elemLen = Int64(Int32.readBigEndian(val[rp..]))
+        let elemLen = Int64(Int32.from_be(val[rp..]))
         rp += 4
         if (elemLen >= 0) {
             match (PGTypeMap.get(ah.elementOID)) {

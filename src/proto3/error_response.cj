@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -9,72 +9,51 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.proto3
+package proto3
 
-internal import std.convert.*
+from std import convert.*
 
 // ErrorResponse represents an error communicating with the server.
 //
 // See http://www.postgresql.org/docs/current/static/protocol-error-fields.html for details of the fields
 public struct ErrorResponse <: BackendMessage & Serializable<ErrorResponse> {
+    public let SEVERITY = b'S'
+    public let UNLOCALIZEDSEVERITY = b'V'
+    public let CODE = b'C'
+    public let MESSAGE = b'M'
+    public let DETAIL = b'D'
+    public let HINT = b'H'
+    public let POSITION = b'P'
+    public let INTERNALPOSITION = b'p'
+    public let INTERNALQUERY = b'q'
+    public let ERRCTX = b'W'
+    public let SCHEMA = b's'
+    public let TABLE = b't'
+    public let COLUMN = b'c'
+    public let DATATYPE = b'd'
+    public let CONSTRAINT = b'n'
+    public let FILE = b'F'
+    public let LINE = b'L'
+    public let ROUTINE = b'R'
+
     var kind = b'E'
     var len: Int32 = 0
-
-    public var severity = ""
-    var unlocalizedSeverity = ""
-    var code = ""
-    var message = ""
-    var detail = ""
-    var hint = ""
-    var position = 0i32
-    var internalPosition = 0i32
-    var internalQuery = ""
-    var errCtx = ""
-    var schema = ""
-    var table = ""
-    var column = ""
-    var dataType = ""
-    var constraint = ""
-    var file = ""
-    var line = 0i32
-    var routine = ""
-    var unknownFields = HashMap<Rune, String>()
+    var params = HashMap<UInt8, String>()
 
     public init() {}
 
     public mut func decode(data: Array<UInt8>): Unit {
         var buf = ByteBuffer(data)
-
-        while (true) {
-            var b = buf.getByte()
-            if (b == 0) {
-                break
-            }
-            var t = Rune(b)
-            var v = buf.getNTString()
-            match (t) {
-                case 'S' => this.severity = v
-                case 'V' => this.unlocalizedSeverity = v
-                case 'C' => this.code = v
-                case 'M' => this.message = v
-                case 'D' => this.detail = v
-                case 'H' => this.hint = v
-                case 'P' => this.position = Int32.tryParse(v) ?? 0
-                case 'p' => this.internalPosition = Int32.tryParse(v) ?? 0
-                case 'q' => this.internalQuery = v
-                case 'W' => this.errCtx = v
-                case 's' => this.schema = v
-                case 't' => this.table = v
-                case 'c' => this.column = v
-                case 'd' => this.dataType = v
-                case 'n' => this.constraint = v
-                case 'F' => this.file = v
-                case 'L' => this.line = Int32.tryParse(v) ?? 0
-                case 'R' => this.routine = v
-                case _ => this.unknownFields.put(t, v)
-            }
+        var leftlen: Int32 = len
+        var errorType: UInt8
+        var errorValue: String
+        errorType = buf.getByte()
+        while(errorType != 0) {
+            errorValue = buf.getString()
+            buf.getPosition()
+            params.put(errorType, errorValue)
+            errorType = buf.getByte()
         }
-        return
     }
 
     public func encode(): Array<UInt8> {
@@ -82,29 +61,16 @@ public struct ErrorResponse <: BackendMessage & Serializable<ErrorResponse> {
         buf.add(kind)
         buf.add(len)
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).toBeBytes()
+        arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
         return arr
     }
 
     public func serialize(): DataModel {
-        let t: Rune = Rune(UInt32(kind))
-        return DataModelStruct().add(field<Rune>("type", t)).add(field<Int32>("len", len)).add(
-            field<String>("severity", severity)
-        ).add(field<String>("unlocalizedSeverity", unlocalizedSeverity)).add(
-            field<String>("code", code)
-        ).add(field<String>("message", message)).add(field<String>("detail", detail)).add(
-            field<String>("hint", hint)
-        ).add(field<Int32>("position", position)).add(
-            field<Int32>("internalPosition", internalPosition)
-        ).add(field<String>("internalQuery", internalQuery)).add(
-            field<String>("errCtx", errCtx)
-        ).add(field<String>("schema", schema)).add(field<String>("table", table)).add(
-            field<String>("column", column)
-        ).add(field<String>("dataType", dataType)).add(
-            field<String>("constraint", constraint)
-        ).add(field<String>("file", file)).add(field<Int32>("line", line)).add(field<String>("routine", routine)).add(
-            field<HashMap<Rune, String>>("unknownFields", unknownFields)
-        )
+        // 以下field<HashMap<UInt8, String>>("params", params)会抛出异常“this data is not String”，因此先修改为另一种方式
+        // return DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
+        //     field<HashMap<UInt8, String>>("params", params))
+        return DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
+            field<String>("params", params.toString()))
     }
 
     public static func deserialize(dm: DataModel): ErrorResponse {
@@ -115,15 +81,34 @@ public struct ErrorResponse <: BackendMessage & Serializable<ErrorResponse> {
         var result = ErrorResponse()
         result.kind = Byte.deserialize(dms.get("kind"))
         result.len = Int32.deserialize(dms.get("len"))
+        // 因为序列化时用了toString()，因此这个反序列化会有问题，先维持现状，因为反序列化用不到
+        result.params = HashMap<UInt8, String>.deserialize(dms.get("params"))
         return result
     }
 
     public func getMessage(): String {
-        return "${message} (SQLSTATE ${code})"
+        return "${getString(params.get(MESSAGE))} (SQLSTATE ${getString(params.get(CODE))})"
+    }
+
+    public func getSeverity(): String {
+        var ret: String = "";
+        match (params.get(SEVERITY)) {
+            case Some(v) => ret = v
+            case None => ()
+        }
+        return ret
     }
 
     public func toString() {
         return this.serialize().toJson().toJsonString()
+    }
+
+    private func getString(str: Option<String>): String {
+        match(str) {
+            case Some(v) => return v
+            case None => return ""
+        }
+        return ""
     }
 }
 

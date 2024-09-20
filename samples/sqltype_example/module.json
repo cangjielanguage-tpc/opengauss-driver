@@ -1,0 +1,32 @@
+{
+  "cjc_version": "0.45.2",
+  "organization": "Beijing Baolande Software Corporation",
+  "name": "sqltype_example",
+  "description": "sqltype example",
+  "version": "0.1.2",
+  "requires": {},
+  "package_requires": {
+    "path_option": [],
+    "package_option": {
+      "opengauss_driver_chunkreader": "../../target/release/opengauss_driver/chunkreader.cjo",
+      "opengauss_driver_collections": "../../target/release/opengauss_driver/collections.cjo",
+      "opengauss_driver_driver": "../../target/release/opengauss_driver/driver.cjo",
+      "opengauss_driver_error": "../../target/release/opengauss_driver/error.cjo",
+      "opengauss_driver_interx": "../../target/release/opengauss_driver/interx.cjo",
+      "opengauss_driver_num": "../../target/release/opengauss_driver/num.cjo",
+      "opengauss_driver_pgconn": "../../target/release/opengauss_driver/pgconn.cjo",
+      "opengauss_driver_proto3": "../../target/release/opengauss_driver/proto3.cjo",
+      "opengauss_driver_sema": "../../target/release/opengauss_driver/sema.cjo",
+      "opengauss_driver_slog": "../../target/release/opengauss_driver/slog.cjo",
+      "opengauss_driver_sqlpool": "../../target/release/opengauss_driver/sqlpool.cjo",
+      "opengauss_driver_subtle": "../../target/release/opengauss_driver/subtle.cjo",
+      "opengauss_driver_tinypool": "../../target/release/opengauss_driver/tinypool.cjo",
+      "opengauss_driver_url": "../../target/release/opengauss_driver/url.cjo",
+      "opengauss_driver_utils": "../../target/release/opengauss_driver/utils.cjo"
+    }
+  },
+  "foreign_requires": {},
+  "output_type": "executable",
+  "command_option": "-Woff unused --diagnostic-format=noColor",
+  "link_option": "-lcrypto"
+}

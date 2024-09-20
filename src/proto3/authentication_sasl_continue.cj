@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -9,7 +9,8 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.proto3
+package proto3
+from encoding import hex.*
 
 public struct AuthenticationSASLContinue <: AuthenticationMessage & Serializable<AuthenticationSASLContinue> {
     var kind = b'R'
@@ -19,7 +20,7 @@ public struct AuthenticationSASLContinue <: AuthenticationMessage & Serializable
 
     public init() {}
 
-    public init(kind: Rune, data: Array<Byte>) {}
+    public init(kind: Char, data: Array<Byte>) {}
 
     public mut func decode(data: Array<UInt8>): Unit {
         var buf = ByteBuffer(data)
@@ -35,14 +36,20 @@ public struct AuthenticationSASLContinue <: AuthenticationMessage & Serializable
         buf.add(code.value())
         buf.add(this.data)
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).toBeBytes()
+        arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
         return arr
     }
 
     public func serialize(): DataModel {
+        try {
         return DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
             field<Int32>("code", code.value())
         ).add(field<String>("data", String.fromUtf8(data)))
+        } catch (e: Exception) {
+        return DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
+            field<Int32>("code", code.value())
+        ).add(field<String>("data", "not a utf8 string, to hex is " + toHexString(data)))
+        }
     }
 
     public static func deserialize(dm: DataModel): AuthenticationSASLContinue {

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -9,7 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.proto3
+package proto3
 
 public struct FunctionCallResponse <: BackendMessage & Serializable<FunctionCallResponse> {
     var kind = b'V'
@@ -36,7 +36,7 @@ public struct FunctionCallResponse <: BackendMessage & Serializable<FunctionCall
         buf.add(resultLen)
         buf.add(result)
         var arr = Array<UInt8>(buf.getBuf())
-        arr[1..5] = UInt32(arr.size - 1).toBeBytes()
+        arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
         return arr
     }
 

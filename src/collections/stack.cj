@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -9,14 +9,14 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.collections
+package collections
 
 /**
  * @file
  *
  * Operation of stack data structure.
  */
-internal import std.collection.*
+from std import collection.*
 
 /*
  * This class Stack
@@ -49,6 +49,15 @@ public class StackIterator<T> <: Iterator<T> {
         return myData.get(myPosition)
     }
 
+    /*
+     * Stack iterator
+     *
+     * @return The return type of Iterator<T>
+     * @since 0.28.4
+     */
+    public func iterator(): Iterator<T> {
+        return this
+    }
 }
 
 /**

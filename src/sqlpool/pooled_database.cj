@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -9,14 +9,14 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.sqlpool
+package sqlpool
 
-internal import std.time.*
-internal import std.database.sql.*
-internal import std.sync.*
-internal import std.log.*
-internal import opengauss.tinypool.*
-import opengauss.slog
+from std import time.*
+from std import database.sql.*
+from std import sync.*
+from std import log.*
+import tinypool.*
+import slog.*
 
 public class PooledDatasource <: Datasource {
     let defaultMaxIdleTimeout = Duration.minute * 10

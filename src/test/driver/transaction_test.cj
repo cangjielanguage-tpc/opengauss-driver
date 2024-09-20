@@ -1,0 +1,3602 @@
+/**
+ * Copyright (c) [2022] Huawei Technologies Co., Ltd.
+ * [opengauss-driver] is licensed under Mulan PSL v2.
+ * You can use this software according to the terms and conditions of the Mulan PSL v2. 
+ * You may obtain a copy of Mulan PSL v2 at:
+ *            http://license.coscl.org.cn/MulanPSL2 
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, 
+ * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, 
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
+ * See the Mulan PSL v2 for more details. 
+ */
+package test.driver
+
+from std import unittest.*
+from std import unittest.testmacro.*
+from std import database.sql.*
+
+import utils.*
+import driver.*
+
+@Test
+public class TestTransaction {
+    @TestCase
+    func testTransactionDefault1(): Unit {
+        // 测试用例 insert data1 -> save savepoint1 -> insert data2 -> select data1(ok) ->
+        // select data2(ok) -> rollback savepoint1 -> select data1(ok) -> select data2(no data) ->
+        // rollback -> select data1(no data) -> select data2(no data)
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+        let ds = drv.open(url)
+        try (conn = ds.connect()) {
+            @Assert(conn.state == ConnectionState.Connected)
+            let metadata = conn.getMetaData()
+            @Assert(metadata.size > 0)
+            var transaction = conn.createTransaction()
+            transaction.begin()
+            // 插入第一条数据
+            var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
+            var statement = conn.prepareStatement(sql)
+            var id = SqlVarchar("testTransaction ${DateTime.now()}")
+            var updatetime = SqlTimestamp(DateTime.now())
+            var text1 = SqlVarchar("${id.value + " text1"}")
+            var updateresult = statement.update(id, updatetime, text1)
+
+            // 保存点
+            var savePointName = "savepoint1"
+            transaction.save(savePointName)
+
+            // 插入第二条数据
+            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
+            var updatetime2 = SqlTimestamp(DateTime.now())
+            var text2 = SqlVarchar("${id2.value + " text2"}")
+            updateresult = statement.update(id2, updatetime2, text2)
+            statement.close()
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            var text1Got = SqlVarchar("")
+            var queryResult = statement.query(id)
+            var count: Int32 = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 在事务中应该可以获取到数据2
+            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            var text2Got = SqlVarchar("")
+            var queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            println("==============count=${count}")
+            @Assert(count == 1)
+            statement.close()
+
+            // 回滚到保存点1
+            transaction.rollback(savePointName)
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 因为rollback了保存点1，在事务中应该获取不到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+            statement.close()
+
+            // 事务rollback操作
+            transaction.rollback()
+
+            // 因为执行了rollback，因此应该不可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+
+            // 因为执行了rollback，因此应该获取不到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+            statement.close()
+
+            sleep(Duration.second)
+        } catch (ex: Exception) {
+            ex.printStackTrace()
+            @Assert(false)
+        }
+    }
+
+    @TestCase
+    func testTransactionDefault2(): Unit {
+        // 测试用例 insert data1 -> save savepoint1 -> insert data2 -> select data1(ok) ->
+        // select data2(ok) -> rollback savepoint1 -> commit -> select data1(ok) -> select data2(no data)
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+        let ds = drv.open(url)
+        try (conn = ds.connect()) {
+            @Assert(conn.state == ConnectionState.Connected)
+            let metadata = conn.getMetaData()
+            @Assert(metadata.size > 0)
+            var transaction = conn.createTransaction()
+            transaction.begin()
+
+            // 插入第一条数据
+            var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
+            var statement = conn.prepareStatement(sql)
+            var id = SqlVarchar("testTransaction ${DateTime.now()}")
+            var updatetime = SqlTimestamp(DateTime.now())
+            var text1 = SqlVarchar("${id.value + " text1"}")
+            var updateresult = statement.update(id, updatetime, text1)
+            @Assert(updateresult.rowCount == 1)
+
+            // 保存点
+            var savePointName = "savepoint1"
+            transaction.save(savePointName)
+
+            // 插入第二条数据
+            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
+            var updatetime2 = SqlTimestamp(DateTime.now())
+            var text2 = SqlVarchar("${id2.value + " text2"}")
+            updateresult = statement.update(id2, updatetime2, text2)
+            statement.close()
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            var text1Got = SqlVarchar("")
+            var queryResult = statement.query(id)
+            var count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 在事务中应该可以获取到数据2
+            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            var text2Got = SqlVarchar("")
+            var queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            @Assert(count == 1)
+            statement.close()
+
+            // 事务rollback操作第一个保存点
+            transaction.rollback(savePointName)
+
+            // 事务commit操作
+            transaction.commit()
+
+            // 因为执行了commit，因此应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 因为中间执行了rollback保存点1，因此在事务commit后应该可以获取不到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+            statement.close()
+
+            sleep(Duration.second)
+        } catch (ex: Exception) {
+            ex.printStackTrace()
+            @Assert(false)
+        }
+    }
+
+    @TestCase
+    func testTransactionDefault3(): Unit {
+        // 测试用例 insert data1 -> save savepoint1 -> insert data2 -> select data1(ok) ->
+        // select data2(ok) -> release savepoint1 -> rollback savepoint1(exception) -> 
+        // commit -> select data1(no data) -> select data2(no data)
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+        let ds = drv.open(url)
+        try (conn = ds.connect()) {
+            @Assert(conn.state == ConnectionState.Connected)
+            let metadata = conn.getMetaData()
+            @Assert(metadata.size > 0)
+            var transaction = conn.createTransaction()
+            transaction.begin()
+
+            // 插入第一条数据
+            var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
+            var statement = conn.prepareStatement(sql)
+            var id = SqlVarchar("testTransaction ${DateTime.now()}")
+            var updatetime = SqlTimestamp(DateTime.now())
+            var text1 = SqlVarchar("${id.value + " text1"}")
+            var updateresult = statement.update(id, updatetime, text1)
+            @Assert(updateresult.rowCount == 1)
+
+            // 保存点
+            var savePointName = "savepoint1"
+            transaction.save(savePointName)
+
+            // 插入第二条数据
+            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
+            var updatetime2 = SqlTimestamp(DateTime.now())
+            var text2 = SqlVarchar("${id2.value + " text2"}")
+            updateresult = statement.update(id2, updatetime2, text2)
+            statement.close()
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            var text1Got = SqlVarchar("")
+            var queryResult = statement.query(id)
+            var count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 在事务中应该可以获取到数据2
+            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            var text2Got = SqlVarchar("")
+            var queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            @Assert(count == 1)
+            statement.close()
+
+            // 删除保存点
+            transaction.release(savePointName)
+
+            try {
+                // 事务rollback操作第一个保存点
+                transaction.rollback(savePointName)
+                // 因为已经删除了保存点，因此这个应该失败
+                @Assert(false)
+            } catch (ex: Exception) {
+                // 有异常表示正常
+            }
+
+            // 事务commit操作，但是由于中间出现了错误，因此就算commit，数据也不会进入数据库
+            transaction.commit()
+
+            // 虽然执行了commit，但是由于中间出现了异常，因此commit实际是rollback，因此获取不到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+
+            // 虽然执行了commit，但是由于中间出现了异常，因此commit实际是rollback，因此获取不到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+            statement.close()
+
+            sleep(Duration.second)
+        } catch (ex: Exception) {
+            ex.printStackTrace()
+            @Assert(false)
+        }
+    }
+
+    @TestCase
+    func testTransactionDefault4(): Unit {
+        // 测试用例 insert data1 -> save savepoint1 -> insert data2 -> select data1(ok) ->
+        // select data2(ok) -> release savepoint1 -> 
+        // commit -> select data1(no data) -> select data2(no data)
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+        let ds = drv.open(url)
+        try (conn = ds.connect()) {
+            @Assert(conn.state == ConnectionState.Connected)
+            let metadata = conn.getMetaData()
+            @Assert(metadata.size > 0)
+            var transaction = conn.createTransaction()
+            transaction.begin()
+
+            // 插入第一条数据
+            var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
+            var statement = conn.prepareStatement(sql)
+            var id = SqlVarchar("testTransaction ${DateTime.now()}")
+            var updatetime = SqlTimestamp(DateTime.now())
+            var text1 = SqlVarchar("${id.value + " text1"}")
+            var updateresult = statement.update(id, updatetime, text1)
+            @Assert(updateresult.rowCount == 1)
+
+            // 保存点
+            var savePointName = "savepoint1"
+            transaction.save(savePointName)
+
+            // 插入第二条数据
+            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
+            var updatetime2 = SqlTimestamp(DateTime.now())
+            var text2 = SqlVarchar("${id2.value + " text2"}")
+            updateresult = statement.update(id2, updatetime2, text2)
+            statement.close()
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            var text1Got = SqlVarchar("")
+            var queryResult = statement.query(id)
+            var count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 在事务中应该可以获取到数据2
+            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            var text2Got = SqlVarchar("")
+            var queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            @Assert(count == 1)
+            statement.close()
+
+            // 删除保存点
+            transaction.release(savePointName)
+
+            // 事务commit操作，就算删除了保存点，数据也会进入数据库
+            transaction.commit()
+
+            // 因为执行了commit，因此应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 因为执行了commit，因此在事务commit后应该可以获取到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            @Assert(count == 1)
+            statement.close()
+
+            sleep(Duration.second)
+        } catch (ex: Exception) {
+            ex.printStackTrace()
+            @Assert(false)
+        }
+    }
+
+    @TestCase
+    func testTransactionReadUncommittedReadOnlyNotDeferrable1(): Unit {
+        // TransactionIsoLevel.ReadUncommitted
+        // TransactionAccessMode.ReadOnly
+        // TransactionDeferrableMode.NotDeferrable
+        // 测试用例 insert data1(exception)
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+        var atinsert = false
+        let ds = drv.open(url)
+        try (conn = ds.connect()) {
+            @Assert(conn.state == ConnectionState.Connected)
+            let metadata = conn.getMetaData()
+            @Assert(metadata.size > 0)
+            var transaction = conn.createTransaction()
+            transaction.isoLevel = TransactionIsoLevel.ReadUncommitted
+            transaction.accessMode = TransactionAccessMode.ReadOnly
+            transaction.deferrableMode = TransactionDeferrableMode.NotDeferrable
+            transaction.begin()
+            // 插入第一条数据
+            var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
+            var statement = conn.prepareStatement(sql)
+            var id = SqlVarchar("testTransaction ${DateTime.now()}")
+            var updatetime = SqlTimestamp(DateTime.now())
+            var text1 = SqlVarchar("${id.value + " text1"}")
+            atinsert = true
+            var updateresult = statement.update(id, updatetime, text1)
+            // 因为是readonly transaction，因此插入数据应该会报错，所以如果能走到这里，那么则说明出现了问题
+            @Assert(false)
+        } catch (ex: Exception) {
+            if (!atinsert) {
+                // 如果不是insert的异常，那么则有问题
+                ex.printStackTrace()
+                @Assert(false)
+            }
+        }
+    }
+
+    @TestCase
+    func testTransactionReadUncommittedReadWriteNotDeferrable1(): Unit {
+        // TransactionIsoLevel.ReadUncommitted
+        // TransactionAccessMode.ReadWrite
+        // TransactionDeferrableMode.NotDeferrable
+        // 测试用例 insert data1 -> save savepoint1 -> insert data2 -> select data1(ok) ->
+        // select data2(ok) -> rollback savepoint1 -> select data1(ok) -> select data2(no data) ->
+        // rollback -> select data1(no data) -> select data2(no data)
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+        let ds = drv.open(url)
+        try (conn = ds.connect()) {
+            @Assert(conn.state == ConnectionState.Connected)
+            let metadata = conn.getMetaData()
+            @Assert(metadata.size > 0)
+            var transaction = conn.createTransaction()
+            transaction.isoLevel = TransactionIsoLevel.ReadUncommitted
+            transaction.accessMode = TransactionAccessMode.ReadWrite
+            transaction.deferrableMode = TransactionDeferrableMode.NotDeferrable
+            transaction.begin()
+            // 插入第一条数据
+            var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
+            var statement = conn.prepareStatement(sql)
+            var id = SqlVarchar("testTransaction ${DateTime.now()}")
+            var updatetime = SqlTimestamp(DateTime.now())
+            var text1 = SqlVarchar("${id.value + " text1"}")
+            var updateresult = statement.update(id, updatetime, text1)
+
+            // 保存点
+            var savePointName = "savepoint1"
+            transaction.save(savePointName)
+
+            // 插入第二条数据
+            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
+            var updatetime2 = SqlTimestamp(DateTime.now())
+            var text2 = SqlVarchar("${id2.value + " text2"}")
+            updateresult = statement.update(id2, updatetime2, text2)
+            statement.close()
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            var text1Got = SqlVarchar("")
+            var queryResult = statement.query(id)
+            var count: Int32 = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 在事务中应该可以获取到数据2
+            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            var text2Got = SqlVarchar("")
+            var queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            println("==============count=${count}")
+            @Assert(count == 1)
+            statement.close()
+
+            // 回滚到保存点1
+            transaction.rollback(savePointName)
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 因为rollback了保存点1，在事务中应该获取不到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+            statement.close()
+
+            // 事务rollback操作
+            transaction.rollback()
+
+            // 因为执行了rollback，因此应该不可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+
+            // 因为执行了rollback，因此应该获取不到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+            statement.close()
+
+            sleep(Duration.second)
+        } catch (ex: Exception) {
+            ex.printStackTrace()
+            @Assert(false)
+        }
+    }
+
+    @TestCase
+    func testTransactionReadUncommittedReadWriteNotDeferrable2(): Unit {
+        // TransactionIsoLevel.ReadUncommitted
+        // TransactionAccessMode.ReadWrite
+        // TransactionDeferrableMode.NotDeferrable
+        // 测试用例 insert data1 -> save savepoint1 -> insert data2 -> select data1(ok) ->
+        // select data2(ok) -> rollback savepoint1 -> commit -> select data1(ok) -> select data2(no data)
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+        let ds = drv.open(url)
+        try (conn = ds.connect()) {
+            @Assert(conn.state == ConnectionState.Connected)
+            let metadata = conn.getMetaData()
+            @Assert(metadata.size > 0)
+            var transaction = conn.createTransaction()
+            transaction.isoLevel = TransactionIsoLevel.ReadUncommitted
+            transaction.accessMode = TransactionAccessMode.ReadWrite
+            transaction.deferrableMode = TransactionDeferrableMode.NotDeferrable
+            transaction.begin()
+
+            // 插入第一条数据
+            var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
+            var statement = conn.prepareStatement(sql)
+            var id = SqlVarchar("testTransaction ${DateTime.now()}")
+            var updatetime = SqlTimestamp(DateTime.now())
+            var text1 = SqlVarchar("${id.value + " text1"}")
+            var updateresult = statement.update(id, updatetime, text1)
+            @Assert(updateresult.rowCount == 1)
+
+            // 保存点
+            var savePointName = "savepoint1"
+            transaction.save(savePointName)
+
+            // 插入第二条数据
+            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
+            var updatetime2 = SqlTimestamp(DateTime.now())
+            var text2 = SqlVarchar("${id2.value + " text2"}")
+            updateresult = statement.update(id2, updatetime2, text2)
+            statement.close()
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            var text1Got = SqlVarchar("")
+            var queryResult = statement.query(id)
+            var count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 在事务中应该可以获取到数据2
+            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            var text2Got = SqlVarchar("")
+            var queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            @Assert(count == 1)
+            statement.close()
+
+            // 事务rollback操作第一个保存点
+            transaction.rollback(savePointName)
+
+            // 事务commit操作
+            transaction.commit()
+
+            // 因为执行了commit，因此应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 因为中间执行了rollback保存点1，因此在事务commit后应该可以获取不到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+            statement.close()
+
+            sleep(Duration.second)
+        } catch (ex: Exception) {
+            ex.printStackTrace()
+            @Assert(false)
+        }
+    }
+
+    @TestCase
+    func testTransactionReadUncommittedReadWriteNotDeferrable3(): Unit {
+        // TransactionIsoLevel.ReadUncommitted
+        // TransactionAccessMode.ReadWrite
+        // TransactionDeferrableMode.NotDeferrable
+        // 测试用例 insert data1 -> save savepoint1 -> insert data2 -> select data1(ok) ->
+        // select data2(ok) -> release savepoint1 -> rollback savepoint1(exception) -> 
+        // commit -> select data1(no data) -> select data2(no data)
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+        let ds = drv.open(url)
+        try (conn = ds.connect()) {
+            @Assert(conn.state == ConnectionState.Connected)
+            let metadata = conn.getMetaData()
+            @Assert(metadata.size > 0)
+            var transaction = conn.createTransaction()
+            transaction.isoLevel = TransactionIsoLevel.ReadUncommitted
+            transaction.accessMode = TransactionAccessMode.ReadWrite
+            transaction.deferrableMode = TransactionDeferrableMode.NotDeferrable
+            transaction.begin()
+
+            // 插入第一条数据
+            var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
+            var statement = conn.prepareStatement(sql)
+            var id = SqlVarchar("testTransaction ${DateTime.now()}")
+            var updatetime = SqlTimestamp(DateTime.now())
+            var text1 = SqlVarchar("${id.value + " text1"}")
+            var updateresult = statement.update(id, updatetime, text1)
+            @Assert(updateresult.rowCount == 1)
+
+            // 保存点
+            var savePointName = "savepoint1"
+            transaction.save(savePointName)
+
+            // 插入第二条数据
+            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
+            var updatetime2 = SqlTimestamp(DateTime.now())
+            var text2 = SqlVarchar("${id2.value + " text2"}")
+            updateresult = statement.update(id2, updatetime2, text2)
+            statement.close()
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            var text1Got = SqlVarchar("")
+            var queryResult = statement.query(id)
+            var count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 在事务中应该可以获取到数据2
+            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            var text2Got = SqlVarchar("")
+            var queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            @Assert(count == 1)
+            statement.close()
+
+            // 删除保存点
+            transaction.release(savePointName)
+
+            try {
+                // 事务rollback操作第一个保存点
+                transaction.rollback(savePointName)
+                // 因为已经删除了保存点，因此这个应该失败
+                @Assert(false)
+            } catch (ex: Exception) {
+                // 有异常表示正常
+            }
+
+            // 事务commit操作，但是由于中间出现了错误，因此就算commit，数据也不会进入数据库
+            transaction.commit()
+
+            // 虽然执行了commit，但是由于中间出现了异常，因此commit实际是rollback，因此获取不到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+
+            // 虽然执行了commit，但是由于中间出现了异常，因此commit实际是rollback，因此获取不到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+            statement.close()
+
+            sleep(Duration.second)
+        } catch (ex: Exception) {
+            ex.printStackTrace()
+            @Assert(false)
+        }
+    }
+
+    @TestCase
+    func testTransactionReadUncommittedReadWriteNotDeferrable4(): Unit {
+        // TransactionIsoLevel.ReadUncommitted
+        // TransactionAccessMode.ReadWrite
+        // TransactionDeferrableMode.NotDeferrable
+        // 测试用例 insert data1 -> save savepoint1 -> insert data2 -> select data1(ok) ->
+        // select data2(ok) -> release savepoint1 -> 
+        // commit -> select data1(no data) -> select data2(no data)
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+        let ds = drv.open(url)
+        try (conn = ds.connect()) {
+            @Assert(conn.state == ConnectionState.Connected)
+            let metadata = conn.getMetaData()
+            @Assert(metadata.size > 0)
+            var transaction = conn.createTransaction()
+            transaction.isoLevel = TransactionIsoLevel.ReadUncommitted
+            transaction.accessMode = TransactionAccessMode.ReadWrite
+            transaction.deferrableMode = TransactionDeferrableMode.NotDeferrable
+            transaction.begin()
+
+            // 插入第一条数据
+            var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
+            var statement = conn.prepareStatement(sql)
+            var id = SqlVarchar("testTransaction ${DateTime.now()}")
+            var updatetime = SqlTimestamp(DateTime.now())
+            var text1 = SqlVarchar("${id.value + " text1"}")
+            var updateresult = statement.update(id, updatetime, text1)
+            @Assert(updateresult.rowCount == 1)
+
+            // 保存点
+            var savePointName = "savepoint1"
+            transaction.save(savePointName)
+
+            // 插入第二条数据
+            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
+            var updatetime2 = SqlTimestamp(DateTime.now())
+            var text2 = SqlVarchar("${id2.value + " text2"}")
+            updateresult = statement.update(id2, updatetime2, text2)
+            statement.close()
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            var text1Got = SqlVarchar("")
+            var queryResult = statement.query(id)
+            var count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 在事务中应该可以获取到数据2
+            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            var text2Got = SqlVarchar("")
+            var queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            @Assert(count == 1)
+            statement.close()
+
+            // 删除保存点
+            transaction.release(savePointName)
+
+            // 事务commit操作，就算删除了保存点，数据也会进入数据库
+            transaction.commit()
+
+            // 因为执行了commit，因此应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 因为执行了commit，因此在事务commit后应该可以获取到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            @Assert(count == 1)
+            statement.close()
+
+            sleep(Duration.second)
+        } catch (ex: Exception) {
+            ex.printStackTrace()
+            @Assert(false)
+        }
+    }
+
+    @TestCase
+    func testTransactionReadCommittedReadWriteNotDeferrable1(): Unit {
+        // TransactionIsoLevel.ReadCommitted
+        // TransactionAccessMode.ReadWrite
+        // TransactionDeferrableMode.NotDeferrable
+        // 测试用例 insert data1 -> save savepoint1 -> insert data2 -> select data1(ok) ->
+        // select data2(ok) -> rollback savepoint1 -> select data1(ok) -> select data2(no data) ->
+        // rollback -> select data1(no data) -> select data2(no data)
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+        let ds = drv.open(url)
+        try (conn = ds.connect()) {
+            @Assert(conn.state == ConnectionState.Connected)
+            let metadata = conn.getMetaData()
+            @Assert(metadata.size > 0)
+            var transaction = conn.createTransaction()
+            transaction.isoLevel = TransactionIsoLevel.ReadCommitted
+            transaction.accessMode = TransactionAccessMode.ReadWrite
+            transaction.deferrableMode = TransactionDeferrableMode.NotDeferrable
+            transaction.begin()
+            // 插入第一条数据
+            var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
+            var statement = conn.prepareStatement(sql)
+            var id = SqlVarchar("testTransaction ${DateTime.now()}")
+            var updatetime = SqlTimestamp(DateTime.now())
+            var text1 = SqlVarchar("${id.value + " text1"}")
+            var updateresult = statement.update(id, updatetime, text1)
+
+            // 保存点
+            var savePointName = "savepoint1"
+            transaction.save(savePointName)
+
+            // 插入第二条数据
+            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
+            var updatetime2 = SqlTimestamp(DateTime.now())
+            var text2 = SqlVarchar("${id2.value + " text2"}")
+            updateresult = statement.update(id2, updatetime2, text2)
+            statement.close()
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            var text1Got = SqlVarchar("")
+            var queryResult = statement.query(id)
+            var count: Int32 = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 在事务中应该可以获取到数据2
+            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            var text2Got = SqlVarchar("")
+            var queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            println("==============count=${count}")
+            @Assert(count == 1)
+            statement.close()
+
+            // 回滚到保存点1
+            transaction.rollback(savePointName)
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 因为rollback了保存点1，在事务中应该获取不到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+            statement.close()
+
+            // 事务rollback操作
+            transaction.rollback()
+
+            // 因为执行了rollback，因此应该不可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+
+            // 因为执行了rollback，因此应该获取不到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+            statement.close()
+
+            sleep(Duration.second)
+        } catch (ex: Exception) {
+            ex.printStackTrace()
+            @Assert(false)
+        }
+    }
+
+    @TestCase
+    func testTransactionReadCommittedReadWriteNotDeferrable2(): Unit {
+        // TransactionIsoLevel.ReadCommitted
+        // TransactionAccessMode.ReadWrite
+        // TransactionDeferrableMode.NotDeferrable
+        // 测试用例 insert data1 -> save savepoint1 -> insert data2 -> select data1(ok) ->
+        // select data2(ok) -> rollback savepoint1 -> commit -> select data1(ok) -> select data2(no data)
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+        let ds = drv.open(url)
+        try (conn = ds.connect()) {
+            @Assert(conn.state == ConnectionState.Connected)
+            let metadata = conn.getMetaData()
+            @Assert(metadata.size > 0)
+            var transaction = conn.createTransaction()
+            transaction.isoLevel = TransactionIsoLevel.ReadCommitted
+            transaction.accessMode = TransactionAccessMode.ReadWrite
+            transaction.deferrableMode = TransactionDeferrableMode.NotDeferrable
+            transaction.begin()
+
+            // 插入第一条数据
+            var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
+            var statement = conn.prepareStatement(sql)
+            var id = SqlVarchar("testTransaction ${DateTime.now()}")
+            var updatetime = SqlTimestamp(DateTime.now())
+            var text1 = SqlVarchar("${id.value + " text1"}")
+            var updateresult = statement.update(id, updatetime, text1)
+            @Assert(updateresult.rowCount == 1)
+
+            // 保存点
+            var savePointName = "savepoint1"
+            transaction.save(savePointName)
+
+            // 插入第二条数据
+            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
+            var updatetime2 = SqlTimestamp(DateTime.now())
+            var text2 = SqlVarchar("${id2.value + " text2"}")
+            updateresult = statement.update(id2, updatetime2, text2)
+            statement.close()
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            var text1Got = SqlVarchar("")
+            var queryResult = statement.query(id)
+            var count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 在事务中应该可以获取到数据2
+            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            var text2Got = SqlVarchar("")
+            var queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            @Assert(count == 1)
+            statement.close()
+
+            // 事务rollback操作第一个保存点
+            transaction.rollback(savePointName)
+
+            // 事务commit操作
+            transaction.commit()
+
+            // 因为执行了commit，因此应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 因为中间执行了rollback保存点1，因此在事务commit后应该可以获取不到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+            statement.close()
+
+            sleep(Duration.second)
+        } catch (ex: Exception) {
+            ex.printStackTrace()
+            @Assert(false)
+        }
+    }
+
+    @TestCase
+    func testTransactionReadCommittedReadWriteNotDeferrable3(): Unit {
+        // TransactionIsoLevel.ReadCommitted
+        // TransactionAccessMode.ReadWrite
+        // TransactionDeferrableMode.NotDeferrable
+        // 测试用例 insert data1 -> save savepoint1 -> insert data2 -> select data1(ok) ->
+        // select data2(ok) -> release savepoint1 -> rollback savepoint1(exception) -> 
+        // commit -> select data1(no data) -> select data2(no data)
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+        let ds = drv.open(url)
+        try (conn = ds.connect()) {
+            @Assert(conn.state == ConnectionState.Connected)
+            let metadata = conn.getMetaData()
+            @Assert(metadata.size > 0)
+            var transaction = conn.createTransaction()
+            transaction.isoLevel = TransactionIsoLevel.ReadCommitted
+            transaction.accessMode = TransactionAccessMode.ReadWrite
+            transaction.deferrableMode = TransactionDeferrableMode.NotDeferrable
+            transaction.begin()
+
+            // 插入第一条数据
+            var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
+            var statement = conn.prepareStatement(sql)
+            var id = SqlVarchar("testTransaction ${DateTime.now()}")
+            var updatetime = SqlTimestamp(DateTime.now())
+            var text1 = SqlVarchar("${id.value + " text1"}")
+            var updateresult = statement.update(id, updatetime, text1)
+            @Assert(updateresult.rowCount == 1)
+
+            // 保存点
+            var savePointName = "savepoint1"
+            transaction.save(savePointName)
+
+            // 插入第二条数据
+            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
+            var updatetime2 = SqlTimestamp(DateTime.now())
+            var text2 = SqlVarchar("${id2.value + " text2"}")
+            updateresult = statement.update(id2, updatetime2, text2)
+            statement.close()
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            var text1Got = SqlVarchar("")
+            var queryResult = statement.query(id)
+            var count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 在事务中应该可以获取到数据2
+            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            var text2Got = SqlVarchar("")
+            var queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            @Assert(count == 1)
+            statement.close()
+
+            // 删除保存点
+            transaction.release(savePointName)
+
+            try {
+                // 事务rollback操作第一个保存点
+                transaction.rollback(savePointName)
+                // 因为已经删除了保存点，因此这个应该失败
+                @Assert(false)
+            } catch (ex: Exception) {
+                // 有异常表示正常
+            }
+
+            // 事务commit操作，但是由于中间出现了错误，因此就算commit，数据也不会进入数据库
+            transaction.commit()
+
+            // 虽然执行了commit，但是由于中间出现了异常，因此commit实际是rollback，因此获取不到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+
+            // 虽然执行了commit，但是由于中间出现了异常，因此commit实际是rollback，因此获取不到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+            statement.close()
+
+            sleep(Duration.second)
+        } catch (ex: Exception) {
+            ex.printStackTrace()
+            @Assert(false)
+        }
+    }
+
+    @TestCase
+    func testTransactionReadCommittedReadWriteNotDeferrable4(): Unit {
+        // TransactionIsoLevel.ReadCommitted
+        // TransactionAccessMode.ReadWrite
+        // TransactionDeferrableMode.NotDeferrable
+        // 测试用例 insert data1 -> save savepoint1 -> insert data2 -> select data1(ok) ->
+        // select data2(ok) -> release savepoint1 -> 
+        // commit -> select data1(no data) -> select data2(no data)
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+        let ds = drv.open(url)
+        try (conn = ds.connect()) {
+            @Assert(conn.state == ConnectionState.Connected)
+            let metadata = conn.getMetaData()
+            @Assert(metadata.size > 0)
+            var transaction = conn.createTransaction()
+            transaction.isoLevel = TransactionIsoLevel.ReadCommitted
+            transaction.accessMode = TransactionAccessMode.ReadWrite
+            transaction.deferrableMode = TransactionDeferrableMode.NotDeferrable
+            transaction.begin()
+
+            // 插入第一条数据
+            var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
+            var statement = conn.prepareStatement(sql)
+            var id = SqlVarchar("testTransaction ${DateTime.now()}")
+            var updatetime = SqlTimestamp(DateTime.now())
+            var text1 = SqlVarchar("${id.value + " text1"}")
+            var updateresult = statement.update(id, updatetime, text1)
+            @Assert(updateresult.rowCount == 1)
+
+            // 保存点
+            var savePointName = "savepoint1"
+            transaction.save(savePointName)
+
+            // 插入第二条数据
+            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
+            var updatetime2 = SqlTimestamp(DateTime.now())
+            var text2 = SqlVarchar("${id2.value + " text2"}")
+            updateresult = statement.update(id2, updatetime2, text2)
+            statement.close()
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            var text1Got = SqlVarchar("")
+            var queryResult = statement.query(id)
+            var count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 在事务中应该可以获取到数据2
+            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            var text2Got = SqlVarchar("")
+            var queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            @Assert(count == 1)
+            statement.close()
+
+            // 删除保存点
+            transaction.release(savePointName)
+
+            // 事务commit操作，就算删除了保存点，数据也会进入数据库
+            transaction.commit()
+
+            // 因为执行了commit，因此应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 因为执行了commit，因此在事务commit后应该可以获取到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            @Assert(count == 1)
+            statement.close()
+
+            sleep(Duration.second)
+        } catch (ex: Exception) {
+            ex.printStackTrace()
+            @Assert(false)
+        }
+    }
+
+    @TestCase
+    func testTransactionRepeatableReadReadWriteNotDeferrable1(): Unit {
+        // TransactionIsoLevel.RepeatableRead
+        // TransactionAccessMode.ReadWrite
+        // TransactionDeferrableMode.NotDeferrable
+        // 测试用例 insert data1 -> save savepoint1 -> insert data2 -> select data1(ok) ->
+        // select data2(ok) -> rollback savepoint1 -> select data1(ok) -> select data2(no data) ->
+        // rollback -> select data1(no data) -> select data2(no data)
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+        let ds = drv.open(url)
+        try (conn = ds.connect()) {
+            @Assert(conn.state == ConnectionState.Connected)
+            let metadata = conn.getMetaData()
+            @Assert(metadata.size > 0)
+            var transaction = conn.createTransaction()
+            transaction.isoLevel = TransactionIsoLevel.RepeatableRead
+            transaction.accessMode = TransactionAccessMode.ReadWrite
+            transaction.deferrableMode = TransactionDeferrableMode.NotDeferrable
+            transaction.begin()
+            // 插入第一条数据
+            var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
+            var statement = conn.prepareStatement(sql)
+            var id = SqlVarchar("testTransaction ${DateTime.now()}")
+            var updatetime = SqlTimestamp(DateTime.now())
+            var text1 = SqlVarchar("${id.value + " text1"}")
+            var updateresult = statement.update(id, updatetime, text1)
+
+            // 保存点
+            var savePointName = "savepoint1"
+            transaction.save(savePointName)
+
+            // 插入第二条数据
+            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
+            var updatetime2 = SqlTimestamp(DateTime.now())
+            var text2 = SqlVarchar("${id2.value + " text2"}")
+            updateresult = statement.update(id2, updatetime2, text2)
+            statement.close()
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            var text1Got = SqlVarchar("")
+            var queryResult = statement.query(id)
+            var count: Int32 = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 在事务中应该可以获取到数据2
+            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            var text2Got = SqlVarchar("")
+            var queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            println("==============count=${count}")
+            @Assert(count == 1)
+            statement.close()
+
+            // 回滚到保存点1
+            transaction.rollback(savePointName)
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 因为rollback了保存点1，在事务中应该获取不到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+            statement.close()
+
+            // 事务rollback操作
+            transaction.rollback()
+
+            // 因为执行了rollback，因此应该不可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+
+            // 因为执行了rollback，因此应该获取不到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+            statement.close()
+
+            sleep(Duration.second)
+        } catch (ex: Exception) {
+            ex.printStackTrace()
+            @Assert(false)
+        }
+    }
+
+    @TestCase
+    func testTransactionRepeatableReadReadWriteNotDeferrable2(): Unit {
+        // TransactionIsoLevel.RepeatableRead
+        // TransactionAccessMode.ReadWrite
+        // TransactionDeferrableMode.NotDeferrable
+        // 测试用例 insert data1 -> save savepoint1 -> insert data2 -> select data1(ok) ->
+        // select data2(ok) -> rollback savepoint1 -> commit -> select data1(ok) -> select data2(no data)
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+        let ds = drv.open(url)
+        try (conn = ds.connect()) {
+            @Assert(conn.state == ConnectionState.Connected)
+            let metadata = conn.getMetaData()
+            @Assert(metadata.size > 0)
+            var transaction = conn.createTransaction()
+            transaction.isoLevel = TransactionIsoLevel.RepeatableRead
+            transaction.accessMode = TransactionAccessMode.ReadWrite
+            transaction.deferrableMode = TransactionDeferrableMode.NotDeferrable
+            transaction.begin()
+
+            // 插入第一条数据
+            var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
+            var statement = conn.prepareStatement(sql)
+            var id = SqlVarchar("testTransaction ${DateTime.now()}")
+            var updatetime = SqlTimestamp(DateTime.now())
+            var text1 = SqlVarchar("${id.value + " text1"}")
+            var updateresult = statement.update(id, updatetime, text1)
+            @Assert(updateresult.rowCount == 1)
+
+            // 保存点
+            var savePointName = "savepoint1"
+            transaction.save(savePointName)
+
+            // 插入第二条数据
+            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
+            var updatetime2 = SqlTimestamp(DateTime.now())
+            var text2 = SqlVarchar("${id2.value + " text2"}")
+            updateresult = statement.update(id2, updatetime2, text2)
+            statement.close()
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            var text1Got = SqlVarchar("")
+            var queryResult = statement.query(id)
+            var count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 在事务中应该可以获取到数据2
+            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            var text2Got = SqlVarchar("")
+            var queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            @Assert(count == 1)
+            statement.close()
+
+            // 事务rollback操作第一个保存点
+            transaction.rollback(savePointName)
+
+            // 事务commit操作
+            transaction.commit()
+
+            // 因为执行了commit，因此应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 因为中间执行了rollback保存点1，因此在事务commit后应该可以获取不到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+            statement.close()
+
+            sleep(Duration.second)
+        } catch (ex: Exception) {
+            ex.printStackTrace()
+            @Assert(false)
+        }
+    }
+
+    @TestCase
+    func testTransactionRepeatableReadReadWriteNotDeferrable3(): Unit {
+        // TransactionIsoLevel.RepeatableRead
+        // TransactionAccessMode.ReadWrite
+        // TransactionDeferrableMode.NotDeferrable
+        // 测试用例 insert data1 -> save savepoint1 -> insert data2 -> select data1(ok) ->
+        // select data2(ok) -> release savepoint1 -> rollback savepoint1(exception) -> 
+        // commit -> select data1(no data) -> select data2(no data)
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+        let ds = drv.open(url)
+        try (conn = ds.connect()) {
+            @Assert(conn.state == ConnectionState.Connected)
+            let metadata = conn.getMetaData()
+            @Assert(metadata.size > 0)
+            var transaction = conn.createTransaction()
+            transaction.isoLevel = TransactionIsoLevel.RepeatableRead
+            transaction.accessMode = TransactionAccessMode.ReadWrite
+            transaction.deferrableMode = TransactionDeferrableMode.NotDeferrable
+            transaction.begin()
+
+            // 插入第一条数据
+            var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
+            var statement = conn.prepareStatement(sql)
+            var id = SqlVarchar("testTransaction ${DateTime.now()}")
+            var updatetime = SqlTimestamp(DateTime.now())
+            var text1 = SqlVarchar("${id.value + " text1"}")
+            var updateresult = statement.update(id, updatetime, text1)
+            @Assert(updateresult.rowCount == 1)
+
+            // 保存点
+            var savePointName = "savepoint1"
+            transaction.save(savePointName)
+
+            // 插入第二条数据
+            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
+            var updatetime2 = SqlTimestamp(DateTime.now())
+            var text2 = SqlVarchar("${id2.value + " text2"}")
+            updateresult = statement.update(id2, updatetime2, text2)
+            statement.close()
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            var text1Got = SqlVarchar("")
+            var queryResult = statement.query(id)
+            var count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 在事务中应该可以获取到数据2
+            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            var text2Got = SqlVarchar("")
+            var queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            @Assert(count == 1)
+            statement.close()
+
+            // 删除保存点
+            transaction.release(savePointName)
+
+            try {
+                // 事务rollback操作第一个保存点
+                transaction.rollback(savePointName)
+                // 因为已经删除了保存点，因此这个应该失败
+                @Assert(false)
+            } catch (ex: Exception) {
+                // 有异常表示正常
+            }
+
+            // 事务commit操作，但是由于中间出现了错误，因此就算commit，数据也不会进入数据库
+            transaction.commit()
+
+            // 虽然执行了commit，但是由于中间出现了异常，因此commit实际是rollback，因此获取不到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+
+            // 虽然执行了commit，但是由于中间出现了异常，因此commit实际是rollback，因此获取不到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+            statement.close()
+
+            sleep(Duration.second)
+        } catch (ex: Exception) {
+            ex.printStackTrace()
+            @Assert(false)
+        }
+    }
+
+    @TestCase
+    func testTransactionRepeatableReadReadWriteNotDeferrable4(): Unit {
+        // TransactionIsoLevel.RepeatableRead
+        // TransactionAccessMode.ReadWrite
+        // TransactionDeferrableMode.NotDeferrable
+        // 测试用例 insert data1 -> save savepoint1 -> insert data2 -> select data1(ok) ->
+        // select data2(ok) -> release savepoint1 -> 
+        // commit -> select data1(no data) -> select data2(no data)
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+        let ds = drv.open(url)
+        try (conn = ds.connect()) {
+            @Assert(conn.state == ConnectionState.Connected)
+            let metadata = conn.getMetaData()
+            @Assert(metadata.size > 0)
+            var transaction = conn.createTransaction()
+            transaction.isoLevel = TransactionIsoLevel.RepeatableRead
+            transaction.accessMode = TransactionAccessMode.ReadWrite
+            transaction.deferrableMode = TransactionDeferrableMode.NotDeferrable
+            transaction.begin()
+
+            // 插入第一条数据
+            var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
+            var statement = conn.prepareStatement(sql)
+            var id = SqlVarchar("testTransaction ${DateTime.now()}")
+            var updatetime = SqlTimestamp(DateTime.now())
+            var text1 = SqlVarchar("${id.value + " text1"}")
+            var updateresult = statement.update(id, updatetime, text1)
+            @Assert(updateresult.rowCount == 1)
+
+            // 保存点
+            var savePointName = "savepoint1"
+            transaction.save(savePointName)
+
+            // 插入第二条数据
+            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
+            var updatetime2 = SqlTimestamp(DateTime.now())
+            var text2 = SqlVarchar("${id2.value + " text2"}")
+            updateresult = statement.update(id2, updatetime2, text2)
+            statement.close()
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            var text1Got = SqlVarchar("")
+            var queryResult = statement.query(id)
+            var count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 在事务中应该可以获取到数据2
+            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            var text2Got = SqlVarchar("")
+            var queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            @Assert(count == 1)
+            statement.close()
+
+            // 删除保存点
+            transaction.release(savePointName)
+
+            // 事务commit操作，就算删除了保存点，数据也会进入数据库
+            transaction.commit()
+
+            // 因为执行了commit，因此应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 因为执行了commit，因此在事务commit后应该可以获取到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            @Assert(count == 1)
+            statement.close()
+
+            sleep(Duration.second)
+        } catch (ex: Exception) {
+            ex.printStackTrace()
+            @Assert(false)
+        }
+    }
+
+    @TestCase
+    func testTransactionSnapshotReadWriteDeferrable1(): Unit {
+        // TransactionIsoLevel.Snapshot
+        // TransactionAccessMode.ReadWrite
+        // TransactionDeferrableMode.Deferrable
+        // 测试用例 insert data1 -> save savepoint1 -> insert data2 -> select data1(ok) ->
+        // select data2(ok) -> rollback savepoint1 -> select data1(ok) -> select data2(no data) ->
+        // rollback -> select data1(no data) -> select data2(no data)
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+        let ds = drv.open(url)
+        try (conn = ds.connect()) {
+            @Assert(conn.state == ConnectionState.Connected)
+            let metadata = conn.getMetaData()
+            @Assert(metadata.size > 0)
+            var transaction = conn.createTransaction()
+            transaction.isoLevel = TransactionIsoLevel.Snapshot
+            transaction.accessMode = TransactionAccessMode.ReadWrite
+            transaction.deferrableMode = TransactionDeferrableMode.Deferrable
+            transaction.begin()
+            // 插入第一条数据
+            var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
+            var statement = conn.prepareStatement(sql)
+            var id = SqlVarchar("testTransaction ${DateTime.now()}")
+            var updatetime = SqlTimestamp(DateTime.now())
+            var text1 = SqlVarchar("${id.value + " text1"}")
+            var updateresult = statement.update(id, updatetime, text1)
+
+            // 保存点
+            var savePointName = "savepoint1"
+            transaction.save(savePointName)
+
+            // 插入第二条数据
+            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
+            var updatetime2 = SqlTimestamp(DateTime.now())
+            var text2 = SqlVarchar("${id2.value + " text2"}")
+            updateresult = statement.update(id2, updatetime2, text2)
+            statement.close()
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            var text1Got = SqlVarchar("")
+            var queryResult = statement.query(id)
+            var count: Int32 = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 在事务中应该可以获取到数据2
+            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            var text2Got = SqlVarchar("")
+            var queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            println("==============count=${count}")
+            @Assert(count == 1)
+            statement.close()
+
+            // 回滚到保存点1
+            transaction.rollback(savePointName)
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 因为rollback了保存点1，在事务中应该获取不到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+            statement.close()
+
+            // 事务rollback操作
+            transaction.rollback()
+
+            // 因为执行了rollback，因此应该不可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+
+            // 因为执行了rollback，因此应该获取不到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+            statement.close()
+
+            sleep(Duration.second)
+        } catch (ex: Exception) {
+            ex.printStackTrace()
+            @Assert(false)
+        }
+    }
+
+    @TestCase
+    func testTransactionSnapshotReadWriteDeferrable2(): Unit {
+        // TransactionIsoLevel.Snapshot
+        // TransactionAccessMode.ReadWrite
+        // TransactionDeferrableMode.Deferrable
+        // 测试用例 insert data1 -> save savepoint1 -> insert data2 -> select data1(ok) ->
+        // select data2(ok) -> rollback savepoint1 -> commit -> select data1(ok) -> select data2(no data)
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+        let ds = drv.open(url)
+        try (conn = ds.connect()) {
+            @Assert(conn.state == ConnectionState.Connected)
+            let metadata = conn.getMetaData()
+            @Assert(metadata.size > 0)
+            var transaction = conn.createTransaction()
+            transaction.isoLevel = TransactionIsoLevel.Snapshot
+            transaction.accessMode = TransactionAccessMode.ReadWrite
+            transaction.deferrableMode = TransactionDeferrableMode.Deferrable
+            transaction.begin()
+
+            // 插入第一条数据
+            var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
+            var statement = conn.prepareStatement(sql)
+            var id = SqlVarchar("testTransaction ${DateTime.now()}")
+            var updatetime = SqlTimestamp(DateTime.now())
+            var text1 = SqlVarchar("${id.value + " text1"}")
+            var updateresult = statement.update(id, updatetime, text1)
+            @Assert(updateresult.rowCount == 1)
+
+            // 保存点
+            var savePointName = "savepoint1"
+            transaction.save(savePointName)
+
+            // 插入第二条数据
+            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
+            var updatetime2 = SqlTimestamp(DateTime.now())
+            var text2 = SqlVarchar("${id2.value + " text2"}")
+            updateresult = statement.update(id2, updatetime2, text2)
+            statement.close()
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            var text1Got = SqlVarchar("")
+            var queryResult = statement.query(id)
+            var count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 在事务中应该可以获取到数据2
+            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            var text2Got = SqlVarchar("")
+            var queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            @Assert(count == 1)
+            statement.close()
+
+            // 事务rollback操作第一个保存点
+            transaction.rollback(savePointName)
+
+            // 事务commit操作
+            transaction.commit()
+
+            // 因为执行了commit，因此应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 因为中间执行了rollback保存点1，因此在事务commit后应该可以获取不到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+            statement.close()
+
+            sleep(Duration.second)
+        } catch (ex: Exception) {
+            ex.printStackTrace()
+            @Assert(false)
+        }
+    }
+
+    @TestCase
+    func testTransactionSnapshotReadWriteDeferrable3(): Unit {
+        // TransactionIsoLevel.Snapshot
+        // TransactionAccessMode.ReadWrite
+        // TransactionDeferrableMode.Deferrable
+        // 测试用例 insert data1 -> save savepoint1 -> insert data2 -> select data1(ok) ->
+        // select data2(ok) -> release savepoint1 -> rollback savepoint1(exception) -> 
+        // commit -> select data1(no data) -> select data2(no data)
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+        let ds = drv.open(url)
+        try (conn = ds.connect()) {
+            @Assert(conn.state == ConnectionState.Connected)
+            let metadata = conn.getMetaData()
+            @Assert(metadata.size > 0)
+            var transaction = conn.createTransaction()
+            transaction.isoLevel = TransactionIsoLevel.Snapshot
+            transaction.accessMode = TransactionAccessMode.ReadWrite
+            transaction.deferrableMode = TransactionDeferrableMode.Deferrable
+            transaction.begin()
+
+            // 插入第一条数据
+            var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
+            var statement = conn.prepareStatement(sql)
+            var id = SqlVarchar("testTransaction ${DateTime.now()}")
+            var updatetime = SqlTimestamp(DateTime.now())
+            var text1 = SqlVarchar("${id.value + " text1"}")
+            var updateresult = statement.update(id, updatetime, text1)
+            @Assert(updateresult.rowCount == 1)
+
+            // 保存点
+            var savePointName = "savepoint1"
+            transaction.save(savePointName)
+
+            // 插入第二条数据
+            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
+            var updatetime2 = SqlTimestamp(DateTime.now())
+            var text2 = SqlVarchar("${id2.value + " text2"}")
+            updateresult = statement.update(id2, updatetime2, text2)
+            statement.close()
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            var text1Got = SqlVarchar("")
+            var queryResult = statement.query(id)
+            var count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 在事务中应该可以获取到数据2
+            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            var text2Got = SqlVarchar("")
+            var queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            @Assert(count == 1)
+            statement.close()
+
+            // 删除保存点
+            transaction.release(savePointName)
+
+            try {
+                // 事务rollback操作第一个保存点
+                transaction.rollback(savePointName)
+                // 因为已经删除了保存点，因此这个应该失败
+                @Assert(false)
+            } catch (ex: Exception) {
+                // 有异常表示正常
+            }
+
+            // 事务commit操作，但是由于中间出现了错误，因此就算commit，数据也不会进入数据库
+            transaction.commit()
+
+            // 虽然执行了commit，但是由于中间出现了异常，因此commit实际是rollback，因此获取不到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+
+            // 虽然执行了commit，但是由于中间出现了异常，因此commit实际是rollback，因此获取不到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+            statement.close()
+
+            sleep(Duration.second)
+        } catch (ex: Exception) {
+            ex.printStackTrace()
+            @Assert(false)
+        }
+    }
+
+    @TestCase
+    func testTransactionSnapshotReadWriteDeferrable4(): Unit {
+        // TransactionIsoLevel.Snapshot
+        // TransactionAccessMode.ReadWrite
+        // TransactionDeferrableMode.Deferrable
+        // 测试用例 insert data1 -> save savepoint1 -> insert data2 -> select data1(ok) ->
+        // select data2(ok) -> release savepoint1 -> 
+        // commit -> select data1(no data) -> select data2(no data)
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+        let ds = drv.open(url)
+        try (conn = ds.connect()) {
+            @Assert(conn.state == ConnectionState.Connected)
+            let metadata = conn.getMetaData()
+            @Assert(metadata.size > 0)
+            var transaction = conn.createTransaction()
+            transaction.isoLevel = TransactionIsoLevel.Snapshot
+            transaction.accessMode = TransactionAccessMode.ReadWrite
+            transaction.deferrableMode = TransactionDeferrableMode.Deferrable
+            transaction.begin()
+
+            // 插入第一条数据
+            var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
+            var statement = conn.prepareStatement(sql)
+            var id = SqlVarchar("testTransaction ${DateTime.now()}")
+            var updatetime = SqlTimestamp(DateTime.now())
+            var text1 = SqlVarchar("${id.value + " text1"}")
+            var updateresult = statement.update(id, updatetime, text1)
+            @Assert(updateresult.rowCount == 1)
+
+            // 保存点
+            var savePointName = "savepoint1"
+            transaction.save(savePointName)
+
+            // 插入第二条数据
+            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
+            var updatetime2 = SqlTimestamp(DateTime.now())
+            var text2 = SqlVarchar("${id2.value + " text2"}")
+            updateresult = statement.update(id2, updatetime2, text2)
+            statement.close()
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            var text1Got = SqlVarchar("")
+            var queryResult = statement.query(id)
+            var count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 在事务中应该可以获取到数据2
+            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            var text2Got = SqlVarchar("")
+            var queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            @Assert(count == 1)
+            statement.close()
+
+            // 删除保存点
+            transaction.release(savePointName)
+
+            // 事务commit操作，就算删除了保存点，数据也会进入数据库
+            transaction.commit()
+
+            // 因为执行了commit，因此应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 因为执行了commit，因此在事务commit后应该可以获取到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            @Assert(count == 1)
+            statement.close()
+
+            sleep(Duration.second)
+        } catch (ex: Exception) {
+            ex.printStackTrace()
+            @Assert(false)
+        }
+    }
+
+    @TestCase
+    func testTransactionSerializableReadWriteDeferrable1(): Unit {
+        // TransactionIsoLevel.Serializable
+        // TransactionAccessMode.ReadWrite
+        // TransactionDeferrableMode.Deferrable
+        // 测试用例 insert data1 -> save savepoint1 -> insert data2 -> select data1(ok) ->
+        // select data2(ok) -> rollback savepoint1 -> select data1(ok) -> select data2(no data) ->
+        // rollback -> select data1(no data) -> select data2(no data)
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+        let ds = drv.open(url)
+        try (conn = ds.connect()) {
+            @Assert(conn.state == ConnectionState.Connected)
+            let metadata = conn.getMetaData()
+            @Assert(metadata.size > 0)
+            var transaction = conn.createTransaction()
+            transaction.isoLevel = TransactionIsoLevel.Serializable
+            transaction.accessMode = TransactionAccessMode.ReadWrite
+            transaction.deferrableMode = TransactionDeferrableMode.Deferrable
+            transaction.begin()
+            // 插入第一条数据
+            var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
+            var statement = conn.prepareStatement(sql)
+            var id = SqlVarchar("testTransaction ${DateTime.now()}")
+            var updatetime = SqlTimestamp(DateTime.now())
+            var text1 = SqlVarchar("${id.value + " text1"}")
+            var updateresult = statement.update(id, updatetime, text1)
+
+            // 保存点
+            var savePointName = "savepoint1"
+            transaction.save(savePointName)
+
+            // 插入第二条数据
+            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
+            var updatetime2 = SqlTimestamp(DateTime.now())
+            var text2 = SqlVarchar("${id2.value + " text2"}")
+            updateresult = statement.update(id2, updatetime2, text2)
+            statement.close()
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            var text1Got = SqlVarchar("")
+            var queryResult = statement.query(id)
+            var count: Int32 = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 在事务中应该可以获取到数据2
+            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            var text2Got = SqlVarchar("")
+            var queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            println("==============count=${count}")
+            @Assert(count == 1)
+            statement.close()
+
+            // 回滚到保存点1
+            transaction.rollback(savePointName)
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 因为rollback了保存点1，在事务中应该获取不到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+            statement.close()
+
+            // 事务rollback操作
+            transaction.rollback()
+
+            // 因为执行了rollback，因此应该不可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+
+            // 因为执行了rollback，因此应该获取不到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+            statement.close()
+
+            sleep(Duration.second)
+        } catch (ex: Exception) {
+            ex.printStackTrace()
+            @Assert(false)
+        }
+    }
+
+    @TestCase
+    func testTransactionSerializableReadWriteDeferrable2(): Unit {
+        // TransactionIsoLevel.Serializable
+        // TransactionAccessMode.ReadWrite
+        // TransactionDeferrableMode.Deferrable
+        // 测试用例 insert data1 -> save savepoint1 -> insert data2 -> select data1(ok) ->
+        // select data2(ok) -> rollback savepoint1 -> commit -> select data1(ok) -> select data2(no data)
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+        let ds = drv.open(url)
+        try (conn = ds.connect()) {
+            @Assert(conn.state == ConnectionState.Connected)
+            let metadata = conn.getMetaData()
+            @Assert(metadata.size > 0)
+            var transaction = conn.createTransaction()
+            transaction.isoLevel = TransactionIsoLevel.Serializable
+            transaction.accessMode = TransactionAccessMode.ReadWrite
+            transaction.deferrableMode = TransactionDeferrableMode.Deferrable
+            transaction.begin()
+
+            // 插入第一条数据
+            var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
+            var statement = conn.prepareStatement(sql)
+            var id = SqlVarchar("testTransaction ${DateTime.now()}")
+            var updatetime = SqlTimestamp(DateTime.now())
+            var text1 = SqlVarchar("${id.value + " text1"}")
+            var updateresult = statement.update(id, updatetime, text1)
+            @Assert(updateresult.rowCount == 1)
+
+            // 保存点
+            var savePointName = "savepoint1"
+            transaction.save(savePointName)
+
+            // 插入第二条数据
+            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
+            var updatetime2 = SqlTimestamp(DateTime.now())
+            var text2 = SqlVarchar("${id2.value + " text2"}")
+            updateresult = statement.update(id2, updatetime2, text2)
+            statement.close()
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            var text1Got = SqlVarchar("")
+            var queryResult = statement.query(id)
+            var count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 在事务中应该可以获取到数据2
+            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            var text2Got = SqlVarchar("")
+            var queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            @Assert(count == 1)
+            statement.close()
+
+            // 事务rollback操作第一个保存点
+            transaction.rollback(savePointName)
+
+            // 事务commit操作
+            transaction.commit()
+
+            // 因为执行了commit，因此应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 因为中间执行了rollback保存点1，因此在事务commit后应该可以获取不到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+            statement.close()
+
+            sleep(Duration.second)
+        } catch (ex: Exception) {
+            ex.printStackTrace()
+            @Assert(false)
+        }
+    }
+
+    @TestCase
+    func testTransactionSerializableReadWriteDeferrable3(): Unit {
+        // TransactionIsoLevel.Serializable
+        // TransactionAccessMode.ReadWrite
+        // TransactionDeferrableMode.Deferrable
+        // 测试用例 insert data1 -> save savepoint1 -> insert data2 -> select data1(ok) ->
+        // select data2(ok) -> release savepoint1 -> rollback savepoint1(exception) -> 
+        // commit -> select data1(no data) -> select data2(no data)
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+        let ds = drv.open(url)
+        try (conn = ds.connect()) {
+            @Assert(conn.state == ConnectionState.Connected)
+            let metadata = conn.getMetaData()
+            @Assert(metadata.size > 0)
+            var transaction = conn.createTransaction()
+            transaction.isoLevel = TransactionIsoLevel.Serializable
+            transaction.accessMode = TransactionAccessMode.ReadWrite
+            transaction.deferrableMode = TransactionDeferrableMode.Deferrable
+            transaction.begin()
+
+            // 插入第一条数据
+            var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
+            var statement = conn.prepareStatement(sql)
+            var id = SqlVarchar("testTransaction ${DateTime.now()}")
+            var updatetime = SqlTimestamp(DateTime.now())
+            var text1 = SqlVarchar("${id.value + " text1"}")
+            var updateresult = statement.update(id, updatetime, text1)
+            @Assert(updateresult.rowCount == 1)
+
+            // 保存点
+            var savePointName = "savepoint1"
+            transaction.save(savePointName)
+
+            // 插入第二条数据
+            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
+            var updatetime2 = SqlTimestamp(DateTime.now())
+            var text2 = SqlVarchar("${id2.value + " text2"}")
+            updateresult = statement.update(id2, updatetime2, text2)
+            statement.close()
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            var text1Got = SqlVarchar("")
+            var queryResult = statement.query(id)
+            var count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 在事务中应该可以获取到数据2
+            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            var text2Got = SqlVarchar("")
+            var queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            @Assert(count == 1)
+            statement.close()
+
+            // 删除保存点
+            transaction.release(savePointName)
+
+            try {
+                // 事务rollback操作第一个保存点
+                transaction.rollback(savePointName)
+                // 因为已经删除了保存点，因此这个应该失败
+                @Assert(false)
+            } catch (ex: Exception) {
+                // 有异常表示正常
+            }
+
+            // 事务commit操作，但是由于中间出现了错误，因此就算commit，数据也不会进入数据库
+            transaction.commit()
+
+            // 虽然执行了commit，但是由于中间出现了异常，因此commit实际是rollback，因此获取不到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+
+            // 虽然执行了commit，但是由于中间出现了异常，因此commit实际是rollback，因此获取不到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                @Assert(false)
+                count++
+            }
+            @Assert(count == 0)
+            statement.close()
+
+            sleep(Duration.second)
+        } catch (ex: Exception) {
+            ex.printStackTrace()
+            @Assert(false)
+        }
+    }
+
+    @TestCase
+    func testTransactionSerializableReadWriteDeferrable4(): Unit {
+        // TransactionIsoLevel.Serializable
+        // TransactionAccessMode.ReadWrite
+        // TransactionDeferrableMode.Deferrable
+        // 测试用例 insert data1 -> save savepoint1 -> insert data2 -> select data1(ok) ->
+        // select data2(ok) -> release savepoint1 -> 
+        // commit -> select data1(no data) -> select data2(no data)
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+        let ds = drv.open(url)
+        try (conn = ds.connect()) {
+            @Assert(conn.state == ConnectionState.Connected)
+            let metadata = conn.getMetaData()
+            @Assert(metadata.size > 0)
+            var transaction = conn.createTransaction()
+            transaction.isoLevel = TransactionIsoLevel.Serializable
+            transaction.accessMode = TransactionAccessMode.ReadWrite
+            transaction.deferrableMode = TransactionDeferrableMode.Deferrable
+            transaction.begin()
+
+            // 插入第一条数据
+            var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
+            var statement = conn.prepareStatement(sql)
+            var id = SqlVarchar("testTransaction ${DateTime.now()}")
+            var updatetime = SqlTimestamp(DateTime.now())
+            var text1 = SqlVarchar("${id.value + " text1"}")
+            var updateresult = statement.update(id, updatetime, text1)
+            @Assert(updateresult.rowCount == 1)
+
+            // 保存点
+            var savePointName = "savepoint1"
+            transaction.save(savePointName)
+
+            // 插入第二条数据
+            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
+            var updatetime2 = SqlTimestamp(DateTime.now())
+            var text2 = SqlVarchar("${id2.value + " text2"}")
+            updateresult = statement.update(id2, updatetime2, text2)
+            statement.close()
+
+            // 在事务中应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            var text1Got = SqlVarchar("")
+            var queryResult = statement.query(id)
+            var count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 在事务中应该可以获取到数据2
+            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            var text2Got = SqlVarchar("")
+            var queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            @Assert(count == 1)
+            statement.close()
+
+            // 删除保存点
+            transaction.release(savePointName)
+
+            // 事务commit操作，就算删除了保存点，数据也会进入数据库
+            transaction.commit()
+
+            // 因为执行了commit，因此应该可以获取到数据1
+            sql = "select id, updatetime, text1 from simpletest1 where id = ?"
+            statement = conn.prepareStatement(sql)
+            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
+            text1Got = SqlVarchar("")
+            queryResult = statement.query(id)
+            count = 0
+            while (queryResult.next(id, updatetimeGot, text1Got)) {
+                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
+                println("text1Got=${text1Got.value} text1=${text1.value}")
+                if (updatetimeGot.value != updatetime.value) {
+                    println(
+                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                    )
+                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                }
+                @Assert(updatetimeGot.value.toString() == updatetime.value.toString())
+                @Assert(text1Got.value == text1.value)
+                count++
+            }
+            @Assert(count == 1)
+
+            // 因为执行了commit，因此在事务commit后应该可以获取到数据2
+            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
+            text2Got = SqlVarchar("")
+            queryResult2 = statement.query(id2)
+            count = 0
+            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
+                println("text2Got=${text2Got.value} text2=${text2.value}")
+                if (updatetime2Got.value != updatetime2.value) {
+                    println(
+                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                    )
+                    println(
+                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                }
+                @Assert(updatetime2Got.value.toString() == updatetime2.value.toString())
+                @Assert(text2Got.value == text2.value)
+                count++
+            }
+            @Assert(count == 1)
+            statement.close()
+
+            sleep(Duration.second)
+        } catch (ex: Exception) {
+            ex.printStackTrace()
+            @Assert(false)
+        }
+    }
+}

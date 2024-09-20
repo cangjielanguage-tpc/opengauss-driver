@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -9,17 +9,16 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.pgconn
+package pgconn
 
-internal import std.convert.*
-internal import std.io.*
-import crypto.crypto.{SecureRandom}
-import crypto.digest.{SHA256, SHA1}
-internal import encoding.base64.*
-internal import serialization.serialization.*
-internal import encoding.json.*
-import opengauss.subtle.*
-import opengauss.utils.*
+from std import convert.*
+from std import io.*
+from crypto import crypto.{SecureRandom}
+from crypto import digest.{SHA256, SHA1}
+from encoding import base64.*
+from serialization import serialization.*
+from encoding import json.*
+import subtle.*
 
 class scramClient <: Serializable<scramClient> {
     let mechanisms: Array<String>
@@ -66,30 +65,30 @@ class scramClient <: Serializable<scramClient> {
     func recvContinueMsg(data: Array<Byte>): Unit {
         this.serverFirstMessage = data
         var buf = data
-        if (buf[0..2] != "r=".toArray()) {
+        if (buf[0..2] != b"r=") {
             throw SqlException(
                 "invalid SCRAM server-first-message[${toHexString(buf)}] received from server: did not include r=")
         }
         buf = buf[2..]
-        if (let Some(idx) <- buf.indexOf(b',')) {
+        if (let Some(idx) <- io.indexOf(buf, b',', start: 0)) {
             clientAndServerNonce = buf[0..idx]
             buf = buf[idx + 1..]
         } else {
             return
         }
-        if (buf[0..2] != "s=".toArray()) {
+        if (buf[0..2] != b"s=") {
             throw SqlException(
                 "invalid SCRAM server-first-message[${toHexString(buf)}] received from server: did not include s=")
         }
         buf = buf[2..]
-        if (let Some(idx) <- buf.indexOf(b',')) {
+        if (let Some(idx) <- io.indexOf(buf, b',', start: 0)) {
             let saltStr = buf[0..idx]
             buf = buf[idx + 1..]
-            salt = fromBase64String(String.fromUtf8(saltStr)) ?? []
+            salt = base64.fromBase64String(String.fromUtf8(saltStr)) ?? []
         } else {
             return
         }
-        if (buf[0..2] != "i=".toArray()) {
+        if (buf[0..2] != b"i=") {
             throw SqlException(
                 "invalid SCRAM server-first-message[${toHexString(buf)}] received from server: did not include i=")
         }
@@ -113,16 +112,16 @@ class scramClient <: Serializable<scramClient> {
         }
     }
     func recvFinalMsg(data: Array<Byte>) {
-        if (!startWith(data, "v=".toArray())) {
+        if (!startWith(data, b"v=")) {
             throw SqlException("invalid SCRAM server-final-message received from server")
         }
         let serverSignature = data[2..]
-        if (constantTimeCompare(serverSignature, computeServerSignature(saltedPassword, authMessage)) != 1) {
+        if (subtle.constantTimeCompare(serverSignature, computeServerSignature(saltedPassword, authMessage)) != 1) {
             throw SqlException("invalid SCRAM ServerSignature received from server")
         }
     }
     func computeClientProof(saltedPassword: Array<Byte>, authMessage: Array<Byte>) {
-        let clientKey = HMac.digest(newSHA256, saltedPassword, "Client Key".toArray())
+        let clientKey = HMac.digest(newSHA256, saltedPassword, b"Client Key")
         let storedKey = digest(SHA256(), clientKey)
         let clientSignature = HMac.digest(newSHA256, storedKey, authMessage)
         let clientProof = Array<Byte>(clientSignature.size, item: 0)
@@ -135,7 +134,7 @@ class scramClient <: Serializable<scramClient> {
         return buf
     }
     func computeServerSignature(saltedPassword: Array<Byte>, authMessage: Array<Byte>): Array<Byte> {
-        let serverKey = HMac.digest(newSHA256, saltedPassword, "Server Key".toArray())
+        let serverKey = HMac.digest(newSHA256, saltedPassword, b"Server Key")
         let serverSignature = HMac.digest(newSHA256, serverKey, authMessage)
         let buf = Array<Byte>(encodedLen(serverSignature.size), item: 0)
         let b64 = toBase64String(serverSignature)

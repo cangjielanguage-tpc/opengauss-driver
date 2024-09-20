@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -9,18 +9,18 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.driver
+package driver
 
-internal import std.collection.*
-internal import std.log.*
-internal import std.socket.*
-internal import std.database.sql.*
-internal import std.sync.*
-internal import net.tls.*
-internal import opengauss.pgconn.*
-internal import opengauss.proto3.*
-internal import opengauss.sqlpool.*
-import opengauss.slog
+from std import collection.*
+from std import log.*
+from std import socket.*
+from std import database.sql.*
+from std import sync.*
+from net import tls.*
+import pgconn.*
+import proto3.*
+import sqlpool.*
+import slog.*
 
 let logger = slog.Default()
 let tlsConfigMux = ReentrantMutex()
@@ -68,12 +68,18 @@ let _ = {
      =>
     DriverManager.register("postgres", PGDriver("postgres"))
     DriverManager.register("opengauss", PGDriver("opengauss"))
+    DriverManager.register("chinamobiledb", PGDriver("chinamobiledb"))
 }()
+
+let drivername = "opengauss"
+let driverversion = "0.1.2"
+let driverstarttime = DateTime.now()
 
 public class PGDriver <: Driver {
     init() {
         DriverManager.register("postgres", PGDriver("postgres"))
         DriverManager.register("opengauss", PGDriver("opengauss"))
+        DriverManager.register("chinamobiledb", PGDriver("chinamobiledb"))
     }
     private var scheme = "postgres"
     public init(scheme: String) {
@@ -81,12 +87,12 @@ public class PGDriver <: Driver {
     }
     public prop name: String {
         get() {
-            return "opengauss"
+            return drivername
         }
     }
     public prop version: String {
         get() {
-            return "0.1.0"
+            return driverversion
         }
     }
     public prop preferredPooling: Bool {
@@ -107,11 +113,18 @@ public class PGDriver <: Driver {
             }
 
             let sslmode = cfg.params.get("sslmode") ?? "prefer"
+            config.sslmode = sslmode
             if (let Some(t) <- getTlsConfigClone(sslmode)) {
                 config.tlsconfig = t
+            }
+            for ((k, v) in opts) {
+                config.params.put(k, v);
             }
             return PGDB(config)
         }
         throw SqlException("failed to parse as URL ${connstr}")
+    }
+    public func getDriverStartTime(): DateTime {
+        return driverstarttime
     }
 }

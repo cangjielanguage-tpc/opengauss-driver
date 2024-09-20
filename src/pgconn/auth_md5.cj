@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -9,10 +9,10 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.pgconn
+package pgconn
 
-internal import std.crypto.digest.*
-internal import crypto.digest.{MD5, SHA256}
+from std import crypto.digest.*
+from crypto import digest.{MD5, SHA256}
 
 func authMd5(username: String, password: String, salt: Array<Byte>): String {
     // concat('md5', md5(concat(md5(concat(password, username)), random-salt)))

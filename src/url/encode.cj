@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -9,9 +9,9 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.url
+package url
 
-internal import encoding.url.UrlSyntaxException
+from encoding import url.UrlSyntaxException
 
 let percent_bytes = """
 %00%01%02%03%04%05%06%07%08%09%0A%0B%0C%0D%0E%0F

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -9,10 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.pgconn
-
-import std.math
-import std.binary.*
+package pgconn
 
 // PBKDF2 password salt algorithm
 public class PBKDF2 {
@@ -20,15 +17,14 @@ public class PBKDF2 {
         let prf = HMac(h, password)
         let hashLen = prf.size
         let numBlocks = (keyLen + hashLen - 1) / hashLen
-        let blockBytesArray = Array<Byte>(4, item: 0)
+
         let dk = Array<Byte>(numBlocks * hashLen, item: 0)
         var ndk = 0
         var U = Array<Byte>(hashLen, item: 0)
         for (block in 1..=numBlocks) {
             prf.reset()
             prf.write(salt)
-            UInt32(block).writeBigEndian(blockBytesArray)
-            prf.write(blockBytesArray)
+            prf.write(UInt32(block).to_be_bytes())
             ndk += copy(dk[ndk..], prf.finish())
             let T = dk[(ndk - hashLen)..ndk]
             copy(U, T)
