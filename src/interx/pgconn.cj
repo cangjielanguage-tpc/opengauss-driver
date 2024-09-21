@@ -125,7 +125,7 @@ public class PgConnInterceptorManager {
             try {
                 inter.connectStart(context)
             } catch (ex: InterceptorBreakException) {
-                // ���������쳣����ôֱ�������׳�
+                // 如果是这个异常，那么直接往外抛出
                 logger.error("interceptor ${inter.name()} throws InterceptorBreakException. ${ex.toString()}")
                 throw ex
             } catch (ex: Exception) {
@@ -143,7 +143,7 @@ public class PgConnInterceptorManager {
             try {
                 inter.connectSuccess(context)
             } catch (ex: InterceptorBreakException) {
-                // ���������쳣����ôֱ�������׳�
+                // 如果是这个异常，那么直接往外抛出
                 logger.error("interceptor ${inter.name()} throws InterceptorBreakException. ${ex.toString()}")
                 throw ex
             } catch (ex: Exception) {
@@ -161,7 +161,7 @@ public class PgConnInterceptorManager {
             try {
                 inter.connectException(context, ex)
             } catch (ex: InterceptorBreakException) {
-                // ���������쳣����ôֱ�������׳�
+                // 如果是这个异常，那么直接往外抛出
                 logger.error("interceptor ${inter.name()} throws InterceptorBreakException. ${ex.toString()}")
                 throw ex
             } catch (ex2: Exception) {
@@ -179,7 +179,7 @@ public class PgConnInterceptorManager {
             try {
                 inter.close(context)
             } catch (ex: InterceptorBreakException) {
-                // ���������쳣����ôֱ�������׳�
+                // 如果是这个异常，那么直接往外抛出
                 logger.error("interceptor ${inter.name()} throws InterceptorBreakException. ${ex.toString()}")
                 throw ex
             } catch (ex: Exception) {

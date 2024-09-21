@@ -126,7 +126,7 @@ public class StmtInterceptorManager {
             try {
                 inter.queryStart(context)
             } catch (ex: InterceptorBreakException) {
-                // ���������쳣����ôֱ�������׳�
+                // 如果是这个异常，那么直接往外抛出
                 logger.error("interceptor ${inter.name()} throws InterceptorBreakException. ${ex.toString()}")
                 throw ex
             } catch (ex: Exception) {
@@ -144,7 +144,7 @@ public class StmtInterceptorManager {
             try {
                 inter.querySuccess(context)
             } catch (ex: InterceptorBreakException) {
-                // ���������쳣����ôֱ�������׳�
+                // 如果是这个异常，那么直接往外抛出
                 logger.error("interceptor ${inter.name()} throws InterceptorBreakException. ${ex.toString()}")
                 throw ex
             } catch (ex: Exception) {
@@ -162,7 +162,7 @@ public class StmtInterceptorManager {
             try {
                 inter.queryException(context, ex)
             } catch (ex2: InterceptorBreakException) {
-                // ���������쳣����ôֱ�������׳�
+                // 如果是这个异常，那么直接往外抛出
                 logger.error("interceptor ${inter.name()} throws InterceptorBreakException. ${ex2.toString()}")
                 throw ex2
             } catch (ex2: Exception) {
@@ -180,7 +180,7 @@ public class StmtInterceptorManager {
             try {
                 inter.updateStart(context)
             } catch (ex: InterceptorBreakException) {
-                // ���������쳣����ôֱ�������׳�
+                // 如果是这个异常，那么直接往外抛出
                 logger.error("interceptor ${inter.name()} throws InterceptorBreakException. ${ex.toString()}")
                 throw ex
             } catch (ex: Exception) {
@@ -198,7 +198,7 @@ public class StmtInterceptorManager {
             try {
                 inter.updateSuccess(context)
             } catch (ex: InterceptorBreakException) {
-                // ���������쳣����ôֱ�������׳�
+                // 如果是这个异常，那么直接往外抛出
                 logger.error("interceptor ${inter.name()} throws InterceptorBreakException. ${ex.toString()}")
                 throw ex
             } catch (ex: Exception) {
@@ -216,7 +216,7 @@ public class StmtInterceptorManager {
             try {
                 inter.updateException(context, ex)
             } catch (ex2: InterceptorBreakException) {
-                // ���������쳣����ôֱ�������׳�
+                // 如果是这个异常，那么直接往外抛出
                 logger.error("interceptor ${inter.name()} throws InterceptorBreakException. ${ex2.toString()}")
                 throw ex2
             } catch (ex2: Exception) {
