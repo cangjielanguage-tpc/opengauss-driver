@@ -69,7 +69,9 @@ class Backend {
                     case b'X' => msg = Terminate()
                     case _ => throw Exception("unknown message type ${t}")
                 }
-                logger.debug("backend receive ${msg}")
+                if (logger.level >= DEBUG) {
+                    logger.debug("backend receive ${msg}")
+                }
                 msg.decode(buf)
                 return msg
             case None => return None

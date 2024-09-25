@@ -43,9 +43,14 @@ public class ResultReader {
                         case b'f' => false
                         case _ => None
                     }
-                    logger.debug("${col.name} = ${val}")
+                    if (logger.level >= DEBUG) {
+                        logger.debug("${col.name} = ${val}")
+                    }
                 case 114 => ()
-                case 1184 => logger.debug("${i} ${df.val}")
+                case 1184 => 
+                    if (logger.level >= DEBUG) {
+                        logger.debug("${i} ${df.val}")
+                    }
                 case _ => ()
             }
         }
@@ -55,7 +60,9 @@ public class ResultReader {
             let m = receiveMessage()
             match (m) {
                 case Some(msg) =>
-                    logger.debug("pgconn[${cn.objId}] in next recv ${msg}")
+                    if (logger.level >= DEBUG) {
+                        logger.debug("pgconn[${cn.objId}] in next recv ${msg}")
+                    }
                     match (msg) {
                         case bm: DataRow =>
                             this.values = bm.fields
@@ -102,7 +109,9 @@ public class ResultReader {
             let m = receiveMessage()
             match (m) {
                 case Some(msg) =>
-                    logger.debug("pgconn[${cn.objId}] in close recv rest ${msg}")
+                    if (logger.level >= DEBUG) {
+                        logger.debug("pgconn[${cn.objId}] in close recv rest ${msg}")
+                    }
                     match (msg) {
                         case bm: ErrorResponse => err = bm.getMessage()
                         case bm: ReadyForQuery =>
@@ -118,14 +127,18 @@ public class ResultReader {
     func readUntilRowDescription() {
         while (!commandConcluded) {
             if (let Some(msg) <- cn.peekMessage()) {
-                logger.debug("pgconn[${cn.objId}] in readURD peek ${msg}")
+                if (logger.level >= DEBUG) {
+                    logger.debug("pgconn[${cn.objId}] in readURD peek ${msg}")
+                }
                 match (msg) {
                     case bm: DataRow => return
                     case _ => ()
                 }
             }
             if (let Some(msg) <- receiveMessage()) {
-                logger.debug("pgconn[${cn.objId}] in readURD recv ${msg}")
+                if (logger.level >= DEBUG) {
+                    logger.debug("pgconn[${cn.objId}] in readURD recv ${msg}")
+                }
                 if (msg is RowDescription) {
                     return
                 }

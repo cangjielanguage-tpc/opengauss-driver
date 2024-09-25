@@ -419,7 +419,9 @@ public class PgConn {
     func readUntilReadyForQuery() {
         while (true) {
             if (let Ok(msg) <- receiveMessage()) {
-                logger.debug("pgconn[${objId}] in readURFQ recv ${msg}")
+                if (logger.level >= DEBUG) {
+                    logger.debug("pgconn[${objId}] in readURFQ recv ${msg}")
+                }
                 if (msg is ReadyForQuery) {
                     return
                 }
@@ -741,7 +743,9 @@ public class PgConn {
         }
     }
     public func send(msg: FrontendMessage) {
-        logger.debug("pgconn[${objId}] send ${msg}")
+        if (logger.level >= DEBUG) {
+            logger.debug("pgconn[${objId}] send ${msg}")
+        }
         fb.sendMessage(msg)
     }
     func receiveMessage(): Result<BackendMessage> {

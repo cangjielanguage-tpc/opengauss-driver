@@ -77,7 +77,9 @@ public class Frontend {
         this.w = w
     }
     public func sendMessage(msg: FrontendMessage) {
-        logger.debug("send msg ${msg}")
+        if (logger.level >= DEBUG) {
+            logger.debug("send msg ${msg}")
+        }
         w.write(msg.encode())
     }
     public func flush() {
