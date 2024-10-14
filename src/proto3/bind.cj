@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -14,11 +14,18 @@ package opengauss.proto3
 public struct BindParameter <: Serializable<BindParameter> {
     var len = 0i32
     var val = Array<Byte>()
+    public var binaryformat = false
 
     public init() {}
     public init(len: Int32, val: Array<Byte>) {
         this.len = len
         this.val = val
+    }
+
+    public init(len: Int32, val: Array<Byte>, binaryformat: Bool) {
+        this.len = len
+        this.val = val
+        this.binaryformat = binaryformat
     }
 
     public mut func decode(buf: ByteBuffer): Unit {
@@ -35,7 +42,7 @@ public struct BindParameter <: Serializable<BindParameter> {
     }
 
     public func serialize(): DataModel {
-        return DataModelStruct().add(field<Int32>("len", len)).add(field<Array<Byte>>("val", val))
+        return DataModelStruct().add(field<Int32>("len", len)).add(field<Array<Byte>>("val", val)).add(field<Bool>("binaryformat", binaryformat))
     }
 
     public static func deserialize(dm: DataModel): BindParameter {
@@ -46,6 +53,7 @@ public struct BindParameter <: Serializable<BindParameter> {
         var result = BindParameter()
         result.len = Int32.deserialize(dms.get("len"))
         result.val = Array<Byte>.deserialize(dms.get("val"))
+        result.binaryformat = Bool.deserialize(dms.get("binaryformat"))
         return result
     }
 }

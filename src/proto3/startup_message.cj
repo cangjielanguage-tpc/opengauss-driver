@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -20,10 +20,22 @@ let DriverSetting = HashSet<String>(
         "sslcert",
         "sslkey",
         "sslrootcert",
+        "sslpassword",
+        "sslsni",
         "fallback_application_name",
         "connect_timeout",
+        "connection_timeout",
         "disable_prepared_binary_result",
-        "binary_parameters"
+        "binary_parameters",
+        "shuffle_addrs",
+        "balance",
+        "binary_transfer",
+        "namedstatement",
+        "priority_addrs",
+        "read_timeout",
+        "write_timeout",
+        "send_buffer_size",
+        "receive_buffer_size"
     ]
 )
 

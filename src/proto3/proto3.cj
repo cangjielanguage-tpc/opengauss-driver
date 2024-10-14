@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -15,6 +15,7 @@ internal import std.binary.*
 internal import std.io.*
 internal import std.log.*
 internal import std.math.*
+import std.sync.*
 internal import serialization.serialization.*
 internal import encoding.hex.*
 internal import encoding.json.*
@@ -81,7 +82,9 @@ public class Frontend {
         this.w = w
     }
     public func sendMessage(msg: FrontendMessage) {
-        logger.debug("send msg ${msg}")
+        if (logger.level >= DEBUG) {
+            logger.debug("send msg ${msg}")
+        }
         w.write(msg.encode())
     }
     public func flush() {
@@ -170,7 +173,11 @@ public class Frontend {
                     case DBType.OpenGauss => AuthenticationRFC5802()
                     case _ => AuthenticationSASL()
                 }
-            case 11 => msg = AuthenticationSASLContinue()
+            case 11 =>
+                msg = match (dbType) {
+                    case DBType.OpenGauss => AuthenticationRFC5802()
+                    case _ => AuthenticationSASLContinue()
+                }
             case 12 => msg = AuthenticationSASLFinal()
             case _ => throw Exception("not support authentication code ${code}")
         }

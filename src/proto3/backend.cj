@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -69,7 +69,9 @@ class Backend {
                     case b'X' => msg = Terminate()
                     case _ => throw Exception("unknown message type ${t}")
                 }
-                logger.debug("backend receive ${msg}")
+                if (logger.level >= DEBUG) {
+                    logger.debug("backend receive ${msg}")
+                }
                 msg.decode(buf)
                 return msg
             case None => return None

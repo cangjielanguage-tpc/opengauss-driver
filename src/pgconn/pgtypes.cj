@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -11,9 +11,15 @@
  */
 package opengauss.pgconn
 
-import std.binary.*
 import std.collection.*
-import opengauss.utils.*
+import std.time
+import std.time.*
+import std.database.sql.*
+import std.convert.*
+import std.binary.*
+import std.format.*
+import opengauss.utils.bytesToString
+import opengauss.utils.formatTS
 
 struct PGType {
     static let PGbool: Int32 = 16
@@ -124,9 +130,17 @@ func PGfloat8(val: Array<Byte>, fmtCode: Int16): ToString {
         Float64.fromBits(UInt64.readBigEndian(val))
     }
 }
-func PGdate(val: Array<Byte>, fmtCode: Int16): ToString {}
-func PGtime(val: Array<Byte>, fmtCode: Int16): ToString {}
-func PGtimetz(val: Array<Byte>, fmtCode: Int16): ToString {}
+func PGdate(val: Array<Byte>, fmtCode: Int16): ToString {
+    return PGtimestamp(val, 0)
+}
+func PGtime(val: Array<Byte>, fmtCode: Int16): ToString {
+    let current = time.DateTime.now()
+    return PGtimestamp("${current.year.format("04")}-${current.month.value().format("02")}-${current.dayOfMonth.format("02")} ${bytesToString(val)}".toArray(), 0)
+}
+func PGtimetz(val: Array<Byte>, fmtCode: Int16): ToString {
+    let current = time.DateTime.now()
+    return PGtimestamptz("${current.year.format("04")}-${current.month.value().format("02")}-${current.dayOfMonth.format("02")} ${bytesToString(val)}".toArray(), 0)
+}
 func PGtimestamp(val: Array<Byte>, fmtCode: Int16): ToString {
     if (fmtCode == 1) {
         let microsecSinceY2K = Int64.readBigEndian(val)
@@ -144,16 +158,17 @@ func PGtimestamp(val: Array<Byte>, fmtCode: Int16): ToString {
         }
     } else {
         var dts = String.fromUtf8(val)
+        dts = dts.trimAscii()
         var bc = false
         if (dts.endsWith(" BC")) {
             dts = dts[..dts.size - 3]
             bc = true
         }
-        dts = formatTS(dts)
+        var dtstmp = formatTS(dts)
         var dt: DateTime
         for (dtfmt in pgTimestampFormats) {
             try {
-                dt = DateTime.parse(dts, dtfmt)
+                dt = DateTime.parse(dtstmp, dtfmt)
                 if (bc) {
                     let year = -dt.year + 1
                     dt = DateTime.of(year: year, month: dt.month, dayOfMonth: dt.dayOfMonth, hour: dt.hour,
@@ -184,16 +199,17 @@ func PGtimestamptz(val: Array<Byte>, fmtCode: Int16): ToString {
         }
     } else {
         var dts = String.fromUtf8(val)
+        dts = dts.trimAscii()
         var bc = false
         if (dts.endsWith(" BC")) {
             dts = dts[..dts.size - 3]
             bc = true
         }
-        dts = formatTS(dts)
+        var dtstmp = formatTS(dts)
         var dt: DateTime
         for (dtfmt in pgTimestamptzFormats) {
             try {
-                dt = DateTime.parse(dts, dtfmt)
+                dt = DateTime.parse(dtstmp, dtfmt)
                 if (bc) {
                     let year = -dt.year + 1
                     dt = DateTime.of(year: year, month: dt.month, dayOfMonth: dt.dayOfMonth, hour: dt.hour,
@@ -205,6 +221,26 @@ func PGtimestamptz(val: Array<Byte>, fmtCode: Int16): ToString {
             }
         }
         throw SqlException("cannot parse ${dts}")
+    }
+}
+
+public func bytesToDateTime(u8arr: Array<Byte>): DateTime {
+    return bytesToDateTime(u8arr, 0, u8arr.size)
+}
+
+public func bytesToDateTime(u8arr: Array<Byte>, pos: Int64, count: Int64): DateTime {
+    let ret = PGtimestamp(u8arr[pos..pos+count], 0)
+    match (ret) {
+        case v: DateTime => return v
+        case _ => throw SqlException("cannot parse ${u8arr[pos..pos+count]} to DateTime")
+    }
+}
+
+public func stringToDateTime(str: String): DateTime {
+    let ret = PGtimestamp(str.toArray(), 0)
+    match (ret) {
+        case v: DateTime => return v
+        case _ => throw SqlException("cannot parse ${str} to DateTime")
     }
 }
 
@@ -246,7 +282,9 @@ public func oid2typename(datatypeOid: Int32): String {
         case 1115 => "Array<SqlTimestamp>"
         case 1185 => "Array<SqlTimestamp>"
         case 1270 => "Array<SqlTimeTz>"
-        case _ => throw SqlException("not supported oid ${datatypeOid}")
+        //case _ => throw SqlException("not supported oid ${datatypeOid}")
+        // 不认识的oid一律使用SqlVarchar替代
+        case _ => "SqlVarchar"
     }
 }
 

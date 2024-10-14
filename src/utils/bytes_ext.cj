@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -12,9 +12,56 @@
 package opengauss.utils
 
 internal import std.io.*
+import std.binary.*
+import opengauss.chunkreader.*
+import opengauss.slog
 
 public func startWith(s: Array<Byte>, prefix: Array<Byte>): Bool {
     return (s.size >= prefix.size) && (s[0..prefix.size] == prefix)
+}
+
+public func bytesToString(u8arr: Array<Byte>): String {
+    return bytesToString(u8arr, true)
+}
+
+public func bytesToString(u8arr: Array<Byte>, logerr: Bool): String {
+    try {
+        return String.fromUtf8(u8arr)
+    } catch (ex: Exception) {
+        if (logerr) {
+            let logger = slog.Default()
+            logger.error("cannot translate to string. the data is ${u8arr}")
+        }
+        return u8arr.toString()
+    }
+}
+
+public func bytesToString(u8arr: Array<Byte>, pos: Int64, count: Int64): String {
+    return bytesToString(u8arr, pos, count, true)
+}
+
+public func bytesToString(u8arr: Array<Byte>, pos: Int64, count: Int64, logerr: Bool): String {
+    if (pos >= u8arr.size) {
+        return ""
+    }
+    var max = pos + count
+    if (max > u8arr.size) {
+        max = u8arr.size
+    }
+    try {
+        return String.fromUtf8(u8arr[pos..max])
+    } catch (ex: Exception) {
+        if (logerr) {
+            let logger = slog.Default()
+            logger.error("cannot translate to string. the data is ${u8arr[pos..max]}")
+        }
+        return u8arr[pos..max].toString()
+    }
+}
+
+public func inputStreamToBytes(inputStream: InputStream): Array<Byte> {
+    var cr = ChunkReader(inputStream)
+    return cr.readToEnd()
 }
 
 public interface SizeOfExt<T> {
@@ -59,9 +106,11 @@ extend Int64 <: BytesExtension<Int64> {
     public func sizeOf(): Int64 {
         8
     }
+    @OverflowWrapping
     public func toLeBytes(): Array<UInt8> {
         return UInt64(this).toLeBytes()
     }
+    @OverflowWrapping
     public func toBeBytes(): Array<UInt8> {
         return UInt64(this).toBeBytes()
     }
@@ -135,9 +184,11 @@ extend Int16 <: BytesExtension<Int16> {
     public func sizeOf(): Int64 {
         2
     }
+    @OverflowWrapping
     public func toLeBytes(): Array<UInt8> {
         return UInt16(this).toLeBytes()
     }
+    @OverflowWrapping
     public func toBeBytes(): Array<UInt8> {
         return UInt16(this).toBeBytes()
     }
@@ -147,9 +198,11 @@ extend Int8 <: BytesExtension<Int8> {
     public func sizeOf(): Int64 {
         1
     }
+    @OverflowWrapping
     public func toLeBytes(): Array<UInt8> {
         [UInt8(this)]
     }
+    @OverflowWrapping
     public func toBeBytes(): Array<UInt8> {
         [UInt8(this)]
     }

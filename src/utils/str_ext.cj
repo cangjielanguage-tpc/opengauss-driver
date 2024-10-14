@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -10,6 +10,8 @@
  * See the Mulan PSL v2 for more details. 
  */
 package opengauss.utils
+import std.time.*
+import std.collection.*
 
 public interface StringExtention {
     func partition(c: Byte): (String, Byte, String)
@@ -40,7 +42,12 @@ extend String <: StringExtention {
 }
 
 public func formatTS(ts: String): String {
-    let tsit = ts.iterator()
+    var tmpts = ts
+    match (ts.indexOf("-")) {
+        case Some(v) => ()
+        case _ => tmpts = DateTime.now().toString("yyyy-MM-dd") + " " + ts.trimAscii()
+    }
+    let tsit = tmpts.iterator()
     let sb = ArrayList<Byte>()
     let nanosb = ArrayList<Byte>()
     var state = 0
@@ -50,7 +57,7 @@ public func formatTS(ts: String): String {
             case c == b'.' =>
                 sb.append(c)
                 state = 1
-            case c >= b'0' || c <= b'9' => if (state == 1) {
+            case c >= b'0' && c <= b'9' => if (state == 1) {
                 nanosb.append(c)
             } else {
                 sb.append(c)
@@ -58,7 +65,7 @@ public func formatTS(ts: String): String {
             case _ =>
                 if (state == 1) {
                     var nano = unsafe { String.fromUtf8Unchecked(nanosb.toArray()) }
-                    nano = nano.padRight(3, padding: "0")
+                    nano = nano.padRight(6, padding: "0")
                     sb.appendAll(nano.toArray())
                     state = 0
                     nanosb.clear()
@@ -68,8 +75,62 @@ public func formatTS(ts: String): String {
     }
     if (nanosb.size > 0) {
         var nano = unsafe { String.fromUtf8Unchecked(nanosb.toArray()) }
-        nano = nano.padRight(3, padding: "0")
+        nano = nano.padRight(6, padding: "0")
         sb.appendAll(nano.toArray())
     }
     return unsafe { String.fromUtf8Unchecked(sb.toArray()) }
+}
+
+public func stringToBool(str: String): Bool {
+    var lowerStr = str.toAsciiLower().trimAscii()
+    match (lowerStr) {
+        case "1" => return true
+        case "true" => return true
+        case _ => return false
+    }
+}
+
+public func getFirstWord(str: String): String {
+    var ret = ""
+    var firstIndex = getFirstNotSpaceIndex(str, 0i64)
+    if ((firstIndex >= str.size) || (firstIndex < 0))  {
+        return ""
+    }
+    var endIndex = getFirstSpaceIndex(str, firstIndex)
+    if (endIndex < 0) {
+        ret = str[firstIndex..]
+    } else {
+        ret = str[firstIndex..endIndex]
+    }
+    return ret
+}
+
+public func getFirstNotSpaceIndex(str: String, startIndex: Int64): Int64 {
+    var ret = startIndex
+    if (ret >= str.size) {
+        return -1
+    }
+    while ((str[ret] == b' ') || (str[ret] == b'\t') || (str[ret] == b'\n') || (str[ret] == b'\r')) {
+        ret++
+        if (ret >= str.size) {
+            ret = -1
+            break;
+        }
+    }
+    return ret
+}
+
+public func getFirstSpaceIndex(str: String, startIndex: Int64): Int64 {
+    var ret = startIndex
+    if (ret >= str.size) {
+        return -1
+    }
+    while ((str[ret] != b' ') && (str[ret] != b'\t') && (str[ret] != b'\n') && (str[ret] != b'\r')) {
+        ret++
+        if (ret >= str.size) {
+            ret = -1
+            break;
+        }
+    }
+    return ret
 }

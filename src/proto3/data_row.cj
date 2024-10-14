@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -10,16 +10,16 @@
  * See the Mulan PSL v2 for more details. 
  */
 package opengauss.proto3
+import opengauss.utils.*
 
 public struct DataField <: Serializable<DataField> & ToString {
     public var valLen = 0i32
     public var val = Array<Byte>()
 
-    public mut func decode(buf: ByteBuffer): Unit {
+    public mut func decode(buf: ReadOnlyBuffer): Unit {
         valLen = buf.getInt32()
         if (valLen > 0) {
-            this.val = Array<Byte>(Int64(valLen), item: 0)
-            buf.get(this.val, 0, Int64(valLen))
+            this.val = buf.get(Int64(valLen))
         }
     }
 
@@ -57,7 +57,7 @@ public struct DataRow <: BackendMessage & Serializable<DataRow> {
     public init() {}
 
     public mut func decode(data: Array<UInt8>): Unit {
-        var buf = ByteBuffer(data)
+        var buf = ReadOnlyBuffer(data)
 
         this.fieldNum = buf.getInt16()
         fields = Array<DataField>(Int64(fieldNum), item: unsafe { zeroValue<DataField>() })

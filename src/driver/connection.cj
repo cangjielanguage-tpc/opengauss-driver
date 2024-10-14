@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -12,6 +12,12 @@
 package opengauss.driver
 
 internal import std.random.Random
+import std.database.sql.*
+import std.sync.*
+import std.time.*
+import std.collection.*
+import net.tls.*
+import opengauss.pgconn.*
 
 public class PGConnection <: Connection {
     let objId: UInt64
@@ -27,15 +33,22 @@ public class PGConnection <: Connection {
         logger.debug("driver conn[${objId}] created")
     }
     public func getMetaData(): Map<String, String> {
-        HashMap([])
+        return pgConn.getParams()
     }
     public func createTransaction() {
+        // 事务总是连接master
+        pgConn.checkToResetToMasterConnection()
         PGTransaction(pgConn)
     }
 
     public prop state: ConnectionState {
         get() {
-            ConnectionState.Connected
+            match(pgConn.getStatus()) {
+                case ConnStatus.Connecting => return ConnectionState.Connecting
+                case ConnStatus.Uninitialized => return ConnectionState.Broken
+                case ConnStatus.Closed => return ConnectionState.Closed
+                case _ => return ConnectionState.Connected
+            }
         }
     }
 
@@ -57,6 +70,14 @@ public class PGConnection <: Connection {
         closed.store(true)
         pgConn.close()
         logger.debug("driver conn[${objId}] closed")
+    }
+
+    public func getHost(): String {
+        return pgConn.getHost()
+    }
+
+    public func getPort(): UInt16 {
+        return pgConn.getPort()
     }
 
     /*
