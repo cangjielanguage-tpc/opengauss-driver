@@ -48,10 +48,8 @@ public class VBufferedInputStream {
             }
             var readlen = 0
             while (tmplength > 0) {
-                readlen = inputstream.read(dst[tmpoffset..tmpoffset + length])
-                if (readlen > 0) {
-                    writepos += readlen
-                } else {
+                readlen = inputstream.read(dst[tmpoffset..tmpoffset + tmplength])
+                if (readlen <= 0) {
                     throw IOException("cannot read data. read length is ${readlen}")
                 }
                 tmplength -= readlen
@@ -92,32 +90,19 @@ public class VBufferedInputStream {
                     buf.copyTo(dst, readpos, offset, writepos - readpos)
                     var tmpoffset = offset + (writepos - readpos)
                     var tmplength = length - (writepos - readpos)
-                    // 优化不必要的步骤 readpos = 0
-                    while (tmplength >= buflen) {
-                        readlen = inputstream.read(buf)
-                        if (readlen > 0) {
-                            writepos = readlen
-                        } else {
+                    while (tmplength > 0) {
+                        readlen = inputstream.read(dst[tmpoffset..tmpoffset + tmplength])
+                        if (readlen <= 0) {
                             throw IOException("cannot read data. read length is ${readlen}")
                         }
-                        buf.copyTo(dst, 0, tmpoffset, writepos)
-                        tmpoffset += writepos
-                        tmplength -= writepos
+                        tmplength -= readlen
+                        tmpoffset += readlen
                     }
                     writepos = 0
-                    while (writepos < tmplength) {
-                        readlen = inputstream.read(buf)
-                        if (readlen > 0) {
-                            writepos += readlen
-                        } else {
-                            throw IOException("cannot read data. read length is ${readlen}")
-                        }
-                    }
-                    buf.copyTo(dst, 0, tmpoffset, tmplength)
-                    readpos = tmplength
+                    readpos = 0
                 }
             }
-            if (readpos == writepos) {
+            if ((readpos == writepos) && (readpos > 0)) {
                 // 如果数据已经读完，那么重置数据位置
                 readpos = 0
                 writepos = 0
