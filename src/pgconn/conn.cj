@@ -150,8 +150,8 @@ public func connectDirect(config: Config, host: String, port: UInt16, info: Stri
 }
 
 func connect(connId: Int64, config: Config, host: String, port: UInt16, index: Int32, info: String): (PgConn, Int32) {
-    var cn = connect(config, host, port, info)
-    let pgConn = PgConn(connId, config, cn, host, port, index)
+    var socket = connect(config, host, port, info)
+    let pgConn = PgConn(connId, config, socket, host, port, index)
     pgConn.startup()
     return (pgConn, index)
 }
@@ -324,7 +324,7 @@ public class PgConn {
     let connId: Int64
     var config: Config
     var fb: Frontend
-    var cn: StreamingSocket
+    var socket: StreamingSocket
     var pid: Int32 = 0
     var secretKey: Int32 = 0
     var params = HashMap<String, String>()
@@ -347,15 +347,15 @@ public class PgConn {
     static var modifySqls = HashMap<String, String>()
     static let modifySqlsLock = ReentrantMutex()
 
-    public init(connId: Int64, config: Config, cn: StreamingSocket, host: String, port: UInt16, addrindex: Int32) {
+    public init(connId: Int64, config: Config, socket: StreamingSocket, host: String, port: UInt16, addrindex: Int32) {
         this.connId = connId
         this.config = config
-        this.cn = cn
+        this.socket = socket
         this.config.setAddrIndex(addrindex)
         this.curHost = host
         this.curPort = port
         ConnManager.instance().add(curHost, curPort)
-        fb = Frontend(cn, cn)
+        fb = Frontend(socket, socket)
     }
     public static func isModifySql(sql: String): Bool {
         if (modifySqls.size == 0) {
@@ -388,10 +388,10 @@ public class PgConn {
         this.useCurAddrOnly = useCurAddrOnly
     }
     public func toString(): String {
-        cn.toString()
+        socket.toString()
     }
     public func isClosed(): Bool {
-        return cn.isClosed()
+        return socket.isClosed()
     }
     public func close(): Unit {
         if (status == ConnStatus.Closed) {
@@ -410,7 +410,7 @@ public class PgConn {
             this.send(term)
             flush()
         } finally {
-            cn.close()
+            socket.close()
         }
     }
     func asyncClose(): Unit {
@@ -418,15 +418,15 @@ public class PgConn {
             return
         }
         status = ConnStatus.Closed
-        // 这个异步函数可能要调整，主要是添加了连接主备集群的功能后，可能会被重用。因此需要避免关闭后被重用，cn就不一样了
-        let tmpcn = cn
+        // 这个异步函数可能要调整，主要是添加了连接主备集群的功能后，可能会被重用。因此需要避免关闭后被重用，socket就不一样了
+        let tmpsocket = socket
         spawn {
              => try {
                 let term = Terminate()
                 send(term)
                 flush()
             } finally {
-                tmpcn.close()
+                tmpsocket.close()
             }
         }
     }
@@ -579,11 +579,11 @@ public class PgConn {
                         break
                     case bm: NoticeResponse => addNotice(bm)
                     case _ =>
-                        cn.close()
+                        socket.close()
                         throw SqlException("not support message(${msg}) in startup stage")
                 }
                 case Err(e) =>
-                    cn.close()
+                    socket.close()
                     throw e
             }
         }
@@ -760,6 +760,7 @@ public class PgConn {
         }
         let query = proto3.Query(sql)
         this.send(query)
+        this.flush()
         rr.readUntilRowDescription()
         if (rr.commandConcluded) {
             if (rr.err != "") {
@@ -798,7 +799,7 @@ public class PgConn {
                 synchronized(statusMtx) {
                     status = ConnStatus.Closed
                 }
-                cn.close()
+                socket.close()
                 return Err(SqlException(bm.getMessage()))
             }
             case bm: NoticeResponse => addNotice(bm)
@@ -817,7 +818,7 @@ public class PgConn {
             peekedMsg = fb.receive(config.scheme)
         } catch (ex: Exception) {
             // 读数据异常，关闭连接
-            cn.close()
+            socket.close()
             throw ex
         }
         return peekedMsg
@@ -825,7 +826,7 @@ public class PgConn {
     public func flush() {
         // let flush = Flush()
         // this.send(flush)
-        cn.flush()
+        fb.flush()
     }
     public func lock(stname: String): ?SqlException {
         var ret: ?SqlException = None
@@ -1012,7 +1013,7 @@ public class PgConn {
                             let term = Terminate()
                             this.send(term)
                             flush()
-                            cn.close()
+                            socket.close()
                         } catch (ex: Exception) {
                             logger.error(
                                 "close connection to ${curHost}:${curPort} error in resetToMasterConnection. ${ex.toString()}"
@@ -1026,12 +1027,12 @@ public class PgConn {
                             PgConnInterceptorManager.instance().connectStart(context)
                         }
                         try {
-                            cn = connect(config, curHost, curPort, " to reset the pgconn to the master instance")
+                            socket = connect(config, curHost, curPort, " to reset the pgconn to the master instance")
                             if (interceptorenabled) {
                                 PgConnInterceptorManager.instance().connectSuccess(context)
                             }
                             ConnManager.instance().add(curHost, curPort)
-                            fb = Frontend(cn, cn)
+                            fb = Frontend(socket, socket)
                             startup()
                         } catch (ex: Exception) {
                             if (interceptorenabled) {

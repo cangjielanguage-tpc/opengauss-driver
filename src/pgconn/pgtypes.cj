@@ -165,19 +165,23 @@ func PGtimestamp(val: Array<Byte>, fmtCode: Int16): ToString {
             bc = true
         }
         var dtstmp = formatTS(dts)
-        var dt: DateTime
-        for (dtfmt in pgTimestampFormats) {
-            try {
-                dt = DateTime.parse(dtstmp, dtfmt)
-                if (bc) {
-                    let year = -dt.year + 1
-                    dt = DateTime.of(year: year, month: dt.month, dayOfMonth: dt.dayOfMonth, hour: dt.hour,
-                        minute: dt.minute, second: dt.second, nanosecond: dt.nanosecond, timeZone: dt.zone)
+        match(dtstmp[1]) {
+            case Some(v) => return v
+            case _ =>
+                var dt: DateTime
+                for (dtfmt in pgTimestampFormats) {
+                    try {
+                        dt = DateTime.parse(dtstmp[0], dtfmt)
+                        if (bc) {
+                            let year = -dt.year + 1
+                            dt = DateTime.of(year: year, month: dt.month, dayOfMonth: dt.dayOfMonth, hour: dt.hour,
+                                minute: dt.minute, second: dt.second, nanosecond: dt.nanosecond, timeZone: dt.zone)
+                        }
+                        return dt
+                    } catch (e: Exception) {
+                        continue
+                    }
                 }
-                return dt
-            } catch (e: Exception) {
-                continue
-            }
         }
         throw SqlException("cannot parse ${dts}")
     }
@@ -206,19 +210,23 @@ func PGtimestamptz(val: Array<Byte>, fmtCode: Int16): ToString {
             bc = true
         }
         var dtstmp = formatTS(dts)
-        var dt: DateTime
-        for (dtfmt in pgTimestamptzFormats) {
-            try {
-                dt = DateTime.parse(dtstmp, dtfmt)
-                if (bc) {
-                    let year = -dt.year + 1
-                    dt = DateTime.of(year: year, month: dt.month, dayOfMonth: dt.dayOfMonth, hour: dt.hour,
-                        minute: dt.minute, second: dt.second, nanosecond: dt.nanosecond, timeZone: dt.zone)
+        match(dtstmp[1]) {
+            case Some(v) => return v
+            case _ =>
+                var dt: DateTime
+                for (dtfmt in pgTimestampFormats) {
+                    try {
+                        dt = DateTime.parse(dtstmp[0], dtfmt)
+                        if (bc) {
+                            let year = -dt.year + 1
+                            dt = DateTime.of(year: year, month: dt.month, dayOfMonth: dt.dayOfMonth, hour: dt.hour,
+                                minute: dt.minute, second: dt.second, nanosecond: dt.nanosecond, timeZone: dt.zone)
+                        }
+                        return dt
+                    } catch (e: Exception) {
+                        continue
+                    }
                 }
-                return dt
-            } catch (e: Exception) {
-                continue
-            }
         }
         throw SqlException("cannot parse ${dts}")
     }

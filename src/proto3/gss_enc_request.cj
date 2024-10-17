@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -18,16 +18,16 @@ public struct GSSENCRequest <: FrontendMessage & Serializable<GSSENCRequest> {
     public init() {}
 
     public mut func decode(data: Array<UInt8>): Unit {
-        var buf = ByteBuffer(data)
+        var buf = ReadOnlyBuffer(data)
 
         this.reqCode = buf.getInt32()
     }
 
     public func encode(): Array<UInt8> {
-        var buf = ByteBuffer()
+        var buf = ReadWriteBuffer()
         buf.add(len)
         buf.add(reqCode)
-        var arr = Array<UInt8>(buf.getBuf())
+        var arr = buf.data()
         return arr
     }
 

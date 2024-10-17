@@ -23,7 +23,7 @@ public struct DataField <: Serializable<DataField> & ToString {
         }
     }
 
-    public func encode(buf: ByteBuffer) {
+    public func encode(buf: ReadWriteBuffer) {
         buf.add(valLen)
         buf.add(val)
     }
@@ -69,14 +69,14 @@ public struct DataRow <: BackendMessage & Serializable<DataRow> {
     }
 
     public func encode(): Array<UInt8> {
-        var buf = ByteBuffer()
+        var buf = ReadWriteBuffer()
         buf.add(kind)
         buf.add(len)
         buf.add(fieldNum)
         for (filed in fields) {
             filed.encode(buf)
         }
-        var arr = Array<UInt8>(buf.getBuf())
+        var arr = buf.data()
         arr[1..5] = UInt32(arr.size - 1).toBeBytes()
         return arr
     }

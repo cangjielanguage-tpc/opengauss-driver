@@ -41,44 +41,72 @@ extend String <: StringExtention {
     }
 }
 
-public func formatTS(ts: String): String {
+public func formatTS(ts: String): (String, Option<DateTime>) {
     var tmpts = ts
     match (ts.indexOf("-")) {
         case Some(v) => ()
         case _ => tmpts = DateTime.now().toString("yyyy-MM-dd") + " " + ts.trimAscii()
     }
     let tsit = tmpts.iterator()
-    let sb = ArrayList<Byte>()
-    let nanosb = ArrayList<Byte>()
+    let sb = ReadWriteBuffer(256)
+    let nanosb = ReadWriteBuffer(64)
     var state = 0
+    var hasnano = false
+    var hastz = false
     while (true) {
         let c = tsit.next() ?? break
         match {
             case c == b'.' =>
-                sb.append(c)
+                sb.add(c)
                 state = 1
             case c >= b'0' && c <= b'9' => if (state == 1) {
-                nanosb.append(c)
+                nanosb.add(c)
+                hasnano = true
             } else {
-                sb.append(c)
+                sb.add(c)
             }
             case _ =>
                 if (state == 1) {
-                    var nano = unsafe { String.fromUtf8Unchecked(nanosb.toArray()) }
+                    var nano = unsafe { String.fromUtf8Unchecked(nanosb.data()) }
                     nano = nano.padRight(6, padding: "0")
-                    sb.appendAll(nano.toArray())
+                    sb.add(nano.toArray())
                     state = 0
-                    nanosb.clear()
+                    nanosb.reset()
+                    hastz = true
                 }
-                sb.append(c)
+                sb.add(c)
         }
     }
     if (nanosb.size > 0) {
-        var nano = unsafe { String.fromUtf8Unchecked(nanosb.toArray()) }
+        var nano = unsafe { String.fromUtf8Unchecked(nanosb.data()) }
         nano = nano.padRight(6, padding: "0")
-        sb.appendAll(nano.toArray())
+        sb.add(nano.toArray())
     }
-    return unsafe { String.fromUtf8Unchecked(sb.toArray()) }
+    try {
+        var timestr = unsafe { String.fromUtf8Unchecked(sb.data()) }
+        if (sb.size > 20) {
+            // 可能有微秒或时区
+            if (hasnano) {
+                // 有微秒
+                if (hastz) {
+                    // 有时区
+                    return (timestr, DateTime.parse(timestr, "yyyy-MM-dd HH:mm:ss.SSO"))
+                } else {
+                    // 无时区
+                    return (timestr, DateTime.parse(timestr, "yyyy-MM-dd HH:mm:ss.SS"))
+                }
+            } else {
+                // 无微秒
+                return (timestr, DateTime.parse(timestr, "yyyy-MM-dd HH:mm:ssO"))
+            }
+        } else {
+            // 没有毫秒/纳秒或时区
+            return (timestr, DateTime.parse(timestr, "yyyy-MM-dd HH:mm:ss"))
+        }
+    } catch (ex: Exception) {
+        // 解析时区异常
+    }
+    return (unsafe { String.fromUtf8Unchecked(sb.data()) }, Option<DateTime>.None)
 }
 
 public func stringToBool(str: String): Bool {

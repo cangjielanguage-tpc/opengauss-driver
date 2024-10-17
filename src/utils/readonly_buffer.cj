@@ -32,16 +32,12 @@ public class ReadOnlyBuffer {
 
     public var position: Int64 = 0
 
-    protected var bigEndian: Bool = false
-
     public init(buffs: Array<UInt8>) {
         this.buf = buffs
-        this.bigEndian = true
     }
 
     public init(buffs: Array<UInt8>, isBig: Bool) {
         this.buf = buffs
-        this.bigEndian = isBig
     }
 
     public func isEmpty(): Bool {
@@ -92,10 +88,6 @@ public class ReadOnlyBuffer {
         return i
     }
 
-    public func getBuf(): Array<UInt8> {
-        return this.buf.clone()
-    }
-
     public func hasRemaining(): Bool {
         return this.position < this.buf.size
     }
@@ -121,48 +113,38 @@ public class ReadOnlyBuffer {
             throw IndexOutOfBoundsException()
         }
         let end: Int64 = offset + length
-        for (i in offset..end) {
-            dst[i] = get()
-        }
+        buf.copyTo(dst, position, offset, length)
+        position += length
         return this
     }
 
     public func get(): UInt8 {
-        return buf[nextGetIndex()]
-    }
-
-    public func nextGetIndex(): Int64 {
         if (position >= buf.size) {
             throw Exception("position(${position}) >= limit(${buf.size})")
         }
-        let num: Int64 = position
         position++
-        return num
-    }
-
-    public func nextGetIndex(num: Int64): Int64 {
-        if (buf.size - position < num) {
-            throw Exception("limit(${buf.size}) - position(${position}) < num(${num})")
-        }
-        let nums: Int64 = position
-        position += num
-        return nums
+        return buf[position - 1]
     }
 
     public func getString(): String {
-        // var sb = ArrayList<Byte>()
-        // var c: UInt8 = 0
-        // while (true) {
-        //     c = getByte()
-        //     if (c == 0) {
-        //         break
-        //     }
-        //     sb.append(c)
-        // }
-        // return String.fromUtf8(unsafe { sb.getRawArray()[0..sb.size] })
         var tmppos = position;
-        position = buf.size
-        return String.fromUtf8(unsafe{buf[tmppos..]})
+        var tmpendpos = getZeroPosOfString()
+        position = tmpendpos + 1
+        return String.fromUtf8(unsafe { buf[tmppos..tmpendpos] })
+    }
+
+    private func getZeroPosOfString(): Int64 {
+        var ret = -1
+        for (index in position..buf.size) {
+            if (buf[index] == 0) {
+                ret = index
+                break
+            }
+        }
+        if (ret == -1) {
+            throw Exception("cannot find the null-terminated byte of a string")
+        }
+        return ret
     }
 
     public func getNTString(): String {
@@ -178,6 +160,7 @@ public class ReadOnlyBuffer {
         return String(sb)
     }
 
+    @OverflowWrapping
     public func getInt64(): Int64 {
         return Int64(getUInt64())
     }
@@ -186,28 +169,22 @@ public class ReadOnlyBuffer {
         if (remaining() < 8) {
             throw Exception("remaining(${remaining()}) < 8")
         }
-        var val: UInt64 = UInt64(getByte())
-        val = (val << 8) + UInt64(getByte())
-        val = (val << 8) + UInt64(getByte())
-        val = (val << 8) + UInt64(getByte())
-        val = (val << 8) + UInt64(getByte())
-        val = (val << 8) + UInt64(getByte())
-        val = (val << 8) + UInt64(getByte())
-        val = (val << 8) + UInt64(getByte())
-        return val
+        position += 8
+        return (UInt64(buf[position - 8]) << 56) + (UInt64(buf[position - 7]) << 48) + (UInt64(buf[position - 6]) << 40) +
+            (UInt64(buf[position - 5]) << 32) + (UInt64(buf[position - 4]) << 24) + (UInt64(buf[position - 3]) << 16) + (UInt64(buf[position -
+                2]) << 8) + UInt64(buf[position - 1])
     }
 
     public func getUInt32(): UInt32 {
         if (remaining() < 4) {
             throw Exception("remaining(${remaining()}) < 4")
         }
-        var val: UInt32 = UInt32(getByte())
-        val = (val << 8) + UInt32(getByte())
-        val = (val << 8) + UInt32(getByte())
-        val = (val << 8) + UInt32(getByte())
-        return val
+        position += 4
+        return (UInt32(buf[position - 4]) << 24) + (UInt32(buf[position - 3]) << 16) + (UInt32(buf[position - 2]) << 8) +
+            UInt32(buf[position - 1])
     }
 
+    @OverflowWrapping
     public func getInt32(): Int32 {
         return Int32(getUInt32())
     }
@@ -216,25 +193,28 @@ public class ReadOnlyBuffer {
         if (remaining() < 2) {
             throw Exception("remaining(${remaining()}) < 2")
         }
-        var val: UInt16 = UInt16(getByte())
-        val = (val << 8) + UInt16(getByte())
-        return val
+        position += 2
+        return (UInt16(buf[position - 2]) << 8) + UInt16(buf[position - 1])
     }
 
+    @OverflowWrapping
     public func getInt16(): Int16 {
         return Int16(getUInt16())
     }
 
     public func getUInt8(): UInt8 {
-        let num: UInt8 = UInt8(get()) & 0xff
-        return num
+        if (remaining() < 1) {
+            throw Exception("remaining(${remaining()}) < 1")
+        }
+        position++
+        return buf[position - 1]
     }
 
     public func getByte(): Byte {
-        let num: Byte = getUInt8()
-        return num
+        return getUInt8()
     }
 
+    @OverflowWrapping
     public func getInt8(): Int8 {
         return Int8(getUInt8())
     }
@@ -251,6 +231,6 @@ extend ReadOnlyBuffer <: ToString {
             sb.append(buf[i].format("#x"))
             sb.append(" ")
         }
-        return "bigEndian=${bigEndian}, buf=${sb.toString()}"
+        return "${sb.toString()}"
     }
 }

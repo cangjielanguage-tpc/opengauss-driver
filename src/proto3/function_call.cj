@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -15,13 +15,13 @@ public struct FunctionArgument <: Serializable<FunctionArgument> {
     var len = 0i32
     var val = Array<Byte>()
 
-    public mut func decode(buf: ByteBuffer): Unit {
+    public mut func decode(buf: ReadOnlyBuffer): Unit {
         this.len = buf.getInt32()
         this.val = Array<Byte>(Int64(len), item: 0)
         buf.get(this.val, 0, Int64(len))
     }
 
-    public func encode(buf: ByteBuffer) {
+    public func encode(buf: ReadWriteBuffer) {
         buf.add(len)
         buf.add(val)
     }
@@ -55,7 +55,7 @@ public struct FunctionCall <: FrontendMessage & Serializable<FunctionCall> {
     public init() {}
 
     public mut func decode(data: Array<UInt8>): Unit {
-        var buf = ByteBuffer(data)
+        var buf = ReadOnlyBuffer(data)
 
         this.funcOid = buf.getInt32()
         this.argFmtNum = buf.getInt16()
@@ -74,7 +74,7 @@ public struct FunctionCall <: FrontendMessage & Serializable<FunctionCall> {
     }
 
     public func encode(): Array<UInt8> {
-        var buf = ByteBuffer()
+        var buf = ReadWriteBuffer()
         buf.add(kind)
         buf.add(len)
         buf.add(funcOid)
@@ -87,7 +87,7 @@ public struct FunctionCall <: FrontendMessage & Serializable<FunctionCall> {
             this.args[i].encode(buf)
         }
         buf.add(resultFmt)
-        var arr = Array<UInt8>(buf.getBuf())
+        var arr = buf.data()
         arr[1..5] = UInt32(arr.size - 1).toBeBytes()
         return arr
     }

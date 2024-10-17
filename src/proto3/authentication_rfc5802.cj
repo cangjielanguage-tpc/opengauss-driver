@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -27,7 +27,7 @@ public struct AuthenticationRFC5802 <: AuthenticationMessage & Serializable<Auth
     public init(kind: Rune, data: Array<Byte>) {}
 
     public mut func decode(data: Array<Byte>): Unit {
-        var buf = ByteBuffer(data)
+        var buf = ReadOnlyBuffer(data)
         this.code = AuthCode.of(buf.getInt32())
         this.pwdMethod = buf.getInt32()
         if (pwdMethod == 0 || pwdMethod == 2) {
@@ -49,7 +49,7 @@ public struct AuthenticationRFC5802 <: AuthenticationMessage & Serializable<Auth
     }
 
     public func encode(): Array<Byte> {
-        var buf = ByteBuffer()
+        var buf = ReadWriteBuffer()
         buf.add(kind)
         buf.add(len)
         buf.add(code.value())
@@ -61,8 +61,7 @@ public struct AuthenticationRFC5802 <: AuthenticationMessage & Serializable<Auth
         } else {
             buf.add(this.data)
         }
-        var arr = Array<UInt8>(buf.getBuf())
-        return arr
+        return buf.data()
     }
 
     public func serialize(): DataModel {
