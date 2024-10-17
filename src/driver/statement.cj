@@ -79,13 +79,14 @@ public class Stmt <: Statement {
      */
     public prop parameterColumnInfos: Array<ColumnInfo> {
         get() {
-            if (!stDesc.fieldsgot) {
-                // 如果还没有获取到字段描述消息，获取字段描述消息
-                if (execstart) {
-                    throw SqlException("cannot get the parameter columns after query or update")
-                }
-                getFields()
-            }
+            // 由于加上这段逻辑获取字段信息后，silo会报异常“prepare sql argument size is 4, not same as sql config arg num:0”，因此暂时不获取字段信息
+            // if (!stDesc.fieldsgot) {
+            //     // 如果还没有获取到字段描述消息，获取字段描述消息
+            //     if (execstart) {
+            //         throw SqlException("cannot get the parameter columns after query or update")
+            //     }
+            //     getFields()
+            // }
             let cis = ArrayList<ColumnInfo>(stDesc.fields.size)
             for (fd in stDesc.fields) {
                 cis.append(fd2column(fd))
