@@ -41,6 +41,8 @@ public class PGDB <: Datasource & PGDBInteface {
             case "write_timeout" => config.writeTimeout = Duration.millisecond * Int64.parse(value)
             case "send_buffer_size" => config.sendBufferSize = Int64.parse(value)
             case "receive_buffer_size" => config.receiveBufferSize = Int64.parse(value)
+            case "binary_transfer" => config.binarytransfer = stringToBool(value)
+            case "namedstatement" => config.namedstatement = stringToBool(value)
             case "balance" => config.balance = BalanceType.of(value)
             case "shuffle_addrs" => 
                 config.shuffleaddrs = stringToBool(value)

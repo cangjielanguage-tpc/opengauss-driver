@@ -69,50 +69,39 @@ public interface FrontendMessage <: Message {
 }
 
 public class Frontend {
-    let cr: ChunkReader
-    let w: OutputStream
+    let inputstream: VBufferedInputStream
+    let outputstream: VBufferedOutputStream
     var authCode = 0i32
     public init(r: InputStream, w: OutputStream) {
-        this.cr = ChunkReader(r)
-        this.w = w
+        this.inputstream = VBufferedInputStream(r)
+        this.outputstream = VBufferedOutputStream(w)
     }
     public func sendMessage(msg: FrontendMessage) {
         if (logger.level >= DEBUG) {
             logger.debug("send msg ${msg}")
         }
-        w.write(msg.encode())
+        outputstream.write(msg.encode())
     }
     public func flush() {
-        w.flush()
+        outputstream.flush()
     }
-    func receiveMessage(): Option<(Byte, Array<Byte>)> {
-        var buf: Array<Byte>
-        var obuf = cr.read(5)
-        match (obuf) {
-            case Some(v) => buf = v
-            case None => return None
-        }
-
+    func receiveMessage(): (Byte, Array<Byte>, Int64) {
+        var buflen = 128
+        var buf = Array<Byte>(buflen, item: 0)
+        inputstream.get(buf, 0, 5)
         let t = buf[0]
-        let remainlen = Int32(UInt32.from_be(buf[1..])) - 4
-
-        // logger.debug("read buf: ${hex.toHexString(buf)} t: ${t} len: ${remainlen}")
-        obuf = cr.read(Int64(remainlen))
-        match (obuf) {
-            case Some(v) => buf = v
-            case None => return None
+        let remainlen = Int64(UInt32.from_be(buf[1..])) - 4
+        if (buflen < remainlen) {
+            buf = Array<Byte>(remainlen, item: 0)
         }
-
-        // logger.debug("read buf v: ${hex.toHexString(buf)}")
-        return (t, buf)
+        inputstream.get(buf, 0, remainlen)
+        return (t, buf, remainlen)
     }
 
     public func receive(dbType: DBType): Option<BackendMessage> {
         let m = receiveMessage()
-        match (m) {
-            case Some((t, buf)) =>
-                let msg: BackendMessage
-                match (t) {
+        let msg: BackendMessage
+        match (m[0]) {
                     case b'1' => msg = ParseComplete()
                     case b'2' => msg = BindComplete()
                     case b'3' => msg = CloseComplete()
@@ -129,10 +118,10 @@ public class Frontend {
                     case b'n' => msg = NoData()
                     case b'N' => msg = NoticeResponse()
                     case b'R' =>
-                        msg = if (buf.size > 4) {
-                            getAuthMessage(dbType, Int32.from_be(buf[0..4]))
+                        msg = if (m[2] > 4) {
+                            getAuthMessage(dbType, Int32.from_be(m[1][0..4]))
                         } else {
-                            getAuthMessage(dbType, Int32.from_be(buf[0..4]))
+                            getAuthMessage(dbType, Int32.from_be(m[1][0..4]))
                         }
                     case b's' => msg = PortalSuspended()
                     case b'S' => msg = ParameterStatus()
@@ -142,21 +131,12 @@ public class Frontend {
                     case b'V' => msg = FunctionCallResponse()
                     case b'W' => msg = CopyBothResponse()
                     case b'Z' => msg = ReadyForQuery()
-                    case _ => throw Exception("unknown message type ${t}")
+                    case _ => throw Exception("unknown message type ${m[0]}")
                 }
-                msg.decode(buf)
-
-                // CommandComplete特殊处理，目前先只打印日志，以后可能会涉及sql队列的处理等一些特殊操作
-                let commandComplete = msg as CommandComplete
-                match(msg as CommandComplete) {
-                    case Some(v) => logger.debug("command complete: ${v.commandTag}")
-                    case _ => ()
-                }
+                msg.decode(m[1])
 
                 // logger.debug("receive ${msg}[${buf.size + 5}]")
                 return msg
-            case None => return None
-        }
     }
     func getAuthMessage(dbType: DBType, code: Int32): BackendMessage {
         authCode = code

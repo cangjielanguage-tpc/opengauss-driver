@@ -98,12 +98,11 @@ public class Rows <: QueryResult {
                 // 普通异常转换为sql异常抛出
                 var err = ""
                 if (rr.columns.size > i) {
-                    err = "cannot get the value of the param ${i} and the column is ${rr.columns[i].name}. the value is ${bytesToString(rr.values[i].val, true)}. fillData error: ${e.toString()}"
+                    err = "cannot get the value of the param ${i + 1} and the column is ${rr.columns[i].name}. the value is ${bytesToString(rr.values[i].val, true)}. fillData error: ${e.toString()}"
                 } else {
-                    err = "cannot get the value of the param ${i}. the value is ${bytesToString(rr.values[i].val, true)}. fillData error: ${e.toString()}"
+                    err = "cannot get the value of the param ${i + 1}. the value is ${bytesToString(rr.values[i].val, true)}. fillData error: ${e.toString()}"
                 }
                 logger.error("${err}")
-                e.printStackTrace()
                 throw SqlException(err)
             }
         }

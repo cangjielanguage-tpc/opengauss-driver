@@ -18,6 +18,7 @@ public class StmtDescription {
     public var parse: ?Parse = Option<Parse>.None
     public var paramOIDs = Array<Int32>()
     public var fields = Array<FieldDescription>()
+    public var fieldsgot = false
     public init(name: String, sql: String) {
         this.name = name
         this.sql = sql

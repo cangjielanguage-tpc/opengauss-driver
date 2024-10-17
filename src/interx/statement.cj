@@ -38,6 +38,7 @@ public interface StmtInterceptorInteface <: Interceptor {
 
 public class StmtInterceptorManager {
     var interceptors = ArrayList<StmtInterceptorInteface>()
+    var interceptorcount = 0i64
     let interceptorsLock = ReentrantReadWriteMutex()
 
     static let instLock = ReentrantMutex()
@@ -58,6 +59,10 @@ public class StmtInterceptorManager {
                 }
             }
         }
+    }
+
+    public func isInterceptorEnable(): Bool {
+        return (interceptorcount > 0) && isDisableInterceptor()
     }
 
     public func registerInterceptor(interceptor: StmtInterceptorInteface): Unit {
@@ -81,6 +86,7 @@ public class StmtInterceptorManager {
             if (!add) {
                 interceptors.append(interceptor)
             }
+            interceptorcount = interceptors.size
         } finally {
             interceptorsLock.writeMutex.unlock()
         }
@@ -99,6 +105,7 @@ public class StmtInterceptorManager {
             if (index < interceptors.size) {
                 interceptors.remove(index)
             }
+            interceptorcount = interceptors.size
         } finally {
             interceptorsLock.writeMutex.unlock()
         }

@@ -460,6 +460,7 @@ public class ByteBuffer <: Collection<UInt8> {
         return String(sb)
     }
 
+    @OverflowWrapping
     public func getInt64(): Int64 {
         return Int64(getUInt64())
     }

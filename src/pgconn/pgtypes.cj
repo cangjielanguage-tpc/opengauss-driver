@@ -1,14 +1,26 @@
 /**
- * Copyright (c) [2022] Huawei Technologies Co., Ltd.
- * [opengauss-driver] is licensed under Mulan PSL v2.
- * You can use this software according to the terms and conditions of the Mulan PSL v2. 
- * You may obtain a copy of Mulan PSL v2 at:
- *            http://license.coscl.org.cn/MulanPSL2 
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, 
- * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, 
- * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
- * See the Mulan PSL v2 for more details. 
+ * Copyright 2024 Beijing Baolande Software Corporation
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *    http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * Runtime Library Exception to the Apache 2.0 License:
+ *
+ * As an exception, if you use this Software to compile your source code and
+ * portions of this Software are embedded into the binary product as a result,
+ * you may redistribute such product without providing attribution as would
+ * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
+
 package pgconn
 
 from std import collection.*
@@ -27,7 +39,9 @@ struct PGType {
     static let PGxml: Int32 = 142
     static let PGfloat4: Int32 = 700
     static let PGfloat8: Int32 = 701
+    static let PGbpchar: Int32 = 1042
     static let PGvarchar: Int32 = 1043
+    static let PGnvarchar2: Int32 = 3969
     static let PGdate: Int32 = 1082
     static let PGtime: Int32 = 1083
     static let PGtimestamp: Int32 = 1114
@@ -157,19 +171,23 @@ func PGtimestamp(val: Array<Byte>, fmtCode: Int16): ToString {
             bc = true
         }
         var dtstmp = formatTS(dts)
-        var dt: DateTime
-        for (dtfmt in pgTimestampFormats) {
-            try {
-                dt = DateTime.parse(dtstmp, dtfmt)
-                if (bc) {
-                    let year = -dt.year + 1
-                    dt = DateTime.of(year: year, month: dt.month, dayOfMonth: dt.dayOfMonth, hour: dt.hour,
-                        minute: dt.minute, second: dt.second, nanosecond: dt.nanosecond, timeZone: dt.zone)
+        match(dtstmp[1]) {
+            case Some(v) => return v
+            case _ =>
+                var dt: DateTime
+                for (dtfmt in pgTimestampFormats) {
+                    try {
+                        dt = DateTime.parse(dtstmp[0], dtfmt)
+                        if (bc) {
+                            let year = -dt.year + 1
+                            dt = DateTime.of(year: year, month: dt.month, dayOfMonth: dt.dayOfMonth, hour: dt.hour,
+                                minute: dt.minute, second: dt.second, nanosecond: dt.nanosecond, timeZone: dt.zone)
+                        }
+                        return dt
+                    } catch (e: Exception) {
+                        continue
+                    }
                 }
-                return dt
-            } catch (e: Exception) {
-                continue
-            }
         }
         throw SqlException("cannot parse ${dts}")
     }
@@ -198,19 +216,23 @@ func PGtimestamptz(val: Array<Byte>, fmtCode: Int16): ToString {
             bc = true
         }
         var dtstmp = formatTS(dts)
-        var dt: DateTime
-        for (dtfmt in pgTimestamptzFormats) {
-            try {
-                dt = DateTime.parse(dtstmp, dtfmt)
-                if (bc) {
-                    let year = -dt.year + 1
-                    dt = DateTime.of(year: year, month: dt.month, dayOfMonth: dt.dayOfMonth, hour: dt.hour,
-                        minute: dt.minute, second: dt.second, nanosecond: dt.nanosecond, timeZone: dt.zone)
+        match(dtstmp[1]) {
+            case Some(v) => return v
+            case _ =>
+                var dt: DateTime
+                for (dtfmt in pgTimestampFormats) {
+                    try {
+                        dt = DateTime.parse(dtstmp[0], dtfmt)
+                        if (bc) {
+                            let year = -dt.year + 1
+                            dt = DateTime.of(year: year, month: dt.month, dayOfMonth: dt.dayOfMonth, hour: dt.hour,
+                                minute: dt.minute, second: dt.second, nanosecond: dt.nanosecond, timeZone: dt.zone)
+                        }
+                        return dt
+                    } catch (e: Exception) {
+                        continue
+                    }
                 }
-                return dt
-            } catch (e: Exception) {
-                continue
-            }
         }
         throw SqlException("cannot parse ${dts}")
     }
@@ -249,12 +271,14 @@ public func oid2typename(datatypeOid: Int32): String {
         case 142 => "SqlVarchar"
         case 700 => "SqlReal"
         case 701 => "SqlDouble"
+        case 1042 => "SqlChar"
         case 1043 => "SqlVarchar"
         case 1082 => "SqlDate"
         case 1083 => "SqlTime"
         case 1114 => "SqlTimestamp"
         case 1184 => "SqlTimestamp"
         case 1266 => "SqlTimeTz"
+        case 3969 => "SqlVarchar"
         case 1000 => "Array<SqlBool>"
         case 1001 => "Array<SqlVarBinary>"
         case 1002 => "Array<SqlChar>"
@@ -288,6 +312,8 @@ public let PGTypeMap: Map<Int32, (Array<Byte>, Int16) -> ToString> = HashMap<Int
         (PGType.PGint8, PGint8),
         (PGType.PGtext, PGchar),
         (PGType.PGjson, PGchar),
+        (PGType.PGbpchar, PGchar),
+        (PGType.PGnvarchar2, PGchar),
         (PGType.PGxml, PGchar),
         (PGType.PGfloat4, PGfloat4),
         (PGType.PGfloat8, PGfloat8),

@@ -24,20 +24,20 @@ public struct Describe <: FrontendMessage & Serializable<Describe> {
     }
 
     public mut func decode(data: Array<UInt8>): Unit {
-        var buf = ByteBuffer(data)
+        var buf = ReadOnlyBuffer(data)
 
         this.describe = buf.getByte()
         this.name = buf.getString()
     }
 
     public func encode(): Array<UInt8> {
-        var buf = ByteBuffer()
+        var buf = ReadWriteBuffer()
         buf.add(kind)
         buf.add(len)
         buf.add(describe)
         buf.add(name)
         buf.add(0u8)
-        var arr = Array<UInt8>(buf.getBuf())
+        var arr = buf.data()
         arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
         return arr
     }

@@ -23,6 +23,7 @@ public class Stmt <: Statement {
     let cn: PgConn
     let name: String
     let stmtId: Int64
+    var execstart = false
 
     let closed = AtomicBool(false)
 
@@ -70,7 +71,13 @@ public class Stmt <: Statement {
      */
     public prop parameterColumnInfos: Array<ColumnInfo> {
         get() {
-            // 这个目前不支持，因为看起来不支持也能满足通信需要
+            if (!stDesc.fieldsgot) {
+                // 如果还没有获取到字段描述消息，获取字段描述消息
+                if (execstart) {
+                    throw SqlException("cannot get the parameter columns after query or update")
+                }
+                getFields()
+            }
             let cis = ArrayList<ColumnInfo>(stDesc.fields.size)
             for (fd in stDesc.fields) {
                 cis.append(fd2column(fd))
@@ -93,11 +100,19 @@ public class Stmt <: Statement {
             }
         }
 
-        var threadid = getCurrentThreadId()
-        var pgConnContext = PgConnInterceptorContext(cn.getConnId(), threadid, cn.getHost(), cn.getPort())
-        var context = StmtInterceptorContext(pgConnContext, stmtId, stDesc.sql)
+        execstart = true
+        var interceptorenabled = StmtInterceptorManager.instance().isInterceptorEnable()
+        var context = Option<StmtInterceptorContext>.None
+        if (interceptorenabled) {
+            var threadid = getCurrentThreadId()
+            var pgConnContext = PgConnInterceptorContext(cn.getConnId(), threadid, cn.getHost(), cn.getPort())
+            context = StmtInterceptorContext(pgConnContext, stmtId, stDesc.sql)
+        }
         try {
-            StmtInterceptorManager.instance().updateStart(context)
+            match(context) {
+                case Some(v) => StmtInterceptorManager.instance().updateStart(v)
+                case _ => ()
+            }
             let values = ArrayList<BindParameter>()
             for (i in 0..params.size) {
                 let p = params[i]
@@ -105,13 +120,21 @@ public class Stmt <: Statement {
                 try {
                     values.append(bindParams(p, oid))
                 } catch (ex: Exception) {
-                    var err = "bind the ${i} param error: ${ex.toString()}"
+                    var err = "bind the ${i + 1} param error: ${ex.toString()}"
                     logger.error(err)
                     throw SqlException(err)
                 }
             }
             match (stDesc.parse) {
-                case Some(v) => cn.send(v)
+                case Some(v) => 
+                    if (stDesc.name.isEmpty()) {
+                        // 匿名语句总是发送，因为Parse消息、transaction等消息都有可能关闭匿名语句，因此总是发送匿名语句
+                        cn.send(v)
+                    } else {
+                        // 命名语句只发送一次
+                        cn.send(v)
+                        stDesc.parse = Option<Parse>.None
+                    }
                 case _ => ()
             }
             let rr = cn.execPrepared(stDesc, values.toArray())
@@ -133,10 +156,16 @@ public class Stmt <: Statement {
                 }
             }
             var ra = RowsAffected(rr.rows(), lastInsertId)
-            StmtInterceptorManager.instance().updateSuccess(context)
+            match(context) {
+                case Some(v) => StmtInterceptorManager.instance().updateSuccess(v)
+                case _ => ()
+            }
             return ra
         } catch (ex: Exception) {
-            StmtInterceptorManager.instance().updateException(context, ex)
+            match(context) {
+                case Some(v) => StmtInterceptorManager.instance().updateException(v, ex)
+                case _ => ()
+            }
             throw ex
         }
     }
@@ -154,11 +183,19 @@ public class Stmt <: Statement {
                 case _ => break
             }
         }
-        var threadid = getCurrentThreadId()
-        var pgConnContext = PgConnInterceptorContext(cn.getConnId(), threadid, cn.getHost(), cn.getPort())
-        var context = StmtInterceptorContext(pgConnContext, stmtId, stDesc.sql)
+        execstart = true
+        var interceptorenabled = StmtInterceptorManager.instance().isInterceptorEnable()
+        var context = Option<StmtInterceptorContext>.None
+        if (interceptorenabled) {
+            var threadid = getCurrentThreadId()
+            var pgConnContext = PgConnInterceptorContext(cn.getConnId(), threadid, cn.getHost(), cn.getPort())
+            context = StmtInterceptorContext(pgConnContext, stmtId, stDesc.sql)
+        }
         try {
-            StmtInterceptorManager.instance().queryStart(context)
+            match(context) {
+                case Some(v) => StmtInterceptorManager.instance().queryStart(v)
+                case _ => ()
+            }
             let values = ArrayList<BindParameter>()
             for (i in 0..params.size) {
                 let p = params[i]
@@ -166,16 +203,89 @@ public class Stmt <: Statement {
                 values.append(bindParams(p, oid))
             }
             match (stDesc.parse) {
-                case Some(v) => cn.send(v)
+                case Some(v) => 
+                    if (stDesc.name.isEmpty()) {
+                        // 匿名语句总是发送，因为Parse消息、transaction等消息都有可能关闭匿名语句，因此总是发送匿名语句
+                        cn.send(v)
+                    } else {
+                        // 命名语句只发送一次
+                        cn.send(v)
+                        stDesc.parse = Option<Parse>.None
+                    }
                 case _ => ()
             }
             let rr = cn.execPrepared(stDesc, values.toArray())
             var qa = Rows(rr)
-            StmtInterceptorManager.instance().querySuccess(context)
+            match(context) {
+                case Some(v) => StmtInterceptorManager.instance().querySuccess(v)
+                case _ => ()
+            }
             return qa
         } catch (ex: Exception) {
-            StmtInterceptorManager.instance().queryException(context, ex)
+            match(context) {
+                case Some(v) => StmtInterceptorManager.instance().queryException(v, ex)
+                case _ => ()
+            }
             throw ex
+        }
+    }
+
+    private func getFields(): Unit {
+        if (isClosed()) {
+            throw SqlException("the statement is closed")
+        }
+        while (true) {
+            // 锁连接，这个可以选择往外抛异常，和一直等待，目前暂时做一直等待处理，后续增加配置处理
+            match (cn.lock(name)) {
+                case Some(v) =>
+                    logger.info("${v.message}. sleep 1 second and try again")
+                    sleep(Duration.second)
+                case _ => break
+            }
+        }
+        try {
+            match (stDesc.parse) {
+                case Some(v) => 
+                    if (stDesc.name.isEmpty()) {
+                        // 匿名语句总是发送，因为Parse消息、transaction等消息都有可能关闭匿名语句，因此总是发送匿名语句
+                        cn.send(v)
+                    } else {
+                        // 命名语句只发送一次
+                        cn.send(v)
+                        stDesc.parse = Option<Parse>.None
+                    }
+                case _ => ()
+            }
+            let desc = Describe(b'S', stDesc.name)
+            cn.send(desc)
+            let sync = Sync()
+            cn.send(sync)
+            cn.flush()
+            stDesc.fieldsgot = true
+
+            while (true) {
+                let m = cn.receiveMessage()
+                if (logger.level >= DEBUG) {
+                    logger.debug("getfields recv ${m}")
+                }
+                match (m) {
+                    case Ok(msg) => match (msg) {
+                        case bm: ParameterDescription => 
+                            stDesc.paramOIDs = bm.paramOids
+                        case bm: RowDescription =>
+                            stDesc.fields = bm.fields
+                        case bm: ErrorResponse =>
+                            var ex = SqlException(bm.getMessage())
+                            throw ex
+                        case bm: ReadyForQuery => break
+                        case _ => ()
+                    }
+                    case Err(e) =>
+                        throw e
+                }
+            }
+        } finally {
+            cn.unlock(name)
         }
     }
 
@@ -288,57 +398,157 @@ public class Stmt <: Statement {
         // bindValue目前都使用String的方式
         match (value) {
             case v: Bool =>
-                let val: UInt8
-                if (v) {
-                    val = 1
+                if (cn.isBinarytransfer()) {
+                    // 二进制传输
+                    let val: UInt8
+                    if (v) {
+                        val = 1
+                    } else {
+                        val = 0
+                    }
+                    let len: Int32 = 1
+                    return BindParameter(len, [val], true)
                 } else {
-                    val = 0
+                    // 文本传输
+                    let val: UInt8
+                    if (v) {
+                        val = 1
+                    } else {
+                        val = 0
+                    }
+                    let valstr = val.toString().toArray()
+                    let len: Int32 = Int32(valstr.size)
+                    return BindParameter(len, valstr)
                 }
-                let valstr = val.toString().toArray()
-                let len: Int32 = Int32(valstr.size)
-                return BindParameter(len, valstr)
             case v: Int8 =>
-                let valstr = v.toString().toArray()
-                let len: Int32 = Int32(valstr.size)
-                return BindParameter(len, valstr)
+                if (cn.isBinarytransfer()) {
+                    // 二进制传输
+                    let len: Int32 = 1
+                    return BindParameter(len, [UInt8(v)], true)
+                } else {
+                    // 文本传输
+                    let valstr = v.toString().toArray()
+                    let len: Int32 = Int32(valstr.size)
+                    return BindParameter(len, valstr)
+                }
             case v: Int16 =>
-                let valstr = v.toString().toArray()
-                let len: Int32 = Int32(valstr.size)
-                return BindParameter(len, valstr)
+                if (cn.isBinarytransfer()) {
+                    // 二进制传输
+                    let val = v.to_be_bytes()
+                    let len: Int32 = Int32(val.size)
+                    return BindParameter(len, val, true)
+                } else {
+                    // 文本传输
+                    let valstr = v.toString().toArray()
+                    let len: Int32 = Int32(valstr.size)
+                    return BindParameter(len, valstr)
+                }
             case v: Int32 =>
-                let valstr = v.toString().toArray()
-                let len: Int32 = Int32(valstr.size)
-                return BindParameter(len, valstr)
+                if (cn.isBinarytransfer()) {
+                    // 二进制传输
+                    let val = v.to_be_bytes()
+                    let len: Int32 = Int32(val.size)
+                    return BindParameter(len, val, true)
+                } else {
+                    // 文本传输
+                    let valstr = v.toString().toArray()
+                    let len: Int32 = Int32(valstr.size)
+                    return BindParameter(len, valstr)
+                }
             case v: Int64 =>
-                let valstr = v.toString().toArray()
-                let len: Int32 = Int32(valstr.size)
-                return BindParameter(len, valstr)
+                if (cn.isBinarytransfer()) {
+                    // 二进制传输
+                    let val = v.to_be_bytes()
+                    let len: Int32 = Int32(val.size)
+                    return BindParameter(len, val, true)
+                } else {
+                    // 文本传输
+                    let valstr = v.toString().toArray()
+                    let len: Int32 = Int32(valstr.size)
+                    return BindParameter(len, valstr)
+                }
             case v: Float32 =>
-                let valstr = v.toString().toArray()
-                let len: Int32 = Int32(valstr.size)
-                return BindParameter(len, valstr)
+                if (cn.isBinarytransfer()) {
+                    // 二进制传输
+                    let val = Float32Bits(v).to_be_bytes()
+                    let len: Int32 = Int32(val.size)
+                    return BindParameter(len, val, true)
+                } else {
+                    // 文本传输
+                    let valstr = v.toString().toArray()
+                    let len: Int32 = Int32(valstr.size)
+                    return BindParameter(len, valstr)
+                }
             case v: Float64 =>
-                let valstr = v.toString().toArray()
-                let len: Int32 = Int32(valstr.size)
-                return BindParameter(len, valstr)
+                if (cn.isBinarytransfer()) {
+                    // 二进制传输
+                    let val = Float64Bits(v).to_be_bytes()
+                    let len: Int32 = Int32(val.size)
+                    return BindParameter(len, val, true)
+                } else {
+                    // 文本传输
+                    let valstr = v.toString().toArray()
+                    let len: Int32 = Int32(valstr.size)
+                    return BindParameter(len, valstr)
+                }
             case v: String =>
-                let val = v.toArray()
-                let len: Int32 = Int32(val.size)
-                return BindParameter(len, val)
+                if (cn.isBinarytransfer()) {
+                    // 二进制传输
+                    let val = v.toArray()
+                    let len: Int32 = Int32(val.size)
+                    return BindParameter(len, val, true)
+                } else {
+                    // 文本传输
+                    let val = v.toArray()
+                    let len: Int32 = Int32(val.size)
+                    return BindParameter(len, val)
+                }
             case v: Array<Byte> =>
+                // 文本模式下，Array<Byte>类型也用二进制模式
                 let val = v
                 let len: Int32 = Int32(val.size)
                 return BindParameter(len, val, true)
             case v: InputStream =>
+                // 文本模式下，InputStream类型也用二进制模式
                 let val = inputStreamToBytes(v)
                 let len: Int32 = Int32(val.size)
                 return BindParameter(len, val, true)
             case v: DateTime =>
-                let valstr = v.toString("yyyy-MM-dd HH:mm:ss.SSSO")
-                let val = valstr.toArray()
-                let len: Int32 = Int32(val.size)
-                return BindParameter(len, val)
+                // 目前DateTime类型都暂时使用文本传输
+                // if (cn.isBinarytransfer()) {
+                //     // 二进制传输
+                //     match (oid) {
+                //         case 1082 =>
+                //             // date
+                //             let ymd = DateTime.of(year: v.year, month: v.month, dayOfMonth: v.dayOfMonth, hour: 0,
+                //                 minute: 0, second: 0, nanosecond: 0, timeZone: TimeZone.UTC)
+                //             let ymdUnix = ymd.toUnixTimeStamp()
+                //             let dateEpoch =
+                //                 DateTime.of(year: 2000, month: 1, dayOfMonth: 1, hour: 0, minute: 0, second: 0,
+                //                 nanosecond: 0, timeZone: TimeZone.UTC).toUnixTimeStamp()
+                //             let secSinceDateEpoch = (ymdUnix - dateEpoch).toSeconds()
+                //             let daysSinceDateEpoch = secSinceDateEpoch / 86400
+                //             return BindParameter(4, Int32(daysSinceDateEpoch).toBeBytes(), true)
+                //         case 1083 | 1183 => // time 
+                //             throw SqlException("current not support convert to time[${oid}]")
+                //         case 1266 | 1270 => // timetz 
+                //             throw SqlException("current not support convert to timetz[${oid}]")
+                //         case 1114 | 1184 =>
+                //             // timestamp
+                //             let msecSinceUnixEpoch: Int64 = v.toUnixTimeStamp().toSeconds() * 1000000 + v.nanosecond / 1000
+                //             let msecSinceY2K: Int64 = msecSinceUnixEpoch - microsecFromUnixEpochToY2K
+                //             return BindParameter(8, msecSinceY2K.toBeBytes(), true)
+                //         case _ => throw SqlException("DateTime[${v}] can't convert to ${oid}")
+                //     }
+                // } else {
+                    // 文本传输
+                    let valstr = v.toString("yyyy-MM-dd HH:mm:ss.SSSO")
+                    let val = valstr.toArray()
+                    let len: Int32 = Int32(val.size)
+                    return BindParameter(len, val)
+                // }
             case v: Duration =>
+                // Duration总使用文本模式
                 let valstr = toDurationStr(v)
                 let val = valstr.toArray()
                 let len: Int32 = Int32(val.size)

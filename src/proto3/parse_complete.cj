@@ -18,14 +18,14 @@ public struct ParseComplete <: BackendMessage & Serializable<ParseComplete> {
     public init() {}
 
     public mut func decode(data: Array<UInt8>): Unit {
-        var buf = ByteBuffer(data)
+        //var buf = ByteBuffer(data)
     }
 
     public func encode(): Array<UInt8> {
-        var buf = ByteBuffer()
+        var buf = ReadWriteBuffer()
         buf.add(kind)
         buf.add(len)
-        var arr = Array<UInt8>(buf.getBuf())
+        var arr = buf.data()
         return arr
     }
 

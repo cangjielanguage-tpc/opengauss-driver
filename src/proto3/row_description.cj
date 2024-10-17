@@ -20,7 +20,7 @@ public struct FieldDescription <: Serializable<FieldDescription> & ToString {
     public var typeModifier = 0i32
     public var fmtCode = 0i16
 
-    public mut func decode(buf: ByteBuffer): Unit {
+    public mut func decode(buf: ReadOnlyBuffer): Unit {
         this.name = buf.getString()
         this.tblOid = buf.getInt32()
         this.tblAttrNum = buf.getInt16()
@@ -30,7 +30,7 @@ public struct FieldDescription <: Serializable<FieldDescription> & ToString {
         this.fmtCode = buf.getInt16()
     }
 
-    public func encode(buf: ByteBuffer) {
+    public func encode(buf: ReadWriteBuffer) {
         buf.add(name)
         buf.add(0u8)
         buf.add(tblOid)
@@ -81,7 +81,7 @@ public struct RowDescription <: BackendMessage & Serializable<RowDescription> {
     public init() {}
 
     public mut func decode(data: Array<UInt8>): Unit {
-        var buf = ByteBuffer(data)
+        var buf = ReadOnlyBuffer(data)
 
         fieldNum = buf.getInt16()
         fields = Array<FieldDescription>(Int64(fieldNum), item: unsafe { zeroValue<FieldDescription>() })
@@ -93,14 +93,14 @@ public struct RowDescription <: BackendMessage & Serializable<RowDescription> {
     }
 
     public func encode(): Array<UInt8> {
-        var buf = ByteBuffer()
+        var buf = ReadWriteBuffer()
         buf.add(kind)
         buf.add(len)
         buf.add(fieldNum)
         for (filed in fields) {
             filed.encode(buf)
         }
-        var arr = Array<UInt8>(buf.getBuf())
+        var arr = buf.data()
         arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
         return arr
     }

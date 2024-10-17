@@ -30,6 +30,7 @@ public interface ServerUserPasswordInterceptorInteface <: Interceptor {
 
 public class ServerUserPasswordInterceptorManager {
     var interceptors = ArrayList<ServerUserPasswordInterceptorInteface>()
+    var interceptorcount = 0i64
     let interceptorsLock = ReentrantReadWriteMutex()
 
     static let instLock = ReentrantMutex()
@@ -50,6 +51,10 @@ public class ServerUserPasswordInterceptorManager {
                 }
             }
         }
+    }
+
+    public func isInterceptorEnable(): Bool {
+        return (interceptorcount > 0) && isDisableInterceptor()
     }
 
     public func registerInterceptor(interceptor: ServerUserPasswordInterceptorInteface): Unit {
@@ -73,6 +78,7 @@ public class ServerUserPasswordInterceptorManager {
             if (!add) {
                 interceptors.append(interceptor)
             }
+            interceptorcount = interceptors.size
         } finally {
             interceptorsLock.writeMutex.unlock()
         }
@@ -91,6 +97,7 @@ public class ServerUserPasswordInterceptorManager {
             if (index < interceptors.size) {
                 interceptors.remove(index)
             }
+            interceptorcount = interceptors.size
         } finally {
             interceptorsLock.writeMutex.unlock()
         }

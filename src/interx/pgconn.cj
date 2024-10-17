@@ -37,6 +37,7 @@ public interface PgConnInterceptorInteface <: Interceptor {
 
 public class PgConnInterceptorManager {
     var interceptors = ArrayList<PgConnInterceptorInteface>()
+    var interceptorcount = 0i64
     let interceptorsLock = ReentrantReadWriteMutex()
 
     static let instLock = ReentrantMutex()
@@ -57,6 +58,10 @@ public class PgConnInterceptorManager {
                 }
             }
         }
+    }
+
+    public func isInterceptorEnable(): Bool {
+        return (interceptorcount > 0) && isDisableInterceptor()
     }
 
     public func registerInterceptor(interceptor: PgConnInterceptorInteface): Unit {
@@ -80,6 +85,7 @@ public class PgConnInterceptorManager {
             if (!add) {
                 interceptors.append(interceptor)
             }
+            interceptorcount = interceptors.size
         } finally {
             interceptorsLock.writeMutex.unlock()
         }
@@ -98,6 +104,7 @@ public class PgConnInterceptorManager {
             if (index < interceptors.size) {
                 interceptors.remove(index)
             }
+            interceptorcount = interceptors.size
         } finally {
             interceptorsLock.writeMutex.unlock()
         }

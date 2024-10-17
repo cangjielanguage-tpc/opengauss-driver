@@ -26,7 +26,7 @@ public struct SASLInitialResponse <: FrontendMessage & Serializable<SASLInitialR
     }
 
     public mut func decode(data: Array<UInt8>): Unit {
-        var buf = ByteBuffer(data)
+        var buf = ReadOnlyBuffer(data)
 
         this.name = buf.getString()
         this.datalen = buf.getInt32()
@@ -37,14 +37,14 @@ public struct SASLInitialResponse <: FrontendMessage & Serializable<SASLInitialR
     }
 
     public func encode(): Array<UInt8> {
-        var buf = ByteBuffer()
+        var buf = ReadWriteBuffer()
         buf.add(kind)
         buf.add(len)
         buf.add(name)
         buf.add(0u8)
         buf.add(datalen)
         buf.add(data)
-        var arr = Array<UInt8>(buf.getBuf())
+        var arr = buf.data()
         arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
         return arr
     }

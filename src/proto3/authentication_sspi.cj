@@ -23,12 +23,11 @@ public struct AuthenticationSSPI <: AuthenticationMessage & Serializable<Authent
     public mut func decode(data: Array<UInt8>): Unit {}
 
     public func encode(): Array<UInt8> {
-        var buf = ByteBuffer()
+        var buf = ReadWriteBuffer()
         buf.add(kind)
         buf.add(len)
         buf.add(code.value())
-        var arr = Array<UInt8>(buf.getBuf())
-        return arr
+        return buf.data()
     }
 
     public func serialize(): DataModel {

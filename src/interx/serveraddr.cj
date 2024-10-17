@@ -37,6 +37,7 @@ public interface ServerAddrInterceptorInteface <: Interceptor {
 
 public class ServerAddrInterceptorManager {
     var interceptors = ArrayList<ServerAddrInterceptorInteface>()
+    var interceptorcount = 0i64
     let interceptorsLock = ReentrantReadWriteMutex()
 
     static let instLock = ReentrantMutex()
@@ -57,6 +58,10 @@ public class ServerAddrInterceptorManager {
                 }
             }
         }
+    }
+
+    public func isInterceptorEnable(): Bool {
+        return (interceptorcount > 0) && isDisableInterceptor()
     }
 
     public func registerInterceptor(interceptor: ServerAddrInterceptorInteface): Unit {
@@ -80,6 +85,7 @@ public class ServerAddrInterceptorManager {
             if (!add) {
                 interceptors.append(interceptor)
             }
+            interceptorcount = interceptors.size
         } finally {
             interceptorsLock.writeMutex.unlock()
         }
@@ -98,6 +104,7 @@ public class ServerAddrInterceptorManager {
             if (index < interceptors.size) {
                 interceptors.remove(index)
             }
+            interceptorcount = interceptors.size
         } finally {
             interceptorsLock.writeMutex.unlock()
         }

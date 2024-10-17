@@ -80,15 +80,22 @@ public func connect(config: Config, info: String): (PgConn, Int32) {
     var threadid = getCurrentThreadId()
     var context = PgConnInterceptorContext(connId, threadid, addr[0], addr[1])
     while (true) {
+        var interceptorenabled = PgConnInterceptorManager.instance().isInterceptorEnable()
         try {
-            PgConnInterceptorManager.instance().connectStart(context)
+            if (interceptorenabled) {
+                PgConnInterceptorManager.instance().connectStart(context)
+            }
             var ret = connect(connId, config, addr[0], addr[1], addr[2], info)
-            PgConnInterceptorManager.instance().connectSuccess(context)
+            if (interceptorenabled) {
+                PgConnInterceptorManager.instance().connectSuccess(context)
+            }
             return ret
         } catch (ex: Exception) {
             logger.info(
                 "connect ${addr[0]}:${addr[1]} with timeout ${config.connTimeout} ${info} error. ${ex.toString()}")
-            PgConnInterceptorManager.instance().connectException(context, ex)
+            if (interceptorenabled) {
+               PgConnInterceptorManager.instance().connectException(context, ex)
+            }
             if (addr[3]) {
                 // interceptor返回的地址
                 interceptorAddrs.put("${addr[0]}:${addr[1]}", "${ex.toString()}")
@@ -120,21 +127,28 @@ public func connectDirect(config: Config, host: String, port: UInt16, info: Stri
     var connId = nextConnId.fetchAdd(1)
     var threadid = getCurrentThreadId()
     var context = PgConnInterceptorContext(connId, threadid, host, port)
+    var interceptorenabled = PgConnInterceptorManager.instance().isInterceptorEnable()
     try {
-        PgConnInterceptorManager.instance().connectStart(context)
+        if (interceptorenabled) {
+            PgConnInterceptorManager.instance().connectStart(context)
+        }
         var (pgConn, index) = connect(connId, config, host, port, 0i32, info)
-        PgConnInterceptorManager.instance().connectSuccess(context)
+        if (interceptorenabled) {
+            PgConnInterceptorManager.instance().connectSuccess(context)
+        }
         pgConn.setUseCurAddrOnly(true)
         return (pgConn, index)
     } catch (ex: Exception) {
-        PgConnInterceptorManager.instance().connectException(context, ex)
+        if (interceptorenabled) {
+            PgConnInterceptorManager.instance().connectException(context, ex)
+        }
         throw ex
     }
 }
 
 func connect(connId: Int64, config: Config, host: String, port: UInt16, index: Int32, info: String): (PgConn, Int32) {
-    var cn = connect(config, host, port, info)
-    let pgConn = PgConn(connId, config, cn, host, port, index)
+    var socket = connect(config, host, port, info)
+    let pgConn = PgConn(connId, config, socket, host, port, index)
     pgConn.startup()
     return (pgConn, index)
 }
@@ -215,22 +229,25 @@ func getServerAddr(config: Config, ignoreAddrs: Map<String, String>, errorInterc
         addrs.append((config.host, config.port))
     }
     var context = ServerAddrInterceptorContext(addrs, ignoreAddrs, errorInterceptorAddrs)
-    match (ServerAddrInterceptorManager.instance().getServerAddr(context)) {
-        case Some(v) =>
-                    // 返回服务地址插件的地址，index为0
-                    return (v[0], v[1], 0, true)
-        case _ =>
-                    // ServerAddrInterceptor没有返回，那么正常进行操作
-                    match (getPriorityAddr(config, ignoreAddrs)) {
-            // 首先获取优先级高的服务
-            case Some(v) => return v
+    if (ServerAddrInterceptorManager.instance().isInterceptorEnable()) {
+        match (ServerAddrInterceptorManager.instance().getServerAddr(context)) {
+            case Some(v) =>
+                        // 返回服务地址插件的地址，index为0
+                        return (v[0], v[1], 0, true)
             case _ =>
-                    // 如果没有优先级高的服务，那么返回符合规则的服务
-                    match (config.balance) {
-                case LEASTCONN => return getLeastConnServerAddr(config, ignoreAddrs)
-                case ROUNDROBIN => return getNextServerAddr(config, ignoreAddrs)
-                case _ => throw SqlException("invalid balance type(${config.balance.value()})")
-            }
+              // ServerAddrInterceptor没有返回，那么正常进行操作
+              ()
+        }
+    }
+    match (getPriorityAddr(config, ignoreAddrs)) {
+      // 首先获取优先级高的服务
+      case Some(v) => return v
+      case _ =>
+        // 如果没有优先级高的服务，那么返回符合规则的服务
+        match (config.balance) {
+          case LEASTCONN => return getLeastConnServerAddr(config, ignoreAddrs)
+          case ROUNDROBIN => return getNextServerAddr(config, ignoreAddrs)
+          case _ => throw SqlException("invalid balance type(${config.balance.value()})")
         }
     }
 }
@@ -304,12 +321,12 @@ public class PgConn {
     let connId: Int64
     var config: Config
     var fb: Frontend
-    var cn: StreamingSocket
+    var socket: StreamingSocket
     var pid: Int32 = 0
     var secretKey: Int32 = 0
     var params = HashMap<String, String>()
     var txStatus: Byte = b'I'
-    var namei: Int64 = 0
+    var namei = AtomicInt64(1)
     var peekedMsg: ?proto3.BackendMessage = None
     var status = ConnStatus.Connecting
     let statusMtx = ReentrantMutex()
@@ -327,15 +344,15 @@ public class PgConn {
     static var modifySqls = HashMap<String, String>()
     static let modifySqlsLock = ReentrantMutex()
 
-    public init(connId: Int64, config: Config, cn: StreamingSocket, host: String, port: UInt16, addrindex: Int32) {
+    public init(connId: Int64, config: Config, socket: StreamingSocket, host: String, port: UInt16, addrindex: Int32) {
         this.connId = connId
         this.config = config
-        this.cn = cn
+        this.socket = socket
         this.config.setAddrIndex(addrindex)
         this.curHost = host
         this.curPort = port
         ConnManager.instance().add(curHost, curPort)
-        fb = Frontend(cn, cn)
+        fb = Frontend(socket, socket)
     }
     public static func isModifySql(sql: String): Bool {
         if (modifySqls.size == 0) {
@@ -368,10 +385,10 @@ public class PgConn {
         this.useCurAddrOnly = useCurAddrOnly
     }
     public func toString(): String {
-        cn.toString()
+        socket.toString()
     }
     public func isClosed(): Bool {
-        return cn.isClosed()
+        return socket.isClosed()
     }
     public func close(): Unit {
         if (status == ConnStatus.Closed) {
@@ -380,7 +397,9 @@ public class PgConn {
         try {
             var threadid = getCurrentThreadId()
             var context = PgConnInterceptorContext(connId, threadid, curHost, curPort)
-            PgConnInterceptorManager.instance().close(context)
+            if (PgConnInterceptorManager.instance().isInterceptorEnable()) {
+                PgConnInterceptorManager.instance().close(context)
+            }
             ConnManager.instance().remove(curHost, curPort)
             status = ConnStatus.Closed
             statusStatement = ""
@@ -388,7 +407,7 @@ public class PgConn {
             this.send(term)
             flush()
         } finally {
-            cn.close()
+            socket.close()
         }
     }
     func asyncClose(): Unit {
@@ -396,19 +415,23 @@ public class PgConn {
             return
         }
         status = ConnStatus.Closed
-        // 这个异步函数可能要调整，主要是添加了连接主备集群的功能后，可能会被重用。因此需要避免关闭后被重用，cn就不一样了
-        let tmpcn = cn
+        // 这个异步函数可能要调整，主要是添加了连接主备集群的功能后，可能会被重用。因此需要避免关闭后被重用，socket就不一样了
+        let tmpsocket = socket
         spawn {
              => try {
                 let term = Terminate()
                 send(term)
                 flush()
             } finally {
-                tmpcn.close()
+                tmpsocket.close()
             }
         }
     }
     public func closeStmt(name: String) {
+        if (name.isEmpty()) {
+            // 匿名语句不用关闭
+            return
+        }
         let close = proto3.Close(name, b'S')
         this.send(close)
         let sync = Sync()
@@ -512,11 +535,13 @@ public class PgConn {
         var username = config.user
         var password = config.password
         var context = ServerUserPasswordInterceptorContext((curHost, curPort))
-        match(ServerUserPasswordInterceptorManager.instance().getServerUserPassword(context)) {
-            case Some(v) =>
-                username = v[0]
-                password = v[1]
-            case _ => ()
+        if (ServerUserPasswordInterceptorManager.instance().isInterceptorEnable()) {
+            match(ServerUserPasswordInterceptorManager.instance().getServerUserPassword(context)) {
+                case Some(v) =>
+                    username = v[0]
+                    password = v[1]
+                case _ => ()
+            }
         }
         var sm = StartupMessage(protocolVersion, config.params)
         if (username != "") {
@@ -551,18 +576,17 @@ public class PgConn {
                         break
                     case bm: NoticeResponse => addNotice(bm)
                     case _ =>
-                        cn.close()
+                        socket.close()
                         throw SqlException("not support message(${msg}) in startup stage")
                 }
                 case Err(e) =>
-                    cn.close()
+                    socket.close()
                     throw e
             }
         }
     }
     func genStmtName(): String {
-        this.namei++
-        return "og_${namei.format("")}"
+        return "og_${namei.fetchAdd(1)}"
     }
     func canonicalPlaceholder(sql: String): String {
         let sqlBytes = sql.toArray()
@@ -591,8 +615,12 @@ public class PgConn {
             }
         }
         let query = canonicalPlaceholder(sql)
-        // name总是使用匿名
-        let name = ""
+        // 默认使用匿名预备语句
+        var name = ""
+        if (config.namedstatement) {
+            // 命名预备语句
+            name = genStmtName()
+        }
         let parse = Parse(name, query, paramOIDs)
         // 不在这里发送，因为不好进行线程安全处理
         // this.send(parse)
@@ -668,15 +696,18 @@ public class PgConn {
         if (rr.closed) {
             return rr
         }
-        // 传给数据库的字段以文本为主，除去用户直接用二进制的对象，比如SqlBinary、SqlVarBinary、SqlClob、SqlBlob等，其他都会转为文本传输
+        // 传给数据库的字段以文本为主，除去用户直接用二进制的对象，比如SqlBinary、SqlVarBinary、SqlClob、SqlBlob等，其他默认都会转为文本传输
         let paramFmts = Array<Int16>(paramValues.size, item: 0)
         for (index in 0..paramValues.size) {
             if (paramValues[index].binaryformat == true) {
                 paramFmts[index] = 1
             }
         }
-        // 数据库返回有的字段不支持二进制，比如aclitem，会导致服务返回异常，因此修改为文本方式，虽然牺牲了性能，但是胜在安全
-        let resultFormats = Array<Int16>(sd.fields.size, item: 0)
+        // 数据库返回有的字段不支持二进制，比如aclitem，会导致服务返回异常，因此默认为文本方式，虽然牺牲了性能，但是胜在安全
+        var resultFormats = Array<Int16>(sd.fields.size, item: 0)
+        // if (config.binarytransfer) {
+        //     resultFormats = Array<Int16>(sd.fields.size, item: 1)
+        // }
         let bind = Bind("", sd.name, paramFmts, paramValues, resultFormats)
         this.send(bind)
         execExtendedSuffix(rr)
@@ -726,6 +757,7 @@ public class PgConn {
         }
         let query = proto3.Query(sql)
         this.send(query)
+        this.flush()
         rr.readUntilRowDescription()
         if (rr.commandConcluded) {
             if (rr.err != "") {
@@ -748,7 +780,7 @@ public class PgConn {
         }
         fb.sendMessage(msg)
     }
-    func receiveMessage(): Result<BackendMessage> {
+    public func receiveMessage(): Result<BackendMessage> {
         let msg: BackendMessage
         let m = peekMessage()
         match (m) {
@@ -764,7 +796,7 @@ public class PgConn {
                 synchronized(statusMtx) {
                     status = ConnStatus.Closed
                 }
-                cn.close()
+                socket.close()
                 return Err(SqlException(bm.getMessage()))
             }
             case bm: NoticeResponse => addNotice(bm)
@@ -783,7 +815,7 @@ public class PgConn {
             peekedMsg = fb.receive(config.scheme)
         } catch (ex: Exception) {
             // 读数据异常，关闭连接
-            cn.close()
+            socket.close()
             throw ex
         }
         return peekedMsg
@@ -791,7 +823,7 @@ public class PgConn {
     public func flush() {
         // let flush = Flush()
         // this.send(flush)
-        cn.flush()
+        fb.flush()
     }
     public func lock(stname: String): ?SqlException {
         var ret: ?SqlException = None
@@ -966,15 +998,19 @@ public class PgConn {
                     // 找到了master
                     if ((curHost != masterAddr[0]) || (curPort != masterAddr[1])) {
                         // 如果地址与当前不一样，重置当前连接，然后连接到master
+                        var interceptorenabled = PgConnInterceptorManager.instance().isInterceptorEnable()
                         try {
-                            PgConnInterceptorManager.instance().close(context)
+                            if (interceptorenabled) {
+                                PgConnInterceptorManager.instance().close(context)
+                            }
+
                             ConnManager.instance().remove(curHost, curPort)
                             status = ConnStatus.Closed
                             statusStatement = ""
                             let term = Terminate()
                             this.send(term)
                             flush()
-                            cn.close()
+                            socket.close()
                         } catch (ex: Exception) {
                             logger.error(
                                 "close connection to ${curHost}:${curPort} error in resetToMasterConnection. ${ex.toString()}"
@@ -984,15 +1020,21 @@ public class PgConn {
                         curHost = masterAddr[0]
                         curPort = masterAddr[1]
                         context = PgConnInterceptorContext(connId, threadid, curHost, curPort)
-                        PgConnInterceptorManager.instance().connectStart(context)
+                        if (interceptorenabled) {
+                            PgConnInterceptorManager.instance().connectStart(context)
+                        }
                         try {
-                            cn = connect(config, curHost, curPort, " to reset the pgconn to the master instance")
-                            PgConnInterceptorManager.instance().connectSuccess(context)
+                            socket = connect(config, curHost, curPort, " to reset the pgconn to the master instance")
+                            if (interceptorenabled) {
+                                PgConnInterceptorManager.instance().connectSuccess(context)
+                            }
                             ConnManager.instance().add(curHost, curPort)
-                            fb = Frontend(cn, cn)
+                            fb = Frontend(socket, socket)
                             startup()
                         } catch (ex: Exception) {
-                            PgConnInterceptorManager.instance().connectException(context, ex)
+                            if (interceptorenabled) {
+                                PgConnInterceptorManager.instance().connectException(context, ex)
+                            }
                             throw ex
                         }
                     }
@@ -1021,5 +1063,9 @@ public class PgConn {
 
     public func getPort(): UInt16 {
         return curPort
+    }
+
+    public func isBinarytransfer(): Bool {
+        return config.binarytransfer
     }
 }

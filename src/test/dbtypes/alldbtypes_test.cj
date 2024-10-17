@@ -223,6 +223,7 @@ public class TestAllDbTypes {
 
             sql = "select tinyint1, smallint1, integer1, binteger1, bigint1, numeric1, decimal1, number1, smallserial1, serial1, bigserial1, largeserial1, real1, float41, double1, float81, float7, dec1, interger1, boolean1, char1, character1, nchar1, varchar1, characterv1, varchar21, nvarchar21, text1, clob1, blob1, raw1, bytea1, date1, time1, time2, timestamp1, timestamp2, smalldatetime1, interval1, interval2, interval3, interval4, interval5, interval6, interval7, interval8, interval9, interval10, interval11, interval12, reltime1, abstime1, point1, lseg1, box1, path1, path2, polygon1, circle1, cidr1, inet1, macaddr1, bit1, bitv1, tsvector1, tsquery1, uuid1, json1, jsonb1, hll1, int4range1, int8range1, numrange1, tsrange1, tstzrange1, daterange1, money1, xml1, hash161, hash321 from typetest2 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
+            println("statement.parameterColumnInfos.size = ${statement.parameterColumnInfos.size}")
             var tinyint1Got = SqlByte(0i8)
             var smallint1Got = SqlSmallInt(0i16)
             var integer1Got = SqlInteger(0i32)
@@ -304,7 +305,6 @@ public class TestAllDbTypes {
             var hash161Got = SqlVarchar("")
             var hash321Got = SqlVarchar("")
             let queryResult = statement.query(varchar1)
-            println("statement.parameterColumnInfos.size = ${statement.parameterColumnInfos.size}")
             let rowsOption = queryResult as Rows
             // match (rowsOption) {
             //     case Some(rows) =>

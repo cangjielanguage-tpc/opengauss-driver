@@ -63,7 +63,7 @@ public class TestConnection {
                         }
                         sleep(Duration.second)
                     } catch (ex: Exception) {
-                        println("sql2 exception: ${ex}")
+                        println("sql1 exception: ${ex}")
                         ex.printStackTrace()
                         @Assert(false)
                     }
@@ -127,7 +127,7 @@ public class TestConnection {
                             println("${DateTime.now()} ${sql.value} ${sl.value} ${now.value}")
                         }
                     } catch (ex: Exception) {
-                        println("sql2 exception: ${ex}")
+                        println("sql1 exception: ${ex}")
                         ex.printStackTrace()
                         @Assert(false)
                     }
@@ -144,7 +144,7 @@ public class TestConnection {
                 let sql2 = "select 'sql2', now()"
                 let statement = conn.prepareStatement(sql2)
                 for (i in 0..10) {
-                    println("${DateTime.now()} sql1 ${i}")
+                    println("${DateTime.now()} sql2 ${i}")
                     try (qr = statement.query()) {
                         var sql = SqlVarchar("")
                         var now = SqlTimestamp(DateTime.UnixEpoch)

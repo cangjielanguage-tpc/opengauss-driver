@@ -34,6 +34,8 @@ public struct Config <: ToString {
     public var balance = BalanceType.LEASTCONN
     public var addrindex = 0i32
     public var shuffleaddrs = false
+    public var binarytransfer = false
+    public var namedstatement = false
     // 优先连接的地址
     public var priorityaddrs = HashMap<String, String>()
     public var params = HashMap<String, String>()

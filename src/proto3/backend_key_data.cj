@@ -20,20 +20,19 @@ public struct BackendKeyData <: BackendMessage & Serializable<BackendKeyData> {
     public init() {}
 
     public mut func decode(data: Array<UInt8>): Unit {
-        var buf = ByteBuffer(data)
+        var buf = ReadOnlyBuffer(data)
 
         this.processID = buf.getInt32()
         this.secretkey = buf.getInt32()
     }
 
     public func encode(): Array<UInt8> {
-        var buf = ByteBuffer()
+        var buf = ReadWriteBuffer()
         buf.add(kind)
         buf.add(len)
         buf.add(processID)
         buf.add(secretkey)
-        var arr = Array<UInt8>(buf.getBuf())
-        return arr
+        return buf.data()
     }
 
     public func serialize(): DataModel {

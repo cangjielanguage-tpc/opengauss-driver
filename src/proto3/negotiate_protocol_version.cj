@@ -21,22 +21,24 @@ public struct NegotiateProtocolVersion <: BackendMessage & Serializable<Negotiat
     public init() {}
 
     public mut func decode(data: Array<UInt8>): Unit {
-        var buf = ByteBuffer(data)
+        var buf = ReadOnlyBuffer(data)
 
         this.minorProtoVersion = buf.getInt32()
         this.unknownOptNum = buf.getInt32()
-        this.optionName = buf.getString()
+        if (unknownOptNum > 0) {
+            this.optionName = buf.getString()
+        }
     }
 
     public func encode(): Array<UInt8> {
-        var buf = ByteBuffer()
+        var buf = ReadWriteBuffer()
         buf.add(kind)
         buf.add(len)
         buf.add(minorProtoVersion)
         buf.add(unknownOptNum)
         buf.add(optionName)
         buf.add(0u8)
-        var arr = Array<UInt8>(buf.getBuf())
+        var arr = buf.data()
         arr[1..5] = UInt32(arr.size - 1).to_be_bytes()
         return arr
     }
