@@ -29,7 +29,7 @@ public func bytesToString(u8arr: Array<Byte>, logerr: Bool): String {
     } catch (ex: Exception) {
         if (logerr) {
             let logger = slog.Default()
-            logger.error("cannot translate to string. the data is ${u8arr}")
+            logger.error("cannot translate to string. ${ex}. the data is ${u8arr}")
         }
         return u8arr.toString()
     }
@@ -52,7 +52,7 @@ public func bytesToString(u8arr: Array<Byte>, pos: Int64, count: Int64, logerr: 
     } catch (ex: Exception) {
         if (logerr) {
             let logger = slog.Default()
-            logger.error("cannot translate to string. the data is ${u8arr[pos..max]}")
+            logger.error("cannot translate to string. ${ex}. the data is ${u8arr[pos..max]}")
         }
         return u8arr[pos..max].toString()
     }
