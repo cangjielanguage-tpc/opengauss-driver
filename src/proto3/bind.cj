@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -14,6 +14,7 @@ package opengauss.proto3
 public struct BindParameter <: Serializable<BindParameter> {
     var len = 0i32
     var val = Array<Byte>()
+    public var binaryformat = false
 
     public init() {}
     public init(len: Int32, val: Array<Byte>) {
@@ -21,21 +22,28 @@ public struct BindParameter <: Serializable<BindParameter> {
         this.val = val
     }
 
-    public mut func decode(buf: ByteBuffer): Unit {
+    public init(len: Int32, val: Array<Byte>, binaryformat: Bool) {
+        this.len = len
+        this.val = val
+        this.binaryformat = binaryformat
+    }
+
+    public mut func decode(buf: ReadOnlyBuffer): Unit {
         this.len = buf.getInt32()
         if (this.len > 0) {
-            this.val = Array<Byte>(Int64(len), item: 0)
-            buf.get(this.val, 0, Int64(len))
+            // this.val = Array<Byte>(Int64(len), item: 0)
+            // buf.get(this.val, 0, Int64(len))
+            this.val = buf.get(Int64(len))
         }
     }
 
-    public func encode(buf: ByteBuffer) {
+    public func encode(buf: ReadWriteBuffer) {
         buf.add(len)
         buf.add(val)
     }
 
     public func serialize(): DataModel {
-        return DataModelStruct().add(field<Int32>("len", len)).add(field<Array<Byte>>("val", val))
+        return DataModelStruct().add(field<Int32>("len", len)).add(field<Array<Byte>>("val", val)).add(field<Bool>("binaryformat", binaryformat))
     }
 
     public static func deserialize(dm: DataModel): BindParameter {
@@ -46,6 +54,7 @@ public struct BindParameter <: Serializable<BindParameter> {
         var result = BindParameter()
         result.len = Int32.deserialize(dms.get("len"))
         result.val = Array<Byte>.deserialize(dms.get("val"))
+        result.binaryformat = Bool.deserialize(dms.get("binaryformat"))
         return result
     }
 }
@@ -81,7 +90,7 @@ public struct Bind <: FrontendMessage & Serializable<Bind> {
     }
 
     public mut func decode(data: Array<UInt8>): Unit {
-        var buf = ByteBuffer(data)
+        var buf = ReadOnlyBuffer(data)
 
         this.dstPortalName = buf.getString()
         this.srcPrepStmtName = buf.getString()
@@ -105,7 +114,7 @@ public struct Bind <: FrontendMessage & Serializable<Bind> {
     }
 
     public func encode(): Array<UInt8> {
-        var buf = ByteBuffer()
+        var buf = ReadWriteBuffer()
         buf.add(kind)
         buf.add(len)
         buf.add(dstPortalName)
@@ -124,7 +133,7 @@ public struct Bind <: FrontendMessage & Serializable<Bind> {
         for (i in 0..Int64(resultFmtNum)) {
             buf.add(this.resultFmts[i])
         }
-        var arr = Array<UInt8>(buf.getBuf())
+        var arr = buf.data()
         arr[1..5] = UInt32(arr.size - 1).toBeBytes()
         return arr
     }

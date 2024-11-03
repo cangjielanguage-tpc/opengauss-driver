@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -24,6 +24,7 @@ public struct URLParser {
         if (let Some(url) <- url.Parser.parseURI(connstr)) {
             var cfg = Config()
             let hosts = parseHost(url.authority.hostinfo)
+            cfg.addrs = hosts
             if (hosts.size > 0) {
                 if (hosts[0][0].size > 0) {
                     cfg.host = hosts[0][0]

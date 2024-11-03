@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -20,7 +20,7 @@ public struct ParameterDescription <: BackendMessage & Serializable<ParameterDes
     public init() {}
 
     public mut func decode(data: Array<UInt8>): Unit {
-        var buf = ByteBuffer(data)
+        var buf = ReadOnlyBuffer(data)
 
         this.paramNum = buf.getInt16()
         this.paramOids = Array<Int32>(Int64(paramNum), item: 0)
@@ -30,14 +30,14 @@ public struct ParameterDescription <: BackendMessage & Serializable<ParameterDes
     }
 
     public func encode(): Array<UInt8> {
-        var buf = ByteBuffer()
+        var buf = ReadWriteBuffer()
         buf.add(kind)
         buf.add(len)
         buf.add(paramNum)
         for (i in 0..Int64(paramNum)) {
             buf.add(this.paramOids[i])
         }
-        var arr = Array<UInt8>(buf.getBuf())
+        var arr = buf.data()
         arr[1..5] = UInt32(arr.size - 1).toBeBytes()
         return arr
     }

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -16,10 +16,11 @@ internal import std.io.*
 internal import encoding.hex.*
 import opengauss.slog
 
+const CHUNK_BUF_LENGTH: Int64 = 4096
 public class ChunkReader {
     let logger = slog.Default()
     let r: InputStream
-    var data = Array<Byte>(4096, item: 0)
+    var data = Array<Byte>(CHUNK_BUF_LENGTH, item: 0)
     var begin: Int64 = 0
     var end: Int64 = 0
     public init(r: InputStream) {
@@ -33,9 +34,30 @@ public class ChunkReader {
         }
         while (n < min) {
             var nn = r.read(buf[n..])
+            if (nn <= 0) {
+                throw IOException("cannot read data. read length is ${nn}")
+            }
             n += nn
         }
         n
+    }
+
+    public func readToEnd(): Array<Byte> {
+        if (begin == end) {
+            begin = 0
+            end = 0
+        }
+        let buflen = 1024 * 1024
+        var readlen = r.read(data[end..])
+        while (readlen == data.size - end) {
+            end = data.size
+            grow(data.size + CHUNK_BUF_LENGTH)
+            readlen = r.read(data[end..])
+        }
+        end += readlen
+        let ret = data[begin..end]
+        begin = end
+        return ret
     }
 
     public func read(n: Int64): Option<Array<Byte>> {
