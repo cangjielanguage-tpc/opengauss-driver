@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -26,7 +26,7 @@ public class PGTransaction <: Transaction {
             _isoLevel = v
         }
     }
-    var _accessMode = TransactionAccessMode.ReadWrite
+    var _accessMode = TransactionAccessMode.Unspecified
     public mut prop accessMode: TransactionAccessMode {
         get() {
             _accessMode
@@ -35,7 +35,7 @@ public class PGTransaction <: Transaction {
             _accessMode = v
         }
     }
-    var _deferrableMode = TransactionDeferrableMode.NotDeferrable
+    var _deferrableMode = TransactionDeferrableMode.Unspecified
     public mut prop deferrableMode: TransactionDeferrableMode {
         get() {
             _deferrableMode
@@ -48,14 +48,14 @@ public class PGTransaction <: Transaction {
     public func begin(): Unit {
         let sb = StringBuilder("begin")
         match (this._isoLevel) {
-            case TransactionIsoLevel.Unspecified => sb.append(" read uncommitted ")
+            case TransactionIsoLevel.Unspecified => ()
             case TransactionIsoLevel.ReadUncommitted => sb.append(" isolation level read uncommitted ")
             case TransactionIsoLevel.ReadCommitted => sb.append(" isolation level read committed ")
             case TransactionIsoLevel.RepeatableRead => sb.append(" isolation level repeatable read ")
             case TransactionIsoLevel.Snapshot => sb.append(" isolation level repeatable read ")
             case TransactionIsoLevel.Serializable => sb.append(" isolation level serializable ")
-            case TransactionIsoLevel.Linearizable => ()
-            case TransactionIsoLevel.Chaos => ()
+            case TransactionIsoLevel.Linearizable => throw SqlException("Linearizable not support")
+            case TransactionIsoLevel.Chaos => throw SqlException("Chaos not support")
         }
         match (this._accessMode) {
             case TransactionAccessMode.Unspecified => ()

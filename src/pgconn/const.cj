@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -27,15 +27,25 @@ let datetimeFormats = [
 ]
 
 let pgTimestampFormats = [
+    "yyyy-MM-dd HH:mm:ss.SSO",
     "yyyy-MM-dd HH:mm:ss.SSS",
     "yyyy-MM-dd HH:mm:ss.SS",
     "yyyy-MM-dd HH:mm:ss.S",
-    "yyyy-MM-dd HH:mm:ss"
+    "yyyy-MM-dd HH:mm:ss",
+    "yyyy-MM-dd HH:mm:ssO",
+    "yyyy-MM-dd HH:mm:ss.SSSO",
+    "yyyy-MM-dd"
 ]
 
 let pgTimestamptzFormats = [
     "yyyy-MM-dd HH:mm:ss.SSSOOOO",
     "yyyy-MM-dd HH:mm:ss.SSSO",
     "yyyy-MM-dd HH:mm:ss.SSOOOO",
-    "yyyy-MM-dd HH:mm:ss.SSO"
+    "yyyy-MM-dd HH:mm:ss.SSO",
+    "yyyy-MM-dd HH:mm:ss.SSS",
+    "yyyy-MM-dd HH:mm:ss.SS",
+    "yyyy-MM-dd HH:mm:ss.S",
+    "yyyy-MM-dd HH:mm:ss",
+    "yyyy-MM-dd HH:mm:ssO",
+    "yyyy-MM-dd"
 ]

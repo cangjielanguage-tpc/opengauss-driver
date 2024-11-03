@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -20,10 +20,22 @@ let DriverSetting = HashSet<String>(
         "sslcert",
         "sslkey",
         "sslrootcert",
+        "sslpassword",
+        "sslsni",
         "fallback_application_name",
         "connect_timeout",
+        "connection_timeout",
         "disable_prepared_binary_result",
-        "binary_parameters"
+        "binary_parameters",
+        "shuffle_addrs",
+        "balance",
+        "binary_transfer",
+        "namedstatement",
+        "priority_addrs",
+        "read_timeout",
+        "write_timeout",
+        "send_buffer_size",
+        "receive_buffer_size"
     ]
 )
 
@@ -50,7 +62,7 @@ public struct StartupMessage <: FrontendMessage & Serializable<StartupMessage> {
     }
 
     public mut func decode(data: Array<UInt8>): Unit {
-        var buf = ByteBuffer(data)
+        var buf = ReadOnlyBuffer(data)
         this.len = buf.getInt32()
         var protocolVersion = buf.getInt32()
         if (protocolVersion != this.protocolVersion) {
@@ -73,7 +85,7 @@ public struct StartupMessage <: FrontendMessage & Serializable<StartupMessage> {
     }
 
     public func encode(): Array<UInt8> {
-        var buf = ByteBuffer()
+        var buf = ReadWriteBuffer()
         buf.add(len)
         buf.add(protocolVersion)
         for ((k, v) in parameters) {
@@ -86,7 +98,7 @@ public struct StartupMessage <: FrontendMessage & Serializable<StartupMessage> {
             buf.add(0u8)
         }
         buf.add(0u8)
-        var arr = Array<UInt8>(buf.getBuf())
+        var arr = buf.data()
         arr[0..4] = UInt32(arr.size).toBeBytes()
         return arr
     }

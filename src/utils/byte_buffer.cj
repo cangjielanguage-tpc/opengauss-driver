@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -469,6 +469,7 @@ public class ByteBuffer <: Collection<UInt8> {
         return String(sb)
     }
 
+    @OverflowWrapping
     public func getInt64(): Int64 {
         return Int64(getUInt64())
     }

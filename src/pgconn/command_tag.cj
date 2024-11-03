@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -35,8 +35,7 @@ public class CommandTag <: ToString {
         if (sa.size == 2) {
             cmd = sa[0]
             rows = Int64.tryParse(sa[1]) ?? 0
-        }
-        if (sa.size == 3) {
+        } else if (sa.size == 3) {
             cmd = sa[0]
             rows = Int64.tryParse(sa[2]) ?? 0
         }
