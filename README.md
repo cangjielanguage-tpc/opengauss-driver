@@ -17,8 +17,8 @@ opengauss-driver是纯仓颉语言实现的[openGauss](https://opengauss.org/)�
 先使用data目录里面的sql文件创建样例表
 
 ```cangjie
-from opengauss import driver.*
-from std import database.sql.*
+import opengauss.driver.*
+import std.database.sql.*
 
 func do_insert(db: Datasource): Unit {
     let cn = db.connect()
