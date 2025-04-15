@@ -1,13 +1,13 @@
 /**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
- * You can use this software according to the terms and conditions of the Mulan PSL v2. 
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
  * You may obtain a copy of Mulan PSL v2 at:
- *            http://license.coscl.org.cn/MulanPSL2 
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, 
- * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, 
- * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
- * See the Mulan PSL v2 for more details. 
+ *            http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS,
+ * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
  */
 package opengauss.chunkreader
 
@@ -17,10 +17,11 @@ internal import encoding.hex.*
 import opengauss.slog
 
 const CHUNK_BUF_LENGTH: Int64 = 4096
+
 public class ChunkReader {
     let logger = slog.Default()
     let r: InputStream
-    var data = Array<Byte>(CHUNK_BUF_LENGTH, item: 0)
+    var data = Array<Byte>(CHUNK_BUF_LENGTH, repeat: 0)
     var begin: Int64 = 0
     var end: Int64 = 0
     public init(r: InputStream) {
@@ -100,7 +101,7 @@ public class ChunkReader {
         if (newCap < n) {
             newCap = n
         }
-        let newArr = Array<Byte>(newCap, item: 0)
+        let newArr = Array<Byte>(newCap, repeat: 0)
         data.copyTo(newArr, begin, 0, end - begin)
         end -= begin
         begin = 0

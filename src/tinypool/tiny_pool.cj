@@ -11,7 +11,7 @@
  */
 package opengauss.tinypool
 
-internal import std.log.*
+internal import log.*
 internal import std.sync.*
 import std.sync.*
 import opengauss.sema.*
@@ -31,8 +31,7 @@ public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
         this.options = options
         idleEntry = BoundedQueue<Entry<T>>(Int64(options.maxSize))
         entryCount = options.maxIdleSize
-        let rnd = Random()
-        rnd.seed = UInt64(DateTime.now().toUnixTimeStamp().toMilliseconds())
+        let rnd = Random(UInt64(DateTime.now().toUnixTimeStamp().toMilliseconds()))
         objId = rnd.nextUInt64()
         ticker = Timer.once(Duration.hour, { => ()})
         initIdleEntry()
@@ -53,7 +52,7 @@ public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
             let fut = spawn {
                  => createEntry()
             }
-            list.append(fut)
+            list.add(fut)
         }
         for (fut in list) {
             fut.get()
@@ -91,7 +90,7 @@ public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
                             this.discard(v)
                             discardCount++
                         } else {
-                            list.append(v)
+                            list.add(v)
                         }
                     case None =>
                         eprintln("can not try get idle")

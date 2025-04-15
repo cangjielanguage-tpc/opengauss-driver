@@ -20,6 +20,7 @@ internal import serialization.serialization.*
 internal import encoding.json.*
 import opengauss.subtle.*
 import opengauss.utils.*
+internal import log.*
 
 class scramClient <: Serializable<scramClient> {
     let mechanisms: Array<String>
@@ -36,7 +37,7 @@ class scramClient <: Serializable<scramClient> {
         this.mechanisms = mechanisms
         this.password = password.toArray()
         let nonceLen = 16
-        let buf = Array<Byte>(nonceLen + encodedLen(nonceLen), item: 0)
+        let buf = Array<Byte>(nonceLen + encodedLen(nonceLen), repeat: 0)
         let rand = SecureRandom()
         buf[0..nonceLen] = rand.nextBytes(Int32(nonceLen))
         clientNonce = buf[nonceLen..]
@@ -55,10 +56,10 @@ class scramClient <: Serializable<scramClient> {
         let clientFinalMessageWithoutProof = "c=biws,r=${String.fromUtf8(clientAndServerNonce)}"
         saltedPassword = PBKDF2.key(password, salt, iterations, 32, newSHA256)
         let authMsgAL = ArrayList<Byte>(clientFirstMessageBare)
-        authMsgAL.append(b',')
-        authMsgAL.appendAll(serverFirstMessage)
-        authMsgAL.append(b',')
-        authMsgAL.appendAll(clientFinalMessageWithoutProof.toArray())
+        authMsgAL.add(b',')
+        authMsgAL.add(all:serverFirstMessage)
+        authMsgAL.add(b',')
+        authMsgAL.add(all:clientFinalMessageWithoutProof.toArray())
         authMessage = authMsgAL.toArray()
         let clientProof = computeClientProof(saltedPassword, authMessage)
         return "${clientFinalMessageWithoutProof},p=${String.fromUtf8(clientProof)}"
@@ -125,11 +126,11 @@ class scramClient <: Serializable<scramClient> {
         let clientKey = HMac.digest(newSHA256, saltedPassword, "Client Key".toArray())
         let storedKey = digest(SHA256(), clientKey)
         let clientSignature = HMac.digest(newSHA256, storedKey, authMessage)
-        let clientProof = Array<Byte>(clientSignature.size, item: 0)
+        let clientProof = Array<Byte>(clientSignature.size, repeat: 0)
         for (i in 0..clientSignature.size) {
             clientProof[i] = clientKey[i] ^ clientSignature[i]
         }
-        let buf = Array<Byte>(encodedLen(clientProof.size), item: 0)
+        let buf = Array<Byte>(encodedLen(clientProof.size), repeat: 0)
         let b64 = toBase64String(clientProof)
         buf[..] = b64.toArray()
         return buf
@@ -137,7 +138,7 @@ class scramClient <: Serializable<scramClient> {
     func computeServerSignature(saltedPassword: Array<Byte>, authMessage: Array<Byte>): Array<Byte> {
         let serverKey = HMac.digest(newSHA256, saltedPassword, "Server Key".toArray())
         let serverSignature = HMac.digest(newSHA256, serverKey, authMessage)
-        let buf = Array<Byte>(encodedLen(serverSignature.size), item: 0)
+        let buf = Array<Byte>(encodedLen(serverSignature.size), repeat: 0)
         let b64 = toBase64String(serverSignature)
         buf[..] = b64.toArray()
         return buf

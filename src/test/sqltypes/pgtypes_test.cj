@@ -28,11 +28,9 @@ import std.unittest.testmacro.*
 import std.database.sql.*
 import std.io.*
 import std.time.*
-import std.time
-import std.format.*
 import std.convert.*
 import opengauss.driver.*
-import opengauss.utils.{bytesToString, BytesExtension, getEnvString, loadDefaultEnv}
+import opengauss.utils.*
 
 @Test
 public class TestTypes {
@@ -617,46 +615,46 @@ public class TestTypes {
             var sql = "insert into typetest1(char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1) values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             var statement = conn.prepareStatement(sql)
             let char1value = "clob1"
-            var char1bas = ByteArrayStream()
+            var char1bas = ByteBuffer()
             char1bas.write(char1value.toArray())
             var char1 = SqlClob(char1bas)
             let varchar1value = "clob2"
-            var varchar1bas = ByteArrayStream()
+            var varchar1bas = ByteBuffer()
             varchar1bas.write(varchar1value.toArray())
             var varchar1 = SqlClob(varchar1bas)
-            var varchar1querybas = ByteArrayStream()
+            var varchar1querybas = ByteBuffer()
             varchar1querybas.write(varchar1value.toArray())
             var varchar1query = SqlClob(varchar1querybas)
             var clob1value = "clob3"
-            var clob1bas = ByteArrayStream()
+            var clob1bas = ByteBuffer()
             clob1bas.write(clob1value.toArray())
             var clob1 = SqlClob(clob1bas)
             // blob类型目前还需要使用binary类型，要不然会有问题
             var blob1 = SqlBinary("clobgc4".toArray())
             // 二进制类型boolean需要0或1
             var boolean1value = "1"
-            var boolean1bas = ByteArrayStream()
+            var boolean1bas = ByteBuffer()
             boolean1bas.write(boolean1value.toArray())
             var boolean1 = SqlClob(boolean1bas)
             // 二进制类型数字需要二进制
             var tinyint1value = 15
-            var tinyint1bas = ByteArrayStream()
+            var tinyint1bas = ByteBuffer()
             tinyint1bas.write(UInt8(tinyint1value))
             var tinyint1 = SqlClob(tinyint1bas)
             var smallint1value = 16
-            var smallint1bas = ByteArrayStream()
+            var smallint1bas = ByteBuffer()
             smallint1bas.write(0)
             smallint1bas.write(UInt8(smallint1value))
             var smallint1 = SqlClob(smallint1bas)
             var integer1value = 17
-            var integer1bas = ByteArrayStream()
+            var integer1bas = ByteBuffer()
             integer1bas.write(0)
             integer1bas.write(0)
             integer1bas.write(0)
             integer1bas.write(UInt8(integer1value))
             var integer1 = SqlClob(integer1bas)
             var bigint1value = 18
-            var bigint1bas = ByteArrayStream()
+            var bigint1bas = ByteBuffer()
             bigint1bas.write(0)
             bigint1bas.write(0)
             bigint1bas.write(0)
@@ -667,11 +665,11 @@ public class TestTypes {
             bigint1bas.write(UInt8(bigint1value))
             var bigint1 = SqlClob(bigint1bas)
             var real1value = 19.0f32
-            var real1bas = ByteArrayStream()
+            var real1bas = ByteBuffer()
             real1bas.write(real1value.toBits().toBeBytes())
             var real1 = SqlClob(real1bas)
             var double1value = 20.0f64
-            var double1bas = ByteArrayStream()
+            var double1bas = ByteBuffer()
             double1bas.write(double1value.toBits().toBeBytes())
             var double1 = SqlClob(double1bas)
             // 时间使用二进制目前存在一些问题，因此目前先不使用二进制测试
@@ -684,9 +682,7 @@ public class TestTypes {
             var timestamp1tmp = DateTime.parse("2020-01-05 01:10:11 323456", "yyyy-MM-dd HH:mm:ss SS")
             var timestamp1 = SqlTimestamp(timestamp1tmp)
             var interval1 = SqlInterval(
-                time.Duration.day * 23456 + time.Duration.hour * 13 + time.Duration.minute * 29 + time.Duration.second *
-                    37
-            )
+                Duration.day * 23456 + Duration.hour * 13 + Duration.minute * 29 + Duration.second * 37)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -710,7 +706,7 @@ public class TestTypes {
 
             sql = "select char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1 from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            var tmp = ByteArrayStream()
+            var tmp = ByteBuffer()
             var char1Got = SqlClob(tmp)
             var varchar1Got = SqlClob(tmp)
             var clob1Got = SqlClob(tmp)
@@ -728,7 +724,7 @@ public class TestTypes {
             var timestamp1Got = SqlClob(tmp)
             var interval1Got = SqlClob(tmp)
             let queryResult = statement.query(varchar1query)
-            let buffer = Array<Byte>(10000, item: 0)
+            let buffer = Array<Byte>(10000, repeat: 0)
             var count = 0
             while (queryResult.next(
                     char1Got,
@@ -804,8 +800,8 @@ public class TestTypes {
                 @Assert(timetz1GotTime.second == timetz1Time.second)
                 @Assert(timetz1GotTime.zoneId == timetz1Time.zoneId)
                 strtmp = inputStreamToStringMax1024(timestamp1Got.value)
-                println("${strtmp}==${timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SSO")}")
-                @Assert(strtmp == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SSO"))
+                println("${strtmp}==${timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SSO")}")
+                @Assert(strtmp == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SSO"))
                 strtmp = inputStreamToStringMax1024(interval1Got.value)
                 println("${strtmp}==${intervalToString(interval1.value)}")
                 @Assert(strtmp == intervalToString(interval1.value))
@@ -816,7 +812,7 @@ public class TestTypes {
 
             sql = "delete from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            var varchar1querybas2 = ByteArrayStream()
+            var varchar1querybas2 = ByteBuffer()
             varchar1querybas2.write(varchar1value.toArray())
             var varchar1query2 = SqlClob(varchar1querybas2)
             statement.query(varchar1query2)
@@ -848,46 +844,46 @@ public class TestTypes {
             var sql = "insert into typetest1(char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1) values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             var statement = conn.prepareStatement(sql)
             let char1value = "nullableclob1"
-            var char1bas = ByteArrayStream()
+            var char1bas = ByteBuffer()
             char1bas.write(char1value.toArray())
             var char1 = SqlNullableClob(char1bas)
             let varchar1value = "nullableclob2"
-            var varchar1bas = ByteArrayStream()
+            var varchar1bas = ByteBuffer()
             varchar1bas.write(varchar1value.toArray())
             var varchar1 = SqlNullableClob(varchar1bas)
-            var varchar1querybas = ByteArrayStream()
+            var varchar1querybas = ByteBuffer()
             varchar1querybas.write(varchar1value.toArray())
             var varchar1query = SqlNullableClob(varchar1querybas)
             var clob1value = "nullableclob3"
-            var clob1bas = ByteArrayStream()
+            var clob1bas = ByteBuffer()
             clob1bas.write(clob1value.toArray())
             var clob1 = SqlNullableClob(clob1bas)
             // blob类型目前还需要使用binary类型，要不然会有问题
             var blob1 = SqlBinary("nullableclobgc4".toArray())
             // 二进制类型boolean需要0或1
             var boolean1value = "1"
-            var boolean1bas = ByteArrayStream()
+            var boolean1bas = ByteBuffer()
             boolean1bas.write(boolean1value.toArray())
             var boolean1 = SqlNullableClob(boolean1bas)
             // 二进制类型数字需要二进制
             var tinyint1value = 15
-            var tinyint1bas = ByteArrayStream()
+            var tinyint1bas = ByteBuffer()
             tinyint1bas.write(UInt8(tinyint1value))
             var tinyint1 = SqlNullableClob(tinyint1bas)
             var smallint1value = 16
-            var smallint1bas = ByteArrayStream()
+            var smallint1bas = ByteBuffer()
             smallint1bas.write(0)
             smallint1bas.write(UInt8(smallint1value))
             var smallint1 = SqlNullableClob(smallint1bas)
             var integer1value = 17
-            var integer1bas = ByteArrayStream()
+            var integer1bas = ByteBuffer()
             integer1bas.write(0)
             integer1bas.write(0)
             integer1bas.write(0)
             integer1bas.write(UInt8(integer1value))
             var integer1 = SqlNullableClob(integer1bas)
             var bigint1value = 18
-            var bigint1bas = ByteArrayStream()
+            var bigint1bas = ByteBuffer()
             bigint1bas.write(0)
             bigint1bas.write(0)
             bigint1bas.write(0)
@@ -898,11 +894,11 @@ public class TestTypes {
             bigint1bas.write(UInt8(bigint1value))
             var bigint1 = SqlNullableClob(bigint1bas)
             var real1value = 19.0f32
-            var real1bas = ByteArrayStream()
+            var real1bas = ByteBuffer()
             real1bas.write(real1value.toBits().toBeBytes())
             var real1 = SqlNullableClob(real1bas)
             var double1value = 20.0f64
-            var double1bas = ByteArrayStream()
+            var double1bas = ByteBuffer()
             double1bas.write(double1value.toBits().toBeBytes())
             var double1 = SqlNullableClob(double1bas)
             // 时间使用二进制目前存在一些问题，因此目前先不使用二进制测试
@@ -915,9 +911,7 @@ public class TestTypes {
             var timestamp1tmp = DateTime.parse("2020-01-05 01:10:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
             var timestamp1 = SqlTimestamp(timestamp1tmp)
             var interval1 = SqlInterval(
-                time.Duration.day * 23456 + time.Duration.hour * 13 + time.Duration.minute * 29 + time.Duration.second *
-                    37
-            )
+                Duration.day * 23456 + Duration.hour * 13 + Duration.minute * 29 + Duration.second * 37)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -941,7 +935,7 @@ public class TestTypes {
 
             sql = "select char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1 from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            var tmp = ByteArrayStream()
+            var tmp = ByteBuffer()
             var char1Got = SqlNullableClob(tmp)
             var varchar1Got = SqlNullableClob(tmp)
             var clob1Got = SqlNullableClob(tmp)
@@ -959,7 +953,7 @@ public class TestTypes {
             var timestamp1Got = SqlNullableClob(tmp)
             var interval1Got = SqlNullableClob(tmp)
             let queryResult = statement.query(varchar1query)
-            let buffer = Array<Byte>(10000, item: 0)
+            let buffer = Array<Byte>(10000, repeat: 0)
             var count = 0
             while (queryResult.next(
                     char1Got,
@@ -1035,8 +1029,8 @@ public class TestTypes {
                 @Assert(timetz1GotTime.second == timetz1Time.second)
                 @Assert(timetz1GotTime.zoneId == timetz1Time.zoneId)
                 strtmp = inputStreamToStringMax1024(timestamp1Got.value)
-                println("${strtmp}==${timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SSO")}")
-                @Assert(strtmp == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SSO"))
+                println("${strtmp}==${timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SSO")}")
+                @Assert(strtmp == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SSO"))
                 strtmp = inputStreamToStringMax1024(interval1Got.value)
                 println("${strtmp}==${intervalToString(interval1.value)}")
                 @Assert(strtmp == intervalToString(interval1.value))
@@ -1047,7 +1041,7 @@ public class TestTypes {
 
             sql = "delete from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            var varchar1querybas2 = ByteArrayStream()
+            var varchar1querybas2 = ByteBuffer()
             varchar1querybas2.write(varchar1value.toArray())
             var varchar1query2 = SqlNullableClob(varchar1querybas2)
             statement.query(varchar1query2)
@@ -1091,23 +1085,23 @@ public class TestTypes {
             var boolean1 = SqlBinary(boolean1value.toArray())
             // 二进制类型数字需要二进制
             var tinyint1value = 15
-            var tinyint1bas = ByteArrayStream()
+            var tinyint1bas = ByteBuffer()
             tinyint1bas.write(UInt8(tinyint1value))
-            var tinyint1 = SqlBinary(tinyint1bas.readToEnd())
+            var tinyint1 = SqlBinary(tinyint1bas.bytes())
             var smallint1value = 16
-            var smallint1bas = ByteArrayStream()
+            var smallint1bas = ByteBuffer()
             smallint1bas.write(0)
             smallint1bas.write(UInt8(smallint1value))
-            var smallint1 = SqlBinary(smallint1bas.readToEnd())
+            var smallint1 = SqlBinary(smallint1bas.bytes())
             var integer1value = 17
-            var integer1bas = ByteArrayStream()
+            var integer1bas = ByteBuffer()
             integer1bas.write(0)
             integer1bas.write(0)
             integer1bas.write(0)
             integer1bas.write(UInt8(integer1value))
-            var integer1 = SqlBinary(integer1bas.readToEnd())
+            var integer1 = SqlBinary(integer1bas.bytes())
             var bigint1value = 18
-            var bigint1bas = ByteArrayStream()
+            var bigint1bas = ByteBuffer()
             bigint1bas.write(0)
             bigint1bas.write(0)
             bigint1bas.write(0)
@@ -1116,7 +1110,7 @@ public class TestTypes {
             bigint1bas.write(0)
             bigint1bas.write(0)
             bigint1bas.write(UInt8(bigint1value))
-            var bigint1 = SqlBinary(bigint1bas.readToEnd())
+            var bigint1 = SqlBinary(bigint1bas.bytes())
             var real1value = 19.0f32
             var real1 = SqlBinary(real1value.toBits().toBeBytes())
             var double1value = 20.0f64
@@ -1131,9 +1125,7 @@ public class TestTypes {
             var timestamp1tmp = DateTime.parse("2020-01-05 01:10:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
             var timestamp1 = SqlTimestamp(timestamp1tmp)
             var interval1 = SqlInterval(
-                time.Duration.day * 23456 + time.Duration.hour * 13 + time.Duration.minute * 29 + time.Duration.second *
-                    37
-            )
+                Duration.day * 23456 + Duration.hour * 13 + Duration.minute * 29 + Duration.second * 37)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -1175,7 +1167,7 @@ public class TestTypes {
             var timestamp1Got = SqlBinary(tmp)
             var interval1Got = SqlBinary(tmp)
             let queryResult = statement.query(varchar1)
-            let buffer = Array<Byte>(10000, item: 0)
+            let buffer = Array<Byte>(10000, repeat: 0)
             var count = 0
             while (queryResult.next(
                     char1Got,
@@ -1251,8 +1243,8 @@ public class TestTypes {
                 @Assert(timetz1GotTime.second == timetz1Time.second)
                 @Assert(timetz1GotTime.zoneId == timetz1Time.zoneId)
                 strtmp = bytesToString(timestamp1Got.value)
-                println("${strtmp}==${timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SSO")}")
-                @Assert(strtmp == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SSO"))
+                println("${strtmp}==${timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SSO")}")
+                @Assert(strtmp == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SSO"))
                 strtmp = bytesToString(interval1Got.value)
                 println("${strtmp}==${intervalToString(interval1.value)}")
                 @Assert(strtmp == intervalToString(interval1.value))
@@ -1304,23 +1296,23 @@ public class TestTypes {
             var boolean1 = SqlNullableBinary(boolean1value.toArray())
             // 二进制类型数字需要二进制
             var tinyint1value = 15
-            var tinyint1bas = ByteArrayStream()
+            var tinyint1bas = ByteBuffer()
             tinyint1bas.write(UInt8(tinyint1value))
-            var tinyint1 = SqlNullableBinary(tinyint1bas.readToEnd())
+            var tinyint1 = SqlNullableBinary(tinyint1bas.bytes())
             var smallint1value = 16
-            var smallint1bas = ByteArrayStream()
+            var smallint1bas = ByteBuffer()
             smallint1bas.write(0)
             smallint1bas.write(UInt8(smallint1value))
-            var smallint1 = SqlNullableBinary(smallint1bas.readToEnd())
+            var smallint1 = SqlNullableBinary(smallint1bas.bytes())
             var integer1value = 17
-            var integer1bas = ByteArrayStream()
+            var integer1bas = ByteBuffer()
             integer1bas.write(0)
             integer1bas.write(0)
             integer1bas.write(0)
             integer1bas.write(UInt8(integer1value))
-            var integer1 = SqlNullableBinary(integer1bas.readToEnd())
+            var integer1 = SqlNullableBinary(integer1bas.bytes())
             var bigint1value = 18
-            var bigint1bas = ByteArrayStream()
+            var bigint1bas = ByteBuffer()
             bigint1bas.write(0)
             bigint1bas.write(0)
             bigint1bas.write(0)
@@ -1329,7 +1321,7 @@ public class TestTypes {
             bigint1bas.write(0)
             bigint1bas.write(0)
             bigint1bas.write(UInt8(bigint1value))
-            var bigint1 = SqlNullableBinary(bigint1bas.readToEnd())
+            var bigint1 = SqlNullableBinary(bigint1bas.bytes())
             var real1value = 19.0f32
             var real1 = SqlNullableBinary(real1value.toBits().toBeBytes())
             var double1value = 20.0f64
@@ -1344,9 +1336,7 @@ public class TestTypes {
             var timestamp1tmp = DateTime.parse("2020-01-05 01:10:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
             var timestamp1 = SqlTimestamp(timestamp1tmp)
             var interval1 = SqlInterval(
-                time.Duration.day * 23456 + time.Duration.hour * 13 + time.Duration.minute * 29 + time.Duration.second *
-                    37
-            )
+                Duration.day * 23456 + Duration.hour * 13 + Duration.minute * 29 + Duration.second * 37)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -1388,7 +1378,7 @@ public class TestTypes {
             var timestamp1Got = SqlNullableBinary(tmp)
             var interval1Got = SqlNullableBinary(tmp)
             let queryResult = statement.query(varchar1)
-            let buffer = Array<Byte>(10000, item: 0)
+            let buffer = Array<Byte>(10000, repeat: 0)
             var count = 0
             while (queryResult.next(
                     char1Got,
@@ -1464,8 +1454,8 @@ public class TestTypes {
                 @Assert(timetz1GotTime.second == timetz1Time.second)
                 @Assert(timetz1GotTime.zoneId == timetz1Time.zoneId)
                 strtmp = opBytesToString(timestamp1Got.value)
-                println("${strtmp}==${timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SSO")}")
-                @Assert(strtmp == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SSO"))
+                println("${strtmp}==${timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SSO")}")
+                @Assert(strtmp == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SSO"))
                 strtmp = opBytesToString(interval1Got.value)
                 println("${strtmp}==${intervalToString(interval1.value)}")
                 @Assert(strtmp == intervalToString(interval1.value))
@@ -1517,23 +1507,23 @@ public class TestTypes {
             var boolean1 = SqlVarBinary(boolean1value.toArray())
             // 二进制类型数字需要二进制
             var tinyint1value = 15
-            var tinyint1bas = ByteArrayStream()
+            var tinyint1bas = ByteBuffer()
             tinyint1bas.write(UInt8(tinyint1value))
-            var tinyint1 = SqlVarBinary(tinyint1bas.readToEnd())
+            var tinyint1 = SqlVarBinary(tinyint1bas.bytes())
             var smallint1value = 16
-            var smallint1bas = ByteArrayStream()
+            var smallint1bas = ByteBuffer()
             smallint1bas.write(0)
             smallint1bas.write(UInt8(smallint1value))
-            var smallint1 = SqlVarBinary(smallint1bas.readToEnd())
+            var smallint1 = SqlVarBinary(smallint1bas.bytes())
             var integer1value = 17
-            var integer1bas = ByteArrayStream()
+            var integer1bas = ByteBuffer()
             integer1bas.write(0)
             integer1bas.write(0)
             integer1bas.write(0)
             integer1bas.write(UInt8(integer1value))
-            var integer1 = SqlVarBinary(integer1bas.readToEnd())
+            var integer1 = SqlVarBinary(integer1bas.bytes())
             var bigint1value = 18
-            var bigint1bas = ByteArrayStream()
+            var bigint1bas = ByteBuffer()
             bigint1bas.write(0)
             bigint1bas.write(0)
             bigint1bas.write(0)
@@ -1542,7 +1532,7 @@ public class TestTypes {
             bigint1bas.write(0)
             bigint1bas.write(0)
             bigint1bas.write(UInt8(bigint1value))
-            var bigint1 = SqlVarBinary(bigint1bas.readToEnd())
+            var bigint1 = SqlVarBinary(bigint1bas.bytes())
             var real1value = 19.0f32
             var real1 = SqlVarBinary(real1value.toBits().toBeBytes())
             var double1value = 20.0f64
@@ -1557,9 +1547,7 @@ public class TestTypes {
             var timestamp1tmp = DateTime.parse("2020-01-05 01:10:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
             var timestamp1 = SqlTimestamp(timestamp1tmp)
             var interval1 = SqlInterval(
-                time.Duration.day * 23456 + time.Duration.hour * 13 + time.Duration.minute * 29 + time.Duration.second *
-                    37
-            )
+                Duration.day * 23456 + Duration.hour * 13 + Duration.minute * 29 + Duration.second * 37)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -1601,7 +1589,7 @@ public class TestTypes {
             var timestamp1Got = SqlVarBinary(tmp)
             var interval1Got = SqlVarBinary(tmp)
             let queryResult = statement.query(varchar1)
-            let buffer = Array<Byte>(10000, item: 0)
+            let buffer = Array<Byte>(10000, repeat: 0)
             var count = 0
             while (queryResult.next(
                     char1Got,
@@ -1677,8 +1665,8 @@ public class TestTypes {
                 @Assert(timetz1GotTime.second == timetz1Time.second)
                 @Assert(timetz1GotTime.zoneId == timetz1Time.zoneId)
                 strtmp = bytesToString(timestamp1Got.value)
-                println("${strtmp}==${timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SSO")}")
-                @Assert(strtmp == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SSO"))
+                println("${strtmp}==${timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SSO")}")
+                @Assert(strtmp == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SSO"))
                 strtmp = bytesToString(interval1Got.value)
                 println("${strtmp}==${intervalToString(interval1.value)}")
                 @Assert(strtmp == intervalToString(interval1.value))
@@ -1730,23 +1718,23 @@ public class TestTypes {
             var boolean1 = SqlNullableVarBinary(boolean1value.toArray())
             // 二进制类型数字需要二进制
             var tinyint1value = 15
-            var tinyint1bas = ByteArrayStream()
+            var tinyint1bas = ByteBuffer()
             tinyint1bas.write(UInt8(tinyint1value))
-            var tinyint1 = SqlNullableVarBinary(tinyint1bas.readToEnd())
+            var tinyint1 = SqlNullableVarBinary(tinyint1bas.bytes())
             var smallint1value = 16
-            var smallint1bas = ByteArrayStream()
+            var smallint1bas = ByteBuffer()
             smallint1bas.write(0)
             smallint1bas.write(UInt8(smallint1value))
-            var smallint1 = SqlNullableVarBinary(smallint1bas.readToEnd())
+            var smallint1 = SqlNullableVarBinary(smallint1bas.bytes())
             var integer1value = 17
-            var integer1bas = ByteArrayStream()
+            var integer1bas = ByteBuffer()
             integer1bas.write(0)
             integer1bas.write(0)
             integer1bas.write(0)
             integer1bas.write(UInt8(integer1value))
-            var integer1 = SqlNullableVarBinary(integer1bas.readToEnd())
+            var integer1 = SqlNullableVarBinary(integer1bas.bytes())
             var bigint1value = 18
-            var bigint1bas = ByteArrayStream()
+            var bigint1bas = ByteBuffer()
             bigint1bas.write(0)
             bigint1bas.write(0)
             bigint1bas.write(0)
@@ -1755,7 +1743,7 @@ public class TestTypes {
             bigint1bas.write(0)
             bigint1bas.write(0)
             bigint1bas.write(UInt8(bigint1value))
-            var bigint1 = SqlNullableVarBinary(bigint1bas.readToEnd())
+            var bigint1 = SqlNullableVarBinary(bigint1bas.bytes())
             var real1value = 19.0f32
             var real1 = SqlNullableVarBinary(real1value.toBits().toBeBytes())
             var double1value = 20.0f64
@@ -1770,9 +1758,7 @@ public class TestTypes {
             var timestamp1tmp = DateTime.parse("2020-01-05 01:10:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
             var timestamp1 = SqlTimestamp(timestamp1tmp)
             var interval1 = SqlInterval(
-                time.Duration.day * 23456 + time.Duration.hour * 13 + time.Duration.minute * 29 + time.Duration.second *
-                    37
-            )
+                Duration.day * 23456 + Duration.hour * 13 + Duration.minute * 29 + Duration.second * 37)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -1814,7 +1800,7 @@ public class TestTypes {
             var timestamp1Got = SqlNullableVarBinary(tmp)
             var interval1Got = SqlNullableVarBinary(tmp)
             let queryResult = statement.query(varchar1)
-            let buffer = Array<Byte>(10000, item: 0)
+            let buffer = Array<Byte>(10000, repeat: 0)
             var count = 0
             while (queryResult.next(
                     char1Got,
@@ -1890,8 +1876,8 @@ public class TestTypes {
                 @Assert(timetz1GotTime.second == timetz1Time.second)
                 @Assert(timetz1GotTime.zoneId == timetz1Time.zoneId)
                 strtmp = opBytesToString(timestamp1Got.value)
-                println("${strtmp}==${timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SSO")}")
-                @Assert(strtmp == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SSO"))
+                println("${strtmp}==${timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SSO")}")
+                @Assert(strtmp == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SSO"))
                 strtmp = opBytesToString(interval1Got.value)
                 println("${strtmp}==${intervalToString(interval1.value)}")
                 @Assert(strtmp == intervalToString(interval1.value))
@@ -1911,7 +1897,7 @@ public class TestTypes {
     }
 
     func inputStreamToStringMax1024(inputStream: InputStream): String {
-        var buf = Array<Byte>(1024, item: 0)
+        var buf = Array<Byte>(1024, repeat: 0)
         var readlen = inputStream.read(buf)
         return bytesToString(buf, 0, readlen)
     }
@@ -1919,7 +1905,7 @@ public class TestTypes {
     func inputStreamToStringMax1024(inputStream: ?InputStream): String {
         match (inputStream) {
             case Some(v) =>
-                var buf = Array<Byte>(1024, item: 0)
+                var buf = Array<Byte>(1024, repeat: 0)
                 var readlen = v.read(buf)
                 return bytesToString(buf, 0, readlen)
             case _ => return "<NONE>"

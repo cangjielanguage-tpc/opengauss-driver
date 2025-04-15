@@ -11,7 +11,7 @@
  */
 package opengauss.sema
 
-internal import std.log.*
+internal import log.*
 internal import std.random.*
 internal import std.sync.*
 internal import std.time.*
@@ -29,8 +29,7 @@ public class Semaphore <: Equatable<Semaphore> {
     public init(maxSize: Int64) {
         this.maxSize = maxSize
         state = maxSize
-        let rnd = Random()
-        rnd.seed = UInt64(DateTime.now().toUnixTimeStamp().toMilliseconds())
+        let rnd = Random(UInt64(DateTime.now().toUnixTimeStamp().toMilliseconds()))
         objId = rnd.nextUInt64()
         synchronized(m) {
             semacond = m.newCondition()

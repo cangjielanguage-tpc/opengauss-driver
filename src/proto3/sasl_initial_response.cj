@@ -1,13 +1,13 @@
 /**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
- * You can use this software according to the terms and conditions of the Mulan PSL v2. 
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
  * You may obtain a copy of Mulan PSL v2 at:
- *            http://license.coscl.org.cn/MulanPSL2 
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, 
- * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, 
- * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
- * See the Mulan PSL v2 for more details. 
+ *            http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS,
+ * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
  */
 package opengauss.proto3
 
@@ -31,7 +31,7 @@ public struct SASLInitialResponse <: FrontendMessage & Serializable<SASLInitialR
         this.name = buf.getString()
         this.datalen = buf.getInt32()
         if (this.datalen > 0) {
-            this.data = Array<Byte>(Int64(datalen), item: 0)
+            this.data = Array<Byte>(Int64(datalen), repeat: 0)
             buf.get(this.data, 0, Int64(datalen))
         }
     }
@@ -50,11 +50,12 @@ public struct SASLInitialResponse <: FrontendMessage & Serializable<SASLInitialR
     }
 
     public func serialize(): DataModel {
-        return DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
-            field<String>("name", name)
-        ).add(field<Int32>("datalen", datalen)).add(
-            field<String>("data", String.fromUtf8(data))
-        )
+        return DataModelStruct()
+            .add(field<Byte>("kind", kind))
+            .add(field<Int32>("len", len))
+            .add(field<String>("name", name))
+            .add(field<Int32>("datalen", datalen))
+            .add(field<String>("data", String.fromUtf8(data)))
     }
 
     public static func deserialize(dm: DataModel): SASLInitialResponse {

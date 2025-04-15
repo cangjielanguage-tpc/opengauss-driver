@@ -34,8 +34,7 @@ public class Entry<T> {
         this.value_ = value
 
         let now = DateTime.now().toUnixTimeStamp()
-        let rnd = Random()
-        rnd.seed = UInt64(now.toMilliseconds())
+        let rnd = Random(UInt64(now.toMilliseconds()))
         let jitter = Duration.second * rnd.nextFloat64()
         this.creationTime = now + jitter
     }

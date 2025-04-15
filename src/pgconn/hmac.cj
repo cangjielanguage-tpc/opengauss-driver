@@ -17,12 +17,18 @@ public class HMac <: Digest {
     var ipad: Array<Byte>
     var opad: Array<Byte>
 
+      public prop algorithm: String{
+        get() {
+            "HMAC"
+        }
+    }
+
     public init(h: () -> Digest, key: Array<Byte>) {
         ipadDigest = h()
         opadDigest = h()
         let blocksize = ipadDigest.blockSize
-        ipad = Array<Byte>(blocksize, item: 0)
-        opad = Array<Byte>(blocksize, item: 0)
+        ipad = Array<Byte>(blocksize, repeat: 0)
+        opad = Array<Byte>(blocksize, repeat: 0)
         var tempKey = key
         if (key.size > blockSize) {
             opadDigest.write(key)
@@ -55,6 +61,14 @@ public class HMac <: Digest {
     }
     public func write(buffer: Array<Byte>): Unit {
         ipadDigest.write(buffer)
+    }
+    public func finish(to!:Array<Byte>): Unit {
+        let inn = ipadDigest.finish()
+        opadDigest.reset()
+        opadDigest.write(opad)
+        opadDigest.write(inn)
+        let buf= opadDigest.finish()
+        buf.copyTo(to)
     }
     public func finish(): Array<Byte> {
         let inn = ipadDigest.finish()

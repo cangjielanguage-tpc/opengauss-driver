@@ -1,13 +1,13 @@
 /**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
- * You can use this software according to the terms and conditions of the Mulan PSL v2. 
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
  * You may obtain a copy of Mulan PSL v2 at:
- *            http://license.coscl.org.cn/MulanPSL2 
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, 
- * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, 
- * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
- * See the Mulan PSL v2 for more details. 
+ *            http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS,
+ * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
  */
 package opengauss.driver
 
@@ -18,7 +18,6 @@ import std.random.{Random}
 import std.sync.*
 import std.time.*
 import net.tls.*
-
 import opengauss.utils.*
 import opengauss.interx.*
 import opengauss.pgconn.*
@@ -51,7 +50,7 @@ public class PGDB <: Datasource & PGDBInteface {
             case "binary_transfer" => config.binarytransfer = stringToBool(value)
             case "namedstatement" => config.namedstatement = stringToBool(value)
             case "balance" => config.balance = BalanceType.of(value)
-            case "shuffle_addrs" => 
+            case "shuffle_addrs" =>
                 config.shuffleaddrs = stringToBool(value)
                 if (config.shuffleaddrs) {
                     // 打乱地址
@@ -64,11 +63,11 @@ public class PGDB <: Datasource & PGDBInteface {
                 for (addr in addrarr) {
                     var tmpaddr = addr.trimAscii()
                     if (tmpaddr.size > 0) {
-                        addrs.put(tmpaddr, "")
+                        addrs[tmpaddr] = ""
                     }
                 }
                 config.priorityaddrs = addrs
-            case _ => config.params.put(key, value)
+            case _ => config.params[key] = value
         }
     }
 
@@ -149,9 +148,9 @@ public class PGDB <: Datasource & PGDBInteface {
             if (isIgnoreAddr(ignoreAddrs, addr)) {
                 continue
             }
-            futlist.append(
+            futlist.add(
                 spawn {
-                     =>
+                    =>
                     try {
                         if (checkIsMaster(addr[0], addr[1], " to find a master instance")) {
                             logger.debug("found master instance ${addr[0]}:${addr[1]}")
@@ -163,8 +162,7 @@ public class PGDB <: Datasource & PGDBInteface {
                         }
                     }
                     return Option<(String, UInt16)>.None
-                }
-            )
+                })
         }
         var foundMaster = false
         while (!foundMaster) {
@@ -182,7 +180,7 @@ public class PGDB <: Datasource & PGDBInteface {
                                 return masterAddr
                             case _ =>
                                 // 不是master
-                            ()
+                                ()
                         }
                         // 线程未结束
                         case _ => allthreadend = false
@@ -226,22 +224,22 @@ public class PGDB <: Datasource & PGDBInteface {
     private func addDefaultConfs() {
         if (!config.params.contains("client_encoding")) {
             // TODO 暂时没有找到获取当前字符集的函数，因此使用UTF-8来代替默认值
-            config.params.put("client_encoding", "UTF-8")
+            config.params["client_encoding"] = "UTF-8"
         }
 
         if (!config.params.contains("DateStyle")) {
-            config.params.put("DateStyle", "ISO")
+            config.params["DateStyle"] = "ISO"
         }
 
         if (!config.params.contains("TimeZone")) {
             // TODO 目前这个获取不到合适的值，因此暂时用东8区来代替默认值
             // config.params.put("TimeZone", TimeZone.Local.id)
             //config.params.put("TimeZone", "GMT+8")
-            config.params.put("TimeZone", "Asia/Shanghai")
+            config.params["TimeZone"] = "Asia/Shanghai"
         }
 
         if (!config.params.contains("extra_float_digits")) {
-            config.params.put("extra_float_digits", "2")
+            config.params["extra_float_digits"] = "2"
         }
     }
 
@@ -250,9 +248,9 @@ public class PGDB <: Datasource & PGDBInteface {
         var ret = ArrayList<(String, UInt16)>()
         for (addr in addrs) {
             if (ret.size == 0) {
-                ret.append(addr)
+                ret.add(addr)
             } else {
-                ret.insert(Int64(rnd.nextUInt32()) % (ret.size + 1), addr)
+                ret.add(addr, at: Int64(rnd.nextUInt32()) % (ret.size + 1))
             }
         }
         return ret

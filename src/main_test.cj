@@ -13,11 +13,9 @@
 package opengauss
 
 internal import std.collection.*
-internal import std.format.*
 internal import std.sync.*
 internal import std.time.*
-internal import std.log.*
-internal import std.socket.*
+internal import log.*
 internal import std.database.sql.*
 internal import encoding.json.*
 internal import net.tls.*
@@ -100,7 +98,7 @@ func test_parallel_query(db: Datasource): Unit {
         let fut = spawn {
              => do_query1(i, db)
         }
-        list.append(fut)
+        list.add(fut)
     }
     for (fut in list) {
         fut.get()

@@ -82,14 +82,14 @@ public class ServerUserPasswordInterceptorManager {
             }
             for (itcpt in interceptors) {
                 if (interceptor.priority() > itcpt.priority()) {
-                    interceptors.insert(index, interceptor)
+                    interceptors.add(interceptor, at: index)
                     add = true
                     break
                 }
                 index++
             }
             if (!add) {
-                interceptors.append(interceptor)
+                interceptors.add(interceptor)
             }
             interceptorcount = interceptors.size
         } finally {
@@ -108,7 +108,7 @@ public class ServerUserPasswordInterceptorManager {
                 index++
             }
             if (index < interceptors.size) {
-                interceptors.remove(index)
+                interceptors.remove(index..index + 1)
             }
             interceptorcount = interceptors.size
         } finally {
@@ -121,7 +121,7 @@ public class ServerUserPasswordInterceptorManager {
         try {
             interceptorsLock.readMutex.lock()
             for (itcpt in interceptors) {
-                ret.append(itcpt)
+                ret.add(itcpt)
             }
         } finally {
             interceptorsLock.readMutex.unlock()

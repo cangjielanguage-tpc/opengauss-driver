@@ -15,7 +15,7 @@ import std.unittest.*
 import std.unittest.testmacro.*
 internal import std.collection.*
 internal import std.time.*
-import opengauss.collections.*
+import opengauss.collections.{Queue as Q}
 
 
 @Test
@@ -23,7 +23,7 @@ public class TestSemaphore {
     @TestCase
     func testsema2(): Unit {
         let ticket_sum = 10
-        let tickets = Queue<Int64>(ticket_sum)
+        let tickets = Q<Int64>(ticket_sum)
         for (i in 0..10) {
             tickets.put(i + 1)
         }
@@ -34,14 +34,14 @@ public class TestSemaphore {
             let fut = spawn {
                  => sell_ticket2(i + 1, sema, tickets)
             }
-            list.append(fut)
+            list.add(fut)
         }
         for (fut in list) {
             fut.get()
         }
     }
 
-    func sell_ticket2(id: Int64, sema: Semaphore, tickets: Queue<Int64>) {
+    func sell_ticket2(id: Int64, sema: Semaphore, tickets: Q<Int64>) {
         println("cur id is ${id}")
         while (true) {
             var flag = sema.acquire(1, Duration.second)

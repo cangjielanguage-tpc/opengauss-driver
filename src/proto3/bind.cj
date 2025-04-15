@@ -1,13 +1,13 @@
 /**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
- * You can use this software according to the terms and conditions of the Mulan PSL v2. 
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
  * You may obtain a copy of Mulan PSL v2 at:
- *            http://license.coscl.org.cn/MulanPSL2 
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, 
- * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, 
- * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
- * See the Mulan PSL v2 for more details. 
+ *            http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS,
+ * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
  */
 package opengauss.proto3
 
@@ -31,7 +31,7 @@ public struct BindParameter <: Serializable<BindParameter> {
     public mut func decode(buf: ReadOnlyBuffer): Unit {
         this.len = buf.getInt32()
         if (this.len > 0) {
-            // this.val = Array<Byte>(Int64(len), item: 0)
+            // this.val = Array<Byte>(Int64(len), repeat: 0)
             // buf.get(this.val, 0, Int64(len))
             this.val = buf.get(Int64(len))
         }
@@ -43,7 +43,10 @@ public struct BindParameter <: Serializable<BindParameter> {
     }
 
     public func serialize(): DataModel {
-        return DataModelStruct().add(field<Int32>("len", len)).add(field<Array<Byte>>("val", val)).add(field<Bool>("binaryformat", binaryformat))
+        return DataModelStruct()
+            .add(field<Int32>("len", len))
+            .add(field<Array<Byte>>("val", val))
+            .add(field<Bool>("binaryformat", binaryformat))
     }
 
     public static func deserialize(dm: DataModel): BindParameter {
@@ -140,15 +143,17 @@ public struct Bind <: FrontendMessage & Serializable<Bind> {
 
     public func serialize(): DataModel {
         let t: Rune = Rune(UInt32(kind))
-        return DataModelStruct().add(field<Rune>("type", t)).add(field<Int32>("len", len)).add(
-            field<String>("dstPortalName", dstPortalName)
-        ).add(field<String>("srcPrepStmtName", srcPrepStmtName)).add(
-            field<Int16>("paramFmtNum", paramFmtNum)
-        ).add(field<ArrayList<Int16>>("paramFmts", paramFmts)).add(
-            field<Int16>("paramValNum", paramValNum)
-        ).add(field<ArrayList<BindParameter>>("params", params)).add(
-            field<Int16>("resultFmtNum", resultFmtNum)
-        ).add(field<ArrayList<Int16>>("resultFmts", resultFmts))
+        return DataModelStruct()
+            .add(field<Rune>("type", t))
+            .add(field<Int32>("len", len))
+            .add(field<String>("dstPortalName", dstPortalName))
+            .add(field<String>("srcPrepStmtName", srcPrepStmtName))
+            .add(field<Int16>("paramFmtNum", paramFmtNum))
+            .add(field<ArrayList<Int16>>("paramFmts", paramFmts))
+            .add(field<Int16>("paramValNum", paramValNum))
+            .add(field<ArrayList<BindParameter>>("params", params))
+            .add(field<Int16>("resultFmtNum", resultFmtNum))
+            .add(field<ArrayList<Int16>>("resultFmts", resultFmts))
     }
 
     public static func deserialize(dm: DataModel): Bind {

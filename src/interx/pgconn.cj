@@ -26,7 +26,7 @@ package opengauss.interx
 import std.database.sql.*
 import std.sync.*
 import std.collection.*
-import opengauss.slog
+import opengauss.slog.Default
 
 public struct PgConnInterceptorContext {
     public let connId: Int64
@@ -56,7 +56,7 @@ public class PgConnInterceptorManager {
     static let instLock = ReentrantMutex()
     static var inst: ?PgConnInterceptorManager = Option<PgConnInterceptorManager>.None
 
-    let logger = slog.Default()
+    let logger = Default()
 
     public static func instance(): PgConnInterceptorManager {
         match (inst) {
@@ -89,14 +89,14 @@ public class PgConnInterceptorManager {
             }
             for (itcpt in interceptors) {
                 if (interceptor.priority() > itcpt.priority()) {
-                    interceptors.insert(index, interceptor)
+                    interceptors.add(interceptor, at: index)
                     add = true
                     break
                 }
                 index++
             }
             if (!add) {
-                interceptors.append(interceptor)
+                interceptors.add(interceptor)
             }
             interceptorcount = interceptors.size
         } finally {
@@ -115,7 +115,7 @@ public class PgConnInterceptorManager {
                 index++
             }
             if (index < interceptors.size) {
-                interceptors.remove(index)
+                interceptors.remove(index..index + 1)
             }
             interceptorcount = interceptors.size
         } finally {
@@ -128,7 +128,7 @@ public class PgConnInterceptorManager {
         try {
             interceptorsLock.readMutex.lock()
             for (itcpt in interceptors) {
-                ret.append(itcpt)
+                ret.add(itcpt)
             }
         } finally {
             interceptorsLock.readMutex.unlock()

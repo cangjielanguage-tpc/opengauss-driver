@@ -1,13 +1,13 @@
 /**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
- * You can use this software according to the terms and conditions of the Mulan PSL v2. 
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
  * You may obtain a copy of Mulan PSL v2 at:
- *            http://license.coscl.org.cn/MulanPSL2 
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, 
- * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, 
- * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
- * See the Mulan PSL v2 for more details. 
+ *            http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS,
+ * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
  */
 package opengauss.driver
 
@@ -18,11 +18,11 @@ import std.database.sql.*
 internal import std.io.*
 import std.sync.*
 internal import std.time.*
-internal import std.format.*
+internal import std.convert.*
 import opengauss.pgconn.*
 import opengauss.proto3.*
 import opengauss.interx.*
-import opengauss.utils.{BytesExtension, inputStreamToBytes, getCurrentThreadId}
+import opengauss.utils.*
 
 let stmtIdSeed = AtomicInt64(1)
 
@@ -89,7 +89,7 @@ public class Stmt <: Statement {
             // }
             let cis = ArrayList<ColumnInfo>(stDesc.fields.size)
             for (fd in stDesc.fields) {
-                cis.append(fd2column(fd))
+                cis.add(fd2column(fd))
             }
             return cis.toArray()
         }
@@ -118,7 +118,7 @@ public class Stmt <: Statement {
             context = StmtInterceptorContext(pgConnContext, stmtId, stDesc.sql)
         }
         try {
-            match(context) {
+            match (context) {
                 case Some(v) => StmtInterceptorManager.instance().updateStart(v)
                 case _ => ()
             }
@@ -127,7 +127,7 @@ public class Stmt <: Statement {
                 let p = params[i]
                 let oid = 0i32 //stDesc.paramOIDs[i]
                 try {
-                    values.append(bindParams(p, oid))
+                    values.add(bindParams(p, oid))
                 } catch (ex: Exception) {
                     var err = "bind the ${i + 1} param error: ${ex.toString()}"
                     logger.error(err)
@@ -135,7 +135,7 @@ public class Stmt <: Statement {
                 }
             }
             match (stDesc.parse) {
-                case Some(v) => 
+                case Some(v) =>
                     if (stDesc.name.isEmpty()) {
                         // 匿名语句总是发送，因为Parse消息、transaction等消息都有可能关闭匿名语句，因此总是发送匿名语句
                         cn.send(v)
@@ -159,19 +159,19 @@ public class Stmt <: Statement {
                 } else {
                     lastInsertId = match (rr.columns[0].datatypeOid) {
                         case 23 => // int4
-                                Int64(Int32.readBigEndian(df.val))
+                            Int64(Int32.readBigEndian(df.val))
                         case _ => 0
                     }
                 }
             }
             var ra = RowsAffected(rr.rows(), lastInsertId)
-            match(context) {
+            match (context) {
                 case Some(v) => StmtInterceptorManager.instance().updateSuccess(v)
                 case _ => ()
             }
             return ra
         } catch (ex: Exception) {
-            match(context) {
+            match (context) {
                 case Some(v) => StmtInterceptorManager.instance().updateException(v, ex)
                 case _ => ()
             }
@@ -201,7 +201,7 @@ public class Stmt <: Statement {
             context = StmtInterceptorContext(pgConnContext, stmtId, stDesc.sql)
         }
         try {
-            match(context) {
+            match (context) {
                 case Some(v) => StmtInterceptorManager.instance().queryStart(v)
                 case _ => ()
             }
@@ -209,10 +209,10 @@ public class Stmt <: Statement {
             for (i in 0..params.size) {
                 let p = params[i]
                 let oid = 0i32 //stDesc.paramOIDs.size>i?stDesc.paramOIDs[i]:0i32
-                values.append(bindParams(p, oid))
+                values.add(bindParams(p, oid))
             }
             match (stDesc.parse) {
-                case Some(v) => 
+                case Some(v) =>
                     if (stDesc.name.isEmpty()) {
                         // 匿名语句总是发送，因为Parse消息、transaction等消息都有可能关闭匿名语句，因此总是发送匿名语句
                         cn.send(v)
@@ -225,13 +225,13 @@ public class Stmt <: Statement {
             }
             let rr = cn.execPrepared(stDesc, values.toArray())
             var qa = Rows(rr)
-            match(context) {
+            match (context) {
                 case Some(v) => StmtInterceptorManager.instance().querySuccess(v)
                 case _ => ()
             }
             return qa
         } catch (ex: Exception) {
-            match(context) {
+            match (context) {
                 case Some(v) => StmtInterceptorManager.instance().queryException(v, ex)
                 case _ => ()
             }
@@ -254,7 +254,7 @@ public class Stmt <: Statement {
         }
         try {
             match (stDesc.parse) {
-                case Some(v) => 
+                case Some(v) =>
                     if (stDesc.name.isEmpty()) {
                         // 匿名语句总是发送，因为Parse消息、transaction等消息都有可能关闭匿名语句，因此总是发送匿名语句
                         cn.send(v)
@@ -274,23 +274,20 @@ public class Stmt <: Statement {
 
             while (true) {
                 let m = cn.receiveMessage()
-                if (logger.level >= DEBUG) {
+                if (logger.level >= LogLevel.DEBUG) {
                     logger.debug("getfields recv ${m}")
                 }
                 match (m) {
                     case Ok(msg) => match (msg) {
-                        case bm: ParameterDescription => 
-                            stDesc.paramOIDs = bm.paramOids
-                        case bm: RowDescription =>
-                            stDesc.fields = bm.fields
+                        case bm: ParameterDescription => stDesc.paramOIDs = bm.paramOids
+                        case bm: RowDescription => stDesc.fields = bm.fields
                         case bm: ErrorResponse =>
                             var ex = SqlException(bm.getMessage())
                             throw ex
                         case bm: ReadyForQuery => break
                         case _ => ()
                     }
-                    case Err(e) =>
-                        throw e
+                    case Err(e) => throw e
                 }
             }
         } finally {
@@ -325,96 +322,78 @@ public class Stmt <: Statement {
 
     func bindNullableParams(param: SqlNullableDbType, oid: Int32): BindParameter {
         match (param) {
-            case p: SqlNullableChar =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableVarchar =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableBinary =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableVarBinary =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableBlob =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableClob =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableBool =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableByte =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableSmallInt =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableInteger =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableBigInt =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableReal =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableDouble =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableDate =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableTime =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableTimeTz =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableTimestamp =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
-            case p: SqlNullableInterval =>
-                match (p.value) {
-                    case Some(v) => return bindValue(v, oid)
-                    case None => ()
-                }
+            case p: SqlNullableChar => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableVarchar => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableBinary => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableVarBinary => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableBlob => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableClob => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableBool => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableByte => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableSmallInt => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableInteger => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableBigInt => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableReal => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableDouble => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableDate => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableTime => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableTimeTz => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableTimestamp => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
+            case p: SqlNullableInterval => match (p.value) {
+                case Some(v) => return bindValue(v, oid)
+                case None => ()
+            }
             case _ => throw SqlException("not supported type ${param.name}")
         }
 
@@ -568,12 +547,12 @@ public class Stmt <: Statement {
                 //         case _ => throw SqlException("DateTime[${v}] can't convert to ${oid}")
                 //     }
                 // } else {
-                    // 文本传输
-                    let valstr = v.toString("yyyy-MM-dd HH:mm:ss.SSSO")
-                    let val = valstr.toArray()
-                    let len: Int32 = Int32(val.size)
-                    return BindParameter(len, val)
-                // }
+                // 文本传输
+                let valstr = v.format("yyyy-MM-dd HH:mm:ss.SSSO")
+                let val = valstr.toArray()
+                let len: Int32 = Int32(val.size)
+                return BindParameter(len, val)
+            // }
             case v: Duration =>
                 // Duration总使用文本模式
                 let valstr = toDurationStr(v)

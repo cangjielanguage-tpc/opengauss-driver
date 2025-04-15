@@ -41,12 +41,13 @@ public class InterceptorBreakException <: Exception {
 }
 
 let disableInterx = ThreadLocal<Bool>()
+
 public func disableInterceptor(): Unit {
     disableInterx.set(true)
 }
 
 public func isDisableInterceptor(): Bool {
-    match(disableInterx.get()) {
+    match (disableInterx.get()) {
         case Some(v) => return v
         case _ => return false
     }

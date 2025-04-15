@@ -22,6 +22,12 @@ public class SM3 <: Digest & Resource {
     let mdctx: CPointer<EVP_MD_CTX>
     let _isClosed = AtomicBool(false)
 
+    public prop algorithm: String{
+        get() {
+            "SM3"
+        }
+    }
+
     public init() {
         unsafe {
             mdctx = EVP_MD_CTX_new()
@@ -72,8 +78,17 @@ public class SM3 <: Digest & Resource {
         }
     }
 
+    public func finish(to!:Array<Byte>): Unit {
+        var md_len: UIntNative = 0
+        unsafe {
+            let cph = acquireArrayRawData(to)
+            EVP_DigestFinal_ex(mdctx, cph.pointer, inout md_len)
+            releaseArrayRawData(cph)
+        }
+    }
+
     public func finish(): Array<Byte> {
-        let md = Array<Byte>(this.size, item: 0)
+        let md = Array<Byte>(this.size, repeat: 0)
         var md_len: UIntNative = 0
         unsafe {
             let cph = acquireArrayRawData(md)

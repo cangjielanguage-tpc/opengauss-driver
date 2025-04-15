@@ -37,7 +37,8 @@ public struct ServerAddrInterceptorContext {
     public let errorAddrs: Map<String, String>
     // errorInterceptorAddrs的格式为 Map<地址:端口, 异常信息>
     public let errorInterceptorAddrs: Map<String, String>
-    public init(addrs: ArrayList<(String, UInt16)>, errorAddrs: Map<String, String>, errorInterceptorAddrs: Map<String, String>) {
+    public init(addrs: ArrayList<(String, UInt16)>, errorAddrs: Map<String, String>,
+        errorInterceptorAddrs: Map<String, String>) {
         this.addrs = addrs
         this.errorAddrs = errorAddrs
         this.errorInterceptorAddrs = errorInterceptorAddrs
@@ -89,14 +90,14 @@ public class ServerAddrInterceptorManager {
             }
             for (itcpt in interceptors) {
                 if (interceptor.priority() > itcpt.priority()) {
-                    interceptors.insert(index, interceptor)
+                    interceptors.add(interceptor, at: index)
                     add = true
                     break
                 }
                 index++
             }
             if (!add) {
-                interceptors.append(interceptor)
+                interceptors.add(interceptor)
             }
             interceptorcount = interceptors.size
         } finally {
@@ -115,7 +116,7 @@ public class ServerAddrInterceptorManager {
                 index++
             }
             if (index < interceptors.size) {
-                interceptors.remove(index)
+                interceptors.remove(index..index + 1)
             }
             interceptorcount = interceptors.size
         } finally {
@@ -128,7 +129,7 @@ public class ServerAddrInterceptorManager {
         try {
             interceptorsLock.readMutex.lock()
             for (itcpt in interceptors) {
-                ret.append(itcpt)
+                ret.add(itcpt)
             }
         } finally {
             interceptorsLock.readMutex.unlock()

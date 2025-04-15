@@ -1,13 +1,13 @@
 /**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
- * You can use this software according to the terms and conditions of the Mulan PSL v2. 
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
  * You may obtain a copy of Mulan PSL v2 at:
- *            http://license.coscl.org.cn/MulanPSL2 
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, 
- * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, 
- * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
- * See the Mulan PSL v2 for more details. 
+ *            http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS,
+ * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
  */
 package opengauss.proto3
 
@@ -42,13 +42,14 @@ public struct FieldDescription <: Serializable<FieldDescription> & ToString {
     }
 
     public func serialize(): DataModel {
-        return DataModelStruct().add(field<String>("name", name)).add(field<Int32>("tblOid", tblOid)).add(
-            field<Int16>("tblAttrNum", tblAttrNum)
-        ).add(field<Int32>("datatypeOid", datatypeOid)).add(
-            field<Int16>("datatypeLen", datatypeLen)
-        ).add(field<Int32>("typeModifier", typeModifier)).add(
-            field<Int16>("fmtCode", fmtCode)
-        )
+        return DataModelStruct()
+            .add(field<String>("name", name))
+            .add(field<Int32>("tblOid", tblOid))
+            .add(field<Int16>("tblAttrNum", tblAttrNum))
+            .add(field<Int32>("datatypeOid", datatypeOid))
+            .add(field<Int16>("datatypeLen", datatypeLen))
+            .add(field<Int32>("typeModifier", typeModifier))
+            .add(field<Int16>("fmtCode", fmtCode))
     }
 
     public static func deserialize(dm: DataModel): FieldDescription {
@@ -84,7 +85,7 @@ public struct RowDescription <: BackendMessage & Serializable<RowDescription> {
         var buf = ReadOnlyBuffer(data)
 
         fieldNum = buf.getInt16()
-        fields = Array<FieldDescription>(Int64(fieldNum), item: unsafe { zeroValue<FieldDescription>() })
+        fields = Array<FieldDescription>(Int64(fieldNum), repeat: unsafe { zeroValue<FieldDescription>() })
         for (i in 0..Int64(fieldNum)) {
             var fieldDescription = FieldDescription()
             fieldDescription.decode(buf)
@@ -107,9 +108,11 @@ public struct RowDescription <: BackendMessage & Serializable<RowDescription> {
 
     public func serialize(): DataModel {
         let t: Rune = Rune(UInt32(kind))
-        return DataModelStruct().add(field<Rune>("type", t)).add(field<Int32>("len", len)).add(
-            field<Int16>("fieldNum", fieldNum)
-        ).add(field<Array<FieldDescription>>("fields", fields))
+        return DataModelStruct()
+            .add(field<Rune>("type", t))
+            .add(field<Int32>("len", len))
+            .add(field<Int16>("fieldNum", fieldNum))
+            .add(field<Array<FieldDescription>>("fields", fields))
     }
 
     public static func deserialize(dm: DataModel): RowDescription {

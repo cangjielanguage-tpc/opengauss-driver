@@ -1,13 +1,13 @@
 /**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
- * You can use this software according to the terms and conditions of the Mulan PSL v2. 
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
  * You may obtain a copy of Mulan PSL v2 at:
- *            http://license.coscl.org.cn/MulanPSL2 
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, 
- * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, 
- * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
- * See the Mulan PSL v2 for more details. 
+ *            http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS,
+ * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
  */
 package opengauss.driver
 
@@ -60,7 +60,7 @@ public class Rows <: QueryResult {
         get() {
             let cis = ArrayList<ColumnInfo>(rr.columns.size)
             for (fd in rr.columns) {
-                cis.append(fd2column(fd))
+                cis.add(fd2column(fd))
             }
             return cis.toArray()
         }
@@ -145,7 +145,7 @@ public class Rows <: QueryResult {
             return
         }
         var dfval = df.val
-        match(fd.datatypeOid) {
+        match (fd.datatypeOid) {
             case 0x58 =>
                 // blob，因为返回是字符串，因此需要把两个字节合并为一个字节
                 dfval = convertBlob(df.val)
@@ -203,85 +203,97 @@ public class Rows <: QueryResult {
                         case v: SqlChar => v.value = value.toString()
                         case v: SqlNullableChar => v.value = value.toString()
                         case v: SqlClob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlNullableClob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlBlob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlNullableBlob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlBinary => v.value = value.toString().toArray()
                         case v: SqlNullableBinary => v.value = value.toString().toArray()
                         case v: SqlVarBinary => v.value = value.toString().toArray()
                         case v: SqlNullableVarBinary => v.value = value.toString().toArray()
-                        case v: SqlByte => if (value) {
-                            v.value = 1
-                        } else {
-                            v.value = 0
-                        }
-                        case v: SqlNullableByte => if (value) {
-                            v.value = 1
-                        } else {
-                            v.value = 0
-                        }
-                        case v: SqlSmallInt => if (value) {
-                            v.value = 1
-                        } else {
-                            v.value = 0
-                        }
-                        case v: SqlNullableSmallInt => if (value) {
-                            v.value = 1
-                        } else {
-                            v.value = 0
-                        }
-                        case v: SqlInteger => if (value) {
-                            v.value = 1
-                        } else {
-                            v.value = 0
-                        }
-                        case v: SqlNullableInteger => if (value) {
-                            v.value = 1
-                        } else {
-                            v.value = 0
-                        }
-                        case v: SqlBigInt => if (value) {
-                            v.value = 1
-                        } else {
-                            v.value = 0
-                        }
-                        case v: SqlNullableBigInt => if (value) {
-                            v.value = 1
-                        } else {
-                            v.value = 0
-                        }
-                        case v: SqlReal => if (value) {
-                            v.value = 1.0f32
-                        } else {
-                            v.value = 0.0f32
-                        }
-                        case v: SqlNullableReal => if (value) {
-                            v.value = 1.0f32
-                        } else {
-                            v.value = 0.0f32
-                        }
-                        case v: SqlDouble => if (value) {
-                            v.value = 1.0f64
-                        } else {
-                            v.value = 0.0f64
-                        }
-                        case v: SqlNullableDouble => if (value) {
-                            v.value = 1.0f64
-                        } else {
-                            v.value = 0.0f64
-                        }
+                        case v: SqlByte =>
+                            if (value) {
+                                v.value = 1
+                            } else {
+                                v.value = 0
+                            }
+                        case v: SqlNullableByte =>
+                            if (value) {
+                                v.value = 1
+                            } else {
+                                v.value = 0
+                            }
+                        case v: SqlSmallInt =>
+                            if (value) {
+                                v.value = 1
+                            } else {
+                                v.value = 0
+                            }
+                        case v: SqlNullableSmallInt =>
+                            if (value) {
+                                v.value = 1
+                            } else {
+                                v.value = 0
+                            }
+                        case v: SqlInteger =>
+                            if (value) {
+                                v.value = 1
+                            } else {
+                                v.value = 0
+                            }
+                        case v: SqlNullableInteger =>
+                            if (value) {
+                                v.value = 1
+                            } else {
+                                v.value = 0
+                            }
+                        case v: SqlBigInt =>
+                            if (value) {
+                                v.value = 1
+                            } else {
+                                v.value = 0
+                            }
+                        case v: SqlNullableBigInt =>
+                            if (value) {
+                                v.value = 1
+                            } else {
+                                v.value = 0
+                            }
+                        case v: SqlReal =>
+                            if (value) {
+                                v.value = 1.0f32
+                            } else {
+                                v.value = 0.0f32
+                            }
+                        case v: SqlNullableReal =>
+                            if (value) {
+                                v.value = 1.0f32
+                            } else {
+                                v.value = 0.0f32
+                            }
+                        case v: SqlDouble =>
+                            if (value) {
+                                v.value = 1.0f64
+                            } else {
+                                v.value = 0.0f64
+                            }
+                        case v: SqlNullableDouble =>
+                            if (value) {
+                                v.value = 1.0f64
+                            } else {
+                                v.value = 0.0f64
+                            }
                         case _ => throw SqlException(
                             "not supported type ${outer.name} of param ${paramindex} and the column is ${fd.name}")
                     }
@@ -291,11 +303,11 @@ public class Rows <: QueryResult {
                         case v: SqlVarchar => v.value = value
                         case v: SqlNullableVarchar => v.value = value
                         case v: SqlClob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(dfval.toArray())
                             v.value = bas
                         case v: SqlNullableClob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(dfval.toArray())
                             v.value = bas
                         case v: SqlBinary => v.value = dfval
@@ -303,11 +315,11 @@ public class Rows <: QueryResult {
                         case v: SqlVarBinary => v.value = dfval
                         case v: SqlNullableVarBinary => v.value = dfval
                         case v: SqlBlob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(dfval.toArray())
                             v.value = bas
                         case v: SqlNullableBlob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(dfval.toArray())
                             v.value = bas
                         case v: SqlBool => v.value = parseBool(bytesToString(dfval).trimAscii())
@@ -367,35 +379,37 @@ public class Rows <: QueryResult {
                         case v: SqlChar => v.value = value.toString()
                         case v: SqlNullableChar => v.value = value.toString()
                         case v: SqlClob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlNullableClob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlBlob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlNullableBlob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlBinary => v.value = value.toString().toArray()
                         case v: SqlNullableBinary => v.value = value.toString().toArray()
                         case v: SqlVarBinary => v.value = value.toString().toArray()
                         case v: SqlNullableVarBinary => v.value = value.toString().toArray()
-                        case v: SqlBool => if (value == 0) {
-                            v.value = false
-                        } else {
-                            v.value = true
-                        }
-                        case v: SqlNullableBool => if (value == 0) {
-                            v.value = false
-                        } else {
-                            v.value = true
-                        }
+                        case v: SqlBool =>
+                            if (value == 0) {
+                                v.value = false
+                            } else {
+                                v.value = true
+                            }
+                        case v: SqlNullableBool =>
+                            if (value == 0) {
+                                v.value = false
+                            } else {
+                                v.value = true
+                            }
                         case v: SqlReal => v.value = Float32(value)
                         case v: SqlNullableReal => v.value = Float32(value)
                         case v: SqlDouble => v.value = Float64(value)
@@ -417,35 +431,37 @@ public class Rows <: QueryResult {
                         case v: SqlChar => v.value = value.toString()
                         case v: SqlNullableChar => v.value = value.toString()
                         case v: SqlClob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlNullableClob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlBlob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlNullableBlob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlBinary => v.value = value.toString().toArray()
                         case v: SqlNullableBinary => v.value = value.toString().toArray()
                         case v: SqlVarBinary => v.value = value.toString().toArray()
                         case v: SqlNullableVarBinary => v.value = value.toString().toArray()
-                        case v: SqlBool => if (value == 0) {
-                            v.value = false
-                        } else {
-                            v.value = true
-                        }
-                        case v: SqlNullableBool => if (value == 0) {
-                            v.value = false
-                        } else {
-                            v.value = true
-                        }
+                        case v: SqlBool =>
+                            if (value == 0) {
+                                v.value = false
+                            } else {
+                                v.value = true
+                            }
+                        case v: SqlNullableBool =>
+                            if (value == 0) {
+                                v.value = false
+                            } else {
+                                v.value = true
+                            }
                         case v: SqlReal => v.value = Float32(value)
                         case v: SqlNullableReal => v.value = Float32(value)
                         case v: SqlDouble => v.value = Float64(value)
@@ -467,35 +483,37 @@ public class Rows <: QueryResult {
                         case v: SqlChar => v.value = value.toString()
                         case v: SqlNullableChar => v.value = value.toString()
                         case v: SqlClob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlNullableClob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlBlob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlNullableBlob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlBinary => v.value = value.toString().toArray()
                         case v: SqlNullableBinary => v.value = value.toString().toArray()
                         case v: SqlVarBinary => v.value = value.toString().toArray()
                         case v: SqlNullableVarBinary => v.value = value.toString().toArray()
-                        case v: SqlBool => if (value == 0) {
-                            v.value = false
-                        } else {
-                            v.value = true
-                        }
-                        case v: SqlNullableBool => if (value == 0) {
-                            v.value = false
-                        } else {
-                            v.value = true
-                        }
+                        case v: SqlBool =>
+                            if (value == 0) {
+                                v.value = false
+                            } else {
+                                v.value = true
+                            }
+                        case v: SqlNullableBool =>
+                            if (value == 0) {
+                                v.value = false
+                            } else {
+                                v.value = true
+                            }
                         case v: SqlReal => v.value = Float32(value)
                         case v: SqlNullableReal => v.value = Float32(value)
                         case v: SqlDouble => v.value = Float64(value)
@@ -517,35 +535,37 @@ public class Rows <: QueryResult {
                         case v: SqlChar => v.value = value.toString()
                         case v: SqlNullableChar => v.value = value.toString()
                         case v: SqlClob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlNullableClob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlBlob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlNullableBlob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlBinary => v.value = value.toString().toArray()
                         case v: SqlNullableBinary => v.value = value.toString().toArray()
                         case v: SqlVarBinary => v.value = value.toString().toArray()
                         case v: SqlNullableVarBinary => v.value = value.toString().toArray()
-                        case v: SqlBool => if (value == 0) {
-                            v.value = false
-                        } else {
-                            v.value = true
-                        }
-                        case v: SqlNullableBool => if (value == 0) {
-                            v.value = false
-                        } else {
-                            v.value = true
-                        }
+                        case v: SqlBool =>
+                            if (value == 0) {
+                                v.value = false
+                            } else {
+                                v.value = true
+                            }
+                        case v: SqlNullableBool =>
+                            if (value == 0) {
+                                v.value = false
+                            } else {
+                                v.value = true
+                            }
                         case v: SqlReal => v.value = Float32(value)
                         case v: SqlNullableReal => v.value = Float32(value)
                         case v: SqlDouble => v.value = Float64(value)
@@ -569,35 +589,37 @@ public class Rows <: QueryResult {
                         case v: SqlChar => v.value = value.toString()
                         case v: SqlNullableChar => v.value = value.toString()
                         case v: SqlClob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlNullableClob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlBlob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlNullableBlob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlBinary => v.value = value.toString().toArray()
                         case v: SqlNullableBinary => v.value = value.toString().toArray()
                         case v: SqlVarBinary => v.value = value.toString().toArray()
                         case v: SqlNullableVarBinary => v.value = value.toString().toArray()
-                        case v: SqlBool => if (value == 0.0f32) {
-                            v.value = false
-                        } else {
-                            v.value = true
-                        }
-                        case v: SqlNullableBool => if (value == 0.0f32) {
-                            v.value = false
-                        } else {
-                            v.value = true
-                        }
+                        case v: SqlBool =>
+                            if (value == 0.0f32) {
+                                v.value = false
+                            } else {
+                                v.value = true
+                            }
+                        case v: SqlNullableBool =>
+                            if (value == 0.0f32) {
+                                v.value = false
+                            } else {
+                                v.value = true
+                            }
                         case v: SqlDouble => v.value = Float64(value)
                         case v: SqlNullableDouble => v.value = Float64(value)
                         case _ => throw SqlException(
@@ -621,35 +643,37 @@ public class Rows <: QueryResult {
                         case v: SqlChar => v.value = value.toString()
                         case v: SqlNullableChar => v.value = value.toString()
                         case v: SqlClob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlNullableClob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlBlob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlNullableBlob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlBinary => v.value = value.toString().toArray()
                         case v: SqlNullableBinary => v.value = value.toString().toArray()
                         case v: SqlVarBinary => v.value = value.toString().toArray()
                         case v: SqlNullableVarBinary => v.value = value.toString().toArray()
-                        case v: SqlBool => if (value == 0.0f64) {
-                            v.value = false
-                        } else {
-                            v.value = true
-                        }
-                        case v: SqlNullableBool => if (value == 0.0f64) {
-                            v.value = false
-                        } else {
-                            v.value = true
-                        }
+                        case v: SqlBool =>
+                            if (value == 0.0f64) {
+                                v.value = false
+                            } else {
+                                v.value = true
+                            }
+                        case v: SqlNullableBool =>
+                            if (value == 0.0f64) {
+                                v.value = false
+                            } else {
+                                v.value = true
+                            }
                         case _ => throw SqlException(
                             "not supported type ${outer.name} of param ${paramindex} and the column is ${fd.name}")
                     }
@@ -662,30 +686,30 @@ public class Rows <: QueryResult {
                         case v: SqlNullableTimeTz => v.value = value
                         case v: SqlTimestamp => v.value = value
                         case v: SqlNullableTimestamp => v.value = value
-                        case v: SqlVarchar => v.value = value.toString("yyyy-MM-dd HH:mm:ss.SSO")
-                        case v: SqlNullableVarchar => v.value = value.toString("yyyy-MM-dd HH:mm:ss.SSO")
-                        case v: SqlChar => v.value = value.toString("yyyy-MM-dd HH:mm:ss.SSO")
-                        case v: SqlNullableChar => v.value = value.toString("yyyy-MM-dd HH:mm:ss.SSO")
+                        case v: SqlVarchar => v.value = value.format("yyyy-MM-dd HH:mm:ss.SSO")
+                        case v: SqlNullableVarchar => v.value = value.format("yyyy-MM-dd HH:mm:ss.SSO")
+                        case v: SqlChar => v.value = value.format("yyyy-MM-dd HH:mm:ss.SSO")
+                        case v: SqlNullableChar => v.value = value.format("yyyy-MM-dd HH:mm:ss.SSO")
                         case v: SqlClob =>
-                            var bas = ByteArrayStream()
-                            bas.write(value.toString("yyyy-MM-dd HH:mm:ss.SSO").toArray())
+                            var bas = ByteBuffer()
+                            bas.write(value.format("yyyy-MM-dd HH:mm:ss.SSO").toArray())
                             v.value = bas
                         case v: SqlNullableClob =>
-                            var bas = ByteArrayStream()
-                            bas.write(value.toString("yyyy-MM-dd HH:mm:ss.SSO").toArray())
+                            var bas = ByteBuffer()
+                            bas.write(value.format("yyyy-MM-dd HH:mm:ss.SSO").toArray())
                             v.value = bas
                         case v: SqlBlob =>
-                            var bas = ByteArrayStream()
-                            bas.write(value.toString("yyyy-MM-dd HH:mm:ss.SSO").toArray())
+                            var bas = ByteBuffer()
+                            bas.write(value.format("yyyy-MM-dd HH:mm:ss.SSO").toArray())
                             v.value = bas
                         case v: SqlNullableBlob =>
-                            var bas = ByteArrayStream()
-                            bas.write(value.toString("yyyy-MM-dd HH:mm:ss.SSO").toArray())
+                            var bas = ByteBuffer()
+                            bas.write(value.format("yyyy-MM-dd HH:mm:ss.SSO").toArray())
                             v.value = bas
-                        case v: SqlBinary => v.value = value.toString("yyyy-MM-dd HH:mm:ss.SSO").toArray()
-                        case v: SqlNullableBinary => v.value = value.toString("yyyy-MM-dd HH:mm:ss.SSO").toArray()
-                        case v: SqlVarBinary => v.value = value.toString("yyyy-MM-dd HH:mm:ss.SSO").toArray()
-                        case v: SqlNullableVarBinary => v.value = value.toString("yyyy-MM-dd HH:mm:ss.SSO").toArray()
+                        case v: SqlBinary => v.value = value.format("yyyy-MM-dd HH:mm:ss.SSO").toArray()
+                        case v: SqlNullableBinary => v.value = value.format("yyyy-MM-dd HH:mm:ss.SSO").toArray()
+                        case v: SqlVarBinary => v.value = value.format("yyyy-MM-dd HH:mm:ss.SSO").toArray()
+                        case v: SqlNullableVarBinary => v.value = value.format("yyyy-MM-dd HH:mm:ss.SSO").toArray()
                         case _ => throw SqlException(
                             "not supported type ${outer.name} of param ${paramindex} and the column is ${fd.name}")
                     }
@@ -697,19 +721,19 @@ public class Rows <: QueryResult {
                         case v: SqlChar => v.value = value.toString()
                         case v: SqlNullableChar => v.value = value.toString()
                         case v: SqlClob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlNullableClob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlBlob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlNullableBlob =>
-                            var bas = ByteArrayStream()
+                            var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
                             v.value = bas
                         case v: SqlBinary => v.value = value.toString().toArray()
@@ -739,11 +763,11 @@ public class Rows <: QueryResult {
                 case v: SqlVarchar => v.value = bytesToString(dfval)
                 case v: SqlNullableVarchar => v.value = bytesToString(dfval)
                 case v: SqlClob =>
-                    var bas = ByteArrayStream()
+                    var bas = ByteBuffer()
                     bas.write(dfval.toArray())
                     v.value = bas
                 case v: SqlNullableClob =>
-                    var bas = ByteArrayStream()
+                    var bas = ByteBuffer()
                     bas.write(dfval.toArray())
                     v.value = bas
                 case v: SqlBinary => v.value = dfval
@@ -751,11 +775,11 @@ public class Rows <: QueryResult {
                 case v: SqlVarBinary => v.value = dfval
                 case v: SqlNullableVarBinary => v.value = dfval
                 case v: SqlBlob =>
-                    var bas = ByteArrayStream()
+                    var bas = ByteBuffer()
                     bas.write(dfval.toArray())
                     v.value = bas
                 case v: SqlNullableBlob =>
-                    var bas = ByteArrayStream()
+                    var bas = ByteBuffer()
                     bas.write(dfval.toArray())
                     v.value = bas
                 case v: SqlBool => v.value = parseBool(bytesToString(dfval).trimAscii())
@@ -789,7 +813,7 @@ public class Rows <: QueryResult {
     }
 
     func convertBlob(u8arr: Array<UInt8>): Array<UInt8> {
-        var ret = Array<UInt8>(u8arr.size / 2, item: 0u8)
+        var ret = Array<UInt8>(u8arr.size / 2, repeat: 0u8)
         var index = 0
         var value = 0u8
         for (u8 in u8arr) {
@@ -803,7 +827,7 @@ public class Rows <: QueryResult {
     }
 
     func convertBytea(u8arr: Array<UInt8>): Array<UInt8> {
-        var ret = Array<UInt8>((u8arr.size - 2) / 2, item: 0u8)
+        var ret = Array<UInt8>((u8arr.size - 2) / 2, repeat: 0u8)
         var index = 0
         var value = 0u8
         if (u8arr.size > 2) {
@@ -892,7 +916,7 @@ public class Rows <: QueryResult {
             if (yearsIndex == -1) {
                 yearsIndexOption = str.indexOf(yearStr)
                 match (yearsIndexOption) {
-                    case Some(v) => 
+                    case Some(v) =>
                         shortstr = true
                         yearsIndex = v
                     case None => ()
@@ -922,7 +946,7 @@ public class Rows <: QueryResult {
             if (monthsIndex == -1) {
                 monthsIndexOption = tmpstr.indexOf(monthStr)
                 match (monthsIndexOption) {
-                    case Some(v) => 
+                    case Some(v) =>
                         shortstr = true
                         monthsIndex = v
                     case None => ()
@@ -952,7 +976,7 @@ public class Rows <: QueryResult {
             if (daysIndex == -1) {
                 daysIndexOption = tmpstr2.indexOf(dayStr)
                 match (daysIndexOption) {
-                    case Some(v) => 
+                    case Some(v) =>
                         shortstr = true
                         daysIndex = v
                     case None => ()

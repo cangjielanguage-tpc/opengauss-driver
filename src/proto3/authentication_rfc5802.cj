@@ -1,13 +1,13 @@
 /**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
- * You can use this software according to the terms and conditions of the Mulan PSL v2. 
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
  * You may obtain a copy of Mulan PSL v2 at:
- *            http://license.coscl.org.cn/MulanPSL2 
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, 
- * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, 
- * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
- * See the Mulan PSL v2 for more details. 
+ *            http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS,
+ * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
  */
 package opengauss.proto3
 
@@ -16,11 +16,11 @@ public struct AuthenticationRFC5802 <: AuthenticationMessage & Serializable<Auth
     var len: Int32 = -1
     var code = AuthCode.SHA256_PASSWORD
     public var pwdMethod = 0i32
-    public var rnd64 = Array<Byte>(64, item: 0)
-    public var serverSignature = Array<Byte>(64, item: 0)
-    public var token = Array<Byte>(8, item: 0)
+    public var rnd64 = Array<Byte>(64, repeat: 0)
+    public var serverSignature = Array<Byte>(64, repeat: 0)
+    public var token = Array<Byte>(8, repeat: 0)
     public var iterstep = 0i32
-    public var data = Array<Byte>(4, item: 0)
+    public var data = Array<Byte>(4, repeat: 0)
 
     public init() {}
 
@@ -65,17 +65,16 @@ public struct AuthenticationRFC5802 <: AuthenticationMessage & Serializable<Auth
     }
 
     public func serialize(): DataModel {
-        return DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
-            field<Int32>("code", code.value())
-        ).add(field<Int32>("pwdMethod", pwdMethod)).add(
-            field<String>("rnd64", String.fromUtf8(rnd64))
-        ).add(
-            field<String>("serverSignature", String.fromUtf8(serverSignature))
-        ).add(
-            field<String>("token", String.fromUtf8(token))
-        ).add(field<Int32>("iterstep", iterstep)).add(
-            field<String>("data", toHexString(data))
-        )
+        return DataModelStruct()
+            .add(field<Byte>("kind", kind))
+            .add(field<Int32>("len", len))
+            .add(field<Int32>("code", code.value()))
+            .add(field<Int32>("pwdMethod", pwdMethod))
+            .add(field<String>("rnd64", String.fromUtf8(rnd64)))
+            .add(field<String>("serverSignature", String.fromUtf8(serverSignature)))
+            .add(field<String>("token", String.fromUtf8(token)))
+            .add(field<Int32>("iterstep", iterstep))
+            .add(field<String>("data", toHexString(data)))
     }
 
     public static func deserialize(dm: DataModel): AuthenticationRFC5802 {

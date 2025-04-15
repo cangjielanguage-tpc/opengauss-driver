@@ -11,18 +11,18 @@
  */
 package opengauss.sema
 
-import opengauss.collections.*
+import opengauss.collections.{Queue as Q}
 
 public class BoundedQueue<T> {
     let m: MultiConditionMonitor = MultiConditionMonitor()
     var notFull: ConditionID
     var notEmpty: ConditionID
     var maxSize: Int64
-    let items: Queue<T>
+    let items: Q<T>
 
     public init(maxSize: Int64) {
         this.maxSize = maxSize
-        items = Queue<T>(maxSize)
+        items = Q<T>(maxSize)
         synchronized(m) {
             notFull = m.newCondition()
             notEmpty = m.newCondition()

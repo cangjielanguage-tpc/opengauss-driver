@@ -14,7 +14,7 @@ package opengauss.sqlpool
 internal import std.time.*
 internal import std.database.sql.*
 internal import std.sync.*
-internal import std.log.*
+internal import log.*
 internal import opengauss.tinypool.*
 import opengauss.slog
 

@@ -1,13 +1,13 @@
 /**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
- * You can use this software according to the terms and conditions of the Mulan PSL v2. 
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
  * You may obtain a copy of Mulan PSL v2 at:
- *            http://license.coscl.org.cn/MulanPSL2 
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, 
- * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, 
- * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
- * See the Mulan PSL v2 for more details. 
+ *            http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS,
+ * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
  */
 package opengauss.proto3
 
@@ -23,7 +23,7 @@ public struct ParameterDescription <: BackendMessage & Serializable<ParameterDes
         var buf = ReadOnlyBuffer(data)
 
         this.paramNum = buf.getInt16()
-        this.paramOids = Array<Int32>(Int64(paramNum), item: 0)
+        this.paramOids = Array<Int32>(Int64(paramNum), repeat: 0)
         for (i in 0..Int64(paramNum)) {
             this.paramOids[i] = buf.getInt32()
         }
@@ -44,9 +44,11 @@ public struct ParameterDescription <: BackendMessage & Serializable<ParameterDes
 
     public func serialize(): DataModel {
         let t: Rune = Rune(UInt32(kind))
-        return DataModelStruct().add(field<Rune>("type", t)).add(field<Int32>("len", len)).add(
-            field<Int16>("paramNum", paramNum)
-        ).add(field<Array<Int32>>("paramOids", paramOids))
+        return DataModelStruct()
+            .add(field<Rune>("type", t))
+            .add(field<Int32>("len", len))
+            .add(field<Int16>("paramNum", paramNum))
+            .add(field<Array<Int32>>("paramOids", paramOids))
     }
 
     public static func deserialize(dm: DataModel): ParameterDescription {

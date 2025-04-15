@@ -28,15 +28,12 @@ import std.unittest.testmacro.*
 import std.database.sql.*
 import std.io.*
 import std.time.*
-import std.time
-import std.format.*
 import std.convert.*
 import opengauss.driver.*
-import opengauss.utils.{bytesToString, BytesExtension, getEnvString, loadDefaultEnv}
+import opengauss.utils.*
 
 @Test
 public class TestTypes2 {
-
     @TestCase
     func testSqlBlob(): Unit {
         loadDefaultEnv()
@@ -58,48 +55,48 @@ public class TestTypes2 {
             var sql = "insert into typetest1(char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1) values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             var statement = conn.prepareStatement(sql)
             let char1value = "blob1"
-            var char1bas = ByteArrayStream()
+            var char1bas = ByteBuffer()
             char1bas.write(char1value.toArray())
             var char1 = SqlBlob(char1bas)
             let varchar1value = "blob2"
-            var varchar1bas = ByteArrayStream()
+            var varchar1bas = ByteBuffer()
             varchar1bas.write(varchar1value.toArray())
             var varchar1 = SqlBlob(varchar1bas)
-            var varchar1querybas = ByteArrayStream()
+            var varchar1querybas = ByteBuffer()
             varchar1querybas.write(varchar1value.toArray())
             var varchar1query = SqlBlob(varchar1querybas)
             var clob1value = "blob3"
-            var clob1bas = ByteArrayStream()
+            var clob1bas = ByteBuffer()
             clob1bas.write(clob1value.toArray())
             var clob1 = SqlBlob(clob1bas)
             var blob1value = "blobgc4"
-            var blob1bas = ByteArrayStream()
+            var blob1bas = ByteBuffer()
             blob1bas.write(blob1value.toArray())
             var blob1 = SqlBlob(blob1bas)
             // 二进制类型boolean需要0或1
             var boolean1value = "1"
-            var boolean1bas = ByteArrayStream()
+            var boolean1bas = ByteBuffer()
             boolean1bas.write(boolean1value.toArray())
             var boolean1 = SqlBlob(boolean1bas)
             // 二进制类型数字需要二进制
             var tinyint1value = 15
-            var tinyint1bas = ByteArrayStream()
+            var tinyint1bas = ByteBuffer()
             tinyint1bas.write(UInt8(tinyint1value))
             var tinyint1 = SqlBlob(tinyint1bas)
             var smallint1value = 16
-            var smallint1bas = ByteArrayStream()
+            var smallint1bas = ByteBuffer()
             smallint1bas.write(0)
             smallint1bas.write(UInt8(smallint1value))
             var smallint1 = SqlBlob(smallint1bas)
             var integer1value = 17
-            var integer1bas = ByteArrayStream()
+            var integer1bas = ByteBuffer()
             integer1bas.write(0)
             integer1bas.write(0)
             integer1bas.write(0)
             integer1bas.write(UInt8(integer1value))
             var integer1 = SqlBlob(integer1bas)
             var bigint1value = 18
-            var bigint1bas = ByteArrayStream()
+            var bigint1bas = ByteBuffer()
             bigint1bas.write(0)
             bigint1bas.write(0)
             bigint1bas.write(0)
@@ -110,11 +107,11 @@ public class TestTypes2 {
             bigint1bas.write(UInt8(bigint1value))
             var bigint1 = SqlBlob(bigint1bas)
             var real1value = 19.0f32
-            var real1bas = ByteArrayStream()
+            var real1bas = ByteBuffer()
             real1bas.write(real1value.toBits().toBeBytes())
             var real1 = SqlBlob(real1bas)
             var double1value = 20.0f64
-            var double1bas = ByteArrayStream()
+            var double1bas = ByteBuffer()
             double1bas.write(double1value.toBits().toBeBytes())
             var double1 = SqlBlob(double1bas)
             // 时间使用二进制目前存在一些问题，因此目前先不使用二进制测试
@@ -127,9 +124,7 @@ public class TestTypes2 {
             var timestamp1tmp = DateTime.parse("2020-01-05 01:10:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
             var timestamp1 = SqlTimestamp(timestamp1tmp)
             var interval1 = SqlInterval(
-                time.Duration.day * 23456 + time.Duration.hour * 13 + time.Duration.minute * 29 + time.Duration.second *
-                    37
-            )
+                Duration.day * 23456 + Duration.hour * 13 + Duration.minute * 29 + Duration.second * 37)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -153,7 +148,7 @@ public class TestTypes2 {
 
             sql = "select char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1 from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            var tmp = ByteArrayStream()
+            var tmp = ByteBuffer()
             var char1Got = SqlBlob(tmp)
             var varchar1Got = SqlBlob(tmp)
             var clob1Got = SqlBlob(tmp)
@@ -171,7 +166,7 @@ public class TestTypes2 {
             var timestamp1Got = SqlBlob(tmp)
             var interval1Got = SqlBlob(tmp)
             let queryResult = statement.query(varchar1query)
-            let buffer = Array<Byte>(10000, item: 0)
+            let buffer = Array<Byte>(10000, repeat: 0)
             var count = 0
             while (queryResult.next(
                     char1Got,
@@ -247,8 +242,8 @@ public class TestTypes2 {
                 @Assert(timetz1GotTime.second == timetz1Time.second)
                 @Assert(timetz1GotTime.zoneId == timetz1Time.zoneId)
                 strtmp = inputStreamToStringMax1024(timestamp1Got.value)
-                println("${strtmp}==${timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SSO")}")
-                @Assert(strtmp == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SSO"))
+                println("${strtmp}==${timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SSO")}")
+                @Assert(strtmp == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SSO"))
                 strtmp = inputStreamToStringMax1024(interval1Got.value)
                 println("${strtmp}==${intervalToString(interval1.value)}")
                 @Assert(strtmp == intervalToString(interval1.value))
@@ -259,7 +254,7 @@ public class TestTypes2 {
 
             sql = "delete from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            var varchar1querybas2 = ByteArrayStream()
+            var varchar1querybas2 = ByteBuffer()
             varchar1querybas2.write(varchar1value.toArray())
             var varchar1query2 = SqlBlob(varchar1querybas2)
             statement.query(varchar1query2)
@@ -291,48 +286,48 @@ public class TestTypes2 {
             var sql = "insert into typetest1(char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1) values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             var statement = conn.prepareStatement(sql)
             let char1value = "nullableblob1"
-            var char1bas = ByteArrayStream()
+            var char1bas = ByteBuffer()
             char1bas.write(char1value.toArray())
             var char1 = SqlNullableBlob(char1bas)
             let varchar1value = "nullableblob2"
-            var varchar1bas = ByteArrayStream()
+            var varchar1bas = ByteBuffer()
             varchar1bas.write(varchar1value.toArray())
             var varchar1 = SqlNullableBlob(varchar1bas)
-            var varchar1querybas = ByteArrayStream()
+            var varchar1querybas = ByteBuffer()
             varchar1querybas.write(varchar1value.toArray())
             var varchar1query = SqlNullableBlob(varchar1querybas)
             var clob1value = "nullableblob3"
-            var clob1bas = ByteArrayStream()
+            var clob1bas = ByteBuffer()
             clob1bas.write(clob1value.toArray())
             var clob1 = SqlNullableBlob(clob1bas)
             var blob1value = "nullableblobgc4"
-            var blob1bas = ByteArrayStream()
+            var blob1bas = ByteBuffer()
             blob1bas.write(blob1value.toArray())
             var blob1 = SqlNullableBlob(blob1bas)
             // 二进制类型boolean需要0或1
             var boolean1value = "1"
-            var boolean1bas = ByteArrayStream()
+            var boolean1bas = ByteBuffer()
             boolean1bas.write(boolean1value.toArray())
             var boolean1 = SqlNullableBlob(boolean1bas)
             // 二进制类型数字需要二进制
             var tinyint1value = 15
-            var tinyint1bas = ByteArrayStream()
+            var tinyint1bas = ByteBuffer()
             tinyint1bas.write(UInt8(tinyint1value))
             var tinyint1 = SqlNullableBlob(tinyint1bas)
             var smallint1value = 16
-            var smallint1bas = ByteArrayStream()
+            var smallint1bas = ByteBuffer()
             smallint1bas.write(0)
             smallint1bas.write(UInt8(smallint1value))
             var smallint1 = SqlNullableBlob(smallint1bas)
             var integer1value = 17
-            var integer1bas = ByteArrayStream()
+            var integer1bas = ByteBuffer()
             integer1bas.write(0)
             integer1bas.write(0)
             integer1bas.write(0)
             integer1bas.write(UInt8(integer1value))
             var integer1 = SqlNullableBlob(integer1bas)
             var bigint1value = 18
-            var bigint1bas = ByteArrayStream()
+            var bigint1bas = ByteBuffer()
             bigint1bas.write(0)
             bigint1bas.write(0)
             bigint1bas.write(0)
@@ -343,11 +338,11 @@ public class TestTypes2 {
             bigint1bas.write(UInt8(bigint1value))
             var bigint1 = SqlNullableBlob(bigint1bas)
             var real1value = 19.0f32
-            var real1bas = ByteArrayStream()
+            var real1bas = ByteBuffer()
             real1bas.write(real1value.toBits().toBeBytes())
             var real1 = SqlNullableBlob(real1bas)
             var double1value = 20.0f64
-            var double1bas = ByteArrayStream()
+            var double1bas = ByteBuffer()
             double1bas.write(double1value.toBits().toBeBytes())
             var double1 = SqlNullableBlob(double1bas)
             // 时间使用二进制目前存在一些问题，因此目前先不使用二进制测试
@@ -360,9 +355,7 @@ public class TestTypes2 {
             var timestamp1tmp = DateTime.parse("2020-01-05 01:10:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
             var timestamp1 = SqlTimestamp(timestamp1tmp)
             var interval1 = SqlInterval(
-                time.Duration.day * 23456 + time.Duration.hour * 13 + time.Duration.minute * 29 + time.Duration.second *
-                    37
-            )
+                Duration.day * 23456 + Duration.hour * 13 + Duration.minute * 29 + Duration.second * 37)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -386,7 +379,7 @@ public class TestTypes2 {
 
             sql = "select char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1 from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            var tmp = ByteArrayStream()
+            var tmp = ByteBuffer()
             var char1Got = SqlNullableBlob(tmp)
             var varchar1Got = SqlNullableBlob(tmp)
             var clob1Got = SqlNullableBlob(tmp)
@@ -404,7 +397,7 @@ public class TestTypes2 {
             var timestamp1Got = SqlNullableBlob(tmp)
             var interval1Got = SqlNullableBlob(tmp)
             let queryResult = statement.query(varchar1query)
-            let buffer = Array<Byte>(10000, item: 0)
+            let buffer = Array<Byte>(10000, repeat: 0)
             var count = 0
             while (queryResult.next(
                     char1Got,
@@ -480,8 +473,8 @@ public class TestTypes2 {
                 @Assert(timetz1GotTime.second == timetz1Time.second)
                 @Assert(timetz1GotTime.zoneId == timetz1Time.zoneId)
                 strtmp = inputStreamToStringMax1024(timestamp1Got.value)
-                println("${strtmp}==${timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SSO")}")
-                @Assert(strtmp == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SSO"))
+                println("${strtmp}==${timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SSO")}")
+                @Assert(strtmp == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SSO"))
                 strtmp = inputStreamToStringMax1024(interval1Got.value)
                 println("${strtmp}==${intervalToString(interval1.value)}")
                 @Assert(strtmp == intervalToString(interval1.value))
@@ -492,7 +485,7 @@ public class TestTypes2 {
 
             sql = "delete from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            var varchar1querybas2 = ByteArrayStream()
+            var varchar1querybas2 = ByteBuffer()
             varchar1querybas2.write(varchar1value.toArray())
             var varchar1query2 = SqlNullableBlob(varchar1querybas2)
             statement.query(varchar1query2)
@@ -544,7 +537,7 @@ public class TestTypes2 {
             var timetz1 = SqlTimeTz(time1tztmp)
             var timestamp1tmp = DateTime.parse("2020-01-05 01:10:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
             var timestamp1 = SqlTimestamp(timestamp1tmp)
-            var interval1 = SqlInterval(time.Duration.second * 99237)
+            var interval1 = SqlInterval(Duration.second * 99237)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -612,7 +605,7 @@ public class TestTypes2 {
                 @Assert(clob1Got.value.toString() == clob1.value.toString().trimAscii())
                 println("${blob1Got.value.toString().trimAscii()} == ${bytesToString(blob1.value)}");
                 @Assert(blob1Got.value.toString().trimAscii() == (bytesToString(blob1.value) == "1").toString())
-                println("${boolean1Got.value.toString()[0] } == ${boolean1.value.toString()[0]}");
+                println("${boolean1Got.value.toString()[0]} == ${boolean1.value.toString()[0]}");
                 @Assert(boolean1Got.value.toString()[0] == boolean1.value.toString()[0])
                 println("${tinyint1Got.value.toString()} == ${tinyint1.value}");
                 @Assert(tinyint1Got.value.toString() == tinyint1.value.toString())
@@ -640,7 +633,7 @@ public class TestTypes2 {
                 @Assert(timetz1Got.value.second == timetz1.value.second)
                 @Assert(timetz1Got.value.zoneId == timetz1.value.zoneId)
                 println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                @Assert(timestamp1Got.value.toString("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SS"))
+                @Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
                 println("${interval1Got.value.toString()} == ${interval1.value}");
                 @Assert(interval1Got.value == interval1.value)
                 count++
@@ -699,7 +692,7 @@ public class TestTypes2 {
             var timetz1 = SqlTimeTz(time1tztmp)
             var timestamp1tmp = DateTime.parse("2020-01-05 01:10:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
             var timestamp1 = SqlTimestamp(timestamp1tmp)
-            var interval1 = SqlInterval(time.Duration.second * 99237)
+            var interval1 = SqlInterval(Duration.second * 99237)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -767,7 +760,7 @@ public class TestTypes2 {
                 @Assert(getString(clob1Got.value) == getString(clob1.value))
                 println("${getString(blob1Got.value)} == ${bytesToString(blob1.value)}");
                 @Assert(getString(blob1Got.value) == (bytesToString(blob1.value) == "1").toString())
-                println("${getString(boolean1Got.value)[0] } == ${getString(boolean1.value)[0]}");
+                println("${getString(boolean1Got.value)[0]} == ${getString(boolean1.value)[0]}");
                 @Assert(getString(boolean1Got.value)[0] == getString(boolean1.value)[0])
                 println("${getString(tinyint1Got.value)} == ${getString(tinyint1.value)}");
                 @Assert(getString(tinyint1Got.value) == getString(tinyint1.value))
@@ -795,7 +788,7 @@ public class TestTypes2 {
                 @Assert(timetz1Got.value.second == timetz1.value.second)
                 @Assert(timetz1Got.value.zoneId == timetz1.value.zoneId)
                 println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                @Assert(timestamp1Got.value.toString("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SS"))
+                @Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
                 println("${interval1Got.value.toString()} == ${interval1.value}");
                 @Assert(interval1Got.value == interval1.value)
                 count++
@@ -854,7 +847,7 @@ public class TestTypes2 {
             var timetz1 = SqlTimeTz(time1tztmp)
             var timestamp1tmp = DateTime.parse("2020-01-05 01:10:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
             var timestamp1 = SqlTimestamp(timestamp1tmp)
-            var interval1 = SqlInterval(time.Duration.second * 999237)
+            var interval1 = SqlInterval(Duration.second * 999237)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -922,7 +915,7 @@ public class TestTypes2 {
                 @Assert(clob1Got.value.toString() == clob1.value.toString().trimAscii())
                 println("${blob1Got.value.toString().trimAscii()} == ${bytesToString(blob1.value)}");
                 @Assert(blob1Got.value.toString().trimAscii() == bytesToString(blob1.value))
-                println("${boolean1Got.value.toString()[0] } == ${boolean1.value.toString()[0]}");
+                println("${boolean1Got.value.toString()[0]} == ${boolean1.value.toString()[0]}");
                 @Assert(boolean1Got.value.toString()[0] == boolean1.value.toString()[0])
                 println("${tinyint1Got.value.toString()} == ${tinyint1.value}");
                 @Assert(tinyint1Got.value.toString() == tinyint1.value.toString())
@@ -950,7 +943,7 @@ public class TestTypes2 {
                 @Assert(timetz1Got.value.second == timetz1.value.second)
                 @Assert(timetz1Got.value.zoneId == timetz1.value.zoneId)
                 println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                @Assert(timestamp1Got.value.toString("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SS"))
+                @Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
                 println("${interval1Got.value.toString()} == ${interval1.value}");
                 @Assert(interval1Got.value == interval1.value)
                 count++
@@ -1009,7 +1002,7 @@ public class TestTypes2 {
             var timetz1 = SqlTimeTz(time1tztmp)
             var timestamp1tmp = DateTime.parse("2020-01-05 01:10:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
             var timestamp1 = SqlTimestamp(timestamp1tmp)
-            var interval1 = SqlInterval(time.Duration.second * 999237)
+            var interval1 = SqlInterval(Duration.second * 999237)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -1077,7 +1070,7 @@ public class TestTypes2 {
                 @Assert(getString(clob1Got.value) == getString(clob1.value))
                 println("${getString(blob1Got.value)} == ${bytesToString(blob1.value)}");
                 @Assert(getString(blob1Got.value) == bytesToString(blob1.value))
-                println("${getString(boolean1Got.value)[0] } == ${getString(boolean1.value)[0]}");
+                println("${getString(boolean1Got.value)[0]} == ${getString(boolean1.value)[0]}");
                 @Assert(getString(boolean1Got.value)[0] == getString(boolean1.value)[0])
                 println("${getString(tinyint1Got.value)} == ${getString(tinyint1.value)}");
                 @Assert(getString(tinyint1Got.value) == getString(tinyint1.value))
@@ -1105,7 +1098,7 @@ public class TestTypes2 {
                 @Assert(timetz1Got.value.second == timetz1.value.second)
                 @Assert(timetz1Got.value.zoneId == timetz1.value.zoneId)
                 println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                @Assert(timestamp1Got.value.toString("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SS"))
+                @Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
                 println("${interval1Got.value.toString()} == ${interval1.value}");
                 @Assert(interval1Got.value == interval1.value)
                 count++
@@ -1164,7 +1157,7 @@ public class TestTypes2 {
             var timetz1 = SqlTimeTz(time1tztmp)
             var timestamp1tmp = DateTime.parse("2020-01-05 01:10:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
             var timestamp1 = SqlTimestamp(timestamp1tmp)
-            var interval1 = SqlInterval(time.Duration.second * 999237)
+            var interval1 = SqlInterval(Duration.second * 999237)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -1232,7 +1225,7 @@ public class TestTypes2 {
                 @Assert(clob1Got.value.toString() == clob1.value.toString().trimAscii())
                 println("${blob1Got.value.toString().trimAscii()} == ${bytesToString(blob1.value)}");
                 @Assert(blob1Got.value.toString().trimAscii() == bytesToString(blob1.value))
-                println("${boolean1Got.value.toString()[0] } == ${boolean1.value.toString()[0]}");
+                println("${boolean1Got.value.toString()[0]} == ${boolean1.value.toString()[0]}");
                 @Assert(boolean1Got.value.toString()[0] == boolean1.value.toString()[0])
                 println("${tinyint1Got.value.toString()} == ${tinyint1.value}");
                 @Assert(tinyint1Got.value.toString() == tinyint1.value.toString())
@@ -1260,7 +1253,7 @@ public class TestTypes2 {
                 @Assert(timetz1Got.value.second == timetz1.value.second)
                 @Assert(timetz1Got.value.zoneId == timetz1.value.zoneId)
                 println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                @Assert(timestamp1Got.value.toString("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SS"))
+                @Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
                 println("${interval1Got.value.toString()} == ${interval1.value}");
                 @Assert(interval1Got.value == interval1.value)
                 count++
@@ -1319,7 +1312,7 @@ public class TestTypes2 {
             var timetz1 = SqlTimeTz(time1tztmp)
             var timestamp1tmp = DateTime.parse("2020-01-05 01:10:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
             var timestamp1 = SqlTimestamp(timestamp1tmp)
-            var interval1 = SqlInterval(time.Duration.second * 999237)
+            var interval1 = SqlInterval(Duration.second * 999237)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -1387,7 +1380,7 @@ public class TestTypes2 {
                 @Assert(getString(clob1Got.value) == getString(clob1.value))
                 println("${getString(blob1Got.value)} == ${bytesToString(blob1.value)}");
                 @Assert(getString(blob1Got.value) == bytesToString(blob1.value))
-                println("${getString(boolean1Got.value)[0] } == ${getString(boolean1.value)[0]}");
+                println("${getString(boolean1Got.value)[0]} == ${getString(boolean1.value)[0]}");
                 @Assert(getString(boolean1Got.value)[0] == getString(boolean1.value)[0])
                 println("${getString(tinyint1Got.value)} == ${getString(tinyint1.value)}");
                 @Assert(getString(tinyint1Got.value) == getString(tinyint1.value))
@@ -1415,7 +1408,7 @@ public class TestTypes2 {
                 @Assert(timetz1Got.value.second == timetz1.value.second)
                 @Assert(timetz1Got.value.zoneId == timetz1.value.zoneId)
                 println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                @Assert(timestamp1Got.value.toString("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SS"))
+                @Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
                 println("${interval1Got.value.toString()} == ${interval1.value}");
                 @Assert(interval1Got.value == interval1.value)
                 count++
@@ -1474,7 +1467,7 @@ public class TestTypes2 {
             var timetz1 = SqlTimeTz(time1tztmp)
             var timestamp1tmp = DateTime.parse("2020-01-05 01:10:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
             var timestamp1 = SqlTimestamp(timestamp1tmp)
-            var interval1 = SqlInterval(time.Duration.second * 999237)
+            var interval1 = SqlInterval(Duration.second * 999237)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -1542,7 +1535,7 @@ public class TestTypes2 {
                 @Assert(clob1Got.value.toString() == clob1.value.toString().trimAscii())
                 println("${blob1Got.value.toString().trimAscii()} == ${bytesToString(blob1.value)}");
                 @Assert(blob1Got.value.toString().trimAscii() == bytesToString(blob1.value))
-                println("${boolean1Got.value.toString()[0] } == ${boolean1.value.toString()[0]}");
+                println("${boolean1Got.value.toString()[0]} == ${boolean1.value.toString()[0]}");
                 @Assert(boolean1Got.value.toString()[0] == boolean1.value.toString()[0])
                 println("${tinyint1Got.value.toString()} == ${tinyint1.value}");
                 @Assert(tinyint1Got.value.toString() == tinyint1.value.toString())
@@ -1570,7 +1563,7 @@ public class TestTypes2 {
                 @Assert(timetz1Got.value.second == timetz1.value.second)
                 @Assert(timetz1Got.value.zoneId == timetz1.value.zoneId)
                 println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                @Assert(timestamp1Got.value.toString("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SS"))
+                @Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
                 println("${interval1Got.value.toString()} == ${interval1.value}");
                 @Assert(interval1Got.value == interval1.value)
                 count++
@@ -1629,7 +1622,7 @@ public class TestTypes2 {
             var timetz1 = SqlTimeTz(time1tztmp)
             var timestamp1tmp = DateTime.parse("2020-01-05 01:10:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
             var timestamp1 = SqlTimestamp(timestamp1tmp)
-            var interval1 = SqlInterval(time.Duration.second * 999237)
+            var interval1 = SqlInterval(Duration.second * 999237)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -1697,7 +1690,7 @@ public class TestTypes2 {
                 @Assert(getString(clob1Got.value) == getString(clob1.value))
                 println("${getString(blob1Got.value)} == ${bytesToString(blob1.value)}");
                 @Assert(getString(blob1Got.value) == bytesToString(blob1.value))
-                println("${getString(boolean1Got.value)[0] } == ${getString(boolean1.value)[0]}");
+                println("${getString(boolean1Got.value)[0]} == ${getString(boolean1.value)[0]}");
                 @Assert(getString(boolean1Got.value)[0] == getString(boolean1.value)[0])
                 println("${getString(tinyint1Got.value)} == ${getString(tinyint1.value)}");
                 @Assert(getString(tinyint1Got.value) == getString(tinyint1.value))
@@ -1725,7 +1718,7 @@ public class TestTypes2 {
                 @Assert(timetz1Got.value.second == timetz1.value.second)
                 @Assert(timetz1Got.value.zoneId == timetz1.value.zoneId)
                 println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                @Assert(timestamp1Got.value.toString("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SS"))
+                @Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
                 println("${interval1Got.value.toString()} == ${interval1.value}");
                 @Assert(interval1Got.value == interval1.value)
                 count++
@@ -1784,7 +1777,7 @@ public class TestTypes2 {
             var timetz1 = SqlTimeTz(time1tztmp)
             var timestamp1tmp = DateTime.parse("2020-01-05 01:10:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
             var timestamp1 = SqlTimestamp(timestamp1tmp)
-            var interval1 = SqlInterval(time.Duration.second * 999237)
+            var interval1 = SqlInterval(Duration.second * 999237)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -1852,7 +1845,7 @@ public class TestTypes2 {
                 @Assert(clob1Got.value.toString() == clob1.value.toString().trimAscii())
                 println("${blob1Got.value.toString().trimAscii()} == ${bytesToString(blob1.value)}");
                 @Assert(blob1Got.value.toString().trimAscii() == bytesToString(blob1.value))
-                println("${boolean1Got.value.toString()[0] } == ${boolean1.value.toString()[0]}");
+                println("${boolean1Got.value.toString()[0]} == ${boolean1.value.toString()[0]}");
                 @Assert(boolean1Got.value.toString()[0] == boolean1.value.toString()[0])
                 println("${tinyint1Got.value.toString()} == ${tinyint1.value}");
                 @Assert(tinyint1Got.value.toString() == tinyint1.value.toString())
@@ -1880,7 +1873,7 @@ public class TestTypes2 {
                 @Assert(timetz1Got.value.second == timetz1.value.second)
                 @Assert(timetz1Got.value.zoneId == timetz1.value.zoneId)
                 println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                @Assert(timestamp1Got.value.toString("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SS"))
+                @Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
                 println("${interval1Got.value.toString()} == ${interval1.value}");
                 @Assert(interval1Got.value == interval1.value)
                 count++
@@ -1939,7 +1932,7 @@ public class TestTypes2 {
             var timetz1 = SqlTimeTz(time1tztmp)
             var timestamp1tmp = DateTime.parse("2020-01-05 01:10:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
             var timestamp1 = SqlTimestamp(timestamp1tmp)
-            var interval1 = SqlInterval(time.Duration.second * 999237)
+            var interval1 = SqlInterval(Duration.second * 999237)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -2007,7 +2000,7 @@ public class TestTypes2 {
                 @Assert(getString(clob1Got.value) == getString(clob1.value))
                 println("${getString(blob1Got.value)} == ${bytesToString(blob1.value)}");
                 @Assert(getString(blob1Got.value) == bytesToString(blob1.value))
-                println("${getString(boolean1Got.value).toString()[0] } == ${getString(boolean1.value).toString()[0]}");
+                println("${getString(boolean1Got.value).toString()[0]} == ${getString(boolean1.value).toString()[0]}");
                 @Assert(getString(boolean1Got.value).toString()[0] == getString(boolean1.value).toString()[0])
                 println("${getString(tinyint1Got.value)} == ${getString(tinyint1.value)}");
                 @Assert(getString(tinyint1Got.value) == getString(tinyint1.value))
@@ -2035,7 +2028,7 @@ public class TestTypes2 {
                 @Assert(timetz1Got.value.second == timetz1.value.second)
                 @Assert(timetz1Got.value.zoneId == timetz1.value.zoneId)
                 println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                @Assert(timestamp1Got.value.toString("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SS"))
+                @Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
                 println("${interval1Got.value.toString()} == ${interval1.value}");
                 @Assert(interval1Got.value == interval1.value)
                 count++
@@ -2054,7 +2047,7 @@ public class TestTypes2 {
     }
 
     func inputStreamToStringMax1024(inputStream: InputStream): String {
-        var buf = Array<Byte>(1024, item: 0)
+        var buf = Array<Byte>(1024, repeat: 0)
         var readlen = inputStream.read(buf)
         return bytesToString(buf, 0, readlen)
     }
@@ -2062,7 +2055,7 @@ public class TestTypes2 {
     func inputStreamToStringMax1024(inputStream: ?InputStream): String {
         match (inputStream) {
             case Some(v) =>
-                var buf = Array<Byte>(1024, item: 0)
+                var buf = Array<Byte>(1024, repeat: 0)
                 var readlen = v.read(buf)
                 return bytesToString(buf, 0, readlen)
             case _ => return "<NONE>"
