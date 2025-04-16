@@ -33,9 +33,11 @@ class scramClient <: Serializable<scramClient> {
     var iterations = 0
     var saltedPassword: Array<Byte> = []
     var authMessage: Array<Byte> = []
-    init(mechanisms: Array<String>, password: String) {
+    var user: String
+    init(mechanisms: Array<String>, password: String, user: String) {
         this.mechanisms = mechanisms
         this.password = password.toArray()
+        this.user = user
         let nonceLen = 16
         let buf = Array<Byte>(nonceLen + encodedLen(nonceLen), repeat: 0)
         let rand = SecureRandom()
@@ -48,7 +50,7 @@ class scramClient <: Serializable<scramClient> {
         return (n + 2) / 3 * 4 // minimum # 4-char quanta, 3 bytes each
     }
     func clientFirstMessage(): Array<Byte> {
-        let clientNonceStr = "n=,r=${String.fromUtf8(clientNonce)}"
+        let clientNonceStr = "n=${user},r=${String.fromUtf8(clientNonce)}"
         clientFirstMessageBare = clientNonceStr.toArray()
         return "n,,${clientNonceStr}".toArray()
     }
@@ -159,7 +161,7 @@ class scramClient <: Serializable<scramClient> {
             case data: DataModelStruct => data
             case _ => throw Exception("this data is not DataModelStruct")
         }
-        var result = scramClient([], "")
+        var result = scramClient([], "", "")
         return result
     }
     public func toString() {

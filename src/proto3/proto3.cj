@@ -98,6 +98,7 @@ public class Frontend {
             buf = Array<Byte>(remainlen, repeat: 0)
         }
         inputstream.get(buf, 0, remainlen)
+        buf = buf[..remainlen]
         return (t, buf, remainlen)
     }
 

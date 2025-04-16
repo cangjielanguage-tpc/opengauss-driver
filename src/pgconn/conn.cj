@@ -470,7 +470,7 @@ public class PgConn {
             case bm: AuthenticationGSS => bm
             case bm: AuthenticationGSSContinue => bm
             case bm: AuthenticationSSPI => bm
-            case bm: AuthenticationSASL => this.scramAuth(bm.mechanisms, password)
+            case bm: AuthenticationSASL => this.scramAuth(bm.mechanisms, password, username)
             case bm: AuthenticationSASLContinue => bm
             case bm: AuthenticationSASLFinal => bm
             case _ => ()
@@ -897,8 +897,8 @@ public class PgConn {
             }
         }
     }
-    func scramAuth(mechanisms: Array<String>, password: String) {
-        let sc = scramClient(mechanisms, password)
+    func scramAuth(mechanisms: Array<String>, password: String, username: String) {
+        let sc = scramClient(mechanisms, password, username)
         let saslInitResp = SASLInitialResponse("SCRAM-SHA-256", sc.clientFirstMessage())
         send(saslInitResp)
         flush()
