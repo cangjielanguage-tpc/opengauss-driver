@@ -1,13 +1,13 @@
 /**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
- * You can use this software according to the terms and conditions of the Mulan PSL v2. 
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
  * You may obtain a copy of Mulan PSL v2 at:
- *            http://license.coscl.org.cn/MulanPSL2 
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, 
- * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, 
- * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
- * See the Mulan PSL v2 for more details. 
+ *            http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS,
+ * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
  */
 package opengauss.utils
 
@@ -85,7 +85,7 @@ extend UInt64 <: BytesExtension<UInt64> {
 
     @OverflowWrapping
     public func toLeBytes(): Array<UInt8> {
-        var dst = Array<UInt8>(8, item: 0)
+        var dst = Array<UInt8>(8, repeat: 0)
         for (i in 0..8) {
             dst[i] = UInt8((this >> 8 * (i)) & 0xFF)
         }
@@ -94,7 +94,7 @@ extend UInt64 <: BytesExtension<UInt64> {
 
     @OverflowWrapping
     public func toBeBytes(): Array<UInt8> {
-        var dst = Array<UInt8>(8, item: 0)
+        var dst = Array<UInt8>(8, repeat: 0)
         for (i in 0..8) {
             dst[i] = UInt8((this >> 8 * (7 - i)) & 0xFF)
         }
@@ -106,10 +106,12 @@ extend Int64 <: BytesExtension<Int64> {
     public func sizeOf(): Int64 {
         8
     }
+
     @OverflowWrapping
     public func toLeBytes(): Array<UInt8> {
         return UInt64(this).toLeBytes()
     }
+
     @OverflowWrapping
     public func toBeBytes(): Array<UInt8> {
         return UInt64(this).toBeBytes()
@@ -123,7 +125,7 @@ extend UInt32 <: BytesExtension<UInt32> {
 
     @OverflowWrapping
     public func toLeBytes(): Array<UInt8> {
-        var dst = Array<UInt8>(4, item: 0)
+        var dst = Array<UInt8>(4, repeat: 0)
         dst[0] = UInt8(this)
         dst[1] = UInt8(this >> 8)
         dst[2] = UInt8(this >> 16)
@@ -133,7 +135,7 @@ extend UInt32 <: BytesExtension<UInt32> {
 
     @OverflowWrapping
     public func toBeBytes(): Array<UInt8> {
-        var dst = Array<UInt8>(4, item: 0)
+        var dst = Array<UInt8>(4, repeat: 0)
         dst[0] = UInt8(this >> 24)
         dst[1] = UInt8(this >> 16)
         dst[2] = UInt8(this >> 8)
@@ -165,7 +167,7 @@ extend UInt16 <: BytesExtension<UInt16> {
 
     @OverflowWrapping
     public func toLeBytes(): Array<UInt8> {
-        var dst = Array<UInt8>(2, item: 0)
+        var dst = Array<UInt8>(2, repeat: 0)
         dst[0] = UInt8(this)
         dst[1] = UInt8(this >> 8)
         return dst
@@ -173,7 +175,7 @@ extend UInt16 <: BytesExtension<UInt16> {
 
     @OverflowWrapping
     public func toBeBytes(): Array<UInt8> {
-        var dst = Array<UInt8>(2, item: 0)
+        var dst = Array<UInt8>(2, repeat: 0)
         dst[0] = UInt8(this >> 8)
         dst[1] = UInt8(this)
         return dst
@@ -184,10 +186,12 @@ extend Int16 <: BytesExtension<Int16> {
     public func sizeOf(): Int64 {
         2
     }
+
     @OverflowWrapping
     public func toLeBytes(): Array<UInt8> {
         return UInt16(this).toLeBytes()
     }
+
     @OverflowWrapping
     public func toBeBytes(): Array<UInt8> {
         return UInt16(this).toBeBytes()
@@ -198,10 +202,12 @@ extend Int8 <: BytesExtension<Int8> {
     public func sizeOf(): Int64 {
         1
     }
+
     @OverflowWrapping
     public func toLeBytes(): Array<UInt8> {
         [UInt8(this)]
     }
+
     @OverflowWrapping
     public func toBeBytes(): Array<UInt8> {
         [UInt8(this)]
@@ -218,7 +224,6 @@ extend UInt8 <: BytesExtension<UInt8> {
     public func toBeBytes(): Array<UInt8> {
         [this]
     }
-
 }
 
 extend String <: BigEndianExt<String> & SizeOfExt<String> {

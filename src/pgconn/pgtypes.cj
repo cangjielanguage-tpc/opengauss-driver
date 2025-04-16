@@ -1,13 +1,13 @@
 /**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
- * You can use this software according to the terms and conditions of the Mulan PSL v2. 
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
  * You may obtain a copy of Mulan PSL v2 at:
- *            http://license.coscl.org.cn/MulanPSL2 
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, 
- * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, 
- * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
- * See the Mulan PSL v2 for more details. 
+ *            http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS,
+ * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
  */
 package opengauss.pgconn
 
@@ -17,7 +17,7 @@ import std.time.*
 import std.database.sql.*
 import std.convert.*
 import std.binary.*
-import std.format.*
+import std.convert.*
 import opengauss.utils.bytesToString
 import opengauss.utils.formatTS
 
@@ -69,12 +69,15 @@ func PGbool(val: Array<Byte>, fmtCode: Int16): ToString {
         case _ => throw SqlException("invalid oid 16 value: ${val}")
     }
 }
+
 func PGbytea(val: Array<Byte>, fmtCode: Int16): ToString {
     val
 }
+
 func PGchar(val: Array<Byte>, fmtCode: Int16): ToString {
     String.fromUtf8(val)
 }
+
 func PGint2(val: Array<Byte>, fmtCode: Int16): ToString {
     if (fmtCode == 0) {
         let istr = String.fromUtf8(val)
@@ -87,6 +90,7 @@ func PGint2(val: Array<Byte>, fmtCode: Int16): ToString {
         }
     }
 }
+
 func PGint4(val: Array<Byte>, fmtCode: Int16): ToString {
     if (fmtCode == 0) {
         let istr = String.fromUtf8(val)
@@ -100,6 +104,7 @@ func PGint4(val: Array<Byte>, fmtCode: Int16): ToString {
         }
     }
 }
+
 func PGint8(val: Array<Byte>, fmtCode: Int16): ToString {
     if (fmtCode == 0) {
         let istr = String.fromUtf8(val)
@@ -114,6 +119,7 @@ func PGint8(val: Array<Byte>, fmtCode: Int16): ToString {
         }
     }
 }
+
 func PGfloat4(val: Array<Byte>, fmtCode: Int16): ToString {
     if (fmtCode == 0) {
         let istr = String.fromUtf8(val)
@@ -122,6 +128,7 @@ func PGfloat4(val: Array<Byte>, fmtCode: Int16): ToString {
         Float32.fromBits(UInt32.readBigEndian(val))
     }
 }
+
 func PGfloat8(val: Array<Byte>, fmtCode: Int16): ToString {
     if (fmtCode == 0) {
         let istr = String.fromUtf8(val)
@@ -130,31 +137,39 @@ func PGfloat8(val: Array<Byte>, fmtCode: Int16): ToString {
         Float64.fromBits(UInt64.readBigEndian(val))
     }
 }
+
 func PGdate(val: Array<Byte>, fmtCode: Int16): ToString {
     return PGtimestamp(val, 0)
 }
+
 func PGtime(val: Array<Byte>, fmtCode: Int16): ToString {
     let current = time.DateTime.now()
-    return PGtimestamp("${current.year.format("04")}-${current.month.value().format("02")}-${current.dayOfMonth.format("02")} ${bytesToString(val)}".toArray(), 0)
+    return PGtimestamp(
+        "${current.year.format("04")}-${current.month.value().format("02")}-${current.dayOfMonth.format("02")} ${bytesToString(val)}"
+            .toArray(),
+        0
+    )
 }
+
 func PGtimetz(val: Array<Byte>, fmtCode: Int16): ToString {
     let current = time.DateTime.now()
-    return PGtimestamptz("${current.year.format("04")}-${current.month.value().format("02")}-${current.dayOfMonth.format("02")} ${bytesToString(val)}".toArray(), 0)
+    return PGtimestamptz(
+        "${current.year.format("04")}-${current.month.value().format("02")}-${current.dayOfMonth.format("02")} ${bytesToString(val)}"
+            .toArray(),
+        0
+    )
 }
+
 func PGtimestamp(val: Array<Byte>, fmtCode: Int16): ToString {
     if (fmtCode == 1) {
         let microsecSinceY2K = Int64.readBigEndian(val)
         match {
             case microsecSinceY2K == infinityMicrosecondOffset => DateTime.fromUnixTimeStamp(Duration.Max)
-            case microsecSinceY2K == negativeInfinityMicrosecondOffset =>
-                DateTime.fromUnixTimeStamp(
-                    Duration.Min
-                )
-            case _ =>
-                DateTime.ofEpoch(
-                    second: microsecFromUnixEpochToY2K / 1000000 + microsecSinceY2K / 1000000,
-                    nanosecond: (microsecFromUnixEpochToY2K % 1000000 * 1000) + (microsecSinceY2K % 1000000 * 1000)
-                )
+            case microsecSinceY2K == negativeInfinityMicrosecondOffset => DateTime.fromUnixTimeStamp(Duration.Min)
+            case _ => DateTime.ofEpoch(
+                second: microsecFromUnixEpochToY2K / 1000000 + microsecSinceY2K / 1000000,
+                nanosecond: (microsecFromUnixEpochToY2K % 1000000 * 1000) + (microsecSinceY2K % 1000000 * 1000)
+            )
         }
     } else {
         var dts = String.fromUtf8(val)
@@ -165,7 +180,7 @@ func PGtimestamp(val: Array<Byte>, fmtCode: Int16): ToString {
             bc = true
         }
         var dtstmp = formatTS(dts)
-        match(dtstmp[1]) {
+        match (dtstmp[1]) {
             case Some(v) => return v
             case _ =>
                 var dt: DateTime
@@ -186,20 +201,17 @@ func PGtimestamp(val: Array<Byte>, fmtCode: Int16): ToString {
         throw SqlException("cannot parse ${dts}")
     }
 }
+
 func PGtimestamptz(val: Array<Byte>, fmtCode: Int16): ToString {
     if (fmtCode == 1) {
         let microsecSinceY2K = Int64.readBigEndian(val)
         match {
             case microsecSinceY2K == infinityMicrosecondOffset => DateTime.fromUnixTimeStamp(Duration.Max)
-            case microsecSinceY2K == negativeInfinityMicrosecondOffset =>
-                DateTime.fromUnixTimeStamp(
-                    Duration.Min
-                )
-            case _ =>
-                DateTime.ofEpoch(
-                    second: microsecFromUnixEpochToY2K / 1000000 + microsecSinceY2K / 1000000,
-                    nanosecond: (microsecFromUnixEpochToY2K % 1000000 * 1000) + (microsecSinceY2K % 1000000 * 1000)
-                )
+            case microsecSinceY2K == negativeInfinityMicrosecondOffset => DateTime.fromUnixTimeStamp(Duration.Min)
+            case _ => DateTime.ofEpoch(
+                second: microsecFromUnixEpochToY2K / 1000000 + microsecSinceY2K / 1000000,
+                nanosecond: (microsecFromUnixEpochToY2K % 1000000 * 1000) + (microsecSinceY2K % 1000000 * 1000)
+            )
         }
     } else {
         var dts = String.fromUtf8(val)
@@ -210,7 +222,7 @@ func PGtimestamptz(val: Array<Byte>, fmtCode: Int16): ToString {
             bc = true
         }
         var dtstmp = formatTS(dts)
-        match(dtstmp[1]) {
+        match (dtstmp[1]) {
             case Some(v) => return v
             case _ =>
                 var dt: DateTime
@@ -237,10 +249,10 @@ public func bytesToDateTime(u8arr: Array<Byte>): DateTime {
 }
 
 public func bytesToDateTime(u8arr: Array<Byte>, pos: Int64, count: Int64): DateTime {
-    let ret = PGtimestamp(u8arr[pos..pos+count], 0)
+    let ret = PGtimestamp(u8arr[pos..pos + count], 0)
     match (ret) {
         case v: DateTime => return v
-        case _ => throw SqlException("cannot parse ${u8arr[pos..pos+count]} to DateTime")
+        case _ => throw SqlException("cannot parse ${u8arr[pos..pos + count]} to DateTime")
     }
 }
 
@@ -333,14 +345,14 @@ public func getSqlArrayValue<T>(val: Array<Byte>, fmtCode: Int16): Array<?T> {
                 case Some(fromFunc) =>
                     let elem = fromFunc(val[rp..rp + elemLen], fmtCode)
                     match (elem) {
-                        case v: T => elems.append(v)
+                        case v: T => elems.add(v)
                         case _ => throw SqlException("can not convert ${ah.elementOID} value[${elem}] to T")
                     }
                 case None => throw SqlException("not supported oid ${ah.elementOID}")
             }
             rp += elemLen
         } else {
-            elems.append(None)
+            elems.add(None)
         }
     }
     return elems.toArray()

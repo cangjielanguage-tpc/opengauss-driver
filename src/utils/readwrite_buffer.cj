@@ -25,7 +25,7 @@ package opengauss.utils
 
 internal import std.collection.*
 internal import std.math.*
-internal import std.format.*
+internal import std.convert.*
 
 const WRITE_BUF_LENGTH: Int64 = 8192
 
@@ -34,21 +34,21 @@ public class ReadWriteBuffer {
     protected var position: Int64 = 0
 
     public init() {
-        buf = Array<UInt8>(WRITE_BUF_LENGTH, item: 0)
+        buf = Array<UInt8>(WRITE_BUF_LENGTH, repeat: 0)
     }
 
     public init(len: Int64) {
         buf = if (len < 0) {
-            Array<UInt8>(WRITE_BUF_LENGTH, item: 0)
+            Array<UInt8>(WRITE_BUF_LENGTH, repeat: 0)
         } else {
-            Array<UInt8>(len, item: 0)
+            Array<UInt8>(len, repeat: 0)
         }
     }
 
     public func add(b: UInt64): Unit {
         if (position + 8 >= buf.size) {
             var tmpbuf = buf
-            buf = Array<UInt8>(buf.size + WRITE_BUF_LENGTH, item: 0)
+            buf = Array<UInt8>(buf.size + WRITE_BUF_LENGTH, repeat: 0)
             tmpbuf.copyTo(buf, 0, 0, tmpbuf.size)
         }
         buf[position] = UInt8((b >> 56) & 0xff)
@@ -70,7 +70,7 @@ public class ReadWriteBuffer {
     public func add(b: UInt32): Unit {
         if (position + 4 >= buf.size) {
             var tmpbuf = buf
-            buf = Array<UInt8>(buf.size + WRITE_BUF_LENGTH, item: 0)
+            buf = Array<UInt8>(buf.size + WRITE_BUF_LENGTH, repeat: 0)
             tmpbuf.copyTo(buf, 0, 0, tmpbuf.size)
         }
         buf[position] = UInt8((b >> 24) & 0xff)
@@ -88,7 +88,7 @@ public class ReadWriteBuffer {
     public func add(b: UInt16): Unit {
         if (position + 2 >= buf.size) {
             var tmpbuf = buf
-            buf = Array<UInt8>(buf.size + WRITE_BUF_LENGTH, item: 0)
+            buf = Array<UInt8>(buf.size + WRITE_BUF_LENGTH, repeat: 0)
             tmpbuf.copyTo(buf, 0, 0, tmpbuf.size)
         }
         buf[position] = UInt8((b >> 8) & 0xff)
@@ -104,7 +104,7 @@ public class ReadWriteBuffer {
     public func add(b: UInt8): Unit {
         if (position >= buf.size) {
             var tmpbuf = buf
-            buf = Array<UInt8>(buf.size + WRITE_BUF_LENGTH, item: 0)
+            buf = Array<UInt8>(buf.size + WRITE_BUF_LENGTH, repeat: 0)
             tmpbuf.copyTo(buf, 0, 0, tmpbuf.size)
         }
         buf[position] = b
@@ -155,7 +155,7 @@ public class ReadWriteBuffer {
     public func put(i: Int64, x: UInt8): ReadWriteBuffer {
         if (i >= buf.size) {
             var tmpbuf = buf
-            buf = Array<UInt8>(i + WRITE_BUF_LENGTH, item: 0)
+            buf = Array<UInt8>(i + WRITE_BUF_LENGTH, repeat: 0)
             tmpbuf.copyTo(buf, 0, 0, tmpbuf.size)
         }
         buf[i] = x
@@ -175,7 +175,7 @@ public class ReadWriteBuffer {
                 newlength = buf.size + length
             }
             var tmpbuf = buf
-            buf = Array<UInt8>(newlength, item: 0)
+            buf = Array<UInt8>(newlength, repeat: 0)
             tmpbuf.copyTo(buf, 0, 0, tmpbuf.size)
         }
         src.copyTo(buf, offset, position, length)
@@ -200,7 +200,7 @@ public class ReadWriteBuffer {
     }
 
     public func cloneData(): Array<UInt8> {
-        var ret = Array<UInt8>(position, item: 0)
+        var ret = Array<UInt8>(position, repeat: 0)
         buf.copyTo(ret, 0, 0, position)
         return ret
     }

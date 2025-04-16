@@ -28,15 +28,12 @@ import std.unittest.testmacro.*
 import std.database.sql.*
 import std.io.*
 import std.time.*
-import std.time
-import std.format.*
 import std.convert.*
 import opengauss.driver.*
-import opengauss.utils.{bytesToString, BytesExtension, getEnvString, loadDefaultEnv}
+import opengauss.utils.*
 
 @Test
 public class TestTypes3 {
-
     @TestCase
     func testSqlReal(): Unit {
         loadDefaultEnv()
@@ -79,7 +76,7 @@ public class TestTypes3 {
             var timetz1 = SqlTimeTz(time1tztmp)
             var timestamp1tmp = DateTime.parse("2020-01-05 01:10:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
             var timestamp1 = SqlTimestamp(timestamp1tmp)
-            var interval1 = SqlInterval(time.Duration.second * 9998237)
+            var interval1 = SqlInterval(Duration.second * 9998237)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -175,7 +172,7 @@ public class TestTypes3 {
                 @Assert(timetz1Got.value.second == timetz1.value.second)
                 @Assert(timetz1Got.value.zoneId == timetz1.value.zoneId)
                 println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                @Assert(timestamp1Got.value.toString("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SS"))
+                @Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
                 println("${interval1Got.value.toString()} == ${interval1.value}");
                 @Assert(interval1Got.value == interval1.value)
                 count++
@@ -235,7 +232,7 @@ public class TestTypes3 {
             var timetz1 = SqlTimeTz(time1tztmp)
             var timestamp1tmp = DateTime.parse("2020-01-05 01:10:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
             var timestamp1 = SqlTimestamp(timestamp1tmp)
-            var interval1 = SqlInterval(time.Duration.second * 9998237)
+            var interval1 = SqlInterval(Duration.second * 9998237)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -331,7 +328,7 @@ public class TestTypes3 {
                 @Assert(timetz1Got.value.second == timetz1.value.second)
                 @Assert(timetz1Got.value.zoneId == timetz1.value.zoneId)
                 println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                @Assert(timestamp1Got.value.toString("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SS"))
+                @Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
                 println("${interval1Got.value.toString()} == ${interval1.value}");
                 @Assert(interval1Got.value == interval1.value)
                 count++
@@ -391,7 +388,7 @@ public class TestTypes3 {
             var timetz1 = SqlTimeTz(time1tztmp)
             var timestamp1tmp = DateTime.parse("2020-01-05 01:10:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
             var timestamp1 = SqlTimestamp(timestamp1tmp)
-            var interval1 = SqlInterval(time.Duration.second * 9998237)
+            var interval1 = SqlInterval(Duration.second * 9998237)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -487,7 +484,7 @@ public class TestTypes3 {
                 @Assert(timetz1Got.value.second == timetz1.value.second)
                 @Assert(timetz1Got.value.zoneId == timetz1.value.zoneId)
                 println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                @Assert(timestamp1Got.value.toString("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SS"))
+                @Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
                 println("${interval1Got.value.toString()} == ${interval1.value}");
                 @Assert(interval1Got.value == interval1.value)
                 count++
@@ -547,7 +544,7 @@ public class TestTypes3 {
             var timetz1 = SqlTimeTz(time1tztmp)
             var timestamp1tmp = DateTime.parse("2020-01-05 01:10:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
             var timestamp1 = SqlTimestamp(timestamp1tmp)
-            var interval1 = SqlInterval(time.Duration.second * 9998237)
+            var interval1 = SqlInterval(Duration.second * 9998237)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -643,7 +640,7 @@ public class TestTypes3 {
                 @Assert(timetz1Got.value.second == timetz1.value.second)
                 @Assert(timetz1Got.value.zoneId == timetz1.value.zoneId)
                 println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                @Assert(timestamp1Got.value.toString("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SS"))
+                @Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
                 println("${interval1Got.value.toString()} == ${interval1.value}");
                 @Assert(interval1Got.value == interval1.value)
                 count++
@@ -703,7 +700,7 @@ public class TestTypes3 {
             var timestamp1tmp = DateTime.parse("2008-11-15 11:20:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
             var timestamp1 = SqlDate(timestamp1tmp)
             // SqlDate与SqlInterval转换无意义
-            var interval1 = SqlInterval(time.Duration.second * 18237)
+            var interval1 = SqlInterval(Duration.second * 18237)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -808,7 +805,7 @@ public class TestTypes3 {
                 @Assert(timetz1Got.value.second == timetz1.value.second)
                 @Assert(timetz1Got.value.zoneId == timetz1.value.zoneId)
                 println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                @Assert(timestamp1Got.value.toString("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SS"))
+                @Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
                 println("${interval1Got.value.toString()} == ${interval1.value}");
                 @Assert(interval1Got.value == interval1.value)
                 count++
@@ -868,7 +865,7 @@ public class TestTypes3 {
             var timestamp1tmp = DateTime.parse("2008-11-15 11:20:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
             var timestamp1 = SqlNullableDate(timestamp1tmp)
             // SqlNullableDate与SqlInterval转换无意义
-            var interval1 = SqlInterval(time.Duration.second * 18237)
+            var interval1 = SqlInterval(Duration.second * 18237)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -973,7 +970,7 @@ public class TestTypes3 {
                 @Assert(getDateTime(timetz1Got.value).second == getDateTime(timetz1.value).second)
                 @Assert(getDateTime(timetz1Got.value).zoneId == getDateTime(timetz1.value).zoneId)
                 println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                //@Assert(timestamp1Got.value.toString("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SS"))
+                //@Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
                 println("${interval1Got.value.toString()} == ${interval1.value}");
                 @Assert(interval1Got.value == interval1.value)
                 count++
@@ -1034,7 +1031,7 @@ public class TestTypes3 {
             var timestamp1tmp = DateTime.parse("2008-11-15 11:20:11 323456", "yyyy-MM-dd HH:mm:ss SS")
             var timestamp1 = SqlTime(timestamp1tmp)
             // SqlTime与SqlInterval转换无意义
-            var interval1 = SqlInterval(time.Duration.second * 28237)
+            var interval1 = SqlInterval(Duration.second * 28237)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -1147,7 +1144,7 @@ public class TestTypes3 {
                 @Assert(timetz1Got.value.zoneId == timetz1.value.zoneId)
                 println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
                 println("${timestamp1Got.value.nanosecond} == ${timestamp1.value.nanosecond}");
-                @Assert(timestamp1Got.value.toString("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SS"))
+                @Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
                 @Assert(timestamp1Got.value.nanosecond == timestamp1.value.nanosecond)
                 println("${interval1Got.value.toString()} == ${interval1.value}");
                 @Assert(interval1Got.value == interval1.value)
@@ -1209,7 +1206,7 @@ public class TestTypes3 {
             var timestamp1tmp = DateTime.parse("2008-11-15 11:20:11 323456", "yyyy-MM-dd HH:mm:ss SS")
             var timestamp1 = SqlNullableTime(timestamp1tmp)
             // SqlNullableTime与SqlInterval转换无意义
-            var interval1 = SqlInterval(time.Duration.second * 28237)
+            var interval1 = SqlInterval(Duration.second * 28237)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -1322,7 +1319,7 @@ public class TestTypes3 {
                 @Assert(getDateTime(timetz1Got.value).zoneId == getDateTime(timetz1.value).zoneId)
                 println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
                 println("${getDateTime(timestamp1Got.value).nanosecond} == ${getDateTime(timestamp1.value).nanosecond}");
-                //@Assert(timestamp1Got.value.toString("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SS"))
+                //@Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
                 @Assert(getDateTime(timestamp1Got.value).nanosecond == getDateTime(timestamp1.value).nanosecond)
                 println("${interval1Got.value.toString()} == ${interval1.value}");
                 @Assert(interval1Got.value == interval1.value)
@@ -1384,7 +1381,7 @@ public class TestTypes3 {
             var timestamp1tmp = DateTime.parse("2008-11-15 11:20:11 323456", "yyyy-MM-dd HH:mm:ss SS")
             var timestamp1 = SqlTimeTz(timestamp1tmp)
             // SqlTimeTz与SqlInterval转换无意义
-            var interval1 = SqlInterval(time.Duration.second * 28237)
+            var interval1 = SqlInterval(Duration.second * 28237)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -1501,7 +1498,7 @@ public class TestTypes3 {
                 @Assert(timetz1Got.value.zoneId == timetz1.value.zoneId)
                 println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
                 println("${timestamp1Got.value.nanosecond} == ${timestamp1.value.nanosecond}");
-                //@Assert(timestamp1Got.value.toString("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SS"))
+                //@Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
                 @Assert(timestamp1Got.value.nanosecond == timestamp1.value.nanosecond)
                 println("${interval1Got.value.toString()} == ${interval1.value}");
                 @Assert(interval1Got.value == interval1.value)
@@ -1563,7 +1560,7 @@ public class TestTypes3 {
             var timestamp1tmp = DateTime.parse("2008-11-15 11:20:11 323456", "yyyy-MM-dd HH:mm:ss SS")
             var timestamp1 = SqlNullableTimeTz(timestamp1tmp)
             // SqlNullableTimeTz与SqlInterval转换无意义
-            var interval1 = SqlInterval(time.Duration.second * 28237)
+            var interval1 = SqlInterval(Duration.second * 28237)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -1680,7 +1677,7 @@ public class TestTypes3 {
                 @Assert(getDateTime(timetz1Got.value).zoneId == getDateTime(timetz1.value).zoneId)
                 println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
                 println("${getDateTime(timestamp1Got.value).nanosecond} == ${getDateTime(timestamp1.value).nanosecond}");
-                //@Assert(timestamp1Got.value.toString("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SS"))
+                //@Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
                 @Assert(getDateTime(timestamp1Got.value).nanosecond == getDateTime(timestamp1.value).nanosecond)
                 println("${interval1Got.value.toString()} == ${interval1.value}");
                 @Assert(interval1Got.value == interval1.value)
@@ -1741,7 +1738,7 @@ public class TestTypes3 {
             var timestamp1tmp = DateTime.parse("2008-11-15 11:20:11 323456", "yyyy-MM-dd HH:mm:ss SS")
             var timestamp1 = SqlTimestamp(timestamp1tmp)
             // SqlTimestamp与SqlInterval转换无意义
-            var interval1 = SqlInterval(time.Duration.second * 28237)
+            var interval1 = SqlInterval(Duration.second * 28237)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -1933,7 +1930,7 @@ public class TestTypes3 {
             var timestamp1tmp = DateTime.parse("2008-11-15 11:20:11 323456", "yyyy-MM-dd HH:mm:ss SS")
             var timestamp1 = SqlNullableTimestamp(timestamp1tmp)
             // SqlNullableTimestamp与SqlInterval转换无意义
-            var interval1 = SqlInterval(time.Duration.second * 28237)
+            var interval1 = SqlInterval(Duration.second * 28237)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -2101,9 +2098,9 @@ public class TestTypes3 {
             @Assert(metadata.size > 0)
             var sql = "insert into typetest1(char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1) values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var char1 = SqlInterval(time.Duration.second * 100)
-            var varchar1 = SqlInterval(time.Duration.minute * 100)
-            var clob1 = SqlInterval(time.Duration.hour * 100)
+            var char1 = SqlInterval(Duration.second * 100)
+            var varchar1 = SqlInterval(Duration.minute * 100)
+            var clob1 = SqlInterval(Duration.hour * 100)
             // blob类型目前还需要使用binary类型，要不然会有问题
             var blob1 = SqlBinary("P10-10-10T10:10:10".toArray())
             // SqlInterval与boolean及数字转换无意义
@@ -2123,7 +2120,7 @@ public class TestTypes3 {
             var timetz1 = SqlTimeTz(time1tztmp)
             var timestamp1tmp = DateTime.parse("2008-11-15 11:20:11 323456", "yyyy-MM-dd HH:mm:ss SS")
             var timestamp1 = SqlTimestamp(timestamp1tmp)
-            var interval1 = SqlInterval(time.Duration.second * 229237)
+            var interval1 = SqlInterval(Duration.second * 229237)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -2147,10 +2144,10 @@ public class TestTypes3 {
 
             sql = "select char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1 from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            var char1Got = SqlInterval(time.Duration.second)
-            var varchar1Got = SqlInterval(time.Duration.second)
-            var clob1Got = SqlInterval(time.Duration.second)
-            var blob1Got = SqlInterval(time.Duration.second)
+            var char1Got = SqlInterval(Duration.second)
+            var varchar1Got = SqlInterval(Duration.second)
+            var clob1Got = SqlInterval(Duration.second)
+            var blob1Got = SqlInterval(Duration.second)
             var boolean1Got = SqlBool(true)
             var tinyint1Got = SqlBigInt(0i64)
             var smallint1Got = SqlBigInt(0i64)
@@ -2263,9 +2260,9 @@ public class TestTypes3 {
             @Assert(metadata.size > 0)
             var sql = "insert into typetest1(char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1) values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var char1 = SqlNullableInterval(time.Duration.second * 10)
-            var varchar1 = SqlNullableInterval(time.Duration.minute * 10)
-            var clob1 = SqlNullableInterval(time.Duration.hour * 10)
+            var char1 = SqlNullableInterval(Duration.second * 10)
+            var varchar1 = SqlNullableInterval(Duration.minute * 10)
+            var clob1 = SqlNullableInterval(Duration.hour * 10)
             // blob类型目前还需要使用binary类型，要不然会有问题
             var blob1 = SqlBinary("P5-5-5T5:5:5".toArray())
             // SqlNullableInterval与boolean及数字转换无意义
@@ -2285,7 +2282,7 @@ public class TestTypes3 {
             var timetz1 = SqlTimeTz(time1tztmp)
             var timestamp1tmp = DateTime.parse("2008-11-15 11:20:11 323456", "yyyy-MM-dd HH:mm:ss SS")
             var timestamp1 = SqlTimestamp(timestamp1tmp)
-            var interval1 = SqlNullableInterval(time.Duration.second * 99837)
+            var interval1 = SqlNullableInterval(Duration.second * 99837)
             var updateresult = statement.update(
                 char1,
                 varchar1,
@@ -2309,10 +2306,10 @@ public class TestTypes3 {
 
             sql = "select char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1 from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            var char1Got = SqlNullableInterval(time.Duration.second)
-            var varchar1Got = SqlNullableInterval(time.Duration.second)
-            var clob1Got = SqlNullableInterval(time.Duration.second)
-            var blob1Got = SqlNullableInterval(time.Duration.second)
+            var char1Got = SqlNullableInterval(Duration.second)
+            var varchar1Got = SqlNullableInterval(Duration.second)
+            var clob1Got = SqlNullableInterval(Duration.second)
+            var blob1Got = SqlNullableInterval(Duration.second)
             var boolean1Got = SqlBool(true)
             var tinyint1Got = SqlBigInt(0i64)
             var smallint1Got = SqlBigInt(0i64)
@@ -2345,11 +2342,16 @@ public class TestTypes3 {
                     timestamp1Got,
                     interval1Got
                 )) {
-                println("${getDuration(char1Got.value).toString().trimAscii()} == ${getDuration(char1.value).toString().trimAscii()}");
+                println(
+                    "${getDuration(char1Got.value).toString().trimAscii()} == ${getDuration(char1.value).toString().trimAscii()}"
+                );
                 @Assert(getDuration(char1Got.value) == getDuration(char1.value))
-                println("${getDuration(varchar1Got.value).toString()} == ${getDuration(varchar1.value).toString().trimAscii()}");
+                println(
+                    "${getDuration(varchar1Got.value).toString()} == ${getDuration(varchar1.value).toString().trimAscii()}"
+                );
                 @Assert(getDuration(varchar1Got.value) == getDuration(varchar1.value))
-                println("${getDuration(clob1Got.value).toString()} == ${getDuration(clob1.value).toString().trimAscii()}");
+                println(
+                    "${getDuration(clob1Got.value).toString()} == ${getDuration(clob1.value).toString().trimAscii()}");
                 @Assert(getDuration(clob1Got.value) == getDuration(clob1.value))
                 println("${getDuration(blob1Got.value).toString()} == ${parseDurationStr2(bytesToString(blob1.value))}");
                 @Assert(getDuration(blob1Got.value).toString() == parseDurationStr2(bytesToString(blob1.value)).toString())
@@ -2406,7 +2408,7 @@ public class TestTypes3 {
     }
 
     func inputStreamToStringMax1024(inputStream: InputStream): String {
-        var buf = Array<Byte>(1024, item: 0)
+        var buf = Array<Byte>(1024, repeat: 0)
         var readlen = inputStream.read(buf)
         return bytesToString(buf, 0, readlen)
     }
@@ -2414,7 +2416,7 @@ public class TestTypes3 {
     func inputStreamToStringMax1024(inputStream: ?InputStream): String {
         match (inputStream) {
             case Some(v) =>
-                var buf = Array<Byte>(1024, item: 0)
+                var buf = Array<Byte>(1024, repeat: 0)
                 var readlen = v.read(buf)
                 return bytesToString(buf, 0, readlen)
             case _ => return "<NONE>"

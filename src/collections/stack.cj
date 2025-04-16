@@ -137,7 +137,7 @@ public class Stack<T> <: Collection<T> {
      */
     public func pop(): Option<T> {
         let ret = myStack.get(mySize - 1)
-        myStack.remove(mySize - 1)
+        myStack.remove(mySize - 1..mySize)
         mySize--
         ret
     }
@@ -151,7 +151,7 @@ public class Stack<T> <: Collection<T> {
      * @since 0.28.4
      */
     public func push(element: T): Unit {
-        myStack.insert(mySize, element)
+        myStack.add( element,at:mySize)
         mySize++
     }
 

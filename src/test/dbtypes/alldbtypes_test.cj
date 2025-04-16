@@ -28,10 +28,9 @@ import std.unittest.testmacro.*
 import std.database.sql.*
 import std.io.*
 import std.time.*
-import std.format.*
 import std.convert.*
 import opengauss.driver.*
-import opengauss.utils.{bytesToString, BytesExtension, getEnvString, loadDefaultEnv}
+import opengauss.utils.*
 
 @Test
 public class TestAllDbTypes {
@@ -475,7 +474,7 @@ public class TestAllDbTypes {
                 @Assert(time2Got.value.minute == time2.value.minute)
                 @Assert(time2Got.value.second == time2.value.second)
                 println("${timestamp1Got.value} == ${timestamp1.value}")
-                @Assert(timestamp1Got.value.toString("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.toString("yyyy-MM-dd HH:mm:ss.SS"))
+                @Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
                 println("${timestamp2Got.value} == ${timestamp2.value}")
                 @Assert(timestamp2Got.value.toString() == timestamp2.value.toString())
                 println("${smalldatetime1Got.value} == ${smalldatetime1.value}")

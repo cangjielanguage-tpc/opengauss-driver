@@ -56,7 +56,7 @@ func percent_decode(str: String, q!: Bool = false): String {
                         buffer.clear()
                     }
                     escape = true
-                    buffer.append(hexToDec(c1) << 4 | hexToDec(c2))
+                    buffer.add(hexToDec(c1) << 4 | hexToDec(c2))
                 }
             } else {
                 throw UrlSyntaxException(str, "invalid URL escape")

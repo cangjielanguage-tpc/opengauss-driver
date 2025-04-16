@@ -1,13 +1,13 @@
 /**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
- * You can use this software according to the terms and conditions of the Mulan PSL v2. 
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
  * You may obtain a copy of Mulan PSL v2 at:
- *            http://license.coscl.org.cn/MulanPSL2 
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, 
- * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, 
- * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
- * See the Mulan PSL v2 for more details. 
+ *            http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS,
+ * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
  */
 package opengauss.pgconn
 
@@ -34,7 +34,7 @@ public struct URLParser {
                 }
             }
 
-            var dbname = url.path.trimLeft("/")
+            var dbname = url.path.trimStart("/")
             if (dbname.size > 0) {
                 cfg.database = dbname
             }
@@ -45,9 +45,9 @@ public struct URLParser {
             cfg.password = url.authority.userinfo.password
             for ((k, v) in url.params) {
                 if (k == "dbname") {
-                    cfg.params.put("database", v)
+                    cfg.params["database"] = v
                 } else {
-                    cfg.params.put(k, v)
+                    cfg.params[k] = v
                 }
             }
             cfg.tlsconfig = ssl(cfg.params, cfg.host)
@@ -92,7 +92,7 @@ public struct URLParser {
             } else {
                 0u16
             }
-            hosts.append((h, port))
+            hosts.add((h, port))
         }
         return hosts
     }

@@ -1,13 +1,13 @@
 /**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
- * You can use this software according to the terms and conditions of the Mulan PSL v2. 
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
  * You may obtain a copy of Mulan PSL v2 at:
- *            http://license.coscl.org.cn/MulanPSL2 
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, 
- * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, 
- * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
- * See the Mulan PSL v2 for more details. 
+ *            http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS,
+ * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
  */
 package opengauss.proto3
 
@@ -33,7 +33,7 @@ public struct Parse <: FrontendMessage & Serializable<Parse> {
         this.name = buf.getString()
         this.query = buf.getString()
         this.paramNum = buf.getInt16()
-        this.datatypeOids = Array<Int32>(Int64(paramNum), item: 0)
+        this.datatypeOids = Array<Int32>(Int64(paramNum), repeat: 0)
         for (i in 0..Int64(paramNum)) {
             this.datatypeOids[i] = buf.getInt32()
         }
@@ -58,11 +58,13 @@ public struct Parse <: FrontendMessage & Serializable<Parse> {
 
     public func serialize(): DataModel {
         let t: Rune = Rune(UInt32(kind))
-        return DataModelStruct().add(field<Rune>("type", t)).add(field<Int32>("len", len)).add(
-            field<String>("name", name)
-        ).add(field<String>("query", query)).add(field<Int16>("paramNum", paramNum)).add(
-            field<Array<Int32>>("datatypeOid", datatypeOids)
-        )
+        return DataModelStruct()
+            .add(field<Rune>("type", t))
+            .add(field<Int32>("len", len))
+            .add(field<String>("name", name))
+            .add(field<String>("query", query))
+            .add(field<Int16>("paramNum", paramNum))
+            .add(field<Array<Int32>>("datatypeOid", datatypeOids))
     }
 
     public static func deserialize(dm: DataModel): Parse {

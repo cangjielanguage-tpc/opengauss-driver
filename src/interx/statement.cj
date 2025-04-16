@@ -39,7 +39,6 @@ public struct StmtInterceptorContext {
     }
 }
 
-
 public interface StmtInterceptorInteface <: Interceptor {
     func queryStart(context: StmtInterceptorContext): Unit
     func querySuccess(context: StmtInterceptorContext): Unit
@@ -48,7 +47,6 @@ public interface StmtInterceptorInteface <: Interceptor {
     func updateSuccess(context: StmtInterceptorContext): Unit
     func updateException(context: StmtInterceptorContext, ex: Exception): Unit
 }
-
 
 public class StmtInterceptorManager {
     var interceptors = ArrayList<StmtInterceptorInteface>()
@@ -91,14 +89,14 @@ public class StmtInterceptorManager {
             }
             for (itcpt in interceptors) {
                 if (interceptor.priority() > itcpt.priority()) {
-                    interceptors.insert(index, interceptor)
+                    interceptors.add(interceptor, at: index)
                     add = true
                     break
                 }
                 index++
             }
             if (!add) {
-                interceptors.append(interceptor)
+                interceptors.add(interceptor)
             }
             interceptorcount = interceptors.size
         } finally {
@@ -117,7 +115,7 @@ public class StmtInterceptorManager {
                 index++
             }
             if (index < interceptors.size) {
-                interceptors.remove(index)
+                interceptors.remove(index..index + 1)
             }
             interceptorcount = interceptors.size
         } finally {
@@ -130,7 +128,7 @@ public class StmtInterceptorManager {
         try {
             interceptorsLock.readMutex.lock()
             for (itcpt in interceptors) {
-                ret.append(itcpt)
+                ret.add(itcpt)
             }
         } finally {
             interceptorsLock.readMutex.unlock()

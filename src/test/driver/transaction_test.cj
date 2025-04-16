@@ -28,7 +28,6 @@ import std.unittest.testmacro.*
 import std.database.sql.*
 import std.time.*
 import std.sync.*
-
 import opengauss.utils.*
 import opengauss.driver.*
 
@@ -91,7 +90,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -112,7 +111,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -139,7 +138,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -250,7 +249,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -271,7 +270,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -300,7 +299,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -384,7 +383,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -405,7 +404,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -518,7 +517,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -539,7 +538,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -568,7 +567,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -589,7 +588,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -712,7 +711,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -733,7 +732,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -760,7 +759,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -877,7 +876,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -898,7 +897,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -927,7 +926,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -1017,7 +1016,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -1038,7 +1037,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -1157,7 +1156,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -1178,7 +1177,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -1207,7 +1206,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -1228,7 +1227,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -1305,7 +1304,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -1326,7 +1325,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -1353,7 +1352,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -1470,7 +1469,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -1491,7 +1490,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -1520,7 +1519,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -1610,7 +1609,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -1631,7 +1630,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -1750,7 +1749,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -1771,7 +1770,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -1800,7 +1799,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -1821,7 +1820,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -1898,7 +1897,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -1919,7 +1918,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -1946,7 +1945,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -2063,7 +2062,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -2084,7 +2083,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -2113,7 +2112,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -2203,7 +2202,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -2224,7 +2223,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -2343,7 +2342,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -2364,7 +2363,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -2393,7 +2392,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -2414,7 +2413,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -2491,7 +2490,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -2512,7 +2511,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -2539,7 +2538,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -2656,7 +2655,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -2677,7 +2676,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -2706,7 +2705,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -2796,7 +2795,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -2817,7 +2816,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -2936,7 +2935,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -2957,7 +2956,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -2986,7 +2985,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -3007,7 +3006,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -3084,7 +3083,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -3105,7 +3104,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -3132,7 +3131,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -3249,7 +3248,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -3270,7 +3269,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -3299,7 +3298,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -3389,7 +3388,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -3410,7 +3409,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -3529,7 +3528,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -3550,7 +3549,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }
@@ -3579,7 +3578,7 @@ public class TestTransaction {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -3600,7 +3599,7 @@ public class TestTransaction {
                     println(
                         "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
                 }
-                @Assert(updatetime2Got.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text2Got.value == text2.value)
                 count++
             }

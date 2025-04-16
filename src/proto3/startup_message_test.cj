@@ -11,7 +11,7 @@
  */
 package opengauss.proto3
 
-import std.format.*
+import std.convert.*
 import std.unittest.*
 import std.unittest.testmacro.*
 

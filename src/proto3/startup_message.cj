@@ -1,13 +1,13 @@
 /**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
- * You can use this software according to the terms and conditions of the Mulan PSL v2. 
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
  * You may obtain a copy of Mulan PSL v2 at:
- *            http://license.coscl.org.cn/MulanPSL2 
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, 
- * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, 
- * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
- * See the Mulan PSL v2 for more details. 
+ *            http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS,
+ * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
  */
 package opengauss.proto3
 
@@ -49,12 +49,12 @@ public struct StartupMessage <: FrontendMessage & Serializable<StartupMessage> {
     public init(protocolVersion: Int32, parameters: HashMap<String, String>) {
         this.protocolVersion = protocolVersion
         for ((k, v) in parameters) {
-            this.parameters.put(k, v)
+            this.parameters[k] = v
         }
     }
 
     public func addParam(name: String, value: String) {
-        parameters.put(name, value)
+        parameters[name] = value
     }
 
     public func removeParam(name: String) {
@@ -67,13 +67,12 @@ public struct StartupMessage <: FrontendMessage & Serializable<StartupMessage> {
         var protocolVersion = buf.getInt32()
         if (protocolVersion != this.protocolVersion) {
             throw Exception(
-                "Bad startup message version number. Expected ${this.protocolVersion}, got ${protocolVersion}"
-            )
+                "Bad startup message version number. Expected ${this.protocolVersion}, got ${protocolVersion}")
         }
         while (true) {
             var k = buf.getString()
             var v = buf.getString()
-            parameters.put(k, v)
+            parameters[k] = v
             if (buf.remaining() == 1) {
                 var term = buf.getByte()
                 if (term != 0) {
@@ -104,9 +103,10 @@ public struct StartupMessage <: FrontendMessage & Serializable<StartupMessage> {
     }
 
     public func serialize(): DataModel {
-        return DataModelStruct().add(field<Int32>("len", len)).add(field<Int32>("protocolVersion", protocolVersion)).add(
-            field<HashMap<String, String>>("parameters", parameters)
-        )
+        return DataModelStruct()
+            .add(field<Int32>("len", len))
+            .add(field<Int32>("protocolVersion", protocolVersion))
+            .add(field<HashMap<String, String>>("parameters", parameters))
     }
 
     public static func deserialize(dm: DataModel): StartupMessage {
@@ -118,8 +118,7 @@ public struct StartupMessage <: FrontendMessage & Serializable<StartupMessage> {
         var protocolVersion = Int32.deserialize(dms.get("protocolVersion"))
         if (protocolVersion != sm.protocolVersion) {
             throw Exception(
-                "Bad startup message version number. Expected ${sm.protocolVersion}, got ${protocolVersion}"
-            )
+                "Bad startup message version number. Expected ${sm.protocolVersion}, got ${protocolVersion}")
         }
         sm.parameters = HashMap<String, String>.deserialize(dms.get("parameters"))
         return sm

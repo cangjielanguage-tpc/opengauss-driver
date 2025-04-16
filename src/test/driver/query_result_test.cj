@@ -81,7 +81,7 @@ public class TestRows {
                         }
                     }
                     while (rows.next(id, updatetimeGot, text1Got)) {
-                        @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                        @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                         @Assert(text1Got.value == text1.value)
                         count++
                     }

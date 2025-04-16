@@ -26,7 +26,7 @@ package opengauss.utils
 import std.time.*
 
 public class VBufferedInputStream {
-    private var buf: Array<UInt8> = Array<UInt8>(8192, item: 0u8)
+    private var buf: Array<UInt8> = Array<UInt8>(8192, repeat: 0u8)
     private var buflen = 8192
     private var writepos: Int64 = 0
     private var readpos: Int64 = 0

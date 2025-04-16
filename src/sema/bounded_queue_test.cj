@@ -29,7 +29,7 @@ public class TestBoundedQueue {
             let fut = spawn {
                  => sell_ticket(i + 1, sema)
             }
-            list.append(fut)
+            list.add(fut)
         }
         for (fut in list) {
             fut.get()

@@ -49,11 +49,11 @@ main(): Int64 {
         var char1 = SqlChar("09:18:23")
         var varchar1 = SqlVarchar("19:28:33.312")
         var clob1value = "21:58:53.651712"
-        var clob1bas = ByteArrayStream()
+        var clob1bas = ByteBuffer()
         clob1bas.write(clob1value.toArray())
         var clob1 = SqlClob(clob1bas)
         var blob1value = "22:31:41.31242"
-        var blob1bas = ByteArrayStream()
+        var blob1bas = ByteBuffer()
         blob1bas.write(blob1value.toArray())
         var blob1 = SqlBlob(blob1bas)
         var boolean1 = SqlBool(true)
@@ -96,7 +96,7 @@ main(): Int64 {
         statement = conn.prepareStatement(sql)
         var char1Got = SqlChar("")
         var varchar1Got = SqlVarchar("")
-        var tmp = ByteArrayStream()
+        var tmp = ByteBuffer()
         var clob1Got = SqlClob(tmp)
         var blob1Got = SqlBlob(tmp)
         var boolean1Got = SqlBool(true)
@@ -164,7 +164,7 @@ main(): Int64 {
 }
 
 func inputStreamToStringMax1024(inputStream: InputStream): String {
-    var buf = Array<Byte>(1024, item: 0)
+    var buf = Array<Byte>(1024, repeat: 0)
     var readlen = inputStream.read(buf)
     return bytesToString(buf, 0, readlen)
 }

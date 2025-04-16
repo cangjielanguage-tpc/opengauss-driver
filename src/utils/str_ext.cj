@@ -1,15 +1,16 @@
 /**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
- * You can use this software according to the terms and conditions of the Mulan PSL v2. 
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
  * You may obtain a copy of Mulan PSL v2 at:
- *            http://license.coscl.org.cn/MulanPSL2 
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, 
- * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, 
- * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
- * See the Mulan PSL v2 for more details. 
+ *            http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS,
+ * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
  */
 package opengauss.utils
+
 import std.time.*
 import std.collection.*
 
@@ -42,10 +43,9 @@ extend String <: StringExtention {
 }
 
 public func formatTS(ts: String): (String, Option<DateTime>) {
-    var tmpts = ts
-    match (ts.indexOf("-")) {
-        case Some(v) => ()
-        case _ => tmpts = DateTime.now().toString("yyyy-MM-dd") + " " + ts.trimAscii()
+    var tmpts = match (ts.indexOf("-")) {
+        case Some(v) => ts
+        case _ => DateTime.now().format("yyyy-MM-dd") + " " + ts.trimAscii()
     }
     let tsit = tmpts.iterator()
     let sb = ReadWriteBuffer(256)
@@ -68,7 +68,7 @@ public func formatTS(ts: String): (String, Option<DateTime>) {
             case _ =>
                 if (state == 1) {
                     var nano = unsafe { String.fromUtf8Unchecked(nanosb.data()) }
-                    nano = nano.padRight(6, padding: "0")
+                    nano = nano.padEnd(6, padding: "0")
                     sb.add(nano.toArray())
                     state = 0
                     nanosb.reset()
@@ -79,7 +79,7 @@ public func formatTS(ts: String): (String, Option<DateTime>) {
     }
     if (nanosb.size > 0) {
         var nano = unsafe { String.fromUtf8Unchecked(nanosb.data()) }
-        nano = nano.padRight(6, padding: "0")
+        nano = nano.padEnd(6, padding: "0")
         sb.add(nano.toArray())
     }
     try {
@@ -121,7 +121,7 @@ public func stringToBool(str: String): Bool {
 public func getFirstWord(str: String): String {
     var ret = ""
     var firstIndex = getFirstNotSpaceIndex(str, 0i64)
-    if ((firstIndex >= str.size) || (firstIndex < 0))  {
+    if ((firstIndex >= str.size) || (firstIndex < 0)) {
         return ""
     }
     var endIndex = getFirstSpaceIndex(str, firstIndex)

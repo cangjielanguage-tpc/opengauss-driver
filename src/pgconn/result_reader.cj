@@ -1,13 +1,13 @@
 /**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
- * You can use this software according to the terms and conditions of the Mulan PSL v2. 
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
  * You may obtain a copy of Mulan PSL v2 at:
- *            http://license.coscl.org.cn/MulanPSL2 
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, 
- * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, 
- * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
- * See the Mulan PSL v2 for more details. 
+ *            http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS,
+ * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
  */
 package opengauss.pgconn
 
@@ -43,12 +43,12 @@ public class ResultReader {
                         case b'f' => false
                         case _ => None
                     }
-                    if (logger.level >= DEBUG) {
+                    if (logger.level >= LogLevel.DEBUG) {
                         logger.debug("${col.name} = ${val}")
                     }
                 case 114 => ()
-                case 1184 => 
-                    if (logger.level >= DEBUG) {
+                case 1184 =>
+                    if (logger.level >= LogLevel.DEBUG) {
                         logger.debug("${i} ${df.val}")
                     }
                 case _ => ()
@@ -60,22 +60,21 @@ public class ResultReader {
             let m = receiveMessage()
             match (m) {
                 case Some(msg) =>
-                    if (logger.level >= DEBUG) {
+                    if (logger.level >= LogLevel.DEBUG) {
                         logger.debug("pgconn[${cn.objId}] in next recv ${msg}")
                     }
                     match (msg) {
                         case bm: DataRow =>
                             this.values = bm.fields
                             return true
-                        case bm: ErrorResponse => 
-                            try {
-                                // 先关闭reader，再往外抛出异常，避免外部没有关闭close而导致消息混乱
-                                close()
-                            } catch (ex: Exception) {
-                                logger.warn("close error while nextRow. ${ex.toString()}")
-                            } finally {
-                                throw SqlException(bm.getMessage())
-                            }
+                        case bm: ErrorResponse => try {
+                            // 先关闭reader，再往外抛出异常，避免外部没有关闭close而导致消息混乱
+                            close()
+                        } catch (ex: Exception) {
+                            logger.warn("close error while nextRow. ${ex.toString()}")
+                        } finally {
+                            throw SqlException(bm.getMessage())
+                        }
                         case _ => ()
                     }
                 case None => return false
@@ -109,7 +108,7 @@ public class ResultReader {
             let m = receiveMessage()
             match (m) {
                 case Some(msg) =>
-                    if (logger.level >= DEBUG) {
+                    if (logger.level >= LogLevel.DEBUG) {
                         logger.debug("pgconn[${cn.objId}] in close recv rest ${msg}")
                     }
                     match (msg) {
@@ -127,7 +126,7 @@ public class ResultReader {
     func readUntilRowDescription() {
         while (!commandConcluded) {
             if (let Some(msg) <- cn.peekMessage()) {
-                if (logger.level >= DEBUG) {
+                if (logger.level >= LogLevel.DEBUG) {
                     logger.debug("pgconn[${cn.objId}] in readURD peek ${msg}")
                 }
                 match (msg) {
@@ -136,7 +135,7 @@ public class ResultReader {
                 }
             }
             if (let Some(msg) <- receiveMessage()) {
-                if (logger.level >= DEBUG) {
+                if (logger.level >= LogLevel.DEBUG) {
                     logger.debug("pgconn[${cn.objId}] in readURD recv ${msg}")
                 }
                 if (msg is RowDescription) {

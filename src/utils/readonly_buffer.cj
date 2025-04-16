@@ -25,7 +25,7 @@ package opengauss.utils
 
 import std.collection.*
 import std.math.*
-import std.format.*
+import std.convert.*
 
 public class ReadOnlyBuffer {
     protected var buf: Array<UInt8> = Array<UInt8>()
@@ -155,7 +155,7 @@ public class ReadOnlyBuffer {
             if (c == 0) {
                 break
             }
-            sb.append(Rune(c))
+            sb.add(Rune(c))
         }
         return String(sb)
     }

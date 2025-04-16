@@ -25,10 +25,10 @@ package opengauss.utils
 
 import std.io.*
 import std.fs.*
-import std.os
+import std.env.*
 
 public func getEnvString(key: String): String {
-    match (os.getEnv(key)) {
+    match (getVariable(key)) {
         case Some(v) => return v
         case _ => return ""
     }
@@ -37,25 +37,26 @@ public func getEnvString(key: String): String {
 const DEFAULT_DRIVER_ENV_PROPS_FILENAME = "env.props"
 
 public func loadDefaultEnv(): Unit {
-    try (file = File(getDefaultEnvPropsFilePath(), OpenOption.Open(true, false))) {
+    try (file = File(getDefaultEnvPropsFilePath(), OpenMode.Read)) {
         try (sr = StringReader(file)) {
             var line = sr.readln()
             while (true) {
                 match (line) {
-                    case Some(v) => if (!v.startsWith("#")) {
-                        // 仅支持行注释，即#开头的为注释行
-                        var kv = v.split("=", 2)
-                        var key = ""
-                        var value = ""
-                        if (kv.size > 1) {
-                            key = kv[0].trimAscii()
-                            value = kv[1].trimAscii()
-                            os.setEnv(key, value)
-                        } else if (kv.size > 0) {
-                            key = kv[0].trimAscii()
-                            os.setEnv(key, value)
+                    case Some(v) =>
+                        if (!v.startsWith("#")) {
+                            // 仅支持行注释，即#开头的为注释行
+                            var kv = v.split("=", 2)
+                            var key = ""
+                            var value = ""
+                            if (kv.size > 1) {
+                                key = kv[0].trimAscii()
+                                value = kv[1].trimAscii()
+                                setVariable(key, value)
+                            } else if (kv.size > 0) {
+                                key = kv[0].trimAscii()
+                                setVariable(key, value)
+                            }
                         }
-                    }
                     case None => break
                 }
                 line = sr.readln()
@@ -69,37 +70,30 @@ public func loadDefaultEnv(): Unit {
 }
 
 public func getDefaultEnvPropsFilePath(): Path {
-    var dir = os.currentDir()
+    var dir = getWorkingDirectory()
     match (tryGetEnvPropsFilePath(dir)) {
         case Some(v) => return v
         case _ => throw Exception(
-            "cannot find the default env props file ${DEFAULT_DRIVER_ENV_PROPS_FILENAME} in dir ${dir.info.path} and the parent directories of the dir"
+            "cannot find the default env props file ${DEFAULT_DRIVER_ENV_PROPS_FILENAME} in dir ${dir} and the parent directories of the dir"
         )
     }
 }
 
-public func tryGetEnvPropsFilePath(dir: Directory): ?Path {
+public func tryGetEnvPropsFilePath(dir: Path): ?Path {
     try {
-        var envFile = FileInfo(dir.info.path.join(DEFAULT_DRIVER_ENV_PROPS_FILENAME))
-        if (envFile.isFile()) {
+        var envFile = FileInfo(dir.join(DEFAULT_DRIVER_ENV_PROPS_FILENAME))
+        if (!envFile.isDirectory()) {
             return envFile.path
         } else {
-            match (dir.info.parentDirectory) {
-                case Some(v) => return tryGetEnvPropsFilePath(Directory(v.path))
-                case _ => ()
-            }
+            return tryGetEnvPropsFilePath(dir.parent)
         }
     } catch (ex: Exception) {
-        match (dir.info.parentDirectory) {
-            case Some(v) =>
-                var dirpath = v.path.toString()
-                if ((dirpath.size == 2) && (dirpath[1] == b':')) {
-                    // 目前在windows上遍历到根目录时，比如E:，Directory不再认为E:是根目录，因此需要特殊处理
-                    return Option<Path>.None
-                } else {
-                    return tryGetEnvPropsFilePath(Directory(v.path))
-                }
-            case _ => ()
+        let dirpath = dir.parent.toString()
+        if ((dirpath.size == 2) && (dirpath[1] == b':')) {
+            // 目前在windows上遍历到根目录时，比如E:，Directory不再认为E:是根目录，因此需要特殊处理
+            return Option<Path>.None
+        } else {
+            return tryGetEnvPropsFilePath(dir.parent)
         }
     }
     return Option<Path>.None

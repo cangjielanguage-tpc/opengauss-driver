@@ -43,18 +43,17 @@ public class ConnManager {
     static var inst: ?ConnManager = Option<ConnManager>.None
 
     public static func instance(): ConnManager {
-        match(inst) {
+        match (inst) {
             case Some(v) => return v
-            case _ =>
-                synchronized(instLock) {
-                    match(inst) {
-                        case Some(v) => return v
-                        case _ => 
-                            var ret = ConnManager()
-                            inst = ret
-                            return ret
-                    }
+            case _ => synchronized(instLock) {
+                match (inst) {
+                    case Some(v) => return v
+                    case _ =>
+                        var ret = ConnManager()
+                        inst = ret
+                        return ret
                 }
+            }
         }
     }
 
@@ -67,13 +66,13 @@ public class ConnManager {
                 case Some(v) =>
                     var connHolder = v
                     connHolder.connCount++
-                    connMap.put(key, connHolder)
-                case _ => 
+                    connMap[key] = connHolder
+                case _ =>
                     var connHolder = ConnHolder()
                     connHolder.host = host
                     connHolder.port = port
                     connHolder.connCount = 1i32
-                    connMap.put(key, connHolder)
+                    connMap[key] = connHolder
             }
         } finally {
             connMapLock.writeMutex.unlock()
@@ -92,7 +91,7 @@ public class ConnManager {
                     if (connHolder.connCount <= 0) {
                         connMap.remove(key)
                     } else {
-                        connMap.put(key, connHolder)
+                        connMap[key] = connHolder
                     }
                 case _ => ()
             }
@@ -117,8 +116,7 @@ public class ConnManager {
             connMapLock.readMutex.lock()
             let conn = connMap.get(key)
             match (conn) {
-                case Some(v) =>
-                    ret = v.connCount
+                case Some(v) => ret = v.connCount
                 case _ => ()
             }
         } finally {

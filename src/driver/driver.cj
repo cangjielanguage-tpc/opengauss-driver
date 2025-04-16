@@ -1,19 +1,19 @@
 /**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
- * You can use this software according to the terms and conditions of the Mulan PSL v2. 
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
  * You may obtain a copy of Mulan PSL v2 at:
- *            http://license.coscl.org.cn/MulanPSL2 
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, 
- * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, 
- * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
- * See the Mulan PSL v2 for more details. 
+ *            http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS,
+ * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
  */
 package opengauss.driver
 
 internal import std.collection.*
-internal import std.log.*
-internal import std.socket.*
+internal import log.*
+internal import std.net.*
 internal import std.database.sql.*
 internal import std.sync.*
 import std.time.*
@@ -47,16 +47,19 @@ public func registerTLSConfig(key: String, config: TlsClientConfig) {
         tlsConfigRegistry[key] = config
     }
 }
+
 public func deregisterTLSConfig(key: String) {
     synchronized(tlsConfigMux) {
         tlsConfigRegistry.remove(key)
     }
 }
+
 func getTlsConfigClone(key: String) {
     synchronized(tlsConfigMux) {
         return tlsConfigRegistry.get(key)
     }
 }
+
 func readBool(input: String) {
     match (input) {
         case "1" | "TRUE" => return (true, true)
@@ -66,7 +69,7 @@ func readBool(input: String) {
 }
 
 let _ = {
-     =>
+    =>
     DriverManager.register("postgres", PGDriver("postgres"))
     DriverManager.register("opengauss", PGDriver("opengauss"))
     DriverManager.register("chinamobiledb", PGDriver("chinamobiledb"))
@@ -119,7 +122,7 @@ public class PGDriver <: Driver {
                 config.tlsconfig = t
             }
             for ((k, v) in opts) {
-                config.params.put(k, v);
+                config.params[k] = v
             }
             return PGDB(config)
         }

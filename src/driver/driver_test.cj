@@ -12,7 +12,7 @@
 package opengauss.driver
 
 internal import std.collection.*
-internal import std.log.*
+internal import log.*
 internal import std.database.sql.*
 internal import std.unittest.*
 import std.unittest.testmacro.*
@@ -48,7 +48,7 @@ public class TestDriver {
             let fut = spawn {
                  => query(i, db)
             }
-            list.append(fut)
+            list.add(fut)
         }
         for (fut in list) {
             fut.get()

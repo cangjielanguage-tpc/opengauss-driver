@@ -49,7 +49,7 @@ public class TestConnection {
         let ds = drv.open(url)
         try (conn = ds.connect()) {
             let sql1fut: Future<Unit> = spawn {
-                 =>
+                =>
                 let sql1 = "select 'sql1', pg_sleep(2), now()"
                 let statement = conn.prepareStatement(sql1)
                 for (i in 0..10) {
@@ -71,7 +71,7 @@ public class TestConnection {
             }
 
             let sql2fut: Future<Unit> = spawn {
-                 =>
+                =>
                 let sql2 = "select 'sql2', now()"
                 let statement = conn.prepareStatement(sql2)
                 for (i in 0..10) {
@@ -114,7 +114,7 @@ public class TestConnection {
         }
         let ds = drv.open(url)
         let sql1fut: Future<Unit> = spawn {
-             => try (conn = ds.connect()) {
+            => try (conn = ds.connect()) {
                 let sql1 = "select 'sql1', pg_sleep(2), now()"
                 let statement = conn.prepareStatement(sql1)
                 for (i in 0..10) {
@@ -140,7 +140,7 @@ public class TestConnection {
         }
 
         let sql2fut: Future<Unit> = spawn {
-             => try (conn = ds.connect()) {
+            => try (conn = ds.connect()) {
                 let sql2 = "select 'sql2', now()"
                 let statement = conn.prepareStatement(sql2)
                 for (i in 0..10) {
@@ -210,7 +210,7 @@ public class TestConnection {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -270,7 +270,7 @@ public class TestConnection {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -323,7 +323,7 @@ public class TestConnection {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }
@@ -349,7 +349,7 @@ public class TestConnection {
                     )
                     println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
                 }
-                @Assert(updatetimeGot.value.toString("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.toString("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
                 @Assert(text1Got.value == text1.value)
                 count++
             }

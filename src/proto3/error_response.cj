@@ -1,13 +1,13 @@
 /**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
- * You can use this software according to the terms and conditions of the Mulan PSL v2. 
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
  * You may obtain a copy of Mulan PSL v2 at:
- *            http://license.coscl.org.cn/MulanPSL2 
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, 
- * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, 
- * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
- * See the Mulan PSL v2 for more details. 
+ *            http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS,
+ * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
  */
 package opengauss.proto3
 
@@ -48,10 +48,10 @@ public struct ErrorResponse <: BackendMessage & Serializable<ErrorResponse> {
         var errorType: UInt8
         var errorValue: String
         errorType = buf.getByte()
-        while(errorType != 0) {
+        while (errorType != 0) {
             errorValue = buf.getString()
             buf.getPosition()
-            params.put(errorType, errorValue)
+            params[errorType] = errorValue
             errorType = buf.getByte()
         }
     }
@@ -69,8 +69,10 @@ public struct ErrorResponse <: BackendMessage & Serializable<ErrorResponse> {
         // 以下field<HashMap<UInt8, String>>("params", params)会抛出异常“this data is not String”，因此先修改为另一种方式
         // return DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
         //     field<HashMap<UInt8, String>>("params", params))
-        return DataModelStruct().add(field<Byte>("kind", kind)).add(field<Int32>("len", len)).add(
-            field<String>("params", params.toString()))
+        return DataModelStruct()
+            .add(field<Byte>("kind", kind))
+            .add(field<Int32>("len", len))
+            .add(field<String>("params", params.toString()))
     }
 
     public static func deserialize(dm: DataModel): ErrorResponse {
@@ -104,7 +106,7 @@ public struct ErrorResponse <: BackendMessage & Serializable<ErrorResponse> {
     }
 
     private func getString(str: Option<String>): String {
-        match(str) {
+        match (str) {
             case Some(v) => return v
             case None => return ""
         }

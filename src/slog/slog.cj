@@ -11,10 +11,12 @@
  */
 package opengauss.slog
 
-import std.log.*
+import log.*
 import std.sync.*
+import logger.*
+import std.env.*
 
-let logger = Box<Logger>(SimpleLogger())
+let logger = Box<Logger>(SimpleLogger(getStdOut()))
 var defaultLogger = AtomicReference<Box<Logger>>(logger)
 public func Default(): Logger {
     return defaultLogger.load().value

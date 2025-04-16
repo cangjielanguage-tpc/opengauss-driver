@@ -1,19 +1,19 @@
 /**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
- * You can use this software according to the terms and conditions of the Mulan PSL v2. 
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
  * You may obtain a copy of Mulan PSL v2 at:
- *            http://license.coscl.org.cn/MulanPSL2 
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, 
- * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, 
- * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
- * See the Mulan PSL v2 for more details. 
+ *            http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS,
+ * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
  */
 package opengauss.proto3
 
 internal import std.binary.*
 internal import std.io.*
-internal import std.log.*
+internal import log.*
 internal import std.math.*
 import std.sync.*
 internal import serialization.serialization.*
@@ -22,11 +22,9 @@ internal import encoding.json.*
 internal import opengauss.chunkreader.*
 internal import std.collection.*
 internal import opengauss.utils.*
-
 import opengauss.slog
 
 let DEFAULT_BUFFER_LENGTH = 1024
-
 let logger = slog.Default()
 
 public enum DBType <: Equatable<DBType> & ToString {
@@ -82,7 +80,7 @@ public class Frontend {
         this.outputstream = VBufferedOutputStream(w)
     }
     public func sendMessage(msg: FrontendMessage) {
-        if (logger.level >= DEBUG) {
+        if (logger.level >= LogLevel.DEBUG) {
             logger.debug("send msg ${msg}")
         }
         outputstream.write(msg.encode())
@@ -92,14 +90,15 @@ public class Frontend {
     }
     func receiveMessage(): (Byte, Array<Byte>, Int64) {
         var buflen = 128
-        var buf = Array<Byte>(buflen, item: 0)
+        var buf = Array<Byte>(buflen, repeat: 0)
         inputstream.get(buf, 0, 5)
         let t = buf[0]
         let remainlen = Int64(UInt32.readBigEndian(buf[1..5])) - 4
         if (buflen < remainlen) {
-            buf = Array<Byte>(remainlen, item: 0)
+            buf = Array<Byte>(remainlen, repeat: 0)
         }
         inputstream.get(buf, 0, remainlen)
+        buf = buf[..remainlen]
         return (t, buf, remainlen)
     }
 
@@ -107,41 +106,40 @@ public class Frontend {
         let m = receiveMessage()
         let msg: BackendMessage
         match (m[0]) {
-                    case b'1' => msg = ParseComplete()
-                    case b'2' => msg = BindComplete()
-                    case b'3' => msg = CloseComplete()
-                    case b'A' => msg = NotificationResponse()
-                    case b'c' => msg = CopyDone()
-                    case b'C' => msg = CommandComplete()
-                    case b'd' => msg = CopyData()
-                    case b'D' => msg = DataRow()
-                    case b'E' => msg = ErrorResponse()
-                    case b'G' => msg = CopyInResponse()
-                    case b'H' => msg = CopyOutResponse()
-                    case b'I' => msg = EmptyQueryResponse()
-                    case b'K' => msg = BackendKeyData()
-                    case b'n' => msg = NoData()
-                    case b'N' => msg = NoticeResponse()
-                    case b'R' =>
-                        msg = if (m[2] > 4) {
-                            getAuthMessage(dbType, Int32.readBigEndian(m[1][0..4]))
-                        } else {
-                            getAuthMessage(dbType, Int32.readBigEndian(m[1][0..4]))
-                        }
-                    case b's' => msg = PortalSuspended()
-                    case b'S' => msg = ParameterStatus()
-                    case b't' => msg = ParameterDescription()
-                    case b'T' => msg = RowDescription()
-                    case b'v' => msg = NegotiateProtocolVersion()
-                    case b'V' => msg = FunctionCallResponse()
-                    case b'W' => msg = CopyBothResponse()
-                    case b'Z' => msg = ReadyForQuery()
-                    case _ => throw Exception("unknown message type ${m[0]}")
-                }
-                msg.decode(m[1])
+            case b'1' => msg = ParseComplete()
+            case b'2' => msg = BindComplete()
+            case b'3' => msg = CloseComplete()
+            case b'A' => msg = NotificationResponse()
+            case b'c' => msg = CopyDone()
+            case b'C' => msg = CommandComplete()
+            case b'd' => msg = CopyData()
+            case b'D' => msg = DataRow()
+            case b'E' => msg = ErrorResponse()
+            case b'G' => msg = CopyInResponse()
+            case b'H' => msg = CopyOutResponse()
+            case b'I' => msg = EmptyQueryResponse()
+            case b'K' => msg = BackendKeyData()
+            case b'n' => msg = NoData()
+            case b'N' => msg = NoticeResponse()
+            case b'R' => msg = if (m[2] > 4) {
+                getAuthMessage(dbType, Int32.readBigEndian(m[1][0..4]))
+            } else {
+                getAuthMessage(dbType, Int32.readBigEndian(m[1][0..4]))
+            }
+            case b's' => msg = PortalSuspended()
+            case b'S' => msg = ParameterStatus()
+            case b't' => msg = ParameterDescription()
+            case b'T' => msg = RowDescription()
+            case b'v' => msg = NegotiateProtocolVersion()
+            case b'V' => msg = FunctionCallResponse()
+            case b'W' => msg = CopyBothResponse()
+            case b'Z' => msg = ReadyForQuery()
+            case _ => throw Exception("unknown message type ${m[0]}")
+        }
+        msg.decode(m[1])
 
-                // logger.debug("receive ${msg}[${buf.size + 5}]")
-                return msg
+        // logger.debug("receive ${msg}[${buf.size + 5}]")
+        return msg
     }
     func getAuthMessage(dbType: DBType, code: Int32): BackendMessage {
         authCode = code
@@ -155,16 +153,14 @@ public class Frontend {
             case 7 => msg = AuthenticationGSS()
             case 8 => msg = AuthenticationGSSContinue()
             case 9 => msg = AuthenticationSSPI()
-            case 10 =>
-                msg = match (dbType) {
-                    case DBType.OpenGauss => AuthenticationRFC5802()
-                    case _ => AuthenticationSASL()
-                }
-            case 11 =>
-                msg = match (dbType) {
-                    case DBType.OpenGauss => AuthenticationRFC5802()
-                    case _ => AuthenticationSASLContinue()
-                }
+            case 10 => msg = match (dbType) {
+                case DBType.OpenGauss => AuthenticationRFC5802()
+                case _ => AuthenticationSASL()
+            }
+            case 11 => msg = match (dbType) {
+                case DBType.OpenGauss => AuthenticationRFC5802()
+                case _ => AuthenticationSASLContinue()
+            }
             case 12 => msg = AuthenticationSASLFinal()
             case _ => throw Exception("not support authentication code ${code}")
         }

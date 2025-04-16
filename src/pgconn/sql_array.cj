@@ -62,7 +62,7 @@ public class ArrayHeader <: ToString {
         rp += 4
         this.elementOID = Int32.readBigEndian(val[rp..])
         rp += 4
-        this.dimensions = Array<ArrayDimension>(numDims, item: ArrayDimension())
+        this.dimensions = Array<ArrayDimension>(numDims, repeat: ArrayDimension())
         if (val.size < 12 + numDims * 8) {
             throw SqlException("")
         }

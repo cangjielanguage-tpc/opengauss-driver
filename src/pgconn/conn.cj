@@ -1,20 +1,20 @@
 /**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
- * You can use this software according to the terms and conditions of the Mulan PSL v2. 
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
  * You may obtain a copy of Mulan PSL v2 at:
- *            http://license.coscl.org.cn/MulanPSL2 
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, 
- * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, 
- * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
- * See the Mulan PSL v2 for more details. 
+ *            http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS,
+ * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
  */
 package opengauss.pgconn
 
-internal import std.format.*
-internal import std.log.*
+internal import std.convert.*
+internal import log.*
 internal import std.math.*
-internal import std.socket.*
+internal import std.net.*
 internal import std.database.sql.*
 internal import std.sync.AtomicInt64
 import std.sync.*
@@ -60,7 +60,7 @@ func startTls(socket: TcpSocket, tlscfg: TlsClientConfig): TlsSocket {
     socket.write(sslReq.encode())
     socket.flush()
     logger.debug("send sslReq ${sslReq}")
-    let buf = Array<UInt8>(1, item: 0)
+    let buf = Array<UInt8>(1, repeat: 0)
     let len = socket.read(buf)
     if (len != 1) {
         throw SqlException("server not response SSLRequest")
@@ -97,13 +97,13 @@ public func connect(config: Config, info: String): (PgConn, Int32) {
             logger.info(
                 "connect ${addr[0]}:${addr[1]} with timeout ${config.connTimeout} ${info} error. ${ex.toString()}")
             if (interceptorenabled) {
-               PgConnInterceptorManager.instance().connectException(context, ex)
+                PgConnInterceptorManager.instance().connectException(context, ex)
             }
             if (addr[3]) {
                 // interceptor返回的地址
-                interceptorAddrs.put("${addr[0]}:${addr[1]}", "${ex.toString()}")
+                interceptorAddrs["${addr[0]}:${addr[1]}"] = "${ex.toString()}"
             } else {
-                ignoreAddrs.put("${addr[0]}:${addr[1]}", "${ex.toString()}")
+                ignoreAddrs["${addr[0]}:${addr[1]}"] = "${ex.toString()}"
                 if (ignoreAddrs.size >= config.addrs.size) {
                     // 所有地址连接都有问题
                     if (config.addrs.size >= 1) {
@@ -157,32 +157,32 @@ func connect(connId: Int64, config: Config, host: String, port: UInt16, index: I
 }
 
 func setSocketOps(socket: TcpSocket, config: Config, host: String, port: UInt16) {
-    match(config.readTimeout) {
-        case Some(v) => 
+    match (config.readTimeout) {
+        case Some(v) =>
             if (v.toMicroseconds() > 0) {
                 socket.readTimeout = v
                 logger.info("${host}:${port} readTimeout=${v}")
             }
         case _ => ()
     }
-    match(config.writeTimeout) {
-        case Some(v) => 
+    match (config.writeTimeout) {
+        case Some(v) =>
             if (v.toMicroseconds() > 0) {
                 socket.writeTimeout = v
                 logger.info("${host}:${port} writeTimeout=${v}")
             }
         case _ => ()
     }
-    match(config.sendBufferSize) {
-        case Some(v) => 
+    match (config.sendBufferSize) {
+        case Some(v) =>
             if (v > 0) {
                 socket.sendBufferSize = v
                 logger.info("${host}:${port} sendBufferSize=${v}")
             }
         case _ => ()
     }
-    match(config.receiveBufferSize) {
-        case Some(v) => 
+    match (config.receiveBufferSize) {
+        case Some(v) =>
             if (v > 0) {
                 socket.receiveBufferSize = v
                 logger.info("${host}:${port} receiveBufferSize=${v}")
@@ -227,30 +227,30 @@ func getServerAddr(config: Config, ignoreAddrs: Map<String, String>, errorInterc
     // 返回值格式，(地址, 端口, config地址的索引, 是否是插件返回的地址)
     var addrs = ArrayList<(String, UInt16)>()
     if (config.addrs.size > 0) {
-        addrs.appendAll(config.addrs)
+        addrs.add(all: config.addrs)
     } else {
-        addrs.append((config.host, config.port))
+        addrs.add((config.host, config.port))
     }
     var context = ServerAddrInterceptorContext(addrs, ignoreAddrs, errorInterceptorAddrs)
     if (ServerAddrInterceptorManager.instance().isInterceptorEnable()) {
         match (ServerAddrInterceptorManager.instance().getServerAddr(context)) {
             case Some(v) =>
-                        // 返回服务地址插件的地址，index为0
-                        return (v[0], v[1], 0, true)
+                // 返回服务地址插件的地址，index为0
+                return (v[0], v[1], 0, true)
             case _ =>
-              // ServerAddrInterceptor没有返回，那么正常进行操作
-              ()
+                // ServerAddrInterceptor没有返回，那么正常进行操作
+                ()
         }
     }
     match (getPriorityAddr(config, ignoreAddrs)) {
-      // 首先获取优先级高的服务
-      case Some(v) => return v
-      case _ =>
-        // 如果没有优先级高的服务，那么返回符合规则的服务
-        match (config.balance) {
-          case LEASTCONN => return getLeastConnServerAddr(config, ignoreAddrs)
-          case ROUNDROBIN => return getNextServerAddr(config, ignoreAddrs)
-          case _ => throw SqlException("invalid balance type(${config.balance.value()})")
+        // 首先获取优先级高的服务
+        case Some(v) => return v
+        case _ =>
+            // 如果没有优先级高的服务，那么返回符合规则的服务
+            match (config.balance) {
+            case LEASTCONN => return getLeastConnServerAddr(config, ignoreAddrs)
+            case ROUNDROBIN => return getNextServerAddr(config, ignoreAddrs)
+            case _ => throw SqlException("invalid balance type(${config.balance.value()})")
         }
     }
 }
@@ -317,7 +317,6 @@ func getPriorityAddr(config: Config, ignoreAddrs: Map<String, String>): ?(String
 }
 
 let objIdSeed = AtomicInt64(1)
-
 const DEFAULT_IS_MASTER_CACHE_INVALID_TIME = 600000
 
 public class PgConn {
@@ -362,19 +361,19 @@ public class PgConn {
             synchronized(modifySqlsLock) {
                 if (modifySqls.size == 0) {
                     var tmpSqls = HashMap<String, String>()
-                    tmpSqls.put("create", "")
-                    tmpSqls.put("alter", "")
-                    tmpSqls.put("drop", "")
-                    tmpSqls.put("reindex", "")
-                    tmpSqls.put("insert", "")
-                    tmpSqls.put("update", "")
-                    tmpSqls.put("delete", "")
-                    tmpSqls.put("truncate", "")
-                    tmpSqls.put("copy", "")
-                    tmpSqls.put("lock", "")
-                    tmpSqls.put("call", "")
-                    tmpSqls.put("grant", "")
-                    tmpSqls.put("revoke", "")
+                    tmpSqls["create"] = ""
+                    tmpSqls["alter"] = ""
+                    tmpSqls["drop"] = ""
+                    tmpSqls["reindex"] = ""
+                    tmpSqls["insert"] = ""
+                    tmpSqls["update"] = ""
+                    tmpSqls["delete"] = ""
+                    tmpSqls["truncate"] = ""
+                    tmpSqls["copy"] = ""
+                    tmpSqls["lock"] = ""
+                    tmpSqls["call"] = ""
+                    tmpSqls["grant"] = ""
+                    tmpSqls["revoke"] = ""
                     modifySqls = tmpSqls
                 }
             }
@@ -421,7 +420,7 @@ public class PgConn {
         // 这个异步函数可能要调整，主要是添加了连接主备集群的功能后，可能会被重用。因此需要避免关闭后被重用，socket就不一样了
         let tmpsocket = socket
         spawn {
-             => try {
+            => try {
                 let term = Terminate()
                 send(term)
                 flush()
@@ -445,7 +444,7 @@ public class PgConn {
     func readUntilReadyForQuery() {
         while (true) {
             if (let Ok(msg) <- receiveMessage()) {
-                if (logger.level >= DEBUG) {
+                if (logger.level >= LogLevel.DEBUG) {
                     logger.debug("pgconn[${objId}] in readURFQ recv ${msg}")
                 }
                 if (msg is ReadyForQuery) {
@@ -471,7 +470,7 @@ public class PgConn {
             case bm: AuthenticationGSS => bm
             case bm: AuthenticationGSSContinue => bm
             case bm: AuthenticationSSPI => bm
-            case bm: AuthenticationSASL => this.scramAuth(bm.mechanisms, password)
+            case bm: AuthenticationSASL => this.scramAuth(bm.mechanisms, password, username)
             case bm: AuthenticationSASLContinue => bm
             case bm: AuthenticationSASLFinal => bm
             case _ => ()
@@ -494,21 +493,22 @@ public class PgConn {
             case bm: AuthenticationGSS => bm
             case bm: AuthenticationGSSContinue => bm
             case bm: AuthenticationSSPI => bm
-            case bm: AuthenticationRFC5802 => if (bm.pwdMethod == 0 || bm.pwdMethod == 2) {
-                let digestedPassword = RFC5802Algorithm(
-                    password,
-                    String.fromUtf8(bm.rnd64),
-                    String.fromUtf8(bm.token),
-                    "",
-                    Int64(bm.iterstep),
-                    "sha256"
-                )
-                let pm = PasswordMessage(digestedPassword)
-                this.send(pm)
-                this.flush()
-            } else {
-                throw SqlException("invalid AuthenticationRFC5802 message with pwdMethod(${bm.pwdMethod})")
-            }
+            case bm: AuthenticationRFC5802 =>
+                if (bm.pwdMethod == 0 || bm.pwdMethod == 2) {
+                    let digestedPassword = RFC5802Algorithm(
+                        password,
+                        String.fromUtf8(bm.rnd64),
+                        String.fromUtf8(bm.token),
+                        "",
+                        Int64(bm.iterstep),
+                        "sha256"
+                    )
+                    let pm = PasswordMessage(digestedPassword)
+                    this.send(pm)
+                    this.flush()
+                } else {
+                    throw SqlException("invalid AuthenticationRFC5802 message with pwdMethod(${bm.pwdMethod})")
+                }
             case bm: AuthenticationSASLContinue => bm
             case bm: AuthenticationSASLFinal => bm
             case _ => ()
@@ -516,9 +516,9 @@ public class PgConn {
     }
     func addNotice(notice: NoticeResponse): Unit {
         synchronized(instanceLock) {
-            notices.append(notice)
+            notices.add(notice)
             if (notices.size > maxNoticeCount) {
-                notices.remove(0)
+                notices.remove(0..1)
             }
         }
     }
@@ -539,7 +539,7 @@ public class PgConn {
         var password = config.password
         var context = ServerUserPasswordInterceptorContext((curHost, curPort))
         if (ServerUserPasswordInterceptorManager.instance().isInterceptorEnable()) {
-            match(ServerUserPasswordInterceptorManager.instance().getServerUserPassword(context)) {
+            match (ServerUserPasswordInterceptorManager.instance().getServerUserPassword(context)) {
                 case Some(v) =>
                     username = v[0]
                     password = v[1]
@@ -563,11 +563,12 @@ public class PgConn {
             logger.debug("pgconn[${objId}] in startup recv ${m}")
             match (m) {
                 case Ok(msg) => match (msg) {
-                    case bm: AuthenticationMessage => if (config.scheme == DBType.Postgres) {
-                        pgAuth(bm, username, password)
-                    } else {
-                        ogAuth(bm, username, password)
-                    }
+                    case bm: AuthenticationMessage =>
+                        if (config.scheme == DBType.Postgres) {
+                            pgAuth(bm, username, password)
+                        } else {
+                            ogAuth(bm, username, password)
+                        }
                     case bm: NegotiateProtocolVersion => bm
                     case bm: BackendKeyData =>
                         this.pid = bm.processID
@@ -597,10 +598,10 @@ public class PgConn {
         var count = 1
         for (b in sqlBytes) {
             if (b == b'?') {
-                sb.appendAll("$${count}".toArray())
+                sb.add(all: "$${count}".toArray())
                 count++
             } else {
-                sb.append(b)
+                sb.add(b)
             }
         }
         return String.fromUtf8(unsafe { sb.getRawArray()[0..sb.size] })
@@ -684,8 +685,8 @@ public class PgConn {
         if (rr.closed) {
             return rr
         }
-        let paramFmts = Array<Int16>(paramValues.size, item: 1)
-        let resultFormats = Array<Int16>(paramValues.size, item: 1)
+        let paramFmts = Array<Int16>(paramValues.size, repeat: 1)
+        let resultFormats = Array<Int16>(paramValues.size, repeat: 1)
         let parse = Parse("", query, paramOIDs)
         this.send(parse)
         let bind = Bind("", "", paramFmts, paramValues, resultFormats)
@@ -700,16 +701,16 @@ public class PgConn {
             return rr
         }
         // 传给数据库的字段以文本为主，除去用户直接用二进制的对象，比如SqlBinary、SqlVarBinary、SqlClob、SqlBlob等，其他默认都会转为文本传输
-        let paramFmts = Array<Int16>(paramValues.size, item: 0)
+        let paramFmts = Array<Int16>(paramValues.size, repeat: 0)
         for (index in 0..paramValues.size) {
             if (paramValues[index].binaryformat == true) {
                 paramFmts[index] = 1
             }
         }
         // 数据库返回有的字段不支持二进制，比如aclitem，会导致服务返回异常，因此默认为文本方式，虽然牺牲了性能，但是胜在安全
-        var resultFormats = Array<Int16>(sd.fields.size, item: 0)
+        var resultFormats = Array<Int16>(sd.fields.size, repeat: 0)
         // if (config.binarytransfer) {
-        //     resultFormats = Array<Int16>(sd.fields.size, item: 1)
+        //     resultFormats = Array<Int16>(sd.fields.size, repeat: 1)
         // }
         let bind = Bind("", sd.name, paramFmts, paramValues, resultFormats)
         this.send(bind)
@@ -778,7 +779,7 @@ public class PgConn {
         }
     }
     public func send(msg: FrontendMessage) {
-        if (logger.level >= DEBUG) {
+        if (logger.level >= LogLevel.DEBUG) {
             logger.debug("pgconn[${objId}] send ${msg}")
         }
         fb.sendMessage(msg)
@@ -793,15 +794,16 @@ public class PgConn {
         peekedMsg = None
         match (msg) {
             case bm: ReadyForQuery => txStatus = bm.status
-            case bm: ParameterStatus => params.put(bm.paramName, bm.paramValue)
-            case bm: ErrorResponse => if (bm.getSeverity() == "FATAL") {
-                // FATAL也不关闭，让应用关闭，是否更好？
-                synchronized(statusMtx) {
-                    status = ConnStatus.Closed
+            case bm: ParameterStatus => params[bm.paramName] = bm.paramValue
+            case bm: ErrorResponse =>
+                if (bm.getSeverity() == "FATAL") {
+                    // FATAL也不关闭，让应用关闭，是否更好？
+                    synchronized(statusMtx) {
+                        status = ConnStatus.Closed
+                    }
+                    socket.close()
+                    return Err(SqlException(bm.getMessage()))
                 }
-                socket.close()
-                return Err(SqlException(bm.getMessage()))
-            }
             case bm: NoticeResponse => addNotice(bm)
             case bm: NotificationResponse => ()
             case _ => ()
@@ -845,7 +847,7 @@ public class PgConn {
                 // 如果当前锁的对象是statement
                 if (stname != "") {
                     if (statusStatement == stname) {
-                        // 如果是同一个statement在重复锁，目前按照与锁一次相同的方式处理
+                    // 如果是同一个statement在重复锁，目前按照与锁一次相同的方式处理
                     } else {
                         // 另一个statement已经锁了
                         ret = Some(SqlException("conn is busy processing another statement(${statusStatement})"))
@@ -895,8 +897,8 @@ public class PgConn {
             }
         }
     }
-    func scramAuth(mechanisms: Array<String>, password: String) {
-        let sc = scramClient(mechanisms, password)
+    func scramAuth(mechanisms: Array<String>, password: String, username: String) {
+        let sc = scramClient(mechanisms, password, username)
         let saslInitResp = SASLInitialResponse("SCRAM-SHA-256", sc.clientFirstMessage())
         send(saslInitResp)
         flush()
@@ -980,7 +982,7 @@ public class PgConn {
         if (!isMasterUseCache()) {
             // 如果不是主，那么连接到主
             var ignoreAddrs = ArrayList<(String, UInt16)>()
-            ignoreAddrs.append((curHost, curPort))
+            ignoreAddrs.add((curHost, curPort))
             resetToMasterConnection(ignoreAddrs)
             isMaster = true
         }

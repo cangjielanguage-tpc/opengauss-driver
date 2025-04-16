@@ -1,13 +1,13 @@
 /**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
- * You can use this software according to the terms and conditions of the Mulan PSL v2. 
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
  * You may obtain a copy of Mulan PSL v2 at:
- *            http://license.coscl.org.cn/MulanPSL2 
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, 
- * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, 
- * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
- * See the Mulan PSL v2 for more details. 
+ *            http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS,
+ * WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
  */
 package opengauss.driver
 
@@ -25,8 +25,7 @@ public class PGConnection <: Connection {
     let pgConn: PgConn
 
     public init(pgConn: PgConn) {
-        let rnd = Random()
-        rnd.seed = UInt64(DateTime.now().toUnixTimeStamp().toMilliseconds())
+        let rnd = Random(UInt64(DateTime.now().toUnixTimeStamp().toMilliseconds()))
         objId = rnd.nextUInt64()
         this.pgConn = pgConn
         closed.store(false)
@@ -43,7 +42,7 @@ public class PGConnection <: Connection {
 
     public prop state: ConnectionState {
         get() {
-            match(pgConn.getStatus()) {
+            match (pgConn.getStatus()) {
                 case ConnStatus.Connecting => return ConnectionState.Connecting
                 case ConnStatus.Uninitialized => return ConnectionState.Broken
                 case ConnStatus.Closed => return ConnectionState.Closed

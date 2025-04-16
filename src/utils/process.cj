@@ -25,7 +25,6 @@ package opengauss.utils
 
 import std.io.*
 import std.fs.*
-import std.os.*
 
 public func getCurrentThreadId(): String {
     return "${Thread.currentThread.id}"

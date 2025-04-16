@@ -12,6 +12,7 @@
 package opengauss.pgconn
 
 internal import encoding.hex.*
+import crypto.digest.*
 
 public func RFC5802Algorithm(
     password: String,
