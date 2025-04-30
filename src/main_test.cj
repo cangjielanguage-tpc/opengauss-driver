@@ -15,10 +15,10 @@ package opengauss
 internal import std.collection.*
 internal import std.sync.*
 internal import std.time.*
-internal import log.*
+internal import stdx.log.*
 internal import std.database.sql.*
-internal import encoding.json.*
-internal import net.tls.*
+internal import stdx.encoding.json.*
+internal import stdx.net.tls.*
 import opengauss.driver.*
 import opengauss.pgconn.*
 import opengauss.sema.*

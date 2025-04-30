@@ -66,6 +66,350 @@ public class Rows <: QueryResult {
         }
     }
 
+    public func get<T>(index: Int): T {
+        getOrNull<T>(index).getOrThrow() {
+            NoneValueException("value index(${index}) of row is None")
+        }
+    }
+
+    public func getOrNull<T>(index: Int): ?T {
+        if (index > rr.values.size) {
+            throw SqlException("the value index(${index}) is more than the column count(${rr.values.size})")
+        }
+        let df = rr.values[index]
+        if (df.valLen == -1) {
+            return None
+        }
+        let fd = rr.columns[index]
+
+        var dfval = df.val
+        match (fd.datatypeOid) {
+            case 0x58 =>
+                // blob，因为返回是字符串，因此需要把两个字节合并为一个字节
+                dfval = convertBlob(df.val)
+            case 0x56 =>
+                // raw，因为返回是字符串，因此需要把两个字节合并为一个字节
+                dfval = convertBlob(df.val)
+            case 0x11 =>
+                // bytea，因为返回是字符串，因此需要把两个字节合并为一个字节
+                dfval = convertBytea(df.val)
+            case _ => ()
+        }
+
+        let outer: ?T = None
+        match (outer) {
+            case v: ?String => return bytesToString(dfval) as T
+            case _ => ()
+        }
+        match (fd.datatypeOid) {
+            case 1000 | 1001 | 1002 | 1005 | 1007 | 1016 | 1009 | 199 | 143 | 1021 | 1022 | 1015 | 1182 | 1183 | 1115
+                | 1185 | 1270 => match (outer) {
+                case v: ?Array<Bool> => return getSqlArrayValue<Bool>(dfval, fd.fmtCode) as T
+                case v: ?Array<Float32> => return getSqlArrayValue<Float32>(dfval, fd.fmtCode) as T
+                case v: ?Array<Float64> => return getSqlArrayValue<Float64>(dfval, fd.fmtCode) as T
+                case v: ?Array<Int8> => return getSqlArrayValue<Int8>(dfval, fd.fmtCode) as T
+                case v: ?Array<Int16> => return getSqlArrayValue<Int16>(dfval, fd.fmtCode) as T
+                case v: ?Array<Int32> => return getSqlArrayValue<Int32>(dfval, fd.fmtCode) as T
+                case v: ?Array<Int64> => return getSqlArrayValue<Int64>(dfval, fd.fmtCode) as T
+                case v: ?Array<String> => return getSqlArrayValue<String>(dfval, fd.fmtCode) as T
+                case v: ?Array<Array<UInt8>> => return getSqlArrayValue<Array<UInt8>>(dfval, fd.fmtCode) as T
+                case v: ?Array<DateTime> => return getSqlArrayValue<DateTime>(dfval, fd.fmtCode) as T
+                case _ => throw SqlException("not supported type of param ${index} and the column is ${fd.name}")
+            }
+            case _ => ()
+        }
+        match (PGTypeMap.get(fd.datatypeOid)) {
+            case Some(fromFunc) =>
+                let v = fromFunc(dfval, fd.fmtCode)
+                match (v) {
+                    case value: Bool => match (outer) {
+                        case v: ?Bool => return value as T
+                        case v: ?String => return value.toString() as T
+                        case v: ?Array<Byte> => return value.toString().toArray() as T
+                        case v: ?InputStream =>
+                            var bas = ByteBuffer()
+                            bas.write(value.toString().toArray())
+                            return bas as T
+                        case v: ?Int8 => return if (value) {
+                            1
+                        } else {
+                            0
+                        } as T
+                        case v: ?Int16 => return if (value) {
+                            1
+                        } else {
+                            0
+                        } as T
+                        case v: ?Int32 => return if (value) {
+                            1
+                        } else {
+                            0
+                        } as T
+                        case v: ?Int64 => return if (value) {
+                            1
+                        } else {
+                            0
+                        } as T
+                        case v: ?Float16 => return if (value) {
+                            1.0f16
+                        } else {
+                            0.0f16
+                        } as T
+                        case v: ?Float32 => return if (value) {
+                            1.0f32
+                        } else {
+                            0.0f32
+                        } as T
+                        case v: ?Float64 => return if (value) {
+                            1.0f64
+                        } else {
+                            0.0f64
+                        } as T
+                        case _ => throw SqlException(
+                            "not supported type of param ${index} and the column is ${fd.name}")
+                    }
+                    case value: String => match (outer) {
+                        case v: ?Rune => return value.toRuneArray()[0] as T
+                        case v: ?String => return value as T
+                        case v: ?Array<Byte> => return value.toArray() as T
+                        case v: ?InputStream =>
+                            var bas = ByteBuffer()
+                            bas.write(value.toString().toArray())
+                            return bas as T
+                        case v: ?Bool => return parseBool(bytesToString(dfval).trimAscii()) as T
+                        case v: ?Int8 => return Int8.parse(bytesToString(dfval).trimAscii()) as T
+                        case v: ?Int16 => return Int16.parse(bytesToString(dfval).trimAscii()) as T
+                        case v: ?Int32 => return Int32.parse(bytesToString(dfval).trimAscii()) as T
+                        case v: ?Int64 => return Int64.parse(bytesToString(dfval).trimAscii()) as T
+                        case v: ?Float16 => return Float16.parse(bytesToString(dfval).trimAscii()) as T
+                        case v: ?Float32 => return Float32.parse(bytesToString(dfval).trimAscii()) as T
+                        case v: ?Float64 => return Float64.parse(bytesToString(dfval).trimAscii()) as T
+                        case v: ?DateTime => return bytesToDateTime(dfval) as T
+                        case v: ?Duration => return parseDurationStr(bytesToString(dfval)) as T
+                        case _ => throw SqlException(
+                            "not supported type of param ${index} and the column is ${fd.name}")
+                    }
+                    case value: Array<Byte> => match (outer) {
+                        case v: ?Array<Byte> => return value as T
+                        case v: ?InputStream =>
+                            var bas = ByteBuffer()
+                            bas.write(value.toString().toArray())
+                            return bas as T
+                        case _ => throw SqlException(
+                            "not supported type of param ${index} and the column is ${fd.name}")
+                    }
+                    case value: InputStream => match (outer) {
+                        case v: ?InputStream => return value as T
+                        case _ => throw SqlException(
+                            "not supported type of param ${index} and the column is ${fd.name}")
+                    }
+                    case value: Int8 => match (outer) {
+                        case v: ?Int8 => return Int8(value) as T
+                        case v: ?Int16 => return Int16(value) as T
+                        case v: ?Int32 => return Int32(value) as T
+                        case v: ?Int64 => return Int64(value) as T
+                        case v: ?String => return value.toString() as T
+                        case v: ?Rune => return value.toString().toRuneArray()[0] as T
+                        case v: ?InputStream =>
+                            var bas = ByteBuffer()
+                            bas.write(value.toString().toArray())
+                            return bas as T
+                        case v: ?Array<Byte> => return value.toString().toArray() as T
+                        case v: ?Bool => return if (value == 0) {
+                            false
+                        } else {
+                            true
+                        } as T
+                        case v: ?Float16 => return Float16(value) as T
+                        case v: ?Float32 => return Float32(value) as T
+                        case v: ?Float64 => return Float64(value) as T
+                        case _ => throw SqlException(
+                            "not supported type of param ${index} and the column is ${fd.name}")
+                    }
+                    case value: Int16 => match (outer) {
+                        case v: ?Int8 => return Int8(value) as T
+                        case v: ?Int16 => return Int16(value) as T
+                        case v: ?Int32 => return Int32(value) as T
+                        case v: ?Int64 => return Int64(value) as T
+                        case v: ?String => return value.toString() as T
+                        case v: ?Rune => return value.toString().toRuneArray()[0] as T
+                        case v: ?InputStream =>
+                            var bas = ByteBuffer()
+                            bas.write(value.toString().toArray())
+                            return bas as T
+                        case v: ?Array<Byte> => return value.toString().toArray() as T
+                        case v: ?Bool => return if (value == 0) {
+                            false
+                        } else {
+                            true
+                        } as T
+                        case v: ?Float16 => return Float16(value) as T
+                        case v: ?Float32 => return Float32(value) as T
+                        case v: ?Float64 => return Float64(value) as T
+                        case _ => throw SqlException(
+                            "not supported type of param ${index} and the column is ${fd.name}")
+                    }
+                    case value: Int32 => match (outer) {
+                        case v: ?Int8 => return Int8(value) as T
+                        case v: ?Int16 => return Int16(value) as T
+                        case v: ?Int32 => return Int32(value) as T
+                        case v: ?Int64 => return Int64(value) as T
+                        case v: ?String => return value.toString() as T
+                        case v: ?Rune => return value.toString().toRuneArray()[0] as T
+                        case v: ?InputStream =>
+                            var bas = ByteBuffer()
+                            bas.write(value.toString().toArray())
+                            return bas as T
+                        case v: ?Array<Byte> => return value.toString().toArray() as T
+                        case v: ?Bool => return if (value == 0) {
+                            false
+                        } else {
+                            true
+                        } as T
+                        case v: ?Float16 => return Float16(value) as T
+                        case v: ?Float32 => return Float32(value) as T
+                        case v: ?Float64 => return Float64(value) as T
+                        case _ => throw SqlException(
+                            "not supported type of param ${index} and the column is ${fd.name}")
+                    }
+                    case value: Int64 => match (outer) {
+                        case v: ?Int8 => return Int8(value) as T
+                        case v: ?Int16 => return Int16(value) as T
+                        case v: ?Int32 => return Int32(value) as T
+                        case v: ?Int64 => return Int64(value) as T
+                        case v: ?String => return value.toString() as T
+                        case v: ?Rune => return value.toString().toRuneArray()[0] as T
+                        case v: ?InputStream =>
+                            var bas = ByteBuffer()
+                            bas.write(value.toString().toArray())
+                            return bas as T
+                        case v: ?Array<Byte> => return value.toString().toArray() as T
+                        case v: ?Bool => return if (value == 0) {
+                            false
+                        } else {
+                            true
+                        } as T
+                        case v: ?Float16 => return Float16(value) as T
+                        case v: ?Float32 => return Float32(value) as T
+                        case v: ?Float64 => return Float64(value) as T
+                        case _ => throw SqlException(
+                            "not supported type of param ${index} and the column is ${fd.name}")
+                    }
+                    case value: Float32 => match (outer) {
+                        case v: ?Int8 => return Int8(value) as T
+                        case v: ?Int16 => return Int16(value) as T
+                        case v: ?Int32 => return Int32(value) as T
+                        case v: ?Int64 => return Int64(value) as T
+                        case v: ?String => return value.toString() as T
+                        case v: ?Rune => return value.toString().toRuneArray()[0] as T
+                        case v: ?InputStream =>
+                            var bas = ByteBuffer()
+                            bas.write(value.toString().toArray())
+                            return bas as T
+                        case v: ?Array<Byte> => return value.toString().toArray() as T
+                        case v: ?Bool => return if (value == 0.0) {
+                            false
+                        } else {
+                            true
+                        } as T
+                        case v: ?Float16 => return Float16(value) as T
+                        case v: ?Float32 => return Float32(value) as T
+                        case v: ?Float64 => return Float64(value) as T
+                        case _ => throw SqlException(
+                            "not supported type of param ${index} and the column is ${fd.name}")
+                    }
+                    case value: Float64 => match (outer) {
+                        case v: ?Int8 => return Int8(value) as T
+                        case v: ?Int16 => return Int16(value) as T
+                        case v: ?Int32 => return Int32(value) as T
+                        case v: ?Int64 => return Int64(value) as T
+                        case v: ?String => return value.toString() as T
+                        case v: ?Rune => return value.toString().toRuneArray()[0] as T
+                        case v: ?InputStream =>
+                            var bas = ByteBuffer()
+                            bas.write(value.toString().toArray())
+                            return bas as T
+                        case v: ?Array<Byte> => return value.toString().toArray() as T
+                        case v: ?Bool => return if (value == 0.0) {
+                            false
+                        } else {
+                            true
+                        } as T
+                        case v: ?Float16 => return Float16(value) as T
+                        case v: ?Float32 => return Float32(value) as T
+                        case v: ?Float64 => return Float64(value) as T
+                        case _ => throw SqlException(
+                            "not supported type of param ${index} and the column is ${fd.name}")
+                    }
+                    case value: DateTime => match (outer) {
+                        case v: ?DateTime => return value as T
+                        case v: ?String => return value.format("yyyy-MM-dd HH:mm:ss.SSO") as T
+                        case v: ?Rune => return value.format("yyyy-MM-dd HH:mm:ss.SSO").toRuneArray()[0] as T
+                        case v: ?InputStream =>
+                            var bas = ByteBuffer()
+                            bas.write(value.format("yyyy-MM-dd HH:mm:ss.SSO").toArray())
+                            return bas as T
+                        case v: ?Array<Byte> => return value.format("yyyy-MM-dd HH:mm:ss.SSO").toArray() as T
+                        case _ => throw SqlException(
+                            "not supported type of param ${index} and the column is ${fd.name}")
+                    }
+                    case value: Duration => match (outer) {
+                        case v: ?Duration => return value as T
+                        case v: ?String => return value.toString() as T
+                        case v: ?Rune => return value.toString().toRuneArray()[0] as T
+                        case v: ?InputStream =>
+                            var bas = ByteBuffer()
+                            bas.write(value.toString().toArray())
+                            return bas as T
+                        case v: ?Array<Byte> => return value.toString().toArray() as T
+                        case _ => throw SqlException(
+                            "not supported type of param ${index} and the column is ${fd.name}")
+                    }
+                    case _ => throw SqlException("not supported type of param ${index} and the column is ${fd.name}")
+                }
+            // 不知道的类型直接通过string来解析
+            case _ => match (outer) {
+                case v: ?Array<Bool> => return getSqlArrayValue<Bool>(dfval, fd.fmtCode) as T
+                case v: ?Array<Float32> => return getSqlArrayValue<Float32>(dfval, fd.fmtCode) as T
+                case v: ?Array<Float64> => return getSqlArrayValue<Float64>(dfval, fd.fmtCode) as T
+                case v: ?Array<Int8> => return getSqlArrayValue<Int8>(dfval, fd.fmtCode) as T
+                case v: ?Array<Int16> => return getSqlArrayValue<Int16>(dfval, fd.fmtCode) as T
+                case v: ?Array<Int32> => return getSqlArrayValue<Int32>(dfval, fd.fmtCode) as T
+                case v: ?Array<Int64> => return getSqlArrayValue<Int64>(dfval, fd.fmtCode) as T
+                case v: ?Array<String> => return getSqlArrayValue<String>(dfval, fd.fmtCode) as T
+                case v: ?Array<Array<UInt8>> => return getSqlArrayValue<Array<UInt8>>(dfval, fd.fmtCode) as T
+                case v: ?Array<DateTime> => return getSqlArrayValue<DateTime>(dfval, fd.fmtCode) as T
+                case v: ?Rune => return bytesToString(dfval).toRuneArray()[0] as T
+                case v: ?String => return bytesToString(dfval) as T
+                case v: ?InputStream =>
+                    var bas = ByteBuffer()
+                    bas.write(dfval.toArray())
+                    return bas as T
+                case v: ?Array<Byte> => return dfval as T
+                case v: ?Bool => return parseBool(bytesToString(dfval).trimAscii()) as T
+                case v: ?Int8 => return Int8.parse(bytesToString(dfval).trimAscii()) as T
+                case v: ?Int16 => return Int16.parse(bytesToString(dfval).trimAscii()) as T
+                case v: ?Int32 => return Int32.parse(bytesToString(dfval).trimAscii()) as T
+                case v: ?Int64 => return Int64.parse(bytesToString(dfval).trimAscii()) as T
+                case v: ?Float16 => return Float16.parse(bytesToString(dfval).trimAscii()) as T
+                case v: ?Float32 => return Float32.parse(bytesToString(dfval).trimAscii()) as T
+                case v: ?Float64 => return Float64.parse(bytesToString(dfval).trimAscii()) as T
+                case v: ?DateTime => return bytesToDateTime(dfval) as T
+                case v: ?Duration => return parseDurationStr(bytesToString(dfval)) as T
+                case _ => throw SqlException("not supported type of param ${index} and the column is ${fd.name}")
+            }
+        }
+        None
+    }
+
+    public func next(): Bool {
+        if (rr.nextRow() == false) {
+            this.close()
+            return false
+        }
+        return true
+    }
+
     /*
      * 向后移动一行，必须先调用一次 next 才能移动到第一行，第二次调用移动到第二行，依此类推。
      * 当返回 false 时结束。当是 false 时调用其它 get 函数会抛异常。
@@ -173,7 +517,8 @@ public class Rows <: QueryResult {
             case _ => ()
         }
         match (fd.datatypeOid) {
-            case 1000 | 1001 | 1002 | 1005 | 1007 | 1016 | 1009 | 199 | 143 | 1021 | 1022 | 1015 | 1182 | 1183 | 1115 | 1185 | 1270 =>
+            case 1000 | 1001 | 1002 | 1005 | 1007 | 1016 | 1009 | 199 | 143 | 1021 | 1022 | 1015 | 1182 | 1183 | 1115
+                | 1185 | 1270 =>
                 match (outer) {
                     case v: SqlArray<?Bool> => v.value = getSqlArrayValue<Bool>(dfval, fd.fmtCode)
                     case v: SqlArray<?Float32> => v.value = getSqlArrayValue<Float32>(dfval, fd.fmtCode)

@@ -32,6 +32,7 @@ public class Stmt <: Statement {
     let name: String
     let stmtId: Int64
     var execstart = false
+    let paramsMap: HashMap<Int, Any> = HashMap()
 
     let closed = AtomicBool(false)
 
@@ -92,6 +93,158 @@ public class Stmt <: Statement {
                 cis.add(fd2column(fd))
             }
             return cis.toArray()
+        }
+    }
+
+    public func set<T>(index: Int, value: T): Unit {
+        this.paramsMap.add(index, value)
+    }
+
+    public func setNull(index: Int): Unit {
+        this.paramsMap.remove(index)
+    }
+
+    public func update(): UpdateResult {
+        if (isClosed()) {
+            throw SqlException("the statement is closed")
+        }
+        while (true) {
+            // 锁连接，这个可以选择往外抛异常，和一直等待，目前暂时做一直等待处理，后续增加配置处理
+            match (cn.lock(name)) {
+                case Some(v) =>
+                    logger.info("${v.message}. sleep 1 second and try again")
+                    sleep(Duration.second)
+                case _ => break
+            }
+        }
+
+        execstart = true
+        var interceptorenabled = StmtInterceptorManager.instance().isInterceptorEnable()
+        var context = Option<StmtInterceptorContext>.None
+        if (interceptorenabled) {
+            var threadid = getCurrentThreadId()
+            var pgConnContext = PgConnInterceptorContext(cn.getConnId(), threadid, cn.getHost(), cn.getPort())
+            context = StmtInterceptorContext(pgConnContext, stmtId, stDesc.sql)
+        }
+        try {
+            match (context) {
+                case Some(v) => StmtInterceptorManager.instance().updateStart(v)
+                case _ => ()
+            }
+            let values = ArrayList<BindParameter>()
+            let oid = 0i32 //stDesc.paramOIDs[i]
+            for (i in 0..parameterColumnInfos.size) {
+                if (this.paramsMap.contains(i)) {
+                    values.add(bindValue(this.paramsMap.get(i), oid))
+                } else {
+                    values.add(BindParameter(-1, []))
+                }
+            }
+            match (stDesc.parse) {
+                case Some(v) =>
+                    if (stDesc.name.isEmpty()) {
+                        // 匿名语句总是发送，因为Parse消息、transaction等消息都有可能关闭匿名语句，因此总是发送匿名语句
+                        cn.send(v)
+                    } else {
+                        // 命名语句只发送一次
+                        cn.send(v)
+                        stDesc.parse = Option<Parse>.None
+                    }
+                case _ => ()
+            }
+            let rr = cn.execPrepared(stDesc, values.toArray())
+            let (cmdtag, err) = rr.close()
+            if (err != "") {
+                throw SqlException(err)
+            }
+            var lastInsertId = 0
+            if (rr.values.size == 1) {
+                let df = rr.values[0]
+                if (rr.columns[0].fmtCode == 0) {
+                    lastInsertId = Int64.tryParse(String.fromUtf8(df.val)) ?? 0
+                } else {
+                    lastInsertId = match (rr.columns[0].datatypeOid) {
+                        case 23 => // int4
+                            Int64(Int32.readBigEndian(df.val))
+                        case _ => 0
+                    }
+                }
+            }
+            var ra = RowsAffected(rr.rows(), lastInsertId)
+            match (context) {
+                case Some(v) => StmtInterceptorManager.instance().updateSuccess(v)
+                case _ => ()
+            }
+            return ra
+        } catch (ex: Exception) {
+            match (context) {
+                case Some(v) => StmtInterceptorManager.instance().updateException(v, ex)
+                case _ => ()
+            }
+            throw ex
+        }
+    }
+
+    public func query(): QueryResult {
+        if (isClosed()) {
+            throw SqlException("the statement is closed")
+        }
+        while (true) {
+            // 锁连接，这个可以选择往外抛异常，和一直等待，目前暂时做一直等待处理，后续增加配置处理
+            match (cn.lock(name)) {
+                case Some(v) =>
+                    logger.info("${v.message}. sleep 1 second and try again")
+                    sleep(Duration.second)
+                case _ => break
+            }
+        }
+        execstart = true
+        var interceptorenabled = StmtInterceptorManager.instance().isInterceptorEnable()
+        var context = Option<StmtInterceptorContext>.None
+        if (interceptorenabled) {
+            var threadid = getCurrentThreadId()
+            var pgConnContext = PgConnInterceptorContext(cn.getConnId(), threadid, cn.getHost(), cn.getPort())
+            context = StmtInterceptorContext(pgConnContext, stmtId, stDesc.sql)
+        }
+        try {
+            match (context) {
+                case Some(v) => StmtInterceptorManager.instance().queryStart(v)
+                case _ => ()
+            }
+            let values = ArrayList<BindParameter>()
+            let oid = 0i32 //stDesc.paramOIDs[i]
+            for (i in 0..parameterColumnInfos.size) {
+                if (this.paramsMap.contains(i)) {
+                    values.add(bindValue(this.paramsMap.get(i), oid))
+                } else {
+                    values.add(BindParameter(-1, []))
+                }
+            }
+            match (stDesc.parse) {
+                case Some(v) =>
+                    if (stDesc.name.isEmpty()) {
+                        // 匿名语句总是发送，因为Parse消息、transaction等消息都有可能关闭匿名语句，因此总是发送匿名语句
+                        cn.send(v)
+                    } else {
+                        // 命名语句只发送一次
+                        cn.send(v)
+                        stDesc.parse = Option<Parse>.None
+                    }
+                case _ => ()
+            }
+            let rr = cn.execPrepared(stDesc, values.toArray())
+            var qa = Rows(rr)
+            match (context) {
+                case Some(v) => StmtInterceptorManager.instance().querySuccess(v)
+                case _ => ()
+            }
+            return qa
+        } catch (ex: Exception) {
+            match (context) {
+                case Some(v) => StmtInterceptorManager.instance().queryException(v, ex)
+                case _ => ()
+            }
+            throw ex
         }
     }
 

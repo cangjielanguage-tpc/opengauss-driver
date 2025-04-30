@@ -11,7 +11,7 @@
  */
 package opengauss.sema
 
-internal import log.*
+internal import stdx.log.*
 internal import std.random.*
 internal import std.sync.*
 internal import std.time.*

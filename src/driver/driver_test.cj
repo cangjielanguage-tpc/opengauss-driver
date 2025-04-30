@@ -12,7 +12,7 @@
 package opengauss.driver
 
 internal import std.collection.*
-internal import log.*
+internal import stdx.log.*
 internal import std.database.sql.*
 internal import std.unittest.*
 import std.unittest.testmacro.*

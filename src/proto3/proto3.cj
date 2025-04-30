@@ -13,12 +13,12 @@ package opengauss.proto3
 
 internal import std.binary.*
 internal import std.io.*
-internal import log.*
+internal import stdx.log.*
 internal import std.math.*
 import std.sync.*
-internal import serialization.serialization.*
-internal import encoding.hex.*
-internal import encoding.json.*
+internal import stdx.serialization.serialization.*
+internal import stdx.encoding.hex.*
+internal import stdx.encoding.json.*
 internal import opengauss.chunkreader.*
 internal import std.collection.*
 internal import opengauss.utils.*
