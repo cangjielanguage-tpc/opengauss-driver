@@ -11,7 +11,7 @@
  */
 package opengauss.tinypool
 
-internal import log.*
+internal import stdx.log.*
 internal import std.sync.*
 import std.sync.*
 import opengauss.sema.*

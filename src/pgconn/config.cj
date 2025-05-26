@@ -13,7 +13,7 @@ package opengauss.pgconn
 
 internal import std.collection.*
 internal import std.time.*
-import net.tls.*
+import stdx.net.tls.*
 import opengauss.proto3.*
 
 public struct Config <: ToString {

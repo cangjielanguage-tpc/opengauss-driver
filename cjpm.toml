@@ -2,12 +2,24 @@
 
 [package]
   cjc-version = "0.53.4"
-  compile-option = "-Woff unused --diagnostic-format=noColor"
+  compile-option = "-Woff unused --diagnostic-format=noColor -Woff deprecated"
   description = "opengauss driver for cangjie"
-  link-option = "-lcrypto"
+  link-option = ""
   name = "opengauss"
-  output-type = "static"
+  output-type = "executable"
   src-dir = "src"
   target-dir = ""
   version = "1.0.1"
-  package-configuration = {}
+  [package.package-configuration]
+
+# 需要将stdx依赖路径添加到环境变量CANGJIE_STDX_PATH中
+
+[target.x86_64-w64-mingw32]                                                   
+  compile-option = "-Woff unused --diagnostic-format=noColor -Woff deprecated -lcrypt32"
+  [target.x86_64-w64-mingw32.bin-dependencies]
+    path-option = ["${CANGJIE_STDX_PATH}"]
+
+[target.x86_64-unknown-linux-gnu]
+  compile-option = "-Woff unused --diagnostic-format=noColor -Woff deprecated -ldl"
+  [target.x86_64-unknown-linux-gnu.bin-dependencies]
+    path-option = ["${CANGJIE_STDX_PATH}"]

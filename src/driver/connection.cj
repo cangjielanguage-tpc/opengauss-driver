@@ -16,13 +16,19 @@ import std.database.sql.*
 import std.sync.*
 import std.time.*
 import std.collection.*
-import net.tls.*
+import stdx.net.tls.*
 import opengauss.pgconn.*
 
 public class PGConnection <: Connection {
     let objId: UInt64
     var closed = AtomicBool(true)
     let pgConn: PgConn
+
+    public prop connection: PgConn {
+        get() {
+            this.pgConn
+        }
+    }
 
     public init(pgConn: PgConn) {
         let rnd = Random(UInt64(DateTime.now().toUnixTimeStamp().toMilliseconds()))

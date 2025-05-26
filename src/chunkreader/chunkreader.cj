@@ -13,7 +13,7 @@ package opengauss.chunkreader
 
 internal import std.collection.*
 internal import std.io.*
-internal import encoding.hex.*
+internal import stdx.encoding.hex.*
 import opengauss.slog
 
 const CHUNK_BUF_LENGTH: Int64 = 4096

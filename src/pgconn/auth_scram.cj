@@ -13,14 +13,14 @@ package opengauss.pgconn
 
 internal import std.convert.*
 internal import std.io.*
-import crypto.crypto.{SecureRandom}
-import crypto.digest.{SHA256, SHA1}
-internal import encoding.base64.*
-internal import serialization.serialization.*
-internal import encoding.json.*
+import stdx.crypto.crypto.{SecureRandom}
+import stdx.crypto.digest.{SHA256, SHA1}
+internal import stdx.encoding.base64.*
+internal import stdx.serialization.serialization.*
+internal import stdx.encoding.json.*
 import opengauss.subtle.*
 import opengauss.utils.*
-internal import log.*
+internal import stdx.log.*
 
 class scramClient <: Serializable<scramClient> {
     let mechanisms: Array<String>

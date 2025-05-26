@@ -17,7 +17,7 @@ import std.database.sql.*
 import std.random.{Random}
 import std.sync.*
 import std.time.*
-import net.tls.*
+import stdx.net.tls.*
 import opengauss.utils.*
 import opengauss.interx.*
 import opengauss.pgconn.*

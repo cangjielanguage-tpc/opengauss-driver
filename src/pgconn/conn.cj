@@ -12,7 +12,7 @@
 package opengauss.pgconn
 
 internal import std.convert.*
-internal import log.*
+internal import stdx.log.*
 internal import std.math.*
 internal import std.net.*
 internal import std.database.sql.*
@@ -20,7 +20,7 @@ internal import std.sync.AtomicInt64
 import std.sync.*
 import std.collection.*
 import std.time.*
-import net.tls.*
+import stdx.net.tls.*
 internal import opengauss.proto3.*
 internal import opengauss.error.*
 import opengauss.proto3
@@ -345,6 +345,22 @@ public class PgConn {
     var pgdb: ?PGDBInteface = Option<PGDBInteface>.None
     static var modifySqls = HashMap<String, String>()
     static let modifySqlsLock = ReentrantMutex()
+
+    public prop connPid: Int32 {
+        get() {
+            this.pid
+        }
+    }
+    public prop connSecretKey: Int32 {
+        get() {
+            this.secretKey
+        }
+    }
+    public prop connParams: HashMap<String, String> {
+        get() {
+            this.params.clone()
+        }
+    }
 
     public init(connId: Int64, config: Config, socket: StreamingSocket, host: String, port: UInt16, addrindex: Int32) {
         this.connId = connId

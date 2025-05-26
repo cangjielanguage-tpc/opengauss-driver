@@ -11,7 +11,7 @@
  */
 package opengauss.url
 
-internal import log.*
+internal import stdx.log.*
 internal import std.math.*
 import opengauss.slog
 

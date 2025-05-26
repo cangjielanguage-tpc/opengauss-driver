@@ -11,7 +11,7 @@
  */
 package opengauss.proto3
 
-import encoding.hex.*
+import stdx.encoding.hex.*
 
 public struct AuthenticationSASLContinue <: AuthenticationMessage & Serializable<AuthenticationSASLContinue> {
     var kind = b'R'
