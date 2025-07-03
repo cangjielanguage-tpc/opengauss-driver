@@ -11,7 +11,7 @@
  */
 package opengauss.tinypool
 
-internal import log.*
+internal import stdx.log.*
 internal import std.sync.*
 import std.sync.*
 import opengauss.sema.*
@@ -20,7 +20,7 @@ import opengauss.slog
 public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
     let logger = slog.Default()
     let DEFAULT_CONN_TIMEOUT = Duration.microsecond * (30)
-    let mux = ReentrantMutex()
+    let mux = Mutex()
     let idleEntry: BoundedQueue<Entry<T>>
     let options: Options<T>
     var ticker: Timer

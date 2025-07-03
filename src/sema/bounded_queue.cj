@@ -14,9 +14,9 @@ package opengauss.sema
 import opengauss.collections.{Queue as Q}
 
 public class BoundedQueue<T> {
-    let m: MultiConditionMonitor = MultiConditionMonitor()
-    var notFull: ConditionID
-    var notEmpty: ConditionID
+    let m: Mutex  = Mutex ()
+    var notFull: Condition
+    var notEmpty: Condition
     var maxSize: Int64
     let items: Q<T>
 
@@ -24,8 +24,8 @@ public class BoundedQueue<T> {
         this.maxSize = maxSize
         items = Q<T>(maxSize)
         synchronized(m) {
-            notFull = m.newCondition()
-            notEmpty = m.newCondition()
+            notFull = m.condition()
+            notEmpty = m.condition()
         }
     }
 
@@ -41,10 +41,10 @@ public class BoundedQueue<T> {
         synchronized(m) {
             while (items.size == maxSize) {
                 // If the queue is full, wait for the "queue notFull" event.
-                m.wait(notFull)
+                notFull.wait()
             }
             items.put(x)
-            m.notify(notEmpty)
+            notEmpty.notify()
         }
     }
 
@@ -52,13 +52,13 @@ public class BoundedQueue<T> {
         synchronized(m) {
             while (items.size == 0) {
                 // If the queue is empty, wait for the "queue notEmpty" event.
-                var w = m.wait(notEmpty, timeout: timeout)
+                var w = notEmpty.wait(timeout: timeout)
                 if (!w) {
                     return None
                 }
             }
             let x = items.get()
-            m.notify(notFull)
+            notFull.notify()
             return x
         }
     }
@@ -69,7 +69,7 @@ public class BoundedQueue<T> {
                 return None
             }
             let x = items.get()
-            m.notify(notFull)
+            notFull.notify()
             return x
         }
     }

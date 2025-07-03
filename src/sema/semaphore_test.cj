@@ -27,7 +27,7 @@ public class TestSemaphore {
         for (i in 0..10) {
             tickets.put(i + 1)
         }
-        let sema = Semaphore(4)
+        let sema = SemaphoreInner(4)
         let list = ArrayList<Future<Unit>>()
 
         for (i in 0..4) {
@@ -41,7 +41,7 @@ public class TestSemaphore {
         }
     }
 
-    func sell_ticket2(id: Int64, sema: Semaphore, tickets: Q<Int64>) {
+    func sell_ticket2(id: Int64, sema: SemaphoreInner, tickets: Q<Int64>) {
         println("cur id is ${id}")
         while (true) {
             var flag = sema.acquire(1, Duration.second)

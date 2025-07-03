@@ -1,7 +1,7 @@
 [dependencies]
 
 [package]
-  cjc-version = "0.53.4"
+  cjc-version = "1.0.0"
   compile-option = "-Woff unused --diagnostic-format=noColor"
   description = "opengauss driver for cangjie"
   link-option = "-lcrypto"
@@ -9,5 +9,10 @@
   output-type = "static"
   src-dir = "src"
   target-dir = ""
-  version = "1.0.1"
+  version = "1.0.2"
   package-configuration = {}
+
+
+[target.x86_64-unknown-linux-gnu]
+  [target.x86_64-unknown-linux-gnu.bin-dependencies]
+    path-option = ["/opt/install/stdx/linux_x86_64_llvm/static/stdx"]

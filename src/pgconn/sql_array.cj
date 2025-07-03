@@ -13,7 +13,7 @@ package opengauss.pgconn
 
 import std.binary.*
 
-public class SqlArray<T> <: SqlDbType {
+public class SqlArray<T> {
     private var _value: Array<T>
     private var _dimension = 0
     public init(value: Array<T>) {

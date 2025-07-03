@@ -12,7 +12,7 @@
 package opengauss.driver
 
 internal import std.collection.*
-internal import log.*
+internal import stdx.log.*
 internal import std.database.sql.*
 internal import std.unittest.*
 import std.unittest.testmacro.*
@@ -26,11 +26,15 @@ public class TestDriver {
         try (conn = db.connect()) {
             let sql = "select url from shortened_urls where id=$1"
             let stmt = conn.prepareStatement(sql)
-            let id = SqlBigInt(i)
-            try (q = stmt.query(id)) {
-                let url = SqlChar("")
-                while (q.next(url)) {
-                    println("${url.value}")
+            let id = i
+
+            stmt.set<Int64>(1, id)
+            try (q = stmt.query()) {
+                var url = ""
+                while (q.next()) {
+                    url = q.get<String>(1)
+
+                    println("${url}")
                 }
             }
         }

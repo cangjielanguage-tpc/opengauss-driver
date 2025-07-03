@@ -11,17 +11,17 @@
  */
 package opengauss.sema
 
-internal import log.*
+internal import stdx.log.*
 internal import std.random.*
 internal import std.sync.*
 internal import std.time.*
 import opengauss.slog
 
-public class Semaphore <: Equatable<Semaphore> {
+public class SemaphoreInner <: Equatable<SemaphoreInner> {
     let logger = slog.Default()
 
-    let m: MultiConditionMonitor = MultiConditionMonitor()
-    var semacond: ConditionID
+    let m: Mutex = Mutex()
+    var semacond: Condition
     let maxSize: Int64
     var state: Int64
     let objId: UInt64
@@ -32,15 +32,15 @@ public class Semaphore <: Equatable<Semaphore> {
         let rnd = Random(UInt64(DateTime.now().toUnixTimeStamp().toMilliseconds()))
         objId = rnd.nextUInt64()
         synchronized(m) {
-            semacond = m.newCondition()
+            semacond = m.condition()
         }
     }
 
-    public operator func !=(rhs: Semaphore): Bool {
+    public operator func !=(rhs: SemaphoreInner): Bool {
         return this.objId != rhs.objId
     }
 
-    public operator func ==(rhs: Semaphore): Bool {
+    public operator func ==(rhs: SemaphoreInner): Bool {
         return this.objId == rhs.objId
     }
 
@@ -48,14 +48,14 @@ public class Semaphore <: Equatable<Semaphore> {
         synchronized(m) {
             var cur = state
             while (cur == 0 || cur < n) {
-                var w = m.wait(semacond, timeout: timeout)
+                var w = semacond.wait(timeout: timeout)
                 if (!w) {
                     return None
                 }
             }
             state -= n
             if (state > 0) {
-                m.notify(semacond)
+                semacond.notify()
             }
             return n
         }
@@ -79,7 +79,7 @@ public class Semaphore <: Equatable<Semaphore> {
                 return false
             }
             state += n
-            m.notify(semacond)
+            semacond.notify()
             return true
         }
     }

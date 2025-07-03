@@ -52,36 +52,50 @@ public class TestStatement {
             @Assert(metadata.size > 0)
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var id = SqlVarchar("testStatement ${DateTime.now()}")
-            var updatetime = SqlTimestamp(DateTime.now())
-            var text1 = SqlVarchar("${id.value + " text1"}")
-            var updateresult = statement.update(id, updatetime, text1)
+            var id = "testStatement ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             sleep(Duration.second)
-            id = SqlVarchar("testStatement ${DateTime.now()}")
-            updatetime = SqlTimestamp(DateTime.now())
-            text1 = SqlVarchar("${id.value + " text1"}")
-            updateresult = statement.update(id, updatetime, text1)
+            id = "testStatement ${DateTime.now()}"
+            updatetime = DateTime.now()
+            text1 = "${id + " text1"}"
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             statement.close()
 
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            let updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            let text1Got = SqlVarchar("")
-            let queryResult = statement.query(id)
+            var updatetimeGot = DateTime.UnixEpoch
+            var text1Got = ""
+
+            statement.set<String>(1, id)
+            let queryResult = statement.query()
             var count: Int32 = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
@@ -111,12 +125,17 @@ public class TestStatement {
             @Assert(metadata.size > 0)
             var baseid = "testStatement ${DateTime.now()}"
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
+            
             var statement = conn.prepareStatement(sql)
             for (i in 0..10) {
-                var id = SqlVarchar("${baseid}_${i}")
-                var updatetime = SqlTimestamp(DateTime.now())
-                var text1 = SqlVarchar("${id.value + " text1"}")
-                var updateresult = statement.update(id, updatetime, text1)
+                var id = "${baseid}_${i}"
+                var updatetime = DateTime.now()
+                var text1 = "${id + " text1"}"
+
+                statement.set<String>(1, id)
+                statement.set<DateTime>(2, updatetime)
+                statement.set<String>(3, text1)
+                var updateresult = statement.update()
                 @Assert(updateresult.rowCount == 1)
             }
             statement.close()
@@ -124,15 +143,21 @@ public class TestStatement {
             for (i in 0..10) {
                 sql = "select id, updatetime, text1 from simpletest1 where id = ?"
                 statement = conn.prepareStatement(sql)
-                var id = SqlVarchar("${baseid}_${i}")
-                let updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-                let text1Got = SqlVarchar("")
-                let queryResult = statement.query(id)
+                var id = "${baseid}_${i}"
+                var updatetimeGot = DateTime.UnixEpoch
+                var text1Got = ""
+
+                statement.set<String>(1, id)
+                let queryResult = statement.query()
                 var count: Int32 = 0
-                while (queryResult.next(id, updatetimeGot, text1Got)) {
-                    println("updatetimeGot=${updatetimeGot.value}")
-                    println("text1Got=${text1Got.value} text1=${id.value + " text1"}")
-                    @Assert(text1Got.value == "${id.value + " text1"}")
+                while (queryResult.next()) {
+                    id = queryResult.get<String>(1)
+                    updatetimeGot = queryResult.get<DateTime>(2)
+                    text1Got = queryResult.get<String>(3)
+
+                    println("updatetimeGot=${updatetimeGot}")
+                    println("text1Got=${text1Got} text1=${id + " text1"}")
+                    @Assert(text1Got == "${id + " text1"}")
                     count++
                 }
                 @Assert(count == 1)
@@ -167,10 +192,14 @@ public class TestStatement {
                     var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
                     var statement = conn.prepareStatement(sql)
                     for (i in 0..10) {
-                        var id = SqlVarchar("${baseid}_${i}")
-                        var updatetime = SqlTimestamp(DateTime.now())
-                        var text1 = SqlVarchar("${id.value + " text1"}")
-                        var updateresult = statement.update(id, updatetime, text1)
+                        var id = "${baseid}_${i}"
+                        var updatetime = DateTime.now()
+                        var text1 = "${id + " text1"}"
+
+                        statement.set<String>(1, id)
+                        statement.set<DateTime>(2, updatetime)
+                        statement.set<String>(3, text1)
+                        var updateresult = statement.update()
                         @Assert(updateresult.rowCount == 1)
                     }
                     statement.close()
@@ -178,15 +207,21 @@ public class TestStatement {
                     for (i in 0..10) {
                         sql = "select id, updatetime, text1 from simpletest1 where id = ?"
                         statement = conn.prepareStatement(sql)
-                        var id = SqlVarchar("${baseid}_${i}")
-                        let updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-                        let text1Got = SqlVarchar("")
-                        let queryResult = statement.query(id)
+                        var id = "${baseid}_${i}"
+                        var updatetimeGot = DateTime.UnixEpoch
+                        var text1Got = ""
+
+                        statement.set<String>(1, id)
+                        let queryResult = statement.query()
                         var count: Int32 = 0
-                        while (queryResult.next(id, updatetimeGot, text1Got)) {
-                            println("updatetimeGot=${updatetimeGot.value}")
-                            println("text1Got=${text1Got.value} text1=${id.value + " text1"}")
-                            @Assert(text1Got.value == "${id.value + " text1"}")
+                        while (queryResult.next()) {
+                            id = queryResult.get<String>(1)
+                            updatetimeGot = queryResult.get<DateTime>(2)
+                            text1Got = queryResult.get<String>(3)
+
+                            println("updatetimeGot=${updatetimeGot}")
+                            println("text1Got=${text1Got} text1=${id + " text1"}")
+                            @Assert(text1Got == "${id + " text1"}")
                             count++
                         }
                         @Assert(count == 1)
@@ -204,10 +239,14 @@ public class TestStatement {
                     var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
                     var statement = conn.prepareStatement(sql)
                     for (i in 0..10) {
-                        var id = SqlVarchar("${baseid}_${i}")
-                        var updatetime = SqlTimestamp(DateTime.now())
-                        var text1 = SqlVarchar("${id.value + " text1"}")
-                        var updateresult = statement.update(id, updatetime, text1)
+                        var id = "${baseid}_${i}"
+                        var updatetime = DateTime.now()
+                        var text1 = "${id + " text1"}"
+
+                        statement.set<String>(1, id)
+                        statement.set<DateTime>(2, updatetime)
+                        statement.set<String>(3, text1)
+                        var updateresult = statement.update()
                         @Assert(updateresult.rowCount == 1)
                     }
                     statement.close()
@@ -215,15 +254,21 @@ public class TestStatement {
                     for (i in 0..10) {
                         sql = "select id, updatetime, text1 from simpletest1 where id = ?"
                         statement = conn.prepareStatement(sql)
-                        var id = SqlVarchar("${baseid}_${i}")
-                        let updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-                        let text1Got = SqlVarchar("")
-                        let queryResult = statement.query(id)
+                        var id = "${baseid}_${i}"
+                        var updatetimeGot = DateTime.UnixEpoch
+                        var text1Got = ""
+
+                        statement.set<String>(1, id)
+                        let queryResult = statement.query()
                         var count: Int32 = 0
-                        while (queryResult.next(id, updatetimeGot, text1Got)) {
-                            println("updatetimeGot=${updatetimeGot.value}")
-                            println("text1Got=${text1Got.value} text1=${id.value + " text1"}")
-                            @Assert(text1Got.value == "${id.value + " text1"}")
+                        while (queryResult.next()) {
+                            id = queryResult.get<String>(1)
+                            updatetimeGot = queryResult.get<DateTime>(2)
+                            text1Got = queryResult.get<String>(3)
+
+                            println("updatetimeGot=${updatetimeGot}")
+                            println("text1Got=${text1Got} text1=${id + " text1"}")
+                            @Assert(text1Got == "${id + " text1"}")
                             count++
                         }
                         @Assert(count == 1)

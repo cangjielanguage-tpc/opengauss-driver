@@ -48,17 +48,22 @@ public class TestRows {
         try (conn = ds.connect()) {
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var id = SqlVarchar("testConnection ${DateTime.now()}")
-            var updatetime = SqlTimestamp(DateTime.now())
-            var text1 = SqlVarchar("${id.value + " text1"}")
-            var updateresult = statement.update(id, updatetime, text1)
+            var id = "testConnection ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            var updateresult = statement.update()
             statement.close()
 
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            let updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            let text1Got = SqlVarchar("")
-            let queryResult = statement.query(id)
+            var updatetimeGot = DateTime.UnixEpoch
+            var text1Got = ""
+            statement.set<String>(1, id)
+            let queryResult = statement.query()
             var count: Int32 = 0
             let rowsOption = queryResult as Rows
             match (rowsOption) {
@@ -80,9 +85,13 @@ public class TestRows {
                             @Assert(columnInfo.nullable == true)
                         }
                     }
-                    while (rows.next(id, updatetimeGot, text1Got)) {
-                        @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                        @Assert(text1Got.value == text1.value)
+                    while (rows.next()) {
+                        id = rows.get<String>(1)
+                        updatetimeGot = rows.get<DateTime>(2)
+                        text1Got = rows.get<String>(3)
+
+                        @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                        @Assert(text1Got == text1)
                         count++
                     }
                     @Assert(rows.isClosed())

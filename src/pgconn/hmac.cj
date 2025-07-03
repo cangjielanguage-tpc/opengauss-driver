@@ -10,6 +10,7 @@
  * See the Mulan PSL v2 for more details. 
  */
 package opengauss.pgconn
+internal import std.crypto.digest.Digest
 
 public class HMac <: Digest {
     var ipadDigest: Digest
@@ -19,7 +20,7 @@ public class HMac <: Digest {
 
       public prop algorithm: String{
         get() {
-            "HMAC"
+            "HMac"
         }
     }
 
