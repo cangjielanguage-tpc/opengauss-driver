@@ -21,8 +21,10 @@ public class StmtDescription {
     public var paramOIDs = Array<Int32>()
     public var fields = Array<FieldDescription>()
     public var fieldsgot = false
-    public init(name: String, sql: String) {
+    public var paramCount: UInt16
+    public init(name: String, sql: String, paramCount: UInt16) {
         this.name = name
         this.sql = sql
+        this.paramCount = paramCount
     }
 }

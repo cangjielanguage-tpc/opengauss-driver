@@ -12,19 +12,19 @@
 package opengauss.driver
 
 internal import std.collection.*
-internal import log.*
+internal import stdx.log.*
 internal import std.net.*
 internal import std.database.sql.*
 internal import std.sync.*
 import std.time.*
-internal import net.tls.*
+internal import stdx.net.tls.*
 internal import opengauss.pgconn.*
 internal import opengauss.proto3.*
 internal import opengauss.sqlpool.*
 import opengauss.slog
 
 let logger = slog.Default()
-let tlsConfigMux = ReentrantMutex()
+let tlsConfigMux = Mutex()
 let tlsConfigRegistry = HashMap<String, TlsClientConfig>()
 let reservedKey = HashSet<String>(
     [

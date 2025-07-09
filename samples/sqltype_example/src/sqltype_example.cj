@@ -46,115 +46,105 @@ main(): Int64 {
         let metadata = conn.getMetaData()
         var sql = "insert into typetest1(char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1) values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
         var statement = conn.prepareStatement(sql)
-        var char1 = SqlChar("09:18:23")
-        var varchar1 = SqlVarchar("19:28:33.312")
+        var char1: String = "09:18:23"
+        var varchar1: String = "19:28:33.312"
         var clob1value = "21:58:53.651712"
         var clob1bas = ByteBuffer()
         clob1bas.write(clob1value.toArray())
-        var clob1 = SqlClob(clob1bas)
+        var clob1 = clob1bas
         var blob1value = "22:31:41.31242"
         var blob1bas = ByteBuffer()
         blob1bas.write(blob1value.toArray())
-        var blob1 = SqlBlob(blob1bas)
-        var boolean1 = SqlBool(true)
-        var tinyint1 = SqlByte(113i8)
-        var smallint1 = SqlSmallInt(-21i16)
-        var integer1 = SqlInteger(-19897i32)
-        var bigint1 = SqlBigInt(108917i64)
-        var real1 = SqlReal(909.91f32)
-        var double1 = SqlDouble(9571781818.9819f64)
-        var date1tmp = DateTime.parse("2020-12-02", "yyyy-MM-dd")
-        var date1 = SqlDate(date1tmp)
-        var time1tmp = DateTime.parse("2018-03-09 10:11:51 123456389", "yyyy-MM-dd HH:mm:ss SSS")
-        var time1 = SqlTime(time1tmp)
+        var blob1 = blob1bas
+        var boolean1: Bool = true
+        var tinyint1: Int8 = 113i8
+        var smallint1: Int16 = -21i16
+        var integer1: Int32 = -19897i32
+        var bigint1: Int64 = 108917i64
+        var real1: Float32 = 909.91f32
+        var double1: Float64 = 9571781818.9819f64
+        var date1tmp: DateTime = DateTime.parse("2020-12-02", "yyyy-MM-dd")
+        var date1 = date1tmp
+        var time1tmp: DateTime = DateTime.parse("2018-03-09 10:11:51 123456389", "yyyy-MM-dd HH:mm:ss SSS")
+        var time1 = time1tmp
         var time1tztmp = DateTime.parse("2016-11-21 21:01:01 223456389 +08", "yyyy-MM-dd HH:mm:ss SSS O")
-        var timetz1 = SqlTimeTz(time1tztmp)
+        var timetz1 = time1tztmp
         var timestamp1tmp = DateTime.parse("2008-11-15 11:20:11 323456389 +08", "yyyy-MM-dd HH:mm:ss SSS O")
-        var timestamp1 = SqlTimestamp(timestamp1tmp)
-        var interval1 = SqlInterval(Duration.second * 28237)
-        var updateresult = statement.update(
-            char1,
-            varchar1,
-            clob1,
-            blob1,
-            boolean1,
-            tinyint1,
-            smallint1,
-            integer1,
-            bigint1,
-            real1,
-            double1,
-            date1,
-            time1,
-            timetz1,
-            timestamp1,
-            interval1
-        )
+        var timestamp1: DateTime = timestamp1tmp
+        var interval1: Duration = Duration.second * 28237
+
+        statement.set<String>(1, char1)
+        statement.set<String>(2, varchar1)
+        statement.set<InputStream>(3, clob1)
+        statement.set<InputStream>(4, blob1)
+        statement.set<Bool>(5, boolean1)
+        statement.set<Int8>(6, tinyint1)
+        statement.set<Int16>(7, smallint1)
+        statement.set<Int32>(8, integer1)
+        statement.set<Int64>(9, bigint1)
+        statement.set<Float32>(10, real1)
+        statement.set<Float64>(11, double1)
+        statement.set<DateTime>(12, date1)
+        statement.set<DateTime>(13, time1)
+        statement.set<DateTime>(14, timetz1)
+        statement.set<DateTime>(15, timestamp1)
+        statement.set<Duration>(16, interval1)
+
+        var updateresult = statement.update()
         statement.close()
 
         sql = "select char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1 from typetest1 where varchar1 = ?"
         statement = conn.prepareStatement(sql)
-        var char1Got = SqlChar("")
-        var varchar1Got = SqlVarchar("")
-        var tmp = ByteBuffer()
-        var clob1Got = SqlClob(tmp)
-        var blob1Got = SqlBlob(tmp)
-        var boolean1Got = SqlBool(true)
-        var tinyint1Got = SqlByte(0i8)
-        var smallint1Got = SqlSmallInt(0i16)
-        var integer1Got = SqlInteger(0i32)
-        var bigint1Got = SqlBigInt(0i64)
-        var real1Got = SqlDouble(0.0f64)
-        var double1Got = SqlDouble(0.0f64)
-        var date1Got = SqlDate(DateTime.now())
-        var time1Got = SqlTime(DateTime.now())
-        var timetz1Got = SqlTime(DateTime.now())
-        var timestamp1Got = SqlTimeTz(DateTime.now())
-        var interval1Got = SqlInterval(Duration.second)
-        let queryResult = statement.query(varchar1)
-        var count = 0
-        while (queryResult.next(
-                char1Got,
-                varchar1Got,
-                clob1Got,
-                blob1Got,
-                boolean1Got,
-                tinyint1Got,
-                smallint1Got,
-                integer1Got,
-                bigint1Got,
-                real1Got,
-                double1Got,
-                date1Got,
-                time1Got,
-                timetz1Got,
-                timestamp1Got,
-                interval1Got
-            )) {
-            println("${char1Got.value.toString().trimAscii()} == ${char1.value.toString().trimAscii()}");
-            println("${varchar1Got.value.toString()} == ${varchar1.value.toString().trimAscii()}");
-            println("${inputStreamToStringMax1024(clob1Got.value)} == ${clob1value}");
-            println("${inputStreamToStringMax1024(blob1Got.value)} == ${blob1value}");
-            println("${boolean1Got.value} == ${boolean1.value}");
-            println("${tinyint1Got.value.toString()} == ${tinyint1.value}");
-            println("${smallint1Got.value.toString()} == ${smallint1.value}");
-            println("${integer1Got.value} == ${integer1.value}");
-            println("${bigint1Got.value} == ${bigint1.value}");
-            println("${real1Got.value.toString()} == ${real1.value}");
-            println("${double1Got.value.toString()} == ${double1.value}");
-            println("${date1Got.value.toString()} == ${date1.value}");
-            println("${time1Got.value.toString()} == ${time1.value}");
-            println("${timetz1Got.value.toString()} == ${timetz1.value}");
-            println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-            println("zoneId=${timestamp1Got.value.zoneId}")
-            println("${interval1Got.value.toString()} == ${interval1.value}");
+        statement.set<String>(1, varchar1)
+        
+        var count = 0        
+        let queryResult = statement.query()
+        while (queryResult.next()) {
+
+            var char1Got = queryResult.get<String>(1)//SqlChar("")
+            var varchar1Got = queryResult.get<String>(2)//SqlVarchar("")
+            // var tmp = ByteBuffer()
+            var clob1Got = queryResult.get<InputStream>(3)//SqlClob(tmp)
+            var blob1Got = queryResult.get<InputStream>(4)//SqlBlob(tmp)
+            var boolean1Got = queryResult.get<Bool>(5)//SqlBool(true)
+            var tinyint1Got = queryResult.get<Int8>(6)//SqlByte(0i8)
+            var smallint1Got = queryResult.get<Int16>(7)//SqlSmallInt(0i16)
+            var integer1Got = queryResult.get<Int32>(8)//SqlInteger(0i32)
+            var bigint1Got = queryResult.get<Int64>(9)//SqlBigInt(0i64)
+            var real1Got = queryResult.get<Float32>(10)//SqlDouble(0.0f64)
+            var double1Got = queryResult.get<Float64>(11)//SqlDouble(0.0f64)
+            var date1Got = queryResult.get<DateTime>(12)//SqlDate(DateTime.now())
+            var time1Got = queryResult.get<DateTime>(13)//SqlTime(DateTime.now())
+            var timetz1Got = queryResult.get<DateTime>(14)//SqlTime(DateTime.now())
+            var timestamp1Got = queryResult.get<DateTime>(15)//SqlTimeTz(DateTime.now())
+            var interval1Got = queryResult.get<Duration>(16)//SqlInterval(Duration.second)          
+
+
+            println("${char1Got.toString().trimAscii()} == ${char1.toString().trimAscii()}");
+            println("${varchar1Got.toString()} == ${varchar1.toString().trimAscii()}");
+            println("${inputStreamToStringMax1024(clob1Got)} == ${clob1value}");
+            println("${inputStreamToStringMax1024(blob1Got)} == ${blob1value}");
+            println("${boolean1Got} == ${boolean1}");
+            println("${tinyint1Got.toString()} == ${tinyint1}");
+            println("${smallint1Got.toString()} == ${smallint1}");
+            println("${integer1Got} == ${integer1}");
+            println("${bigint1Got} == ${bigint1}");
+            println("${real1Got.toString()} == ${real1}");
+            println("${double1Got.toString()} == ${double1}");
+            println("${date1Got.toString()} == ${date1}");
+            println("${time1Got.toString()} == ${time1}");
+            println("${timetz1Got.toString()} == ${timetz1}");
+            println("${timestamp1Got.toString()} == ${timestamp1}");
+            println("zoneId=${timestamp1Got.zoneId}")
+            println("${interval1Got.toString()} == ${interval1}");
             count++
         }
         statement.close()
 
         sql = "delete from typetest1 where varchar1 = ?"
         statement = conn.prepareStatement(sql)
-        statement.query(varchar1)
+        statement.set<String>(1, varchar1)
+        statement.query()
         statement.close()
     } catch (ex: Exception) {
         ex.printStackTrace()

@@ -11,7 +11,7 @@
  */
 package opengauss.pgconn
 
-internal import net.tls.{CertificateVerifyMode, TlsClientConfig}
+internal import stdx.net.tls.{CertificateVerifyMode, TlsClientConfig}
 import opengauss.url
 import opengauss.utils.*
 

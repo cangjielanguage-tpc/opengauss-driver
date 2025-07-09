@@ -11,9 +11,9 @@
  */
 package opengauss.slog
 
-import log.*
+import stdx.log.*
 import std.sync.*
-import logger.*
+import stdx.logger.*
 import std.env.*
 
 let logger = Box<Logger>(SimpleLogger(getStdOut()))

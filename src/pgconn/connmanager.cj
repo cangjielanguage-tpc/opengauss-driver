@@ -35,11 +35,11 @@ public struct ConnHolder {
 
 public class ConnManager {
     var connMap = HashMap<String, ConnHolder>()
-    let connMapLock = ReentrantReadWriteMutex()
+    let connMapLock = ReadWriteLock()
 
     var connIndex = AtomicInt64(0)
 
-    static let instLock = ReentrantMutex()
+    static let instLock = Mutex()
     static var inst: ?ConnManager = Option<ConnManager>.None
 
     public static func instance(): ConnManager {
@@ -60,7 +60,7 @@ public class ConnManager {
     public func add(host: String, port: UInt16): Unit {
         let key = "${host}:${port}"
         try {
-            connMapLock.writeMutex.lock()
+            connMapLock.writeLock.lock()
             var conn = connMap.get(key)
             match (conn) {
                 case Some(v) =>
@@ -75,14 +75,14 @@ public class ConnManager {
                     connMap[key] = connHolder
             }
         } finally {
-            connMapLock.writeMutex.unlock()
+            connMapLock.writeLock.unlock()
         }
     }
 
     public func remove(host: String, port: UInt16): Unit {
         let key = "${host}:${port}"
         try {
-            connMapLock.writeMutex.lock()
+            connMapLock.writeLock.lock()
             var conn = connMap.get(key)
             match (conn) {
                 case Some(v) =>
@@ -96,7 +96,7 @@ public class ConnManager {
                 case _ => ()
             }
         } finally {
-            connMapLock.writeMutex.unlock()
+            connMapLock.writeLock.unlock()
         }
     }
 
@@ -113,14 +113,14 @@ public class ConnManager {
         let key = "${host}:${port}"
         var ret = 0i32
         try {
-            connMapLock.readMutex.lock()
+            connMapLock.readLock.lock()
             let conn = connMap.get(key)
             match (conn) {
                 case Some(v) => ret = v.connCount
                 case _ => ()
             }
         } finally {
-            connMapLock.readMutex.unlock()
+            connMapLock.readLock.unlock()
         }
         return ret
     }

@@ -16,7 +16,7 @@ import std.database.sql.*
 import std.sync.*
 import std.time.*
 import std.collection.*
-import net.tls.*
+import stdx.net.tls.*
 import opengauss.pgconn.*
 
 public class PGConnection <: Connection {
@@ -94,7 +94,7 @@ public class PGConnection <: Connection {
         }
     }
 
-    public func update(sql: String, params: Array<SqlDbType>): UpdateResult {
+    public func update(sql: String): UpdateResult {
         let rr = pgConn.simpleExec(sql)
         let (cmdtag, err) = rr.close()
         if (err != "") {
@@ -103,7 +103,7 @@ public class PGConnection <: Connection {
         var ra = RowsAffected(rr.rows(), 0)
         return ra
     }
-    public func query(sql: String, params: Array<SqlDbType>): QueryResult {
+    public func query(sql: String): QueryResult {
         let rr = pgConn.simpleExec(sql)
         var qr = Rows(rr)
         return qr

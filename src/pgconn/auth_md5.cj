@@ -12,13 +12,16 @@
 package opengauss.pgconn
 
 internal import std.crypto.digest.*
-internal import crypto.digest.{MD5, SHA256}
+internal import stdx.crypto.digest.{MD5, SHA256}
 
 func authMd5(username: String, password: String, salt: Array<Byte>): String {
     // concat('md5', md5(concat(md5(concat(password, username)), random-salt)))
     var md5 = MD5()
-    var pu = toHexString(digest(md5, password + username))
-    return "md5" + toHexString(digest(md5, pu + unsafe { String.fromUtf8Unchecked(salt) }))
+    md5.write((password + username).toArray())
+    var pu = toHexString(md5.finish())
+    md5.reset()
+    md5.write((pu + unsafe { String.fromUtf8Unchecked(salt) }).toArray())
+    return "md5" + toHexString(md5.finish())
 }
 
 func authSha256(username: String, password: String, token: Array<Byte>, salt: Array<Byte>): String {

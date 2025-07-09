@@ -12,7 +12,7 @@
 package opengauss.pgconn
 
 internal import std.convert.*
-internal import log.*
+internal import stdx.log.*
 internal import std.math.*
 internal import std.net.*
 internal import std.database.sql.*
@@ -20,7 +20,7 @@ internal import std.sync.AtomicInt64
 import std.sync.*
 import std.collection.*
 import std.time.*
-import net.tls.*
+import stdx.net.tls.*
 internal import opengauss.proto3.*
 internal import opengauss.error.*
 import opengauss.proto3
@@ -331,7 +331,7 @@ public class PgConn {
     var namei = AtomicInt64(1)
     var peekedMsg: ?proto3.BackendMessage = None
     var status = ConnStatus.Connecting
-    let statusMtx = ReentrantMutex()
+    let statusMtx = Mutex()
     var statusStatement: String = ""
     let objId = objIdSeed.fetchAdd(1)
     let maxNoticeCount = 100
@@ -340,11 +340,11 @@ public class PgConn {
     var curHost = ""
     var curPort = 0u16
     var useCurAddrOnly = false
-    let instanceLock = ReentrantMutex()
+    let instanceLock = Mutex()
     var notices = ArrayList<NoticeResponse>()
     var pgdb: ?PGDBInteface = Option<PGDBInteface>.None
     static var modifySqls = HashMap<String, String>()
-    static let modifySqlsLock = ReentrantMutex()
+    static let modifySqlsLock = Mutex()
 
     public init(connId: Int64, config: Config, socket: StreamingSocket, host: String, port: UInt16, addrindex: Int32) {
         this.connId = connId
@@ -592,10 +592,10 @@ public class PgConn {
     func genStmtName(): String {
         return "og_${namei.fetchAdd(1)}"
     }
-    func canonicalPlaceholder(sql: String): String {
+    func canonicalPlaceholder(sql: String): (String, UInt16) {
         let sqlBytes = sql.toArray()
         let sb = ArrayList<Byte>()
-        var count = 1
+        var count: UInt16 = 1
         for (b in sqlBytes) {
             if (b == b'?') {
                 sb.add(all: "$${count}".toArray())
@@ -604,7 +604,7 @@ public class PgConn {
                 sb.add(b)
             }
         }
-        return String.fromUtf8(unsafe { sb.getRawArray()[0..sb.size] })
+        return (String.fromUtf8(unsafe { sb.getRawArray()[0..sb.size] }), count - 1)
     }
     public func prepare(sql: String, paramOIDs: Array<Int32>): Result<StmtDescription> {
         // 为sql准备数据库实例，如果sql属于写sql，并且数据库连接的是集群，那么需要把sql发到主实例上
@@ -618,7 +618,7 @@ public class PgConn {
                 case _ => break
             }
         }
-        let query = canonicalPlaceholder(sql)
+        let (query, paramCount) = canonicalPlaceholder(sql)
         // 默认使用匿名预备语句
         var name = ""
         if (config.namedstatement) {
@@ -636,7 +636,7 @@ public class PgConn {
         // this.send(sync)
         // this.flush()
 
-        var stDesc = StmtDescription(name, query)
+        var stDesc = StmtDescription(name, query, paramCount)
         stDesc.parse = Some(parse)
         // 先不进行消息接收，在statement执行时，再进行信息接收
         // var parseErr = false

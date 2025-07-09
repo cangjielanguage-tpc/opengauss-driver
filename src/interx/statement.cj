@@ -51,9 +51,9 @@ public interface StmtInterceptorInteface <: Interceptor {
 public class StmtInterceptorManager {
     var interceptors = ArrayList<StmtInterceptorInteface>()
     var interceptorcount = 0i64
-    let interceptorsLock = ReentrantReadWriteMutex()
+    let interceptorsLock = ReadWriteLock()
 
-    static let instLock = ReentrantMutex()
+    static let instLock = Mutex()
     static var inst: ?StmtInterceptorManager = Option<StmtInterceptorManager>.None
 
     let logger = slog.Default()
@@ -81,7 +81,7 @@ public class StmtInterceptorManager {
         var add = false
         var index = 0i64
         try {
-            interceptorsLock.writeMutex.lock()
+            interceptorsLock.writeLock.lock()
             for (itcpt in interceptors) {
                 if (interceptor.name() == itcpt.name()) {
                     throw SqlException("the interceptor ${interceptor.name()} exists already")
@@ -100,13 +100,13 @@ public class StmtInterceptorManager {
             }
             interceptorcount = interceptors.size
         } finally {
-            interceptorsLock.writeMutex.unlock()
+            interceptorsLock.writeLock.unlock()
         }
     }
 
     public func unregisterInterceptor(name: String): Unit {
         try {
-            interceptorsLock.writeMutex.lock()
+            interceptorsLock.writeLock.lock()
             var index = 0
             for (itcpt in interceptors) {
                 if (name == itcpt.name()) {
@@ -119,19 +119,19 @@ public class StmtInterceptorManager {
             }
             interceptorcount = interceptors.size
         } finally {
-            interceptorsLock.writeMutex.unlock()
+            interceptorsLock.writeLock.unlock()
         }
     }
 
     public func listInterceptors(): ArrayList<StmtInterceptorInteface> {
         var ret = ArrayList<StmtInterceptorInteface>()
         try {
-            interceptorsLock.readMutex.lock()
+            interceptorsLock.readLock.lock()
             for (itcpt in interceptors) {
                 ret.add(itcpt)
             }
         } finally {
-            interceptorsLock.readMutex.unlock()
+            interceptorsLock.readLock.unlock()
         }
         return ret
     }

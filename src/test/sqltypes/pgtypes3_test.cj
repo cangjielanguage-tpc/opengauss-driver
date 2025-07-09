@@ -54,127 +54,129 @@ public class TestTypes3 {
             @Assert(metadata.size > 0)
             var sql = "insert into typetest1(char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1) values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var char1 = SqlReal(999.999f32)
-            var varchar1 = SqlReal(-999.999f32)
-            var clob1 = SqlReal(89112.3f32)
+            var char1 = 999.999f32
+            var varchar1 = -999.999f32
+            var clob1 = 89112.3f32
             // blob类型目前还需要使用binary类型，要不然会有问题
-            var blob1 = SqlBinary("8871.8".toArray())
+            var blob1 = "8871.8".toArray()
             // SqlReal不支持转换为boolean以及整数
-            var boolean1 = SqlBool(true)
-            var tinyint1 = SqlByte(113i8)
-            var smallint1 = SqlSmallInt(-21i16)
-            var integer1 = SqlInteger(-19897i32)
-            var bigint1 = SqlBigInt(108917i64)
-            var real1 = SqlReal(908.91f32)
-            var double1 = SqlReal(98.9819f32)
+            var boolean1 = true
+            var tinyint1 = 113i8
+            var smallint1 = -21i16
+            var integer1 = -19897i32
+            var bigint1 = 108917i64
+            var real1 = 908.91f32
+            var double1 = 98.9819f32
             // 时间使用SqlReal无意义，因此不测试
             var date1tmp = DateTime.parse("2021-01-01", "yyyy-MM-dd")
-            var date1 = SqlDate(date1tmp)
+            var date1 = date1tmp
             var time1tmp = DateTime.parse("2021-01-01 20:01:01 123456389", "yyyy-MM-dd HH:mm:ss SSS")
-            var time1 = SqlTime(time1tmp)
+            var time1 = time1tmp
             var time1tztmp = DateTime.parse("2021-01-01 21:01:01 223456389 +08", "yyyy-MM-dd HH:mm:ss SSS O")
-            var timetz1 = SqlTimeTz(time1tztmp)
+            var timetz1 = time1tztmp
             var timestamp1tmp = DateTime.parse("2020-01-05 01:10:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
-            var timestamp1 = SqlTimestamp(timestamp1tmp)
-            var interval1 = SqlInterval(Duration.second * 9998237)
-            var updateresult = statement.update(
-                char1,
-                varchar1,
-                clob1,
-                blob1,
-                boolean1,
-                tinyint1,
-                smallint1,
-                integer1,
-                bigint1,
-                real1,
-                double1,
-                date1,
-                time1,
-                timetz1,
-                timestamp1,
-                interval1
-            )
+            var timestamp1 = timestamp1tmp
+            var interval1 = Duration.second * 9998237
+
+            statement.set<Float32>(1, char1)
+            statement.set<Float32>(2, varchar1)
+            statement.set<Float32>(3, clob1)
+            statement.set<Array<Byte>>(4, blob1)
+            statement.set<Bool>(5, boolean1)
+            statement.set<Int8>(6, tinyint1)
+            statement.set<Int16>(7, smallint1)
+            statement.set<Int32>(8, integer1)
+            statement.set<Int64>(9, bigint1)
+            statement.set<Float32>(10, real1)
+            statement.set<Float32>(11, double1)
+            statement.set<DateTime>(12, date1)
+            statement.set<DateTime>(13, time1)
+            statement.set<DateTime>(14, timetz1)
+            statement.set<DateTime>(15, timestamp1)
+            statement.set<Duration>(16, interval1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             statement.close()
 
             sql = "select char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1 from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            var char1Got = SqlReal(0.0f32)
-            var varchar1Got = SqlReal(0.0f32)
-            var clob1Got = SqlReal(0.0f32)
-            var blob1Got = SqlReal(0.0f32)
-            var boolean1Got = SqlReal(0.0f32)
-            var tinyint1Got = SqlReal(0.0f32)
-            var smallint1Got = SqlReal(0.0f32)
-            var integer1Got = SqlReal(0.0f32)
-            var bigint1Got = SqlReal(0.0f32)
-            var real1Got = SqlReal(0.0f32)
-            var double1Got = SqlReal(0.0f32)
-            var date1Got = SqlDate(DateTime.now())
-            var time1Got = SqlTime(DateTime.now())
-            var timetz1Got = SqlTimeTz(DateTime.now())
-            var timestamp1Got = SqlTimestamp(DateTime.now())
-            var interval1Got = SqlInterval(Duration.second)
-            let queryResult = statement.query(varchar1)
+            var char1Got = 0.0f32
+            var varchar1Got = 0.0f32
+            var clob1Got = 0.0f32
+            var blob1Got = 0.0f32
+            var boolean1Got = 0.0f32
+            var tinyint1Got = 0.0f32
+            var smallint1Got = 0.0f32
+            var integer1Got = 0.0f32
+            var bigint1Got = 0.0f32
+            var real1Got = 0.0f32
+            var double1Got = 0.0f32
+            var date1Got = DateTime.now()
+            var time1Got = DateTime.now()
+            var timetz1Got = DateTime.now()
+            var timestamp1Got = DateTime.now()
+            var interval1Got = Duration.second
+
+            statement.set<Float32>(1, varchar1)
+            let queryResult = statement.query()
             var count = 0
-            while (queryResult.next(
-                    char1Got,
-                    varchar1Got,
-                    clob1Got,
-                    blob1Got,
-                    boolean1Got,
-                    tinyint1Got,
-                    smallint1Got,
-                    integer1Got,
-                    bigint1Got,
-                    real1Got,
-                    double1Got,
-                    date1Got,
-                    time1Got,
-                    timetz1Got,
-                    timestamp1Got,
-                    interval1Got
-                )) {
-                println("${char1Got.value.toString().trimAscii()} == ${char1.value.toString().trimAscii()}");
-                @Assert(doubleEquals(Float64(char1Got.value), Float64.parse(char1.value.toString().trimAscii())))
-                println("${varchar1Got.value.toString()} == ${varchar1.value.toString().trimAscii()}");
-                @Assert(doubleEquals(Float64(varchar1Got.value), Float64.parse(varchar1.value.toString())))
-                println("${clob1Got.value.toString()} == ${clob1.value.toString().trimAscii()}");
-                @Assert(doubleEquals(Float64(clob1Got.value), Float64.parse(clob1.value.toString().trimAscii())))
-                println("${blob1Got.value.toString().trimAscii()} == ${bytesToString(blob1.value)}");
-                @Assert(doubleEquals(Float64(blob1Got.value), Float64.parse(bytesToString(blob1.value))))
-                println("${boolean1Got.value != 0.0} == ${boolean1.value}");
-                @Assert((boolean1Got.value != 0.0) == boolean1.value)
-                println("${tinyint1Got.value.toString()} == ${tinyint1.value}");
-                @Assert(tinyint1Got.value == Float32(tinyint1.value))
-                println("${smallint1Got.value.toString()} == ${smallint1.value}");
-                @Assert(doubleEquals(Float64(smallint1Got.value), Float64(smallint1.value)))
-                println("${Int32(integer1Got.value).toString()} == ${integer1.value}");
-                @Assert(doubleEquals(Float64(integer1Got.value), Float64(integer1.value)))
-                println("${Int64(bigint1Got.value).toString()} == ${bigint1.value}");
-                @Assert(doubleEquals(Float64(bigint1Got.value), Float64(bigint1.value)))
-                println("${real1Got.value.toString()} == ${real1.value}");
-                @Assert(doubleEquals(Float64(real1Got.value), Float64(real1.value)))
-                println("${double1Got.value.toString()} == ${double1.value}");
-                @Assert(doubleEquals(Float64(double1Got.value), Float64(double1.value)))
-                println("${date1Got.value.toString()} == ${date1.value}");
-                @Assert(date1Got.value.year == date1.value.year)
-                @Assert(date1Got.value.month == date1.value.month)
-                @Assert(date1Got.value.dayOfMonth == date1.value.dayOfMonth)
-                println("${time1Got.value.toString()} == ${time1.value}");
-                @Assert(time1Got.value.hour == time1.value.hour)
-                @Assert(time1Got.value.minute == time1.value.minute)
-                @Assert(time1Got.value.second == time1.value.second)
-                println("${timetz1Got.value.toString()} == ${timetz1.value}");
-                @Assert(timetz1Got.value.hour == timetz1.value.hour)
-                @Assert(timetz1Got.value.minute == timetz1.value.minute)
-                @Assert(timetz1Got.value.second == timetz1.value.second)
-                @Assert(timetz1Got.value.zoneId == timetz1.value.zoneId)
-                println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                @Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
-                println("${interval1Got.value.toString()} == ${interval1.value}");
-                @Assert(interval1Got.value == interval1.value)
+            while (queryResult.next()) {
+                char1Got = queryResult.get<Float32>(1)
+                varchar1Got = queryResult.get<Float32>(2)
+                clob1Got = queryResult.get<Float32>(3)
+                blob1Got = queryResult.get<Float32>(4)
+                boolean1Got = queryResult.get<Float32>(5)
+                tinyint1Got = queryResult.get<Float32>(6)
+                smallint1Got = queryResult.get<Float32>(7)
+                integer1Got = queryResult.get<Float32>(8)
+                bigint1Got = queryResult.get<Float32>(9)
+                real1Got = queryResult.get<Float32>(10)
+                double1Got = queryResult.get<Float32>(11)
+                date1Got = queryResult.get<DateTime>(12)
+                time1Got = queryResult.get<DateTime>(13)
+                timetz1Got = queryResult.get<DateTime>(14)
+                timestamp1Got = queryResult.get<DateTime>(15)
+                interval1Got = queryResult.get<Duration>(16)
+
+                println("${char1Got.toString().trimAscii()} == ${char1.toString().trimAscii()}");
+                @Assert(doubleEquals(Float64(char1Got), Float64.parse(char1.toString().trimAscii())))
+                println("${varchar1Got.toString()} == ${varchar1.toString().trimAscii()}");
+                @Assert(doubleEquals(Float64(varchar1Got), Float64.parse(varchar1.toString())))
+                println("${clob1Got.toString()} == ${clob1.toString().trimAscii()}");
+                @Assert(doubleEquals(Float64(clob1Got), Float64.parse(clob1.toString().trimAscii())))
+                println("${blob1Got.toString().trimAscii()} == ${bytesToString(blob1)}");
+                @Assert(doubleEquals(Float64(blob1Got), Float64.parse(bytesToString(blob1))))
+                println("${boolean1Got != 0.0} == ${boolean1}");
+                @Assert((boolean1Got != 0.0) == boolean1)
+                println("${tinyint1Got.toString()} == ${tinyint1}");
+                @Assert(tinyint1Got == Float32(tinyint1))
+                println("${smallint1Got.toString()} == ${smallint1}");
+                @Assert(doubleEquals(Float64(smallint1Got), Float64(smallint1)))
+                println("${Int32(integer1Got).toString()} == ${integer1}");
+                @Assert(doubleEquals(Float64(integer1Got), Float64(integer1)))
+                println("${Int64(bigint1Got).toString()} == ${bigint1}");
+                @Assert(doubleEquals(Float64(bigint1Got), Float64(bigint1)))
+                println("${real1Got.toString()} == ${real1}");
+                @Assert(doubleEquals(Float64(real1Got), Float64(real1)))
+                println("${double1Got.toString()} == ${double1}");
+                @Assert(doubleEquals(Float64(double1Got), Float64(double1)))
+                println("${date1Got.toString()} == ${date1}");
+                @Assert(date1Got.year == date1.year)
+                @Assert(date1Got.month == date1.month)
+                @Assert(date1Got.dayOfMonth == date1.dayOfMonth)
+                println("${time1Got.toString()} == ${time1}");
+                @Assert(time1Got.hour == time1.hour)
+                @Assert(time1Got.minute == time1.minute)
+                @Assert(time1Got.second == time1.second)
+                println("${timetz1Got.toString()} == ${timetz1}");
+                @Assert(timetz1Got.hour == timetz1.hour)
+                @Assert(timetz1Got.minute == timetz1.minute)
+                @Assert(timetz1Got.second == timetz1.second)
+                @Assert(timetz1Got.zoneId == timetz1.zoneId)
+                println("${timestamp1Got.toString()} == ${timestamp1}");
+                @Assert(timestamp1Got.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.format("yyyy-MM-dd HH:mm:ss.SS"))
+                println("${interval1Got.toString()} == ${interval1}");
+                @Assert(interval1Got == interval1)
                 count++
             }
             @Assert(count > 0)
@@ -182,7 +184,9 @@ public class TestTypes3 {
 
             sql = "delete from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            statement.update(varchar1)
+
+            statement.set<Float32>(1, varchar1)
+            statement.update()
             statement.close()
         } catch (ex: Exception) {
             ex.printStackTrace()
@@ -210,127 +214,129 @@ public class TestTypes3 {
             @Assert(metadata.size > 0)
             var sql = "insert into typetest1(char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1) values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var char1 = SqlNullableReal(999.996f32)
-            var varchar1 = SqlNullableReal(-999.996f32)
-            var clob1 = SqlNullableReal(89112.3f32)
+            var char1 = 999.996f32
+            var varchar1 = -999.996f32
+            var clob1 = 89112.3f32
             // blob类型目前还需要使用binary类型，要不然会有问题
-            var blob1 = SqlBinary("8871.8".toArray())
+            var blob1 = "8871.8".toArray()
             // SqlNullableReal不支持转换为boolean以及整数
-            var boolean1 = SqlBool(true)
-            var tinyint1 = SqlByte(113i8)
-            var smallint1 = SqlSmallInt(-21i16)
-            var integer1 = SqlInteger(-19897i32)
-            var bigint1 = SqlBigInt(108917i64)
-            var real1 = SqlNullableReal(908.91f32)
-            var double1 = SqlNullableReal(98.9819f32)
+            var boolean1 = true
+            var tinyint1 = 113i8
+            var smallint1 = -21i16
+            var integer1 = -19897i32
+            var bigint1 = 108917i64
+            var real1 = 908.91f32
+            var double1 = 98.9819f32
             // 时间使用SqlNullableReal无意义，因此不测试
             var date1tmp = DateTime.parse("2021-01-01", "yyyy-MM-dd")
-            var date1 = SqlDate(date1tmp)
+            var date1 = date1tmp
             var time1tmp = DateTime.parse("2021-01-01 20:01:01 123456389", "yyyy-MM-dd HH:mm:ss SSS")
-            var time1 = SqlTime(time1tmp)
+            var time1 = time1tmp
             var time1tztmp = DateTime.parse("2021-01-01 21:01:01 223456389 +08", "yyyy-MM-dd HH:mm:ss SSS O")
-            var timetz1 = SqlTimeTz(time1tztmp)
+            var timetz1 = time1tztmp
             var timestamp1tmp = DateTime.parse("2020-01-05 01:10:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
-            var timestamp1 = SqlTimestamp(timestamp1tmp)
-            var interval1 = SqlInterval(Duration.second * 9998237)
-            var updateresult = statement.update(
-                char1,
-                varchar1,
-                clob1,
-                blob1,
-                boolean1,
-                tinyint1,
-                smallint1,
-                integer1,
-                bigint1,
-                real1,
-                double1,
-                date1,
-                time1,
-                timetz1,
-                timestamp1,
-                interval1
-            )
+            var timestamp1 = timestamp1tmp
+            var interval1 = Duration.second * 9998237
+
+            statement.set<Float32>(1, char1)
+            statement.set<Float32>(2, varchar1)
+            statement.set<Float32>(3, clob1)
+            statement.set<Array<Byte>>(4, blob1)
+            statement.set<Bool>(5, boolean1)
+            statement.set<Int8>(6, tinyint1)
+            statement.set<Int16>(7, smallint1)
+            statement.set<Int32>(8, integer1)
+            statement.set<Int64>(9, bigint1)
+            statement.set<Float32>(10, real1)
+            statement.set<Float32>(11, double1)
+            statement.set<DateTime>(12, date1)
+            statement.set<DateTime>(13, time1)
+            statement.set<DateTime>(14, timetz1)
+            statement.set<DateTime>(15, timestamp1)
+            statement.set<Duration>(16, interval1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             statement.close()
 
             sql = "select char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1 from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            var char1Got = SqlNullableReal(0.0f32)
-            var varchar1Got = SqlNullableReal(0.0f32)
-            var clob1Got = SqlNullableReal(0.0f32)
-            var blob1Got = SqlNullableReal(0.0f32)
-            var boolean1Got = SqlNullableReal(0.0f32)
-            var tinyint1Got = SqlNullableReal(0.0f32)
-            var smallint1Got = SqlNullableReal(0.0f32)
-            var integer1Got = SqlNullableReal(0.0f32)
-            var bigint1Got = SqlNullableReal(0.0f32)
-            var real1Got = SqlNullableReal(0.0f32)
-            var double1Got = SqlNullableReal(0.0f32)
-            var date1Got = SqlDate(DateTime.now())
-            var time1Got = SqlTime(DateTime.now())
-            var timetz1Got = SqlTimeTz(DateTime.now())
-            var timestamp1Got = SqlTimestamp(DateTime.now())
-            var interval1Got = SqlInterval(Duration.second)
-            let queryResult = statement.query(varchar1)
+            var char1Got = 0.0f32
+            var varchar1Got = 0.0f32
+            var clob1Got = 0.0f32
+            var blob1Got = 0.0f32
+            var boolean1Got = 0.0f32
+            var tinyint1Got = 0.0f32
+            var smallint1Got = 0.0f32
+            var integer1Got = 0.0f32
+            var bigint1Got = 0.0f32
+            var real1Got = 0.0f32
+            var double1Got = 0.0f32
+            var date1Got = DateTime.now()
+            var time1Got = DateTime.now()
+            var timetz1Got = DateTime.now()
+            var timestamp1Got = DateTime.now()
+            var interval1Got = Duration.second
+
+            statement.set<Float32>(1, varchar1)
+            let queryResult = statement.query()
             var count = 0
-            while (queryResult.next(
-                    char1Got,
-                    varchar1Got,
-                    clob1Got,
-                    blob1Got,
-                    boolean1Got,
-                    tinyint1Got,
-                    smallint1Got,
-                    integer1Got,
-                    bigint1Got,
-                    real1Got,
-                    double1Got,
-                    date1Got,
-                    time1Got,
-                    timetz1Got,
-                    timestamp1Got,
-                    interval1Got
-                )) {
-                println("${getString(char1Got.value).trimAscii()} == ${getString(char1.value).trimAscii()}");
-                @Assert(doubleEquals(Float64(getFloat32(char1Got.value)), Float64.parse(getString(char1.value).trimAscii())))
-                println("${getString(varchar1Got.value)} == ${getString(varchar1.value)}");
-                @Assert(doubleEquals(Float64(getFloat32(varchar1Got.value)), Float64.parse(getString(varchar1.value))))
-                println("${getString(clob1Got.value)} == ${getString(clob1.value)}");
-                @Assert(doubleEquals(Float64(getFloat32(clob1Got.value)), Float64.parse(getString(clob1.value))))
-                println("${getString(blob1Got.value)} == ${bytesToString(blob1.value)}");
-                @Assert(doubleEquals(Float64(getFloat32(blob1Got.value)), Float64.parse(bytesToString(blob1.value))))
-                println("${getFloat32(boolean1Got.value) != 0.0} == ${boolean1.value}");
-                @Assert((getFloat32(boolean1Got.value) != 0.0) == boolean1.value)
-                println("${getString(tinyint1Got.value)} == ${tinyint1.value}");
-                @Assert(getFloat32(tinyint1Got.value) == Float32(tinyint1.value))
-                println("${getString(smallint1Got.value)} == ${smallint1.value}");
-                @Assert(doubleEquals(Float64(getFloat32(smallint1Got.value)), Float64(smallint1.value)))
-                println("${getString(integer1Got.value)} == ${integer1.value}");
-                @Assert(doubleEquals(Float64(getFloat32(integer1Got.value)), Float64(integer1.value)))
-                println("${getString(bigint1Got.value)} == ${bigint1.value}");
-                @Assert(doubleEquals(Float64(getFloat32(bigint1Got.value)), Float64(bigint1.value)))
-                println("${getString(real1Got.value)} == ${getString(real1.value)}");
-                @Assert(doubleEquals(Float64(getFloat32(real1Got.value)), Float64(getFloat32(real1.value))))
-                println("${getString(double1Got.value)} == ${getString(double1.value)}");
-                @Assert(doubleEquals(Float64(getFloat32(double1Got.value)), Float64(getFloat32(double1.value))))
-                println("${date1Got.value.toString()} == ${date1.value}");
-                @Assert(date1Got.value.year == date1.value.year)
-                @Assert(date1Got.value.month == date1.value.month)
-                @Assert(date1Got.value.dayOfMonth == date1.value.dayOfMonth)
-                println("${time1Got.value.toString()} == ${time1.value}");
-                @Assert(time1Got.value.hour == time1.value.hour)
-                @Assert(time1Got.value.minute == time1.value.minute)
-                @Assert(time1Got.value.second == time1.value.second)
-                println("${timetz1Got.value.toString()} == ${timetz1.value}");
-                @Assert(timetz1Got.value.hour == timetz1.value.hour)
-                @Assert(timetz1Got.value.minute == timetz1.value.minute)
-                @Assert(timetz1Got.value.second == timetz1.value.second)
-                @Assert(timetz1Got.value.zoneId == timetz1.value.zoneId)
-                println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                @Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
-                println("${interval1Got.value.toString()} == ${interval1.value}");
-                @Assert(interval1Got.value == interval1.value)
+            while (queryResult.next()) {
+                char1Got = queryResult.get<Float32>(1)
+                varchar1Got = queryResult.get<Float32>(2)
+                clob1Got = queryResult.get<Float32>(3)
+                blob1Got = queryResult.get<Float32>(4)
+                boolean1Got = queryResult.get<Float32>(5)
+                tinyint1Got = queryResult.get<Float32>(6)
+                smallint1Got = queryResult.get<Float32>(7)
+                integer1Got = queryResult.get<Float32>(8)
+                bigint1Got = queryResult.get<Float32>(9)
+                real1Got = queryResult.get<Float32>(10)
+                double1Got = queryResult.get<Float32>(11)
+                date1Got = queryResult.get<DateTime>(12)
+                time1Got = queryResult.get<DateTime>(13)
+                timetz1Got = queryResult.get<DateTime>(14)
+                timestamp1Got = queryResult.get<DateTime>(15)
+                interval1Got = queryResult.get<Duration>(16)
+
+                println("${getString(char1Got).trimAscii()} == ${getString(char1).trimAscii()}");
+                @Assert(doubleEquals(Float64(getFloat32(char1Got)), Float64.parse(getString(char1).trimAscii())))
+                println("${getString(varchar1Got)} == ${getString(varchar1)}");
+                @Assert(doubleEquals(Float64(getFloat32(varchar1Got)), Float64.parse(getString(varchar1))))
+                println("${getString(clob1Got)} == ${getString(clob1)}");
+                @Assert(doubleEquals(Float64(getFloat32(clob1Got)), Float64.parse(getString(clob1))))
+                println("${getString(blob1Got)} == ${bytesToString(blob1)}");
+                @Assert(doubleEquals(Float64(getFloat32(blob1Got)), Float64.parse(bytesToString(blob1))))
+                println("${getFloat32(boolean1Got) != 0.0} == ${boolean1}");
+                @Assert((getFloat32(boolean1Got) != 0.0) == boolean1)
+                println("${getString(tinyint1Got)} == ${tinyint1}");
+                @Assert(getFloat32(tinyint1Got) == Float32(tinyint1))
+                println("${getString(smallint1Got)} == ${smallint1}");
+                @Assert(doubleEquals(Float64(getFloat32(smallint1Got)), Float64(smallint1)))
+                println("${getString(integer1Got)} == ${integer1}");
+                @Assert(doubleEquals(Float64(getFloat32(integer1Got)), Float64(integer1)))
+                println("${getString(bigint1Got)} == ${bigint1}");
+                @Assert(doubleEquals(Float64(getFloat32(bigint1Got)), Float64(bigint1)))
+                println("${getString(real1Got)} == ${getString(real1)}");
+                @Assert(doubleEquals(Float64(getFloat32(real1Got)), Float64(getFloat32(real1))))
+                println("${getString(double1Got)} == ${getString(double1)}");
+                @Assert(doubleEquals(Float64(getFloat32(double1Got)), Float64(getFloat32(double1))))
+                println("${date1Got.toString()} == ${date1}");
+                @Assert(date1Got.year == date1.year)
+                @Assert(date1Got.month == date1.month)
+                @Assert(date1Got.dayOfMonth == date1.dayOfMonth)
+                println("${time1Got.toString()} == ${time1}");
+                @Assert(time1Got.hour == time1.hour)
+                @Assert(time1Got.minute == time1.minute)
+                @Assert(time1Got.second == time1.second)
+                println("${timetz1Got.toString()} == ${timetz1}");
+                @Assert(timetz1Got.hour == timetz1.hour)
+                @Assert(timetz1Got.minute == timetz1.minute)
+                @Assert(timetz1Got.second == timetz1.second)
+                @Assert(timetz1Got.zoneId == timetz1.zoneId)
+                println("${timestamp1Got.toString()} == ${timestamp1}");
+                @Assert(timestamp1Got.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.format("yyyy-MM-dd HH:mm:ss.SS"))
+                println("${interval1Got.toString()} == ${interval1}");
+                @Assert(interval1Got == interval1)
                 count++
             }
             @Assert(count > 0)
@@ -338,7 +344,9 @@ public class TestTypes3 {
 
             sql = "delete from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            statement.update(varchar1)
+
+            statement.set<Float32>(1, varchar1)
+            statement.update()
             statement.close()
         } catch (ex: Exception) {
             ex.printStackTrace()
@@ -366,127 +374,129 @@ public class TestTypes3 {
             @Assert(metadata.size > 0)
             var sql = "insert into typetest1(char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1) values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var char1 = SqlDouble(999999999.999999f64)
-            var varchar1 = SqlDouble(-999999999.999999f64)
-            var clob1 = SqlDouble(8918928791212.3f64)
+            var char1 = 999999999.999999f64
+            var varchar1 = -999999999.999999f64
+            var clob1 = 8918928791212.3f64
             // blob类型目前还需要使用binary类型，要不然会有问题
-            var blob1 = SqlBinary("8878918791.84".toArray())
+            var blob1 = "8878918791.84".toArray()
             // SqlDouble不支持转换为boolean以及整数
-            var boolean1 = SqlBool(true)
-            var tinyint1 = SqlByte(113i8)
-            var smallint1 = SqlSmallInt(-21i16)
-            var integer1 = SqlInteger(-19897i32)
-            var bigint1 = SqlBigInt(108917i64)
-            var real1 = SqlDouble(909.91f64)
-            var double1 = SqlDouble(9571781818.9819f64)
+            var boolean1 = true
+            var tinyint1 = 113i8
+            var smallint1 = -21i16
+            var integer1 = -19897i32
+            var bigint1 = 108917i64
+            var real1 = 909.91f64
+            var double1 = 9571781818.9819f64
             // 时间使用SqlDouble无意义，因此不测试
             var date1tmp = DateTime.parse("2021-01-01", "yyyy-MM-dd")
-            var date1 = SqlDate(date1tmp)
+            var date1 = date1tmp
             var time1tmp = DateTime.parse("2021-01-01 20:01:01 123456389", "yyyy-MM-dd HH:mm:ss SSS")
-            var time1 = SqlTime(time1tmp)
+            var time1 = time1tmp
             var time1tztmp = DateTime.parse("2021-01-01 21:01:01 223456389 +08", "yyyy-MM-dd HH:mm:ss SSS O")
-            var timetz1 = SqlTimeTz(time1tztmp)
+            var timetz1 = time1tztmp
             var timestamp1tmp = DateTime.parse("2020-01-05 01:10:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
-            var timestamp1 = SqlTimestamp(timestamp1tmp)
-            var interval1 = SqlInterval(Duration.second * 9998237)
-            var updateresult = statement.update(
-                char1,
-                varchar1,
-                clob1,
-                blob1,
-                boolean1,
-                tinyint1,
-                smallint1,
-                integer1,
-                bigint1,
-                real1,
-                double1,
-                date1,
-                time1,
-                timetz1,
-                timestamp1,
-                interval1
-            )
+            var timestamp1 = timestamp1tmp
+            var interval1 = Duration.second * 9998237
+
+            statement.set<Float64>(1, char1)
+            statement.set<Float64>(2, varchar1)
+            statement.set<Float64>(3, clob1)
+            statement.set<Array<Byte>>(4, blob1)
+            statement.set<Bool>(5, boolean1)
+            statement.set<Int8>(6, tinyint1)
+            statement.set<Int16>(7, smallint1)
+            statement.set<Int32>(8, integer1)
+            statement.set<Int64>(9, bigint1)
+            statement.set<Float64>(10, real1)
+            statement.set<Float64>(11, double1)
+            statement.set<DateTime>(12, date1)
+            statement.set<DateTime>(13, time1)
+            statement.set<DateTime>(14, timetz1)
+            statement.set<DateTime>(15, timestamp1)
+            statement.set<Duration>(16, interval1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             statement.close()
 
             sql = "select char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1 from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            var char1Got = SqlDouble(0.0f64)
-            var varchar1Got = SqlDouble(0.0f64)
-            var clob1Got = SqlDouble(0.0f64)
-            var blob1Got = SqlDouble(0.0f64)
-            var boolean1Got = SqlDouble(0.0f64)
-            var tinyint1Got = SqlDouble(0.0f64)
-            var smallint1Got = SqlDouble(0.0f64)
-            var integer1Got = SqlDouble(0.0f64)
-            var bigint1Got = SqlDouble(0.0f64)
-            var real1Got = SqlDouble(0.0f64)
-            var double1Got = SqlDouble(0.0f64)
-            var date1Got = SqlDate(DateTime.now())
-            var time1Got = SqlTime(DateTime.now())
-            var timetz1Got = SqlTimeTz(DateTime.now())
-            var timestamp1Got = SqlTimestamp(DateTime.now())
-            var interval1Got = SqlInterval(Duration.second)
-            let queryResult = statement.query(varchar1)
+            var char1Got = 0.0f64
+            var varchar1Got = 0.0f64
+            var clob1Got = 0.0f64
+            var blob1Got = 0.0f64
+            var boolean1Got = 0.0f64
+            var tinyint1Got = 0.0f64
+            var smallint1Got = 0.0f64
+            var integer1Got = 0.0f64
+            var bigint1Got = 0.0f64
+            var real1Got = 0.0f64
+            var double1Got = 0.0f64
+            var date1Got = DateTime.now()
+            var time1Got = DateTime.now()
+            var timetz1Got = DateTime.now()
+            var timestamp1Got = DateTime.now()
+            var interval1Got = Duration.second
+
+            statement.set<Float64>(1, varchar1)
+            let queryResult = statement.query()
             var count = 0
-            while (queryResult.next(
-                    char1Got,
-                    varchar1Got,
-                    clob1Got,
-                    blob1Got,
-                    boolean1Got,
-                    tinyint1Got,
-                    smallint1Got,
-                    integer1Got,
-                    bigint1Got,
-                    real1Got,
-                    double1Got,
-                    date1Got,
-                    time1Got,
-                    timetz1Got,
-                    timestamp1Got,
-                    interval1Got
-                )) {
-                println("${char1Got.value.toString().trimAscii()} == ${char1.value.toString().trimAscii()}");
-                @Assert(doubleEquals(Float64(char1Got.value), Float64.parse(char1.value.toString().trimAscii())))
-                println("${varchar1Got.value.toString()} == ${varchar1.value.toString().trimAscii()}");
-                @Assert(doubleEquals(Float64(varchar1Got.value), Float64.parse(varchar1.value.toString())))
-                println("${clob1Got.value.toString()} == ${clob1.value.toString().trimAscii()}");
-                @Assert(doubleEquals(Float64(clob1Got.value), Float64.parse(clob1.value.toString().trimAscii())))
-                println("${blob1Got.value.toString().trimAscii()} == ${bytesToString(blob1.value)}");
-                @Assert(doubleEquals(Float64(blob1Got.value), Float64.parse(bytesToString(blob1.value))))
-                println("${boolean1Got.value != 0.0} == ${boolean1.value}");
-                @Assert((boolean1Got.value != 0.0) == boolean1.value)
-                println("${tinyint1Got.value.toString()} == ${tinyint1.value}");
-                @Assert(tinyint1Got.value == Float64(tinyint1.value))
-                println("${smallint1Got.value.toString()} == ${smallint1.value}");
-                @Assert(doubleEquals(Float64(smallint1Got.value), Float64(smallint1.value)))
-                println("${Int32(integer1Got.value).toString()} == ${integer1.value}");
-                @Assert(doubleEquals(Float64(integer1Got.value), Float64(integer1.value)))
-                println("${Int64(bigint1Got.value).toString()} == ${bigint1.value}");
-                @Assert(doubleEquals(Float64(bigint1Got.value), Float64(bigint1.value)))
-                println("${real1Got.value.toString()} == ${real1.value}");
-                @Assert(doubleEquals(Float64(real1Got.value), Float64(real1.value)))
-                println("${double1Got.value.toString()} == ${double1.value}");
-                @Assert(doubleEquals(Float64(double1Got.value), Float64(double1.value)))
-                println("${date1Got.value.toString()} == ${date1.value}");
-                @Assert(date1Got.value.year == date1.value.year)
-                @Assert(date1Got.value.month == date1.value.month)
-                @Assert(date1Got.value.dayOfMonth == date1.value.dayOfMonth)
-                println("${time1Got.value.toString()} == ${time1.value}");
-                @Assert(time1Got.value.hour == time1.value.hour)
-                @Assert(time1Got.value.minute == time1.value.minute)
-                @Assert(time1Got.value.second == time1.value.second)
-                println("${timetz1Got.value.toString()} == ${timetz1.value}");
-                @Assert(timetz1Got.value.hour == timetz1.value.hour)
-                @Assert(timetz1Got.value.minute == timetz1.value.minute)
-                @Assert(timetz1Got.value.second == timetz1.value.second)
-                @Assert(timetz1Got.value.zoneId == timetz1.value.zoneId)
-                println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                @Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
-                println("${interval1Got.value.toString()} == ${interval1.value}");
-                @Assert(interval1Got.value == interval1.value)
+            while (queryResult.next()) {
+                char1Got = queryResult.get<Float64>(1)
+                varchar1Got = queryResult.get<Float64>(2)
+                clob1Got = queryResult.get<Float64>(3)
+                blob1Got = queryResult.get<Float64>(4)
+                boolean1Got = queryResult.get<Float64>(5)
+                tinyint1Got = queryResult.get<Float64>(6)
+                smallint1Got = queryResult.get<Float64>(7)
+                integer1Got = queryResult.get<Float64>(8)
+                bigint1Got = queryResult.get<Float64>(9)
+                real1Got = queryResult.get<Float64>(10)
+                double1Got = queryResult.get<Float64>(11)
+                date1Got = queryResult.get<DateTime>(12)
+                time1Got = queryResult.get<DateTime>(13)
+                timetz1Got = queryResult.get<DateTime>(14)
+                timestamp1Got = queryResult.get<DateTime>(15)
+                interval1Got = queryResult.get<Duration>(16)
+
+                println("${char1Got.toString().trimAscii()} == ${char1.toString().trimAscii()}");
+                @Assert(doubleEquals(Float64(char1Got), Float64.parse(char1.toString().trimAscii())))
+                println("${varchar1Got.toString()} == ${varchar1.toString().trimAscii()}");
+                @Assert(doubleEquals(Float64(varchar1Got), Float64.parse(varchar1.toString())))
+                println("${clob1Got.toString()} == ${clob1.toString().trimAscii()}");
+                @Assert(doubleEquals(Float64(clob1Got), Float64.parse(clob1.toString().trimAscii())))
+                println("${blob1Got.toString().trimAscii()} == ${bytesToString(blob1)}");
+                @Assert(doubleEquals(Float64(blob1Got), Float64.parse(bytesToString(blob1))))
+                println("${boolean1Got != 0.0} == ${boolean1}");
+                @Assert((boolean1Got != 0.0) == boolean1)
+                println("${tinyint1Got.toString()} == ${tinyint1}");
+                @Assert(tinyint1Got == Float64(tinyint1))
+                println("${smallint1Got.toString()} == ${smallint1}");
+                @Assert(doubleEquals(Float64(smallint1Got), Float64(smallint1)))
+                println("${Int32(integer1Got).toString()} == ${integer1}");
+                @Assert(doubleEquals(Float64(integer1Got), Float64(integer1)))
+                println("${Int64(bigint1Got).toString()} == ${bigint1}");
+                @Assert(doubleEquals(Float64(bigint1Got), Float64(bigint1)))
+                println("${real1Got.toString()} == ${real1}");
+                @Assert(doubleEquals(Float64(real1Got), Float64(real1)))
+                println("${double1Got.toString()} == ${double1}");
+                @Assert(doubleEquals(Float64(double1Got), Float64(double1)))
+                println("${date1Got.toString()} == ${date1}");
+                @Assert(date1Got.year == date1.year)
+                @Assert(date1Got.month == date1.month)
+                @Assert(date1Got.dayOfMonth == date1.dayOfMonth)
+                println("${time1Got.toString()} == ${time1}");
+                @Assert(time1Got.hour == time1.hour)
+                @Assert(time1Got.minute == time1.minute)
+                @Assert(time1Got.second == time1.second)
+                println("${timetz1Got.toString()} == ${timetz1}");
+                @Assert(timetz1Got.hour == timetz1.hour)
+                @Assert(timetz1Got.minute == timetz1.minute)
+                @Assert(timetz1Got.second == timetz1.second)
+                @Assert(timetz1Got.zoneId == timetz1.zoneId)
+                println("${timestamp1Got.toString()} == ${timestamp1}");
+                @Assert(timestamp1Got.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.format("yyyy-MM-dd HH:mm:ss.SS"))
+                println("${interval1Got.toString()} == ${interval1}");
+                @Assert(interval1Got == interval1)
                 count++
             }
             @Assert(count > 0)
@@ -494,7 +504,9 @@ public class TestTypes3 {
 
             sql = "delete from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            statement.update(varchar1)
+
+            statement.set<Float64>(1, varchar1)
+            statement.update()
             statement.close()
         } catch (ex: Exception) {
             ex.printStackTrace()
@@ -522,127 +534,129 @@ public class TestTypes3 {
             @Assert(metadata.size > 0)
             var sql = "insert into typetest1(char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1) values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var char1 = SqlNullableDouble(999999999.999996f64)
-            var varchar1 = SqlNullableDouble(-999999999.999996f64)
-            var clob1 = SqlNullableDouble(8918928791212.3f64)
+            var char1 = 999999999.999996f64
+            var varchar1 = -999999999.999996f64
+            var clob1 = 8918928791212.3f64
             // blob类型目前还需要使用binary类型，要不然会有问题
-            var blob1 = SqlBinary("8878918791.84".toArray())
+            var blob1 = "8878918791.84".toArray()
             // SqlNullableDouble不支持转换为boolean以及整数
-            var boolean1 = SqlBool(true)
-            var tinyint1 = SqlByte(113i8)
-            var smallint1 = SqlSmallInt(-21i16)
-            var integer1 = SqlInteger(-19897i32)
-            var bigint1 = SqlBigInt(108917i64)
-            var real1 = SqlNullableDouble(909.91f64)
-            var double1 = SqlNullableDouble(9571781818.9819f64)
+            var boolean1 = true
+            var tinyint1 = 113i8
+            var smallint1 = -21i16
+            var integer1 = -19897i32
+            var bigint1 = 108917i64
+            var real1 = 909.91f64
+            var double1 = 9571781818.9819f64
             // 时间使用SqlNullableDouble无意义，因此不测试
             var date1tmp = DateTime.parse("2021-01-01", "yyyy-MM-dd")
-            var date1 = SqlDate(date1tmp)
+            var date1 = date1tmp
             var time1tmp = DateTime.parse("2021-01-01 20:01:01 123456389", "yyyy-MM-dd HH:mm:ss SSS")
-            var time1 = SqlTime(time1tmp)
+            var time1 = time1tmp
             var time1tztmp = DateTime.parse("2021-01-01 21:01:01 223456389 +08", "yyyy-MM-dd HH:mm:ss SSS O")
-            var timetz1 = SqlTimeTz(time1tztmp)
+            var timetz1 = time1tztmp
             var timestamp1tmp = DateTime.parse("2020-01-05 01:10:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
-            var timestamp1 = SqlTimestamp(timestamp1tmp)
-            var interval1 = SqlInterval(Duration.second * 9998237)
-            var updateresult = statement.update(
-                char1,
-                varchar1,
-                clob1,
-                blob1,
-                boolean1,
-                tinyint1,
-                smallint1,
-                integer1,
-                bigint1,
-                real1,
-                double1,
-                date1,
-                time1,
-                timetz1,
-                timestamp1,
-                interval1
-            )
+            var timestamp1 = timestamp1tmp
+            var interval1 = Duration.second * 9998237
+
+            statement.set<Float64>(1, char1)
+            statement.set<Float64>(2, varchar1)
+            statement.set<Float64>(3, clob1)
+            statement.set<Array<Byte>>(4, blob1)
+            statement.set<Bool>(5, boolean1)
+            statement.set<Int8>(6, tinyint1)
+            statement.set<Int16>(7, smallint1)
+            statement.set<Int32>(8, integer1)
+            statement.set<Int64>(9, bigint1)
+            statement.set<Float64>(10, real1)
+            statement.set<Float64>(11, double1)
+            statement.set<DateTime>(12, date1)
+            statement.set<DateTime>(13, time1)
+            statement.set<DateTime>(14, timetz1)
+            statement.set<DateTime>(15, timestamp1)
+            statement.set<Duration>(16, interval1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             statement.close()
 
             sql = "select char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1 from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            var char1Got = SqlNullableDouble(0.0f64)
-            var varchar1Got = SqlNullableDouble(0.0f64)
-            var clob1Got = SqlNullableDouble(0.0f64)
-            var blob1Got = SqlNullableDouble(0.0f64)
-            var boolean1Got = SqlNullableDouble(0.0f64)
-            var tinyint1Got = SqlNullableDouble(0.0f64)
-            var smallint1Got = SqlNullableDouble(0.0f64)
-            var integer1Got = SqlNullableDouble(0.0f64)
-            var bigint1Got = SqlNullableDouble(0.0f64)
-            var real1Got = SqlNullableDouble(0.0f64)
-            var double1Got = SqlNullableDouble(0.0f64)
-            var date1Got = SqlDate(DateTime.now())
-            var time1Got = SqlTime(DateTime.now())
-            var timetz1Got = SqlTimeTz(DateTime.now())
-            var timestamp1Got = SqlTimestamp(DateTime.now())
-            var interval1Got = SqlInterval(Duration.second)
-            let queryResult = statement.query(varchar1)
+            var char1Got = 0.0f64
+            var varchar1Got = 0.0f64
+            var clob1Got = 0.0f64
+            var blob1Got = 0.0f64
+            var boolean1Got = 0.0f64
+            var tinyint1Got = 0.0f64
+            var smallint1Got = 0.0f64
+            var integer1Got = 0.0f64
+            var bigint1Got = 0.0f64
+            var real1Got = 0.0f64
+            var double1Got = 0.0f64
+            var date1Got = DateTime.now()
+            var time1Got = DateTime.now()
+            var timetz1Got = DateTime.now()
+            var timestamp1Got = DateTime.now()
+            var interval1Got = Duration.second
+
+            statement.set<Float64>(1, varchar1)
+            let queryResult = statement.query()
             var count = 0
-            while (queryResult.next(
-                    char1Got,
-                    varchar1Got,
-                    clob1Got,
-                    blob1Got,
-                    boolean1Got,
-                    tinyint1Got,
-                    smallint1Got,
-                    integer1Got,
-                    bigint1Got,
-                    real1Got,
-                    double1Got,
-                    date1Got,
-                    time1Got,
-                    timetz1Got,
-                    timestamp1Got,
-                    interval1Got
-                )) {
-                println("${char1Got.value.toString().trimAscii()} == ${char1.value.toString().trimAscii()}");
-                @Assert(doubleEquals(getFloat64(char1Got.value), getFloat64(char1.value)))
-                println("${varchar1Got.value.toString()} == ${varchar1.value.toString().trimAscii()}");
-                @Assert(doubleEquals(getFloat64(varchar1Got.value), getFloat64(varchar1.value)))
-                println("${clob1Got.value.toString()} == ${clob1.value.toString().trimAscii()}");
-                @Assert(doubleEquals(getFloat64(clob1Got.value), getFloat64(clob1.value)))
-                println("${blob1Got.value.toString().trimAscii()} == ${bytesToString(blob1.value)}");
-                @Assert(doubleEquals(getFloat64(blob1Got.value), Float64.parse(bytesToString(blob1.value))))
-                println("${boolean1Got.value != 0.0} == ${boolean1.value}");
-                @Assert((boolean1Got.value != 0.0) == boolean1.value)
-                println("${tinyint1Got.value.toString()} == ${tinyint1.value}");
-                @Assert(tinyint1Got.value == Float64(tinyint1.value))
-                println("${smallint1Got.value.toString()} == ${smallint1.value}");
-                @Assert(doubleEquals(getFloat64(smallint1Got.value), Float64(smallint1.value)))
-                println("${getString(integer1Got.value)} == ${integer1.value}");
-                @Assert(doubleEquals(getFloat64(integer1Got.value), Float64(integer1.value)))
-                println("${getString(bigint1Got.value)} == ${bigint1.value}");
-                @Assert(doubleEquals(getFloat64(bigint1Got.value), Float64(bigint1.value)))
-                println("${real1Got.value.toString()} == ${real1.value}");
-                @Assert(doubleEquals(getFloat64(real1Got.value), getFloat64(real1.value)))
-                println("${double1Got.value.toString()} == ${double1.value}");
-                @Assert(doubleEquals(getFloat64(double1Got.value), getFloat64(double1.value)))
-                println("${date1Got.value.toString()} == ${date1.value}");
-                @Assert(date1Got.value.year == date1.value.year)
-                @Assert(date1Got.value.month == date1.value.month)
-                @Assert(date1Got.value.dayOfMonth == date1.value.dayOfMonth)
-                println("${time1Got.value.toString()} == ${time1.value}");
-                @Assert(time1Got.value.hour == time1.value.hour)
-                @Assert(time1Got.value.minute == time1.value.minute)
-                @Assert(time1Got.value.second == time1.value.second)
-                println("${timetz1Got.value.toString()} == ${timetz1.value}");
-                @Assert(timetz1Got.value.hour == timetz1.value.hour)
-                @Assert(timetz1Got.value.minute == timetz1.value.minute)
-                @Assert(timetz1Got.value.second == timetz1.value.second)
-                @Assert(timetz1Got.value.zoneId == timetz1.value.zoneId)
-                println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                @Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
-                println("${interval1Got.value.toString()} == ${interval1.value}");
-                @Assert(interval1Got.value == interval1.value)
+            while (queryResult.next()) {
+                char1Got = queryResult.get<Float64>(1)
+                varchar1Got = queryResult.get<Float64>(2)
+                clob1Got = queryResult.get<Float64>(3)
+                blob1Got = queryResult.get<Float64>(4)
+                boolean1Got = queryResult.get<Float64>(5)
+                tinyint1Got = queryResult.get<Float64>(6)
+                smallint1Got = queryResult.get<Float64>(7)
+                integer1Got = queryResult.get<Float64>(8)
+                bigint1Got = queryResult.get<Float64>(9)
+                real1Got = queryResult.get<Float64>(10)
+                double1Got = queryResult.get<Float64>(11)
+                date1Got = queryResult.get<DateTime>(12)
+                time1Got = queryResult.get<DateTime>(13)
+                timetz1Got = queryResult.get<DateTime>(14)
+                timestamp1Got = queryResult.get<DateTime>(15)
+                interval1Got = queryResult.get<Duration>(16)
+
+                println("${char1Got.toString().trimAscii()} == ${char1.toString().trimAscii()}");
+                @Assert(doubleEquals(getFloat64(char1Got), getFloat64(char1)))
+                println("${varchar1Got.toString()} == ${varchar1.toString().trimAscii()}");
+                @Assert(doubleEquals(getFloat64(varchar1Got), getFloat64(varchar1)))
+                println("${clob1Got.toString()} == ${clob1.toString().trimAscii()}");
+                @Assert(doubleEquals(getFloat64(clob1Got), getFloat64(clob1)))
+                println("${blob1Got.toString().trimAscii()} == ${bytesToString(blob1)}");
+                @Assert(doubleEquals(getFloat64(blob1Got), Float64.parse(bytesToString(blob1))))
+                println("${boolean1Got != 0.0} == ${boolean1}");
+                @Assert((boolean1Got != 0.0) == boolean1)
+                println("${tinyint1Got.toString()} == ${tinyint1}");
+                @Assert(tinyint1Got == Float64(tinyint1))
+                println("${smallint1Got.toString()} == ${smallint1}");
+                @Assert(doubleEquals(getFloat64(smallint1Got), Float64(smallint1)))
+                println("${getString(integer1Got)} == ${integer1}");
+                @Assert(doubleEquals(getFloat64(integer1Got), Float64(integer1)))
+                println("${getString(bigint1Got)} == ${bigint1}");
+                @Assert(doubleEquals(getFloat64(bigint1Got), Float64(bigint1)))
+                println("${real1Got.toString()} == ${real1}");
+                @Assert(doubleEquals(getFloat64(real1Got), getFloat64(real1)))
+                println("${double1Got.toString()} == ${double1}");
+                @Assert(doubleEquals(getFloat64(double1Got), getFloat64(double1)))
+                println("${date1Got.toString()} == ${date1}");
+                @Assert(date1Got.year == date1.year)
+                @Assert(date1Got.month == date1.month)
+                @Assert(date1Got.dayOfMonth == date1.dayOfMonth)
+                println("${time1Got.toString()} == ${time1}");
+                @Assert(time1Got.hour == time1.hour)
+                @Assert(time1Got.minute == time1.minute)
+                @Assert(time1Got.second == time1.second)
+                println("${timetz1Got.toString()} == ${timetz1}");
+                @Assert(timetz1Got.hour == timetz1.hour)
+                @Assert(timetz1Got.minute == timetz1.minute)
+                @Assert(timetz1Got.second == timetz1.second)
+                @Assert(timetz1Got.zoneId == timetz1.zoneId)
+                println("${timestamp1Got.toString()} == ${timestamp1}");
+                @Assert(timestamp1Got.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.format("yyyy-MM-dd HH:mm:ss.SS"))
+                println("${interval1Got.toString()} == ${interval1}");
+                @Assert(interval1Got == interval1)
                 count++
             }
             @Assert(count > 0)
@@ -650,7 +664,9 @@ public class TestTypes3 {
 
             sql = "delete from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            statement.update(varchar1)
+
+            statement.set<Float64>(1, varchar1)
+            statement.update()
             statement.close()
         } catch (ex: Exception) {
             ex.printStackTrace()
@@ -678,136 +694,138 @@ public class TestTypes3 {
             @Assert(metadata.size > 0)
             var sql = "insert into typetest1(char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1) values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var char1 = SqlDate(DateTime.parse("2024-01-08", "yyyy-MM-dd"))
-            var varchar1 = SqlDate(DateTime.parse("2024-02-09", "yyyy-MM-dd"))
-            var clob1 = SqlDate(DateTime.parse("2024-03-19", "yyyy-MM-dd"))
+            var char1 = DateTime.parse("2024-01-08", "yyyy-MM-dd")
+            var varchar1 = DateTime.parse("2024-02-09", "yyyy-MM-dd")
+            var clob1 = DateTime.parse("2024-03-19", "yyyy-MM-dd")
             // blob类型目前还需要使用binary类型，要不然会有问题
-            var blob1 = SqlBinary("2023-04-21".toArray())
+            var blob1 = "2023-04-21".toArray()
             // SqlDate与boolean及数字转换无意义
-            var boolean1 = SqlBool(true)
-            var tinyint1 = SqlByte(113i8)
-            var smallint1 = SqlSmallInt(-21i16)
-            var integer1 = SqlInteger(-19897i32)
-            var bigint1 = SqlBigInt(108917i64)
-            var real1 = SqlReal(909.91f32)
-            var double1 = SqlDouble(9571781818.9819f64)
+            var boolean1 = true
+            var tinyint1 = 113i8
+            var smallint1 = -21i16
+            var integer1 = -19897i32
+            var bigint1 = 108917i64
+            var real1 = 909.91f32
+            var double1 = 9571781818.9819f64
             var date1tmp = DateTime.parse("2019-11-12", "yyyy-MM-dd")
-            var date1 = SqlDate(date1tmp)
+            var date1 = date1tmp
             var time1tmp = DateTime.parse("2018-03-09 10:11:51 123456389", "yyyy-MM-dd HH:mm:ss SSS")
-            var time1 = SqlDate(time1tmp)
+            var time1 = time1tmp
             var time1tztmp = DateTime.parse("2016-11-21 21:01:01 223456389 +08", "yyyy-MM-dd HH:mm:ss SSS O")
-            var timetz1 = SqlDate(time1tztmp)
+            var timetz1 = time1tztmp
             var timestamp1tmp = DateTime.parse("2008-11-15 11:20:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
-            var timestamp1 = SqlDate(timestamp1tmp)
+            var timestamp1 = timestamp1tmp
             // SqlDate与SqlInterval转换无意义
-            var interval1 = SqlInterval(Duration.second * 18237)
-            var updateresult = statement.update(
-                char1,
-                varchar1,
-                clob1,
-                blob1,
-                boolean1,
-                tinyint1,
-                smallint1,
-                integer1,
-                bigint1,
-                real1,
-                double1,
-                date1,
-                time1,
-                timetz1,
-                timestamp1,
-                interval1
-            )
+            var interval1 = Duration.second * 18237
+
+            statement.set<DateTime>(1, char1)
+            statement.set<DateTime>(2, varchar1)
+            statement.set<DateTime>(3, clob1)
+            statement.set<Array<Byte>>(4, blob1)
+            statement.set<Bool>(5, boolean1)
+            statement.set<Int8>(6, tinyint1)
+            statement.set<Int16>(7, smallint1)
+            statement.set<Int32>(8, integer1)
+            statement.set<Int64>(9, bigint1)
+            statement.set<Float32>(10, real1)
+            statement.set<Float64>(11, double1)
+            statement.set<DateTime>(12, date1)
+            statement.set<DateTime>(13, time1)
+            statement.set<DateTime>(14, timetz1)
+            statement.set<DateTime>(15, timestamp1)
+            statement.set<Duration>(16, interval1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             statement.close()
 
             sql = "select char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1 from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            var char1Got = SqlDate(DateTime.now())
-            var varchar1Got = SqlDate(DateTime.now())
-            var clob1Got = SqlDate(DateTime.now())
-            var blob1Got = SqlDate(DateTime.now())
-            var boolean1Got = SqlBool(true)
-            var tinyint1Got = SqlBigInt(0i64)
-            var smallint1Got = SqlBigInt(0i64)
-            var integer1Got = SqlBigInt(0i64)
-            var bigint1Got = SqlBigInt(0i64)
-            var real1Got = SqlDouble(0.0f64)
-            var double1Got = SqlDouble(0.0f64)
-            var date1Got = SqlDate(DateTime.now())
-            var time1Got = SqlDate(DateTime.now())
-            var timetz1Got = SqlDate(DateTime.now())
-            var timestamp1Got = SqlDate(DateTime.now())
-            var interval1Got = SqlInterval(Duration.second)
-            let queryResult = statement.query(varchar1)
+            var char1Got = DateTime.now()
+            var varchar1Got = DateTime.now()
+            var clob1Got = DateTime.now()
+            var blob1Got = DateTime.now()
+            var boolean1Got = true
+            var tinyint1Got = 0i64
+            var smallint1Got = 0i64
+            var integer1Got = 0i64
+            var bigint1Got = 0i64
+            var real1Got = 0.0f64
+            var double1Got = 0.0f64
+            var date1Got = DateTime.now()
+            var time1Got = DateTime.now()
+            var timetz1Got = DateTime.now()
+            var timestamp1Got = DateTime.now()
+            var interval1Got = Duration.second
+
+            statement.set<DateTime>(1, varchar1)
+            let queryResult = statement.query()
             var count = 0
-            while (queryResult.next(
-                    char1Got,
-                    varchar1Got,
-                    clob1Got,
-                    blob1Got,
-                    boolean1Got,
-                    tinyint1Got,
-                    smallint1Got,
-                    integer1Got,
-                    bigint1Got,
-                    real1Got,
-                    double1Got,
-                    date1Got,
-                    time1Got,
-                    timetz1Got,
-                    timestamp1Got,
-                    interval1Got
-                )) {
-                println("${char1Got.value.toString().trimAscii()} == ${char1.value.toString().trimAscii()}");
-                @Assert(char1Got.value.year == char1.value.year)
-                @Assert(char1Got.value.month == char1.value.month)
-                @Assert(char1Got.value.dayOfMonth == char1.value.dayOfMonth)
-                println("${varchar1Got.value.toString()} == ${varchar1.value.toString().trimAscii()}");
-                @Assert(varchar1Got.value.year == varchar1.value.year)
-                @Assert(varchar1Got.value.month == varchar1.value.month)
-                @Assert(varchar1Got.value.dayOfMonth == varchar1.value.dayOfMonth)
-                println("${clob1Got.value.toString()} == ${clob1.value.toString().trimAscii()}");
-                @Assert(clob1Got.value.year == clob1.value.year)
-                @Assert(clob1Got.value.month == clob1.value.month)
-                @Assert(clob1Got.value.dayOfMonth == clob1.value.dayOfMonth)
-                println("${blob1Got.value.toString().trimAscii()} == ${bytesToString(blob1.value)}");
-                var datetimetmp = DateTime.parse(bytesToString(blob1.value), "yyyy-MM-dd")
-                @Assert(blob1Got.value.year == datetimetmp.year)
-                @Assert(blob1Got.value.month == datetimetmp.month)
-                @Assert(blob1Got.value.dayOfMonth == datetimetmp.dayOfMonth)
-                println("${boolean1Got.value} == ${boolean1.value}");
-                @Assert(boolean1Got.value == boolean1.value)
-                println("${tinyint1Got.value.toString()} == ${tinyint1.value}");
-                @Assert(tinyint1Got.value == Int64(tinyint1.value))
-                println("${smallint1Got.value.toString()} == ${smallint1.value}");
-                @Assert(smallint1Got.value == Int64(smallint1.value))
-                println("${integer1Got.value} == ${integer1.value}");
-                @Assert(integer1Got.value == Int64(integer1.value))
-                println("${bigint1Got.value} == ${bigint1.value}");
-                @Assert(bigint1Got.value == bigint1.value)
-                println("${real1Got.value.toString()} == ${real1.value}");
-                @Assert(doubleEquals(Float64(real1Got.value), Float64(real1.value)))
-                println("${double1Got.value.toString()} == ${double1.value}");
-                @Assert(doubleEquals(Float64(double1Got.value), Float64(double1.value)))
-                println("${date1Got.value.toString()} == ${date1.value}");
-                @Assert(date1Got.value.year == date1.value.year)
-                @Assert(date1Got.value.month == date1.value.month)
-                @Assert(date1Got.value.dayOfMonth == date1.value.dayOfMonth)
-                println("${time1Got.value.toString()} == ${time1.value}");
-                @Assert(time1Got.value.hour == time1.value.hour)
-                @Assert(time1Got.value.minute == time1.value.minute)
-                @Assert(time1Got.value.second == time1.value.second)
-                println("${timetz1Got.value.toString()} == ${timetz1.value}");
-                @Assert(timetz1Got.value.hour == timetz1.value.hour)
-                @Assert(timetz1Got.value.minute == timetz1.value.minute)
-                @Assert(timetz1Got.value.second == timetz1.value.second)
-                @Assert(timetz1Got.value.zoneId == timetz1.value.zoneId)
-                println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                @Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
-                println("${interval1Got.value.toString()} == ${interval1.value}");
-                @Assert(interval1Got.value == interval1.value)
+            while (queryResult.next()) {
+                char1Got = queryResult.get<DateTime>(1)
+                varchar1Got = queryResult.get<DateTime>(2)
+                clob1Got = queryResult.get<DateTime>(3)
+                blob1Got = queryResult.get<DateTime>(4)
+                boolean1Got = queryResult.get<Bool>(5)
+                tinyint1Got = queryResult.get<Int64>(6)
+                smallint1Got = queryResult.get<Int64>(7)
+                integer1Got = queryResult.get<Int64>(8)
+                bigint1Got = queryResult.get<Int64>(9)
+                real1Got = queryResult.get<Float64>(10)
+                double1Got = queryResult.get<Float64>(11)
+                date1Got = queryResult.get<DateTime>(12)
+                time1Got = queryResult.get<DateTime>(13)
+                timetz1Got = queryResult.get<DateTime>(14)
+                timestamp1Got = queryResult.get<DateTime>(15)
+                interval1Got = queryResult.get<Duration>(16)
+
+                println("${char1Got.toString().trimAscii()} == ${char1.toString().trimAscii()}");
+                @Assert(char1Got.year == char1.year)
+                @Assert(char1Got.month == char1.month)
+                @Assert(char1Got.dayOfMonth == char1.dayOfMonth)
+                println("${varchar1Got.toString()} == ${varchar1.toString().trimAscii()}");
+                @Assert(varchar1Got.year == varchar1.year)
+                @Assert(varchar1Got.month == varchar1.month)
+                @Assert(varchar1Got.dayOfMonth == varchar1.dayOfMonth)
+                println("${clob1Got.toString()} == ${clob1.toString().trimAscii()}");
+                @Assert(clob1Got.year == clob1.year)
+                @Assert(clob1Got.month == clob1.month)
+                @Assert(clob1Got.dayOfMonth == clob1.dayOfMonth)
+                println("${blob1Got.toString().trimAscii()} == ${bytesToString(blob1)}");
+                var datetimetmp = DateTime.parse(bytesToString(blob1), "yyyy-MM-dd")
+                @Assert(blob1Got.year == datetimetmp.year)
+                @Assert(blob1Got.month == datetimetmp.month)
+                @Assert(blob1Got.dayOfMonth == datetimetmp.dayOfMonth)
+                println("${boolean1Got} == ${boolean1}");
+                @Assert(boolean1Got == boolean1)
+                println("${tinyint1Got.toString()} == ${tinyint1}");
+                @Assert(tinyint1Got == Int64(tinyint1))
+                println("${smallint1Got.toString()} == ${smallint1}");
+                @Assert(smallint1Got == Int64(smallint1))
+                println("${integer1Got} == ${integer1}");
+                @Assert(integer1Got == Int64(integer1))
+                println("${bigint1Got} == ${bigint1}");
+                @Assert(bigint1Got == bigint1)
+                println("${real1Got.toString()} == ${real1}");
+                @Assert(doubleEquals(Float64(real1Got), Float64(real1)))
+                println("${double1Got.toString()} == ${double1}");
+                @Assert(doubleEquals(Float64(double1Got), Float64(double1)))
+                println("${date1Got.toString()} == ${date1}");
+                @Assert(date1Got.year == date1.year)
+                @Assert(date1Got.month == date1.month)
+                @Assert(date1Got.dayOfMonth == date1.dayOfMonth)
+                println("${time1Got.toString()} == ${time1}");
+                @Assert(time1Got.hour == time1.hour)
+                @Assert(time1Got.minute == time1.minute)
+                @Assert(time1Got.second == time1.second)
+                println("${timetz1Got.toString()} == ${timetz1}");
+                @Assert(timetz1Got.hour == timetz1.hour)
+                @Assert(timetz1Got.minute == timetz1.minute)
+                @Assert(timetz1Got.second == timetz1.second)
+                @Assert(timetz1Got.zoneId == timetz1.zoneId)
+                println("${timestamp1Got.toString()} == ${timestamp1}");
+                @Assert(timestamp1Got.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.format("yyyy-MM-dd HH:mm:ss.SS"))
+                println("${interval1Got.toString()} == ${interval1}");
+                @Assert(interval1Got == interval1)
                 count++
             }
             @Assert(count > 0)
@@ -815,7 +833,9 @@ public class TestTypes3 {
 
             sql = "delete from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            statement.update(varchar1)
+
+            statement.set<DateTime>(1, varchar1)
+            statement.update()
             statement.close()
         } catch (ex: Exception) {
             ex.printStackTrace()
@@ -843,136 +863,138 @@ public class TestTypes3 {
             @Assert(metadata.size > 0)
             var sql = "insert into typetest1(char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1) values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var char1 = SqlNullableDate(DateTime.parse("2023-11-08", "yyyy-MM-dd"))
-            var varchar1 = SqlNullableDate(DateTime.parse("2021-12-09", "yyyy-MM-dd"))
-            var clob1 = SqlNullableDate(DateTime.parse("2024-03-19", "yyyy-MM-dd"))
+            var char1 = DateTime.parse("2023-11-08", "yyyy-MM-dd")
+            var varchar1 = DateTime.parse("2021-12-09", "yyyy-MM-dd")
+            var clob1 = DateTime.parse("2024-03-19", "yyyy-MM-dd")
             // blob类型目前还需要使用binary类型，要不然会有问题
-            var blob1 = SqlBinary("2023-04-21".toArray())
+            var blob1 = "2023-04-21".toArray()
             // SqlNullableDate与boolean及数字转换无意义
-            var boolean1 = SqlBool(true)
-            var tinyint1 = SqlByte(113i8)
-            var smallint1 = SqlSmallInt(-21i16)
-            var integer1 = SqlInteger(-19897i32)
-            var bigint1 = SqlBigInt(108917i64)
-            var real1 = SqlReal(909.91f32)
-            var double1 = SqlDouble(9571781818.9819f64)
+            var boolean1 = true
+            var tinyint1 = 113i8
+            var smallint1 = -21i16
+            var integer1 = -19897i32
+            var bigint1 = 108917i64
+            var real1 = 909.91f32
+            var double1 = 9571781818.9819f64
             var date1tmp = DateTime.parse("2019-11-12", "yyyy-MM-dd")
-            var date1 = SqlNullableDate(date1tmp)
+            var date1 = date1tmp
             var time1tmp = DateTime.parse("2018-03-09 10:11:51 123456389", "yyyy-MM-dd HH:mm:ss SSS")
-            var time1 = SqlNullableDate(time1tmp)
+            var time1 = time1tmp
             var time1tztmp = DateTime.parse("2016-11-21 21:01:01 223456389 +08", "yyyy-MM-dd HH:mm:ss SSS O")
-            var timetz1 = SqlNullableDate(time1tztmp)
+            var timetz1 = time1tztmp
             var timestamp1tmp = DateTime.parse("2008-11-15 11:20:11 323456389", "yyyy-MM-dd HH:mm:ss SSS")
-            var timestamp1 = SqlNullableDate(timestamp1tmp)
+            var timestamp1 = timestamp1tmp
             // SqlNullableDate与SqlInterval转换无意义
-            var interval1 = SqlInterval(Duration.second * 18237)
-            var updateresult = statement.update(
-                char1,
-                varchar1,
-                clob1,
-                blob1,
-                boolean1,
-                tinyint1,
-                smallint1,
-                integer1,
-                bigint1,
-                real1,
-                double1,
-                date1,
-                time1,
-                timetz1,
-                timestamp1,
-                interval1
-            )
+            var interval1 = Duration.second * 18237
+
+            statement.set<DateTime>(1, char1)
+            statement.set<DateTime>(2, varchar1)
+            statement.set<DateTime>(3, clob1)
+            statement.set<Array<Byte>>(4, blob1)
+            statement.set<Bool>(5, boolean1)
+            statement.set<Int8>(6, tinyint1)
+            statement.set<Int16>(7, smallint1)
+            statement.set<Int32>(8, integer1)
+            statement.set<Int64>(9, bigint1)
+            statement.set<Float32>(10, real1)
+            statement.set<Float64>(11, double1)
+            statement.set<DateTime>(12, date1)
+            statement.set<DateTime>(13, time1)
+            statement.set<DateTime>(14, timetz1)
+            statement.set<DateTime>(15, timestamp1)
+            statement.set<Duration>(16, interval1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             statement.close()
 
             sql = "select char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1 from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            var char1Got = SqlNullableDate(DateTime.now())
-            var varchar1Got = SqlNullableDate(DateTime.now())
-            var clob1Got = SqlNullableDate(DateTime.now())
-            var blob1Got = SqlNullableDate(DateTime.now())
-            var boolean1Got = SqlBool(true)
-            var tinyint1Got = SqlBigInt(0i64)
-            var smallint1Got = SqlBigInt(0i64)
-            var integer1Got = SqlBigInt(0i64)
-            var bigint1Got = SqlBigInt(0i64)
-            var real1Got = SqlDouble(0.0f64)
-            var double1Got = SqlDouble(0.0f64)
-            var date1Got = SqlNullableDate(DateTime.now())
-            var time1Got = SqlNullableDate(DateTime.now())
-            var timetz1Got = SqlNullableDate(DateTime.now())
-            var timestamp1Got = SqlNullableDate(DateTime.now())
-            var interval1Got = SqlInterval(Duration.second)
-            let queryResult = statement.query(varchar1)
+            var char1Got = DateTime.now()
+            var varchar1Got = DateTime.now()
+            var clob1Got = DateTime.now()
+            var blob1Got = DateTime.now()
+            var boolean1Got = true
+            var tinyint1Got = 0i64
+            var smallint1Got = 0i64
+            var integer1Got = 0i64
+            var bigint1Got = 0i64
+            var real1Got = 0.0f64
+            var double1Got = 0.0f64
+            var date1Got = DateTime.now()
+            var time1Got = DateTime.now()
+            var timetz1Got = DateTime.now()
+            var timestamp1Got = DateTime.now()
+            var interval1Got = Duration.second
+
+            statement.set<DateTime>(1, varchar1)
+            let queryResult = statement.query()
             var count = 0
-            while (queryResult.next(
-                    char1Got,
-                    varchar1Got,
-                    clob1Got,
-                    blob1Got,
-                    boolean1Got,
-                    tinyint1Got,
-                    smallint1Got,
-                    integer1Got,
-                    bigint1Got,
-                    real1Got,
-                    double1Got,
-                    date1Got,
-                    time1Got,
-                    timetz1Got,
-                    timestamp1Got,
-                    interval1Got
-                )) {
-                println("${char1Got.value.toString().trimAscii()} == ${char1.value.toString().trimAscii()}");
-                @Assert(getDateTime(char1Got.value).year == getDateTime(char1.value).year)
-                @Assert(getDateTime(char1Got.value).month == getDateTime(char1.value).month)
-                @Assert(getDateTime(char1Got.value).dayOfMonth == getDateTime(char1.value).dayOfMonth)
-                println("${varchar1Got.value.toString()} == ${varchar1.value.toString().trimAscii()}");
-                @Assert(getDateTime(varchar1Got.value).year == getDateTime(varchar1.value).year)
-                @Assert(getDateTime(varchar1Got.value).month == getDateTime(varchar1.value).month)
-                @Assert(getDateTime(varchar1Got.value).dayOfMonth == getDateTime(varchar1.value).dayOfMonth)
-                println("${clob1Got.value.toString()} == ${clob1.value.toString().trimAscii()}");
-                @Assert(getDateTime(clob1Got.value).year == getDateTime(clob1.value).year)
-                @Assert(getDateTime(clob1Got.value).month == getDateTime(clob1.value).month)
-                @Assert(getDateTime(clob1Got.value).dayOfMonth == getDateTime(clob1.value).dayOfMonth)
-                println("${blob1Got.value.toString().trimAscii()} == ${bytesToString(blob1.value)}");
-                var datetimetmp = DateTime.parse(bytesToString(blob1.value), "yyyy-MM-dd")
-                @Assert(getDateTime(blob1Got.value).year == datetimetmp.year)
-                @Assert(getDateTime(blob1Got.value).month == datetimetmp.month)
-                @Assert(getDateTime(blob1Got.value).dayOfMonth == datetimetmp.dayOfMonth)
-                println("${boolean1Got.value} == ${boolean1.value}");
-                @Assert(boolean1Got.value == boolean1.value)
-                println("${tinyint1Got.value.toString()} == ${tinyint1.value}");
-                @Assert(tinyint1Got.value == Int64(tinyint1.value))
-                println("${smallint1Got.value.toString()} == ${smallint1.value}");
-                @Assert(smallint1Got.value == Int64(smallint1.value))
-                println("${integer1Got.value} == ${integer1.value}");
-                @Assert(integer1Got.value == Int64(integer1.value))
-                println("${bigint1Got.value} == ${bigint1.value}");
-                @Assert(bigint1Got.value == bigint1.value)
-                println("${real1Got.value.toString()} == ${real1.value}");
-                @Assert(doubleEquals(Float64(real1Got.value), Float64(real1.value)))
-                println("${double1Got.value.toString()} == ${double1.value}");
-                @Assert(doubleEquals(Float64(double1Got.value), Float64(double1.value)))
-                println("${date1Got.value.toString()} == ${date1.value}");
-                @Assert(getDateTime(date1Got.value).year == getDateTime(date1.value).year)
-                @Assert(getDateTime(date1Got.value).month == getDateTime(date1.value).month)
-                @Assert(getDateTime(date1Got.value).dayOfMonth == getDateTime(date1.value).dayOfMonth)
-                println("${time1Got.value.toString()} == ${time1.value}");
-                @Assert(getDateTime(time1Got.value).hour == getDateTime(time1.value).hour)
-                @Assert(getDateTime(time1Got.value).minute == getDateTime(time1.value).minute)
-                @Assert(getDateTime(time1Got.value).second == getDateTime(time1.value).second)
-                println("${timetz1Got.value.toString()} == ${timetz1.value}");
-                @Assert(getDateTime(timetz1Got.value).hour == getDateTime(timetz1.value).hour)
-                @Assert(getDateTime(timetz1Got.value).minute == getDateTime(timetz1.value).minute)
-                @Assert(getDateTime(timetz1Got.value).second == getDateTime(timetz1.value).second)
-                @Assert(getDateTime(timetz1Got.value).zoneId == getDateTime(timetz1.value).zoneId)
-                println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                //@Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
-                println("${interval1Got.value.toString()} == ${interval1.value}");
-                @Assert(interval1Got.value == interval1.value)
+            while (queryResult.next()) {
+                char1Got = queryResult.get<DateTime>(1)
+                varchar1Got = queryResult.get<DateTime>(2)
+                clob1Got = queryResult.get<DateTime>(3)
+                blob1Got = queryResult.get<DateTime>(4)
+                boolean1Got = queryResult.get<Bool>(5)
+                tinyint1Got = queryResult.get<Int64>(6)
+                smallint1Got = queryResult.get<Int64>(7)
+                integer1Got = queryResult.get<Int64>(8)
+                bigint1Got = queryResult.get<Int64>(9)
+                real1Got = queryResult.get<Float64>(10)
+                double1Got = queryResult.get<Float64>(11)
+                date1Got = queryResult.get<DateTime>(12)
+                time1Got = queryResult.get<DateTime>(13)
+                timetz1Got = queryResult.get<DateTime>(14)
+                timestamp1Got = queryResult.get<DateTime>(15)
+                interval1Got = queryResult.get<Duration>(16)
+
+                println("${char1Got.toString().trimAscii()} == ${char1.toString().trimAscii()}");
+                @Assert(getDateTime(char1Got).year == getDateTime(char1).year)
+                @Assert(getDateTime(char1Got).month == getDateTime(char1).month)
+                @Assert(getDateTime(char1Got).dayOfMonth == getDateTime(char1).dayOfMonth)
+                println("${varchar1Got.toString()} == ${varchar1.toString().trimAscii()}");
+                @Assert(getDateTime(varchar1Got).year == getDateTime(varchar1).year)
+                @Assert(getDateTime(varchar1Got).month == getDateTime(varchar1).month)
+                @Assert(getDateTime(varchar1Got).dayOfMonth == getDateTime(varchar1).dayOfMonth)
+                println("${clob1Got.toString()} == ${clob1.toString().trimAscii()}");
+                @Assert(getDateTime(clob1Got).year == getDateTime(clob1).year)
+                @Assert(getDateTime(clob1Got).month == getDateTime(clob1).month)
+                @Assert(getDateTime(clob1Got).dayOfMonth == getDateTime(clob1).dayOfMonth)
+                println("${blob1Got.toString().trimAscii()} == ${bytesToString(blob1)}");
+                var datetimetmp = DateTime.parse(bytesToString(blob1), "yyyy-MM-dd")
+                @Assert(getDateTime(blob1Got).year == datetimetmp.year)
+                @Assert(getDateTime(blob1Got).month == datetimetmp.month)
+                @Assert(getDateTime(blob1Got).dayOfMonth == datetimetmp.dayOfMonth)
+                println("${boolean1Got} == ${boolean1}");
+                @Assert(boolean1Got == boolean1)
+                println("${tinyint1Got.toString()} == ${tinyint1}");
+                @Assert(tinyint1Got == Int64(tinyint1))
+                println("${smallint1Got.toString()} == ${smallint1}");
+                @Assert(smallint1Got == Int64(smallint1))
+                println("${integer1Got} == ${integer1}");
+                @Assert(integer1Got == Int64(integer1))
+                println("${bigint1Got} == ${bigint1}");
+                @Assert(bigint1Got == bigint1)
+                println("${real1Got.toString()} == ${real1}");
+                @Assert(doubleEquals(Float64(real1Got), Float64(real1)))
+                println("${double1Got.toString()} == ${double1}");
+                @Assert(doubleEquals(Float64(double1Got), Float64(double1)))
+                println("${date1Got.toString()} == ${date1}");
+                @Assert(getDateTime(date1Got).year == getDateTime(date1).year)
+                @Assert(getDateTime(date1Got).month == getDateTime(date1).month)
+                @Assert(getDateTime(date1Got).dayOfMonth == getDateTime(date1).dayOfMonth)
+                println("${time1Got.toString()} == ${time1}");
+                @Assert(getDateTime(time1Got).hour == getDateTime(time1).hour)
+                @Assert(getDateTime(time1Got).minute == getDateTime(time1).minute)
+                @Assert(getDateTime(time1Got).second == getDateTime(time1).second)
+                println("${timetz1Got.toString()} == ${timetz1}");
+                @Assert(getDateTime(timetz1Got).hour == getDateTime(timetz1).hour)
+                @Assert(getDateTime(timetz1Got).minute == getDateTime(timetz1).minute)
+                @Assert(getDateTime(timetz1Got).second == getDateTime(timetz1).second)
+                @Assert(getDateTime(timetz1Got).zoneId == getDateTime(timetz1).zoneId)
+                println("${timestamp1Got.toString()} == ${timestamp1}");
+                //@Assert(timestamp1Got.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.format("yyyy-MM-dd HH:mm:ss.SS"))
+                println("${interval1Got.toString()} == ${interval1}");
+                @Assert(interval1Got == interval1)
                 count++
             }
             @Assert(count > 0)
@@ -980,7 +1002,9 @@ public class TestTypes3 {
 
             sql = "delete from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            statement.update(varchar1)
+
+            statement.set<DateTime>(1, varchar1)
+            statement.update()
             statement.close()
         } catch (ex: Exception) {
             ex.printStackTrace()
@@ -1008,146 +1032,148 @@ public class TestTypes3 {
             @Assert(metadata.size > 0)
             var sql = "insert into typetest1(char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1) values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var char1 = SqlTime(DateTime.parse("2020-12-02 09:18:23", "yyyy-MM-dd HH:mm:ss"))
-            var varchar1 = SqlTime(DateTime.parse("2020-12-02 19:28:33.312", "yyyy-MM-dd HH:mm:ss.S"))
-            var clob1 = SqlTime(DateTime.parse("2020-12-02 21:58:53.651712", "yyyy-MM-dd HH:mm:ss.SS"))
+            var char1 = DateTime.parse("2020-12-02 09:18:23", "yyyy-MM-dd HH:mm:ss")
+            var varchar1 = DateTime.parse("2020-12-02 19:28:33.312", "yyyy-MM-dd HH:mm:ss.S")
+            var clob1 = DateTime.parse("2020-12-02 21:58:53.651712", "yyyy-MM-dd HH:mm:ss.SS")
             // blob类型目前还需要使用binary类型，要不然会有问题
-            var blob1 = SqlBinary("22:31:41.31242".toArray())
+            var blob1 = "22:31:41.31242".toArray()
             // SqlTime与boolean及数字转换无意义
-            var boolean1 = SqlBool(true)
-            var tinyint1 = SqlByte(113i8)
-            var smallint1 = SqlSmallInt(-21i16)
-            var integer1 = SqlInteger(-19897i32)
-            var bigint1 = SqlBigInt(108917i64)
-            var real1 = SqlReal(909.91f32)
-            var double1 = SqlDouble(9571781818.9819f64)
+            var boolean1 = true
+            var tinyint1 = 113i8
+            var smallint1 = -21i16
+            var integer1 = -19897i32
+            var bigint1 = 108917i64
+            var real1 = 909.91f32
+            var double1 = 9571781818.9819f64
             // SqlDate和SqlTime转换无意义
             var date1tmp = DateTime.parse("2020-12-02", "yyyy-MM-dd")
-            var date1 = SqlDate(date1tmp)
+            var date1 = date1tmp
             var time1tmp = DateTime.parse("2018-03-09 10:11:51 126456", "yyyy-MM-dd HH:mm:ss SS")
-            var time1 = SqlTime(time1tmp)
+            var time1 = time1tmp
             var time1tztmp = DateTime.parse("2016-11-21 21:01:01 223466 +08", "yyyy-MM-dd HH:mm:ss SS O")
-            var timetz1 = SqlTime(time1tztmp)
+            var timetz1 = time1tztmp
             var timestamp1tmp = DateTime.parse("2008-11-15 11:20:11 323456", "yyyy-MM-dd HH:mm:ss SS")
-            var timestamp1 = SqlTime(timestamp1tmp)
+            var timestamp1 = timestamp1tmp
             // SqlTime与SqlInterval转换无意义
-            var interval1 = SqlInterval(Duration.second * 28237)
-            var updateresult = statement.update(
-                char1,
-                varchar1,
-                clob1,
-                blob1,
-                boolean1,
-                tinyint1,
-                smallint1,
-                integer1,
-                bigint1,
-                real1,
-                double1,
-                date1,
-                time1,
-                timetz1,
-                timestamp1,
-                interval1
-            )
+            var interval1 = Duration.second * 28237
+
+            statement.set<DateTime>(1, char1)
+            statement.set<DateTime>(2, varchar1)
+            statement.set<DateTime>(3, clob1)
+            statement.set<Array<Byte>>(4, blob1)
+            statement.set<Bool>(5, boolean1)
+            statement.set<Int8>(6, tinyint1)
+            statement.set<Int16>(7, smallint1)
+            statement.set<Int32>(8, integer1)
+            statement.set<Int64>(9, bigint1)
+            statement.set<Float32>(10, real1)
+            statement.set<Float64>(11, double1)
+            statement.set<DateTime>(12, date1)
+            statement.set<DateTime>(13, time1)
+            statement.set<DateTime>(14, timetz1)
+            statement.set<DateTime>(15, timestamp1)
+            statement.set<Duration>(16, interval1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             statement.close()
 
             sql = "select char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1 from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            var char1Got = SqlTime(DateTime.now())
-            var varchar1Got = SqlTime(DateTime.now())
-            var clob1Got = SqlTime(DateTime.now())
-            var blob1Got = SqlTime(DateTime.now())
-            var boolean1Got = SqlBool(true)
-            var tinyint1Got = SqlBigInt(0i64)
-            var smallint1Got = SqlBigInt(0i64)
-            var integer1Got = SqlBigInt(0i64)
-            var bigint1Got = SqlBigInt(0i64)
-            var real1Got = SqlDouble(0.0f64)
-            var double1Got = SqlDouble(0.0f64)
-            var date1Got = SqlDate(DateTime.now())
-            var time1Got = SqlTime(DateTime.now())
-            var timetz1Got = SqlTime(DateTime.now())
-            var timestamp1Got = SqlTime(DateTime.now())
-            var interval1Got = SqlInterval(Duration.second)
-            let queryResult = statement.query(varchar1)
+            var char1Got = DateTime.now()
+            var varchar1Got = DateTime.now()
+            var clob1Got = DateTime.now()
+            var blob1Got = DateTime.now()
+            var boolean1Got = true
+            var tinyint1Got = 0i64
+            var smallint1Got = 0i64
+            var integer1Got = 0i64
+            var bigint1Got = 0i64
+            var real1Got = 0.0f64
+            var double1Got = 0.0f64
+            var date1Got = DateTime.now()
+            var time1Got = DateTime.now()
+            var timetz1Got = DateTime.now()
+            var timestamp1Got = DateTime.now()
+            var interval1Got = Duration.second
+
+            statement.set<DateTime>(1, varchar1)
+            let queryResult = statement.query()
             var count = 0
-            while (queryResult.next(
-                    char1Got,
-                    varchar1Got,
-                    clob1Got,
-                    blob1Got,
-                    boolean1Got,
-                    tinyint1Got,
-                    smallint1Got,
-                    integer1Got,
-                    bigint1Got,
-                    real1Got,
-                    double1Got,
-                    date1Got,
-                    time1Got,
-                    timetz1Got,
-                    timestamp1Got,
-                    interval1Got
-                )) {
-                println("${char1Got.value.toString().trimAscii()} == ${char1.value.toString().trimAscii()}");
-                @Assert(char1Got.value.hour == char1.value.hour)
-                @Assert(char1Got.value.minute == char1.value.minute)
-                @Assert(char1Got.value.second == char1.value.second)
-                @Assert(char1Got.value.nanosecond == char1.value.nanosecond)
-                println("${varchar1Got.value.toString()} == ${varchar1.value.toString().trimAscii()}");
-                @Assert(varchar1Got.value.hour == varchar1.value.hour)
-                @Assert(varchar1Got.value.minute == varchar1.value.minute)
-                @Assert(varchar1Got.value.second == varchar1.value.second)
-                @Assert(varchar1Got.value.nanosecond == varchar1.value.nanosecond)
-                println("${clob1Got.value.toString()} == ${clob1.value.toString().trimAscii()}");
-                @Assert(clob1Got.value.hour == clob1.value.hour)
-                @Assert(clob1Got.value.minute == clob1.value.minute)
-                @Assert(clob1Got.value.second == clob1.value.second)
-                @Assert(clob1Got.value.nanosecond == clob1.value.nanosecond)
-                println("${blob1Got.value.toString().trimAscii()} == ${bytesToString(blob1.value)}");
-                var datetimetmp = bytesToDateTime(blob1.value)
-                @Assert(blob1Got.value.hour == datetimetmp.hour)
-                @Assert(blob1Got.value.minute == datetimetmp.minute)
-                @Assert(blob1Got.value.second == datetimetmp.second)
-                @Assert(blob1Got.value.nanosecond == datetimetmp.nanosecond)
-                println("${boolean1Got.value} == ${boolean1.value}");
-                @Assert(boolean1Got.value == boolean1.value)
-                println("${tinyint1Got.value.toString()} == ${tinyint1.value}");
-                @Assert(tinyint1Got.value == Int64(tinyint1.value))
-                println("${smallint1Got.value.toString()} == ${smallint1.value}");
-                @Assert(smallint1Got.value == Int64(smallint1.value))
-                println("${integer1Got.value} == ${integer1.value}");
-                @Assert(integer1Got.value == Int64(integer1.value))
-                println("${bigint1Got.value} == ${bigint1.value}");
-                @Assert(bigint1Got.value == bigint1.value)
-                println("${real1Got.value.toString()} == ${real1.value}");
-                @Assert(doubleEquals(Float64(real1Got.value), Float64(real1.value)))
-                println("${double1Got.value.toString()} == ${double1.value}");
-                @Assert(doubleEquals(Float64(double1Got.value), Float64(double1.value)))
-                println("${date1Got.value.toString()} == ${date1.value}");
-                @Assert(date1Got.value.year == date1.value.year)
-                @Assert(date1Got.value.month == date1.value.month)
-                @Assert(date1Got.value.dayOfMonth == date1.value.dayOfMonth)
-                println("${time1Got.value.toString()} == ${time1.value}");
-                println("${time1Got.value.nanosecond} == ${time1.value.nanosecond}");
-                @Assert(time1Got.value.hour == time1.value.hour)
-                @Assert(time1Got.value.minute == time1.value.minute)
-                @Assert(time1Got.value.second == time1.value.second)
-                @Assert(time1Got.value.nanosecond == time1.value.nanosecond)
-                println("${timetz1Got.value.toString()} == ${timetz1.value}");
-                @Assert(timetz1Got.value.hour == timetz1.value.hour)
-                @Assert(timetz1Got.value.minute == timetz1.value.minute)
-                @Assert(timetz1Got.value.second == timetz1.value.second)
-                @Assert(timetz1Got.value.nanosecond == timetz1.value.nanosecond)
-                @Assert(timetz1Got.value.zoneId == timetz1.value.zoneId)
-                println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                println("${timestamp1Got.value.nanosecond} == ${timestamp1.value.nanosecond}");
-                @Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
-                @Assert(timestamp1Got.value.nanosecond == timestamp1.value.nanosecond)
-                println("${interval1Got.value.toString()} == ${interval1.value}");
-                @Assert(interval1Got.value == interval1.value)
+            while (queryResult.next()) {
+                char1Got = queryResult.get<DateTime>(1)
+                varchar1Got = queryResult.get<DateTime>(2)
+                clob1Got = queryResult.get<DateTime>(3)
+                blob1Got = queryResult.get<DateTime>(4)
+                boolean1Got = queryResult.get<Bool>(5)
+                tinyint1Got = queryResult.get<Int64>(6)
+                smallint1Got = queryResult.get<Int64>(7)
+                integer1Got = queryResult.get<Int64>(8)
+                bigint1Got = queryResult.get<Int64>(9)
+                real1Got = queryResult.get<Float64>(10)
+                double1Got = queryResult.get<Float64>(11)
+                date1Got = queryResult.get<DateTime>(12)
+                time1Got = queryResult.get<DateTime>(13)
+                timetz1Got = queryResult.get<DateTime>(14)
+                timestamp1Got = queryResult.get<DateTime>(15)
+                interval1Got = queryResult.get<Duration>(16)
+
+                println("${char1Got.toString().trimAscii()} == ${char1.toString().trimAscii()}");
+                @Assert(char1Got.hour == char1.hour)
+                @Assert(char1Got.minute == char1.minute)
+                @Assert(char1Got.second == char1.second)
+                @Assert(char1Got.nanosecond == char1.nanosecond)
+                println("${varchar1Got.toString()} == ${varchar1.toString().trimAscii()}");
+                @Assert(varchar1Got.hour == varchar1.hour)
+                @Assert(varchar1Got.minute == varchar1.minute)
+                @Assert(varchar1Got.second == varchar1.second)
+                @Assert(varchar1Got.nanosecond == varchar1.nanosecond)
+                println("${clob1Got.toString()} == ${clob1.toString().trimAscii()}");
+                @Assert(clob1Got.hour == clob1.hour)
+                @Assert(clob1Got.minute == clob1.minute)
+                @Assert(clob1Got.second == clob1.second)
+                @Assert(clob1Got.nanosecond == clob1.nanosecond)
+                println("${blob1Got.toString().trimAscii()} == ${bytesToString(blob1)}");
+                var datetimetmp = bytesToDateTime(blob1)
+                @Assert(blob1Got.hour == datetimetmp.hour)
+                @Assert(blob1Got.minute == datetimetmp.minute)
+                @Assert(blob1Got.second == datetimetmp.second)
+                @Assert(blob1Got.nanosecond == datetimetmp.nanosecond)
+                println("${boolean1Got} == ${boolean1}");
+                @Assert(boolean1Got == boolean1)
+                println("${tinyint1Got.toString()} == ${tinyint1}");
+                @Assert(tinyint1Got == Int64(tinyint1))
+                println("${smallint1Got.toString()} == ${smallint1}");
+                @Assert(smallint1Got == Int64(smallint1))
+                println("${integer1Got} == ${integer1}");
+                @Assert(integer1Got == Int64(integer1))
+                println("${bigint1Got} == ${bigint1}");
+                @Assert(bigint1Got == bigint1)
+                println("${real1Got.toString()} == ${real1}");
+                @Assert(doubleEquals(Float64(real1Got), Float64(real1)))
+                println("${double1Got.toString()} == ${double1}");
+                @Assert(doubleEquals(Float64(double1Got), Float64(double1)))
+                println("${date1Got.toString()} == ${date1}");
+                @Assert(date1Got.year == date1.year)
+                @Assert(date1Got.month == date1.month)
+                @Assert(date1Got.dayOfMonth == date1.dayOfMonth)
+                println("${time1Got.toString()} == ${time1}");
+                println("${time1Got.nanosecond} == ${time1.nanosecond}");
+                @Assert(time1Got.hour == time1.hour)
+                @Assert(time1Got.minute == time1.minute)
+                @Assert(time1Got.second == time1.second)
+                @Assert(time1Got.nanosecond == time1.nanosecond)
+                println("${timetz1Got.toString()} == ${timetz1}");
+                @Assert(timetz1Got.hour == timetz1.hour)
+                @Assert(timetz1Got.minute == timetz1.minute)
+                @Assert(timetz1Got.second == timetz1.second)
+                @Assert(timetz1Got.nanosecond == timetz1.nanosecond)
+                @Assert(timetz1Got.zoneId == timetz1.zoneId)
+                println("${timestamp1Got.toString()} == ${timestamp1}");
+                println("${timestamp1Got.nanosecond} == ${timestamp1.nanosecond}");
+                @Assert(timestamp1Got.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.format("yyyy-MM-dd HH:mm:ss.SS"))
+                @Assert(timestamp1Got.nanosecond == timestamp1.nanosecond)
+                println("${interval1Got.toString()} == ${interval1}");
+                @Assert(interval1Got == interval1)
                 count++
             }
             @Assert(count > 0)
@@ -1155,7 +1181,9 @@ public class TestTypes3 {
 
             sql = "delete from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            statement.update(varchar1)
+
+            statement.set<DateTime>(1, varchar1)
+            statement.update()
             statement.close()
         } catch (ex: Exception) {
             ex.printStackTrace()
@@ -1183,146 +1211,148 @@ public class TestTypes3 {
             @Assert(metadata.size > 0)
             var sql = "insert into typetest1(char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1) values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var char1 = SqlNullableTime(DateTime.parse("2010-12-02 09:18:23", "yyyy-MM-dd HH:mm:ss"))
-            var varchar1 = SqlNullableTime(DateTime.parse("2011-11-12 19:28:33.312", "yyyy-MM-dd HH:mm:ss.S"))
-            var clob1 = SqlNullableTime(DateTime.parse("2020-12-02 21:58:53.651712", "yyyy-MM-dd HH:mm:ss.SS"))
+            var char1 = DateTime.parse("2010-12-02 09:18:23", "yyyy-MM-dd HH:mm:ss")
+            var varchar1 = DateTime.parse("2011-11-12 19:28:33.312", "yyyy-MM-dd HH:mm:ss.S")
+            var clob1 = DateTime.parse("2020-12-02 21:58:53.651712", "yyyy-MM-dd HH:mm:ss.SS")
             // blob类型目前还需要使用binary类型，要不然会有问题
-            var blob1 = SqlBinary("22:31:41.31242".toArray())
+            var blob1 = "22:31:41.31242".toArray()
             // SqlNullableTime与boolean及数字转换无意义
-            var boolean1 = SqlBool(true)
-            var tinyint1 = SqlByte(113i8)
-            var smallint1 = SqlSmallInt(-21i16)
-            var integer1 = SqlInteger(-19897i32)
-            var bigint1 = SqlBigInt(108917i64)
-            var real1 = SqlReal(909.91f32)
-            var double1 = SqlDouble(9571781818.9819f64)
+            var boolean1 = true
+            var tinyint1 = 113i8
+            var smallint1 = -21i16
+            var integer1 = -19897i32
+            var bigint1 = 108917i64
+            var real1 = 909.91f32
+            var double1 = 9571781818.9819f64
             // SqlDate和SqlNullableTime转换无意义
             var date1tmp = DateTime.parse("2020-12-02", "yyyy-MM-dd")
-            var date1 = SqlDate(date1tmp)
+            var date1 = date1tmp
             var time1tmp = DateTime.parse("2018-03-09 10:11:51 126456", "yyyy-MM-dd HH:mm:ss SS")
-            var time1 = SqlNullableTime(time1tmp)
+            var time1 = time1tmp
             var time1tztmp = DateTime.parse("2016-11-21 21:01:01 223466 +08", "yyyy-MM-dd HH:mm:ss SS O")
-            var timetz1 = SqlNullableTime(time1tztmp)
+            var timetz1 = time1tztmp
             var timestamp1tmp = DateTime.parse("2008-11-15 11:20:11 323456", "yyyy-MM-dd HH:mm:ss SS")
-            var timestamp1 = SqlNullableTime(timestamp1tmp)
+            var timestamp1 = timestamp1tmp
             // SqlNullableTime与SqlInterval转换无意义
-            var interval1 = SqlInterval(Duration.second * 28237)
-            var updateresult = statement.update(
-                char1,
-                varchar1,
-                clob1,
-                blob1,
-                boolean1,
-                tinyint1,
-                smallint1,
-                integer1,
-                bigint1,
-                real1,
-                double1,
-                date1,
-                time1,
-                timetz1,
-                timestamp1,
-                interval1
-            )
+            var interval1 = Duration.second * 28237
+
+            statement.set<DateTime>(1, char1)
+            statement.set<DateTime>(2, varchar1)
+            statement.set<DateTime>(3, clob1)
+            statement.set<Array<Byte>>(4, blob1)
+            statement.set<Bool>(5, boolean1)
+            statement.set<Int8>(6, tinyint1)
+            statement.set<Int16>(7, smallint1)
+            statement.set<Int32>(8, integer1)
+            statement.set<Int64>(9, bigint1)
+            statement.set<Float32>(10, real1)
+            statement.set<Float64>(11, double1)
+            statement.set<DateTime>(12, date1)
+            statement.set<DateTime>(13, time1)
+            statement.set<DateTime>(14, timetz1)
+            statement.set<DateTime>(15, timestamp1)
+            statement.set<Duration>(16, interval1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             statement.close()
 
             sql = "select char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1 from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            var char1Got = SqlNullableTime(DateTime.now())
-            var varchar1Got = SqlNullableTime(DateTime.now())
-            var clob1Got = SqlNullableTime(DateTime.now())
-            var blob1Got = SqlNullableTime(DateTime.now())
-            var boolean1Got = SqlBool(true)
-            var tinyint1Got = SqlBigInt(0i64)
-            var smallint1Got = SqlBigInt(0i64)
-            var integer1Got = SqlBigInt(0i64)
-            var bigint1Got = SqlBigInt(0i64)
-            var real1Got = SqlDouble(0.0f64)
-            var double1Got = SqlDouble(0.0f64)
-            var date1Got = SqlDate(DateTime.now())
-            var time1Got = SqlNullableTime(DateTime.now())
-            var timetz1Got = SqlNullableTime(DateTime.now())
-            var timestamp1Got = SqlNullableTime(DateTime.now())
-            var interval1Got = SqlInterval(Duration.second)
-            let queryResult = statement.query(varchar1)
+            var char1Got = DateTime.now()
+            var varchar1Got = DateTime.now()
+            var clob1Got = DateTime.now()
+            var blob1Got = DateTime.now()
+            var boolean1Got = true
+            var tinyint1Got = 0i64
+            var smallint1Got = 0i64
+            var integer1Got = 0i64
+            var bigint1Got = 0i64
+            var real1Got = 0.0f64
+            var double1Got = 0.0f64
+            var date1Got = DateTime.now()
+            var time1Got = DateTime.now()
+            var timetz1Got = DateTime.now()
+            var timestamp1Got = DateTime.now()
+            var interval1Got = Duration.second
+
+            statement.set<DateTime>(1, varchar1)
+            let queryResult = statement.query()
             var count = 0
-            while (queryResult.next(
-                    char1Got,
-                    varchar1Got,
-                    clob1Got,
-                    blob1Got,
-                    boolean1Got,
-                    tinyint1Got,
-                    smallint1Got,
-                    integer1Got,
-                    bigint1Got,
-                    real1Got,
-                    double1Got,
-                    date1Got,
-                    time1Got,
-                    timetz1Got,
-                    timestamp1Got,
-                    interval1Got
-                )) {
-                println("${char1Got.value.toString().trimAscii()} == ${char1.value.toString().trimAscii()}");
-                @Assert(getDateTime(char1Got.value).hour == getDateTime(char1.value).hour)
-                @Assert(getDateTime(char1Got.value).minute == getDateTime(char1.value).minute)
-                @Assert(getDateTime(char1Got.value).second == getDateTime(char1.value).second)
-                @Assert(getDateTime(char1Got.value).nanosecond == getDateTime(char1.value).nanosecond)
-                println("${varchar1Got.value.toString()} == ${varchar1.value.toString().trimAscii()}");
-                @Assert(getDateTime(varchar1Got.value).hour == getDateTime(varchar1.value).hour)
-                @Assert(getDateTime(varchar1Got.value).minute == getDateTime(varchar1.value).minute)
-                @Assert(getDateTime(varchar1Got.value).second == getDateTime(varchar1.value).second)
-                @Assert(getDateTime(varchar1Got.value).nanosecond == getDateTime(varchar1.value).nanosecond)
-                println("${clob1Got.value.toString()} == ${clob1.value.toString().trimAscii()}");
-                @Assert(getDateTime(clob1Got.value).hour == getDateTime(clob1.value).hour)
-                @Assert(getDateTime(clob1Got.value).minute == getDateTime(clob1.value).minute)
-                @Assert(getDateTime(clob1Got.value).second == getDateTime(clob1.value).second)
-                @Assert(getDateTime(clob1Got.value).nanosecond == getDateTime(clob1.value).nanosecond)
-                println("${blob1Got.value.toString().trimAscii()} == ${bytesToString(blob1.value)}");
-                var datetimetmp = bytesToDateTime(blob1.value)
-                @Assert(getDateTime(blob1Got.value).hour == datetimetmp.hour)
-                @Assert(getDateTime(blob1Got.value).minute == datetimetmp.minute)
-                @Assert(getDateTime(blob1Got.value).second == datetimetmp.second)
-                @Assert(getDateTime(blob1Got.value).nanosecond == datetimetmp.nanosecond)
-                println("${boolean1Got.value} == ${boolean1.value}");
-                @Assert(boolean1Got.value == boolean1.value)
-                println("${tinyint1Got.value.toString()} == ${tinyint1.value}");
-                @Assert(tinyint1Got.value == Int64(tinyint1.value))
-                println("${smallint1Got.value.toString()} == ${smallint1.value}");
-                @Assert(smallint1Got.value == Int64(smallint1.value))
-                println("${integer1Got.value} == ${integer1.value}");
-                @Assert(integer1Got.value == Int64(integer1.value))
-                println("${bigint1Got.value} == ${bigint1.value}");
-                @Assert(bigint1Got.value == bigint1.value)
-                println("${real1Got.value.toString()} == ${real1.value}");
-                @Assert(doubleEquals(Float64(real1Got.value), Float64(real1.value)))
-                println("${double1Got.value.toString()} == ${double1.value}");
-                @Assert(doubleEquals(Float64(double1Got.value), Float64(double1.value)))
-                println("${date1Got.value.toString()} == ${date1.value}");
-                @Assert(date1Got.value.year == date1.value.year)
-                @Assert(date1Got.value.month == date1.value.month)
-                @Assert(date1Got.value.dayOfMonth == date1.value.dayOfMonth)
-                println("${time1Got.value.toString()} == ${time1.value}");
-                println("${getDateTime(time1Got.value).nanosecond} == ${getDateTime(time1.value).nanosecond}");
-                @Assert(getDateTime(time1Got.value).hour == getDateTime(time1.value).hour)
-                @Assert(getDateTime(time1Got.value).minute == getDateTime(time1.value).minute)
-                @Assert(getDateTime(time1Got.value).second == getDateTime(time1.value).second)
-                @Assert(getDateTime(time1Got.value).nanosecond == getDateTime(time1.value).nanosecond)
-                println("${timetz1Got.value.toString()} == ${timetz1.value}");
-                @Assert(getDateTime(timetz1Got.value).hour == getDateTime(timetz1.value).hour)
-                @Assert(getDateTime(timetz1Got.value).minute == getDateTime(timetz1.value).minute)
-                @Assert(getDateTime(timetz1Got.value).second == getDateTime(timetz1.value).second)
-                @Assert(getDateTime(timetz1Got.value).nanosecond == getDateTime(timetz1.value).nanosecond)
-                @Assert(getDateTime(timetz1Got.value).zoneId == getDateTime(timetz1.value).zoneId)
-                println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                println("${getDateTime(timestamp1Got.value).nanosecond} == ${getDateTime(timestamp1.value).nanosecond}");
-                //@Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
-                @Assert(getDateTime(timestamp1Got.value).nanosecond == getDateTime(timestamp1.value).nanosecond)
-                println("${interval1Got.value.toString()} == ${interval1.value}");
-                @Assert(interval1Got.value == interval1.value)
+            while (queryResult.next()) {
+                char1Got = queryResult.get<DateTime>(1)
+                varchar1Got = queryResult.get<DateTime>(2)
+                clob1Got = queryResult.get<DateTime>(3)
+                blob1Got = queryResult.get<DateTime>(4)
+                boolean1Got = queryResult.get<Bool>(5)
+                tinyint1Got = queryResult.get<Int64>(6)
+                smallint1Got = queryResult.get<Int64>(7)
+                integer1Got = queryResult.get<Int64>(8)
+                bigint1Got = queryResult.get<Int64>(9)
+                real1Got = queryResult.get<Float64>(10)
+                double1Got = queryResult.get<Float64>(11)
+                date1Got = queryResult.get<DateTime>(12)
+                time1Got = queryResult.get<DateTime>(13)
+                timetz1Got = queryResult.get<DateTime>(14)
+                timestamp1Got = queryResult.get<DateTime>(15)
+                interval1Got = queryResult.get<Duration>(16)
+
+                println("${char1Got.toString().trimAscii()} == ${char1.toString().trimAscii()}");
+                @Assert(getDateTime(char1Got).hour == getDateTime(char1).hour)
+                @Assert(getDateTime(char1Got).minute == getDateTime(char1).minute)
+                @Assert(getDateTime(char1Got).second == getDateTime(char1).second)
+                @Assert(getDateTime(char1Got).nanosecond == getDateTime(char1).nanosecond)
+                println("${varchar1Got.toString()} == ${varchar1.toString().trimAscii()}");
+                @Assert(getDateTime(varchar1Got).hour == getDateTime(varchar1).hour)
+                @Assert(getDateTime(varchar1Got).minute == getDateTime(varchar1).minute)
+                @Assert(getDateTime(varchar1Got).second == getDateTime(varchar1).second)
+                @Assert(getDateTime(varchar1Got).nanosecond == getDateTime(varchar1).nanosecond)
+                println("${clob1Got.toString()} == ${clob1.toString().trimAscii()}");
+                @Assert(getDateTime(clob1Got).hour == getDateTime(clob1).hour)
+                @Assert(getDateTime(clob1Got).minute == getDateTime(clob1).minute)
+                @Assert(getDateTime(clob1Got).second == getDateTime(clob1).second)
+                @Assert(getDateTime(clob1Got).nanosecond == getDateTime(clob1).nanosecond)
+                println("${blob1Got.toString().trimAscii()} == ${bytesToString(blob1)}");
+                var datetimetmp = bytesToDateTime(blob1)
+                @Assert(getDateTime(blob1Got).hour == datetimetmp.hour)
+                @Assert(getDateTime(blob1Got).minute == datetimetmp.minute)
+                @Assert(getDateTime(blob1Got).second == datetimetmp.second)
+                @Assert(getDateTime(blob1Got).nanosecond == datetimetmp.nanosecond)
+                println("${boolean1Got} == ${boolean1}");
+                @Assert(boolean1Got == boolean1)
+                println("${tinyint1Got.toString()} == ${tinyint1}");
+                @Assert(tinyint1Got == Int64(tinyint1))
+                println("${smallint1Got.toString()} == ${smallint1}");
+                @Assert(smallint1Got == Int64(smallint1))
+                println("${integer1Got} == ${integer1}");
+                @Assert(integer1Got == Int64(integer1))
+                println("${bigint1Got} == ${bigint1}");
+                @Assert(bigint1Got == bigint1)
+                println("${real1Got.toString()} == ${real1}");
+                @Assert(doubleEquals(Float64(real1Got), Float64(real1)))
+                println("${double1Got.toString()} == ${double1}");
+                @Assert(doubleEquals(Float64(double1Got), Float64(double1)))
+                println("${date1Got.toString()} == ${date1}");
+                @Assert(date1Got.year == date1.year)
+                @Assert(date1Got.month == date1.month)
+                @Assert(date1Got.dayOfMonth == date1.dayOfMonth)
+                println("${time1Got.toString()} == ${time1}");
+                println("${getDateTime(time1Got).nanosecond} == ${getDateTime(time1).nanosecond}");
+                @Assert(getDateTime(time1Got).hour == getDateTime(time1).hour)
+                @Assert(getDateTime(time1Got).minute == getDateTime(time1).minute)
+                @Assert(getDateTime(time1Got).second == getDateTime(time1).second)
+                @Assert(getDateTime(time1Got).nanosecond == getDateTime(time1).nanosecond)
+                println("${timetz1Got.toString()} == ${timetz1}");
+                @Assert(getDateTime(timetz1Got).hour == getDateTime(timetz1).hour)
+                @Assert(getDateTime(timetz1Got).minute == getDateTime(timetz1).minute)
+                @Assert(getDateTime(timetz1Got).second == getDateTime(timetz1).second)
+                @Assert(getDateTime(timetz1Got).nanosecond == getDateTime(timetz1).nanosecond)
+                @Assert(getDateTime(timetz1Got).zoneId == getDateTime(timetz1).zoneId)
+                println("${timestamp1Got.toString()} == ${timestamp1}");
+                println("${getDateTime(timestamp1Got).nanosecond} == ${getDateTime(timestamp1).nanosecond}");
+                //@Assert(timestamp1Got.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.format("yyyy-MM-dd HH:mm:ss.SS"))
+                @Assert(getDateTime(timestamp1Got).nanosecond == getDateTime(timestamp1).nanosecond)
+                println("${interval1Got.toString()} == ${interval1}");
+                @Assert(interval1Got == interval1)
                 count++
             }
             @Assert(count > 0)
@@ -1330,7 +1360,9 @@ public class TestTypes3 {
 
             sql = "delete from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            statement.update(varchar1)
+
+            statement.set<DateTime>(1, varchar1)
+            statement.update()
             statement.close()
         } catch (ex: Exception) {
             ex.printStackTrace()
@@ -1358,150 +1390,152 @@ public class TestTypes3 {
             @Assert(metadata.size > 0)
             var sql = "insert into typetest1(char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1) values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var char1 = SqlTimeTz(DateTime.parse("2020-12-02 09:18:23 +01", "yyyy-MM-dd HH:mm:ss O"))
-            var varchar1 = SqlTimeTz(DateTime.parse("2023-02-02 19:28:33.312 +02", "yyyy-MM-dd HH:mm:ss.S O"))
-            var clob1 = SqlTimeTz(DateTime.parse("2020-12-02 21:58:53.651712 +03", "yyyy-MM-dd HH:mm:ss.SS O"))
+            var char1 = DateTime.parse("2020-12-02 09:18:23 +01", "yyyy-MM-dd HH:mm:ss O")
+            var varchar1 = DateTime.parse("2023-02-02 19:28:33.312 +02", "yyyy-MM-dd HH:mm:ss.S O")
+            var clob1 = DateTime.parse("2020-12-02 21:58:53.651712 +03", "yyyy-MM-dd HH:mm:ss.SS O")
             // blob类型目前还需要使用binary类型，要不然会有问题
-            var blob1 = SqlBinary("22:31:41.31242+04".toArray())
+            var blob1 = "22:31:41.31242+04".toArray()
             // SqlTimeTz与boolean及数字转换无意义
-            var boolean1 = SqlBool(true)
-            var tinyint1 = SqlByte(113i8)
-            var smallint1 = SqlSmallInt(-21i16)
-            var integer1 = SqlInteger(-19897i32)
-            var bigint1 = SqlBigInt(108917i64)
-            var real1 = SqlReal(909.91f32)
-            var double1 = SqlDouble(9571781818.9819f64)
+            var boolean1 = true
+            var tinyint1 = 113i8
+            var smallint1 = -21i16
+            var integer1 = -19897i32
+            var bigint1 = 108917i64
+            var real1 = 909.91f32
+            var double1 = 9571781818.9819f64
             // SqlDate和SqlTimeTz转换无意义
             var date1tmp = DateTime.parse("2020-12-02", "yyyy-MM-dd")
-            var date1 = SqlDate(date1tmp)
+            var date1 = date1tmp
             var time1tmp = DateTime.parse("2018-03-09 10:11:51 126456 +05", "yyyy-MM-dd HH:mm:ss SS O")
-            var time1 = SqlTimeTz(time1tmp)
+            var time1 = time1tmp
             var time1tztmp = DateTime.parse("2016-11-21 21:01:01 223466 +08", "yyyy-MM-dd HH:mm:ss SS O")
-            var timetz1 = SqlTimeTz(time1tztmp)
+            var timetz1 = time1tztmp
             var timestamp1tmp = DateTime.parse("2008-11-15 11:20:11 323456", "yyyy-MM-dd HH:mm:ss SS")
-            var timestamp1 = SqlTimeTz(timestamp1tmp)
+            var timestamp1 = timestamp1tmp
             // SqlTimeTz与SqlInterval转换无意义
-            var interval1 = SqlInterval(Duration.second * 28237)
-            var updateresult = statement.update(
-                char1,
-                varchar1,
-                clob1,
-                blob1,
-                boolean1,
-                tinyint1,
-                smallint1,
-                integer1,
-                bigint1,
-                real1,
-                double1,
-                date1,
-                time1,
-                timetz1,
-                timestamp1,
-                interval1
-            )
+            var interval1 = Duration.second * 28237
+
+            statement.set<DateTime>(1, char1)
+            statement.set<DateTime>(2, varchar1)
+            statement.set<DateTime>(3, clob1)
+            statement.set<Array<Byte>>(4, blob1)
+            statement.set<Bool>(5, boolean1)
+            statement.set<Int8>(6, tinyint1)
+            statement.set<Int16>(7, smallint1)
+            statement.set<Int32>(8, integer1)
+            statement.set<Int64>(9, bigint1)
+            statement.set<Float32>(10, real1)
+            statement.set<Float64>(11, double1)
+            statement.set<DateTime>(12, date1)
+            statement.set<DateTime>(13, time1)
+            statement.set<DateTime>(14, timetz1)
+            statement.set<DateTime>(15, timestamp1)
+            statement.set<Duration>(16, interval1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             statement.close()
 
             sql = "select char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1 from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            var char1Got = SqlTimeTz(DateTime.now())
-            var varchar1Got = SqlTimeTz(DateTime.now())
-            var clob1Got = SqlTimeTz(DateTime.now())
-            var blob1Got = SqlTimeTz(DateTime.now())
-            var boolean1Got = SqlBool(true)
-            var tinyint1Got = SqlBigInt(0i64)
-            var smallint1Got = SqlBigInt(0i64)
-            var integer1Got = SqlBigInt(0i64)
-            var bigint1Got = SqlBigInt(0i64)
-            var real1Got = SqlDouble(0.0f64)
-            var double1Got = SqlDouble(0.0f64)
-            var date1Got = SqlDate(DateTime.now())
-            var time1Got = SqlTimeTz(DateTime.now())
-            var timetz1Got = SqlTimeTz(DateTime.now())
-            var timestamp1Got = SqlTimeTz(DateTime.now())
-            var interval1Got = SqlInterval(Duration.second)
-            let queryResult = statement.query(varchar1)
+            var char1Got = DateTime.now()
+            var varchar1Got = DateTime.now()
+            var clob1Got = DateTime.now()
+            var blob1Got = DateTime.now()
+            var boolean1Got = true
+            var tinyint1Got = 0i64
+            var smallint1Got = 0i64
+            var integer1Got = 0i64
+            var bigint1Got = 0i64
+            var real1Got = 0.0f64
+            var double1Got = 0.0f64
+            var date1Got = DateTime.now()
+            var time1Got = DateTime.now()
+            var timetz1Got = DateTime.now()
+            var timestamp1Got = DateTime.now()
+            var interval1Got = Duration.second
+
+            statement.set<DateTime>(1, varchar1)
+            let queryResult = statement.query()
             var count = 0
-            while (queryResult.next(
-                    char1Got,
-                    varchar1Got,
-                    clob1Got,
-                    blob1Got,
-                    boolean1Got,
-                    tinyint1Got,
-                    smallint1Got,
-                    integer1Got,
-                    bigint1Got,
-                    real1Got,
-                    double1Got,
-                    date1Got,
-                    time1Got,
-                    timetz1Got,
-                    timestamp1Got,
-                    interval1Got
-                )) {
-                println("${char1Got.value.toString().trimAscii()} == ${char1.value.toString().trimAscii()}");
-                @Assert(char1Got.value.hour == char1.value.hour)
-                @Assert(char1Got.value.minute == char1.value.minute)
-                @Assert(char1Got.value.second == char1.value.second)
-                @Assert(char1Got.value.nanosecond == char1.value.nanosecond)
-                @Assert(char1Got.value.zoneId == char1.value.zoneId)
-                println("${varchar1Got.value.toString()} == ${varchar1.value.toString().trimAscii()}");
-                @Assert(varchar1Got.value.hour == varchar1.value.hour)
-                @Assert(varchar1Got.value.minute == varchar1.value.minute)
-                @Assert(varchar1Got.value.second == varchar1.value.second)
-                @Assert(varchar1Got.value.nanosecond == varchar1.value.nanosecond)
-                @Assert(varchar1Got.value.zoneId == varchar1.value.zoneId)
-                println("${clob1Got.value.toString()} == ${clob1.value.toString().trimAscii()}");
-                @Assert(clob1Got.value.hour == clob1.value.hour)
-                @Assert(clob1Got.value.minute == clob1.value.minute)
-                @Assert(clob1Got.value.second == clob1.value.second)
-                @Assert(clob1Got.value.nanosecond == clob1.value.nanosecond)
-                @Assert(clob1Got.value.zoneId == clob1.value.zoneId)
-                println("${blob1Got.value.toString().trimAscii()} == ${bytesToString(blob1.value)}");
-                var datetimetmp = bytesToDateTime(blob1.value)
-                @Assert(blob1Got.value.hour == datetimetmp.hour)
-                @Assert(blob1Got.value.minute == datetimetmp.minute)
-                @Assert(blob1Got.value.second == datetimetmp.second)
-                @Assert(blob1Got.value.nanosecond == datetimetmp.nanosecond)
-                @Assert(blob1Got.value.zoneId == datetimetmp.zoneId)
-                println("${boolean1Got.value} == ${boolean1.value}");
-                @Assert(boolean1Got.value == boolean1.value)
-                println("${tinyint1Got.value.toString()} == ${tinyint1.value}");
-                @Assert(tinyint1Got.value == Int64(tinyint1.value))
-                println("${smallint1Got.value.toString()} == ${smallint1.value}");
-                @Assert(smallint1Got.value == Int64(smallint1.value))
-                println("${integer1Got.value} == ${integer1.value}");
-                @Assert(integer1Got.value == Int64(integer1.value))
-                println("${bigint1Got.value} == ${bigint1.value}");
-                @Assert(bigint1Got.value == bigint1.value)
-                println("${real1Got.value.toString()} == ${real1.value}");
-                @Assert(doubleEquals(Float64(real1Got.value), Float64(real1.value)))
-                println("${double1Got.value.toString()} == ${double1.value}");
-                @Assert(doubleEquals(Float64(double1Got.value), Float64(double1.value)))
-                println("${date1Got.value.toString()} == ${date1.value}");
-                @Assert(date1Got.value.year == date1.value.year)
-                @Assert(date1Got.value.month == date1.value.month)
-                @Assert(date1Got.value.dayOfMonth == date1.value.dayOfMonth)
-                println("${time1Got.value.toString()} == ${time1.value}");
-                println("${time1Got.value.nanosecond} == ${time1.value.nanosecond}");
-                @Assert(time1Got.value.hour == time1.value.hour)
-                @Assert(time1Got.value.minute == time1.value.minute)
-                @Assert(time1Got.value.second == time1.value.second)
-                @Assert(time1Got.value.nanosecond == time1.value.nanosecond)
-                println("${timetz1Got.value.toString()} == ${timetz1.value}");
-                @Assert(timetz1Got.value.hour == timetz1.value.hour)
-                @Assert(timetz1Got.value.minute == timetz1.value.minute)
-                @Assert(timetz1Got.value.second == timetz1.value.second)
-                @Assert(timetz1Got.value.nanosecond == timetz1.value.nanosecond)
-                @Assert(timetz1Got.value.zoneId == timetz1.value.zoneId)
-                println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                println("${timestamp1Got.value.nanosecond} == ${timestamp1.value.nanosecond}");
-                //@Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
-                @Assert(timestamp1Got.value.nanosecond == timestamp1.value.nanosecond)
-                println("${interval1Got.value.toString()} == ${interval1.value}");
-                @Assert(interval1Got.value == interval1.value)
+            while (queryResult.next()) {
+                char1Got = queryResult.get<DateTime>(1)
+                varchar1Got = queryResult.get<DateTime>(2)
+                clob1Got = queryResult.get<DateTime>(3)
+                blob1Got = queryResult.get<DateTime>(4)
+                boolean1Got = queryResult.get<Bool>(5)
+                tinyint1Got = queryResult.get<Int64>(6)
+                smallint1Got = queryResult.get<Int64>(7)
+                integer1Got = queryResult.get<Int64>(8)
+                bigint1Got = queryResult.get<Int64>(9)
+                real1Got = queryResult.get<Float64>(10)
+                double1Got = queryResult.get<Float64>(11)
+                date1Got = queryResult.get<DateTime>(12)
+                time1Got = queryResult.get<DateTime>(13)
+                timetz1Got = queryResult.get<DateTime>(14)
+                timestamp1Got = queryResult.get<DateTime>(15)
+                interval1Got = queryResult.get<Duration>(16)
+
+                println("${char1Got.toString().trimAscii()} == ${char1.toString().trimAscii()}");
+                @Assert(char1Got.hour == char1.hour)
+                @Assert(char1Got.minute == char1.minute)
+                @Assert(char1Got.second == char1.second)
+                @Assert(char1Got.nanosecond == char1.nanosecond)
+                @Assert(char1Got.zoneId == char1.zoneId)
+                println("${varchar1Got.toString()} == ${varchar1.toString().trimAscii()}");
+                @Assert(varchar1Got.hour == varchar1.hour)
+                @Assert(varchar1Got.minute == varchar1.minute)
+                @Assert(varchar1Got.second == varchar1.second)
+                @Assert(varchar1Got.nanosecond == varchar1.nanosecond)
+                @Assert(varchar1Got.zoneId == varchar1.zoneId)
+                println("${clob1Got.toString()} == ${clob1.toString().trimAscii()}");
+                @Assert(clob1Got.hour == clob1.hour)
+                @Assert(clob1Got.minute == clob1.minute)
+                @Assert(clob1Got.second == clob1.second)
+                @Assert(clob1Got.nanosecond == clob1.nanosecond)
+                @Assert(clob1Got.zoneId == clob1.zoneId)
+                println("${blob1Got.toString().trimAscii()} == ${bytesToString(blob1)}");
+                var datetimetmp = bytesToDateTime(blob1)
+                @Assert(blob1Got.hour == datetimetmp.hour)
+                @Assert(blob1Got.minute == datetimetmp.minute)
+                @Assert(blob1Got.second == datetimetmp.second)
+                @Assert(blob1Got.nanosecond == datetimetmp.nanosecond)
+                @Assert(blob1Got.zoneId == datetimetmp.zoneId)
+                println("${boolean1Got} == ${boolean1}");
+                @Assert(boolean1Got == boolean1)
+                println("${tinyint1Got.toString()} == ${tinyint1}");
+                @Assert(tinyint1Got == Int64(tinyint1))
+                println("${smallint1Got.toString()} == ${smallint1}");
+                @Assert(smallint1Got == Int64(smallint1))
+                println("${integer1Got} == ${integer1}");
+                @Assert(integer1Got == Int64(integer1))
+                println("${bigint1Got} == ${bigint1}");
+                @Assert(bigint1Got == bigint1)
+                println("${real1Got.toString()} == ${real1}");
+                @Assert(doubleEquals(Float64(real1Got), Float64(real1)))
+                println("${double1Got.toString()} == ${double1}");
+                @Assert(doubleEquals(Float64(double1Got), Float64(double1)))
+                println("${date1Got.toString()} == ${date1}");
+                @Assert(date1Got.year == date1.year)
+                @Assert(date1Got.month == date1.month)
+                @Assert(date1Got.dayOfMonth == date1.dayOfMonth)
+                println("${time1Got.toString()} == ${time1}");
+                println("${time1Got.nanosecond} == ${time1.nanosecond}");
+                @Assert(time1Got.hour == time1.hour)
+                @Assert(time1Got.minute == time1.minute)
+                @Assert(time1Got.second == time1.second)
+                @Assert(time1Got.nanosecond == time1.nanosecond)
+                println("${timetz1Got.toString()} == ${timetz1}");
+                @Assert(timetz1Got.hour == timetz1.hour)
+                @Assert(timetz1Got.minute == timetz1.minute)
+                @Assert(timetz1Got.second == timetz1.second)
+                @Assert(timetz1Got.nanosecond == timetz1.nanosecond)
+                @Assert(timetz1Got.zoneId == timetz1.zoneId)
+                println("${timestamp1Got.toString()} == ${timestamp1}");
+                println("${timestamp1Got.nanosecond} == ${timestamp1.nanosecond}");
+                //@Assert(timestamp1Got.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.format("yyyy-MM-dd HH:mm:ss.SS"))
+                @Assert(timestamp1Got.nanosecond == timestamp1.nanosecond)
+                println("${interval1Got.toString()} == ${interval1}");
+                @Assert(interval1Got == interval1)
                 count++
             }
             @Assert(count > 0)
@@ -1509,7 +1543,9 @@ public class TestTypes3 {
 
             sql = "delete from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            statement.update(varchar1)
+
+            statement.set<DateTime>(1, varchar1)
+            statement.update()
             statement.close()
         } catch (ex: Exception) {
             ex.printStackTrace()
@@ -1537,150 +1573,152 @@ public class TestTypes3 {
             @Assert(metadata.size > 0)
             var sql = "insert into typetest1(char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1) values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var char1 = SqlNullableTimeTz(DateTime.parse("2020-12-02 09:18:23 +01", "yyyy-MM-dd HH:mm:ss O"))
-            var varchar1 = SqlNullableTimeTz(DateTime.parse("2023-02-02 19:28:33.312 +02", "yyyy-MM-dd HH:mm:ss.S O"))
-            var clob1 = SqlNullableTimeTz(DateTime.parse("2020-12-02 21:58:53.651712 +03", "yyyy-MM-dd HH:mm:ss.SS O"))
+            var char1 = DateTime.parse("2020-12-02 09:18:23 +01", "yyyy-MM-dd HH:mm:ss O")
+            var varchar1 = DateTime.parse("2023-02-02 19:28:33.312 +02", "yyyy-MM-dd HH:mm:ss.S O")
+            var clob1 = DateTime.parse("2020-12-02 21:58:53.651712 +03", "yyyy-MM-dd HH:mm:ss.SS O")
             // blob类型目前还需要使用binary类型，要不然会有问题
-            var blob1 = SqlBinary("22:31:41.31242+04".toArray())
+            var blob1 = "22:31:41.31242+04".toArray()
             // SqlNullableTimeTz与boolean及数字转换无意义
-            var boolean1 = SqlBool(true)
-            var tinyint1 = SqlByte(113i8)
-            var smallint1 = SqlSmallInt(-21i16)
-            var integer1 = SqlInteger(-19897i32)
-            var bigint1 = SqlBigInt(108917i64)
-            var real1 = SqlReal(909.91f32)
-            var double1 = SqlDouble(9571781818.9819f64)
+            var boolean1 = true
+            var tinyint1 = 113i8
+            var smallint1 = -21i16
+            var integer1 = -19897i32
+            var bigint1 = 108917i64
+            var real1 = 909.91f32
+            var double1 = 9571781818.9819f64
             // SqlDate和SqlNullableTimeTz转换无意义
             var date1tmp = DateTime.parse("2020-12-02", "yyyy-MM-dd")
-            var date1 = SqlDate(date1tmp)
+            var date1 = date1tmp
             var time1tmp = DateTime.parse("2018-03-09 10:11:51 126456 +05", "yyyy-MM-dd HH:mm:ss SS O")
-            var time1 = SqlNullableTimeTz(time1tmp)
+            var time1 = time1tmp
             var time1tztmp = DateTime.parse("2016-11-21 21:01:01 223466 +08", "yyyy-MM-dd HH:mm:ss SS O")
-            var timetz1 = SqlNullableTimeTz(time1tztmp)
+            var timetz1 = time1tztmp
             var timestamp1tmp = DateTime.parse("2008-11-15 11:20:11 323456", "yyyy-MM-dd HH:mm:ss SS")
-            var timestamp1 = SqlNullableTimeTz(timestamp1tmp)
+            var timestamp1 = timestamp1tmp
             // SqlNullableTimeTz与SqlInterval转换无意义
-            var interval1 = SqlInterval(Duration.second * 28237)
-            var updateresult = statement.update(
-                char1,
-                varchar1,
-                clob1,
-                blob1,
-                boolean1,
-                tinyint1,
-                smallint1,
-                integer1,
-                bigint1,
-                real1,
-                double1,
-                date1,
-                time1,
-                timetz1,
-                timestamp1,
-                interval1
-            )
+            var interval1 = Duration.second * 28237
+
+            statement.set<DateTime>(1, char1)
+            statement.set<DateTime>(2, varchar1)
+            statement.set<DateTime>(3, clob1)
+            statement.set<Array<Byte>>(4, blob1)
+            statement.set<Bool>(5, boolean1)
+            statement.set<Int8>(6, tinyint1)
+            statement.set<Int16>(7, smallint1)
+            statement.set<Int32>(8, integer1)
+            statement.set<Int64>(9, bigint1)
+            statement.set<Float32>(10, real1)
+            statement.set<Float64>(11, double1)
+            statement.set<DateTime>(12, date1)
+            statement.set<DateTime>(13, time1)
+            statement.set<DateTime>(14, timetz1)
+            statement.set<DateTime>(15, timestamp1)
+            statement.set<Duration>(16, interval1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             statement.close()
 
             sql = "select char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1 from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            var char1Got = SqlNullableTimeTz(DateTime.now())
-            var varchar1Got = SqlNullableTimeTz(DateTime.now())
-            var clob1Got = SqlNullableTimeTz(DateTime.now())
-            var blob1Got = SqlNullableTimeTz(DateTime.now())
-            var boolean1Got = SqlBool(true)
-            var tinyint1Got = SqlBigInt(0i64)
-            var smallint1Got = SqlBigInt(0i64)
-            var integer1Got = SqlBigInt(0i64)
-            var bigint1Got = SqlBigInt(0i64)
-            var real1Got = SqlDouble(0.0f64)
-            var double1Got = SqlDouble(0.0f64)
-            var date1Got = SqlDate(DateTime.now())
-            var time1Got = SqlNullableTimeTz(DateTime.now())
-            var timetz1Got = SqlNullableTimeTz(DateTime.now())
-            var timestamp1Got = SqlNullableTimeTz(DateTime.now())
-            var interval1Got = SqlInterval(Duration.second)
-            let queryResult = statement.query(varchar1)
+            var char1Got = DateTime.now()
+            var varchar1Got = DateTime.now()
+            var clob1Got = DateTime.now()
+            var blob1Got = DateTime.now()
+            var boolean1Got = true
+            var tinyint1Got = 0i64
+            var smallint1Got = 0i64
+            var integer1Got = 0i64
+            var bigint1Got = 0i64
+            var real1Got = 0.0f64
+            var double1Got = 0.0f64
+            var date1Got = DateTime.now()
+            var time1Got = DateTime.now()
+            var timetz1Got = DateTime.now()
+            var timestamp1Got = DateTime.now()
+            var interval1Got = Duration.second
+
+            statement.set<DateTime>(1, varchar1)
+            let queryResult = statement.query()
             var count = 0
-            while (queryResult.next(
-                    char1Got,
-                    varchar1Got,
-                    clob1Got,
-                    blob1Got,
-                    boolean1Got,
-                    tinyint1Got,
-                    smallint1Got,
-                    integer1Got,
-                    bigint1Got,
-                    real1Got,
-                    double1Got,
-                    date1Got,
-                    time1Got,
-                    timetz1Got,
-                    timestamp1Got,
-                    interval1Got
-                )) {
-                println("${char1Got.value.toString().trimAscii()} == ${char1.value.toString().trimAscii()}");
-                @Assert(getDateTime(char1Got.value).hour == getDateTime(char1.value).hour)
-                @Assert(getDateTime(char1Got.value).minute == getDateTime(char1.value).minute)
-                @Assert(getDateTime(char1Got.value).second == getDateTime(char1.value).second)
-                @Assert(getDateTime(char1Got.value).nanosecond == getDateTime(char1.value).nanosecond)
-                @Assert(getDateTime(char1Got.value).zoneId == getDateTime(char1.value).zoneId)
-                println("${varchar1Got.value.toString()} == ${varchar1.value.toString().trimAscii()}");
-                @Assert(getDateTime(varchar1Got.value).hour == getDateTime(varchar1.value).hour)
-                @Assert(getDateTime(varchar1Got.value).minute == getDateTime(varchar1.value).minute)
-                @Assert(getDateTime(varchar1Got.value).second == getDateTime(varchar1.value).second)
-                @Assert(getDateTime(varchar1Got.value).nanosecond == getDateTime(varchar1.value).nanosecond)
-                @Assert(getDateTime(varchar1Got.value).zoneId == getDateTime(varchar1.value).zoneId)
-                println("${clob1Got.value.toString()} == ${clob1.value.toString().trimAscii()}");
-                @Assert(getDateTime(clob1Got.value).hour == getDateTime(clob1.value).hour)
-                @Assert(getDateTime(clob1Got.value).minute == getDateTime(clob1.value).minute)
-                @Assert(getDateTime(clob1Got.value).second == getDateTime(clob1.value).second)
-                @Assert(getDateTime(clob1Got.value).nanosecond == getDateTime(clob1.value).nanosecond)
-                @Assert(getDateTime(clob1Got.value).zoneId == getDateTime(clob1.value).zoneId)
-                println("${blob1Got.value.toString().trimAscii()} == ${bytesToString(blob1.value)}");
-                var datetimetmp = bytesToDateTime(blob1.value)
-                @Assert(getDateTime(blob1Got.value).hour == datetimetmp.hour)
-                @Assert(getDateTime(blob1Got.value).minute == datetimetmp.minute)
-                @Assert(getDateTime(blob1Got.value).second == datetimetmp.second)
-                @Assert(getDateTime(blob1Got.value).nanosecond == datetimetmp.nanosecond)
-                @Assert(getDateTime(blob1Got.value).zoneId == datetimetmp.zoneId)
-                println("${boolean1Got.value} == ${boolean1.value}");
-                @Assert(boolean1Got.value == boolean1.value)
-                println("${tinyint1Got.value.toString()} == ${tinyint1.value}");
-                @Assert(tinyint1Got.value == Int64(tinyint1.value))
-                println("${smallint1Got.value.toString()} == ${smallint1.value}");
-                @Assert(smallint1Got.value == Int64(smallint1.value))
-                println("${integer1Got.value} == ${integer1.value}");
-                @Assert(integer1Got.value == Int64(integer1.value))
-                println("${bigint1Got.value} == ${bigint1.value}");
-                @Assert(bigint1Got.value == bigint1.value)
-                println("${real1Got.value.toString()} == ${real1.value}");
-                @Assert(doubleEquals(Float64(real1Got.value), Float64(real1.value)))
-                println("${double1Got.value.toString()} == ${double1.value}");
-                @Assert(doubleEquals(Float64(double1Got.value), Float64(double1.value)))
-                println("${date1Got.value.toString()} == ${date1.value}");
-                @Assert(getDateTime(date1Got.value).year == getDateTime(date1.value).year)
-                @Assert(getDateTime(date1Got.value).month == getDateTime(date1.value).month)
-                @Assert(getDateTime(date1Got.value).dayOfMonth == getDateTime(date1.value).dayOfMonth)
-                println("${time1Got.value.toString()} == ${time1.value}");
-                println("${getDateTime(time1Got.value).nanosecond} == ${getDateTime(time1.value).nanosecond}");
-                @Assert(getDateTime(time1Got.value).hour == getDateTime(time1.value).hour)
-                @Assert(getDateTime(time1Got.value).minute == getDateTime(time1.value).minute)
-                @Assert(getDateTime(time1Got.value).second == getDateTime(time1.value).second)
-                @Assert(getDateTime(time1Got.value).nanosecond == getDateTime(time1.value).nanosecond)
-                println("${timetz1Got.value.toString()} == ${timetz1.value}");
-                @Assert(getDateTime(timetz1Got.value).hour == getDateTime(timetz1.value).hour)
-                @Assert(getDateTime(timetz1Got.value).minute == getDateTime(timetz1.value).minute)
-                @Assert(getDateTime(timetz1Got.value).second == getDateTime(timetz1.value).second)
-                @Assert(getDateTime(timetz1Got.value).nanosecond == getDateTime(timetz1.value).nanosecond)
-                @Assert(getDateTime(timetz1Got.value).zoneId == getDateTime(timetz1.value).zoneId)
-                println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                println("${getDateTime(timestamp1Got.value).nanosecond} == ${getDateTime(timestamp1.value).nanosecond}");
-                //@Assert(timestamp1Got.value.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.value.format("yyyy-MM-dd HH:mm:ss.SS"))
-                @Assert(getDateTime(timestamp1Got.value).nanosecond == getDateTime(timestamp1.value).nanosecond)
-                println("${interval1Got.value.toString()} == ${interval1.value}");
-                @Assert(interval1Got.value == interval1.value)
+            while (queryResult.next()) {
+                char1Got = queryResult.get<DateTime>(1)
+                varchar1Got = queryResult.get<DateTime>(2)
+                clob1Got = queryResult.get<DateTime>(3)
+                blob1Got = queryResult.get<DateTime>(4)
+                boolean1Got = queryResult.get<Bool>(5)
+                tinyint1Got = queryResult.get<Int64>(6)
+                smallint1Got = queryResult.get<Int64>(7)
+                integer1Got = queryResult.get<Int64>(8)
+                bigint1Got = queryResult.get<Int64>(9)
+                real1Got = queryResult.get<Float64>(10)
+                double1Got = queryResult.get<Float64>(11)
+                date1Got = queryResult.get<DateTime>(12)
+                time1Got = queryResult.get<DateTime>(13)
+                timetz1Got = queryResult.get<DateTime>(14)
+                timestamp1Got = queryResult.get<DateTime>(15)
+                interval1Got = queryResult.get<Duration>(16)
+
+                println("${char1Got.toString().trimAscii()} == ${char1.toString().trimAscii()}");
+                @Assert(getDateTime(char1Got).hour == getDateTime(char1).hour)
+                @Assert(getDateTime(char1Got).minute == getDateTime(char1).minute)
+                @Assert(getDateTime(char1Got).second == getDateTime(char1).second)
+                @Assert(getDateTime(char1Got).nanosecond == getDateTime(char1).nanosecond)
+                @Assert(getDateTime(char1Got).zoneId == getDateTime(char1).zoneId)
+                println("${varchar1Got.toString()} == ${varchar1.toString().trimAscii()}");
+                @Assert(getDateTime(varchar1Got).hour == getDateTime(varchar1).hour)
+                @Assert(getDateTime(varchar1Got).minute == getDateTime(varchar1).minute)
+                @Assert(getDateTime(varchar1Got).second == getDateTime(varchar1).second)
+                @Assert(getDateTime(varchar1Got).nanosecond == getDateTime(varchar1).nanosecond)
+                @Assert(getDateTime(varchar1Got).zoneId == getDateTime(varchar1).zoneId)
+                println("${clob1Got.toString()} == ${clob1.toString().trimAscii()}");
+                @Assert(getDateTime(clob1Got).hour == getDateTime(clob1).hour)
+                @Assert(getDateTime(clob1Got).minute == getDateTime(clob1).minute)
+                @Assert(getDateTime(clob1Got).second == getDateTime(clob1).second)
+                @Assert(getDateTime(clob1Got).nanosecond == getDateTime(clob1).nanosecond)
+                @Assert(getDateTime(clob1Got).zoneId == getDateTime(clob1).zoneId)
+                println("${blob1Got.toString().trimAscii()} == ${bytesToString(blob1)}");
+                var datetimetmp = bytesToDateTime(blob1)
+                @Assert(getDateTime(blob1Got).hour == datetimetmp.hour)
+                @Assert(getDateTime(blob1Got).minute == datetimetmp.minute)
+                @Assert(getDateTime(blob1Got).second == datetimetmp.second)
+                @Assert(getDateTime(blob1Got).nanosecond == datetimetmp.nanosecond)
+                @Assert(getDateTime(blob1Got).zoneId == datetimetmp.zoneId)
+                println("${boolean1Got} == ${boolean1}");
+                @Assert(boolean1Got == boolean1)
+                println("${tinyint1Got.toString()} == ${tinyint1}");
+                @Assert(tinyint1Got == Int64(tinyint1))
+                println("${smallint1Got.toString()} == ${smallint1}");
+                @Assert(smallint1Got == Int64(smallint1))
+                println("${integer1Got} == ${integer1}");
+                @Assert(integer1Got == Int64(integer1))
+                println("${bigint1Got} == ${bigint1}");
+                @Assert(bigint1Got == bigint1)
+                println("${real1Got.toString()} == ${real1}");
+                @Assert(doubleEquals(Float64(real1Got), Float64(real1)))
+                println("${double1Got.toString()} == ${double1}");
+                @Assert(doubleEquals(Float64(double1Got), Float64(double1)))
+                println("${date1Got.toString()} == ${date1}");
+                @Assert(getDateTime(date1Got).year == getDateTime(date1).year)
+                @Assert(getDateTime(date1Got).month == getDateTime(date1).month)
+                @Assert(getDateTime(date1Got).dayOfMonth == getDateTime(date1).dayOfMonth)
+                println("${time1Got.toString()} == ${time1}");
+                println("${getDateTime(time1Got).nanosecond} == ${getDateTime(time1).nanosecond}");
+                @Assert(getDateTime(time1Got).hour == getDateTime(time1).hour)
+                @Assert(getDateTime(time1Got).minute == getDateTime(time1).minute)
+                @Assert(getDateTime(time1Got).second == getDateTime(time1).second)
+                @Assert(getDateTime(time1Got).nanosecond == getDateTime(time1).nanosecond)
+                println("${timetz1Got.toString()} == ${timetz1}");
+                @Assert(getDateTime(timetz1Got).hour == getDateTime(timetz1).hour)
+                @Assert(getDateTime(timetz1Got).minute == getDateTime(timetz1).minute)
+                @Assert(getDateTime(timetz1Got).second == getDateTime(timetz1).second)
+                @Assert(getDateTime(timetz1Got).nanosecond == getDateTime(timetz1).nanosecond)
+                @Assert(getDateTime(timetz1Got).zoneId == getDateTime(timetz1).zoneId)
+                println("${timestamp1Got.toString()} == ${timestamp1}");
+                println("${getDateTime(timestamp1Got).nanosecond} == ${getDateTime(timestamp1).nanosecond}");
+                //@Assert(timestamp1Got.format("yyyy-MM-dd HH:mm:ss.SS") == timestamp1.format("yyyy-MM-dd HH:mm:ss.SS"))
+                @Assert(getDateTime(timestamp1Got).nanosecond == getDateTime(timestamp1).nanosecond)
+                println("${interval1Got.toString()} == ${interval1}");
+                @Assert(interval1Got == interval1)
                 count++
             }
             @Assert(count > 0)
@@ -1688,7 +1726,9 @@ public class TestTypes3 {
 
             sql = "delete from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            statement.update(varchar1)
+
+            statement.set<DateTime>(1, varchar1)
+            statement.update()
             statement.close()
         } catch (ex: Exception) {
             ex.printStackTrace()
@@ -1716,161 +1756,163 @@ public class TestTypes3 {
             @Assert(metadata.size > 0)
             var sql = "insert into typetest1(char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1) values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var char1 = SqlTimestamp(DateTime.parse("2024-01-02 19:18:23 +01", "yyyy-MM-dd HH:mm:ss O"))
-            var varchar1 = SqlTimestamp(DateTime.parse("2024-04-04 19:28:33.312 +02", "yyyy-MM-dd HH:mm:ss.S O"))
-            var clob1 = SqlTimestamp(DateTime.parse("2023-12-02 21:58:53.651712 +03", "yyyy-MM-dd HH:mm:ss.SS O"))
+            var char1 = DateTime.parse("2024-01-02 19:18:23 +01", "yyyy-MM-dd HH:mm:ss O")
+            var varchar1 = DateTime.parse("2024-04-04 19:28:33.312 +02", "yyyy-MM-dd HH:mm:ss.S O")
+            var clob1 = DateTime.parse("2023-12-02 21:58:53.651712 +03", "yyyy-MM-dd HH:mm:ss.SS O")
             // blob类型目前还需要使用binary类型，要不然会有问题
-            var blob1 = SqlBinary("2024-08-09 22:31:41.31242+04".toArray())
+            var blob1 = "2024-08-09 22:31:41.31242+04".toArray()
             // SqlTimestamp与boolean及数字转换无意义
-            var boolean1 = SqlBool(true)
-            var tinyint1 = SqlByte(113i8)
-            var smallint1 = SqlSmallInt(-21i16)
-            var integer1 = SqlInteger(-19897i32)
-            var bigint1 = SqlBigInt(108917i64)
-            var real1 = SqlReal(909.91f32)
-            var double1 = SqlDouble(9571781818.9819f64)
+            var boolean1 = true
+            var tinyint1 = 113i8
+            var smallint1 = -21i16
+            var integer1 = -19897i32
+            var bigint1 = 108917i64
+            var real1 = 909.91f32
+            var double1 = 9571781818.9819f64
             var date1tmp = DateTime.parse("2020-12-02", "yyyy-MM-dd")
-            var date1 = SqlTimestamp(date1tmp)
+            var date1 = date1tmp
             var time1tmp = DateTime.parse("2018-03-09 10:11:51 126456 +05", "yyyy-MM-dd HH:mm:ss SS O")
-            var time1 = SqlTimestamp(time1tmp)
+            var time1 = time1tmp
             var time1tztmp = DateTime.parse("2016-11-21 21:01:01 223466 +08", "yyyy-MM-dd HH:mm:ss SS O")
-            var timetz1 = SqlTimestamp(time1tztmp)
+            var timetz1 = time1tztmp
             var timestamp1tmp = DateTime.parse("2008-11-15 11:20:11 323456", "yyyy-MM-dd HH:mm:ss SS")
-            var timestamp1 = SqlTimestamp(timestamp1tmp)
+            var timestamp1 = timestamp1tmp
             // SqlTimestamp与SqlInterval转换无意义
-            var interval1 = SqlInterval(Duration.second * 28237)
-            var updateresult = statement.update(
-                char1,
-                varchar1,
-                clob1,
-                blob1,
-                boolean1,
-                tinyint1,
-                smallint1,
-                integer1,
-                bigint1,
-                real1,
-                double1,
-                date1,
-                time1,
-                timetz1,
-                timestamp1,
-                interval1
-            )
+            var interval1 = Duration.second * 28237
+
+            statement.set<DateTime>(1, char1)
+            statement.set<DateTime>(2, varchar1)
+            statement.set<DateTime>(3, clob1)
+            statement.set<Array<Byte>>(4, blob1)
+            statement.set<Bool>(5, boolean1)
+            statement.set<Int8>(6, tinyint1)
+            statement.set<Int16>(7, smallint1)
+            statement.set<Int32>(8, integer1)
+            statement.set<Int64>(9, bigint1)
+            statement.set<Float32>(10, real1)
+            statement.set<Float64>(11, double1)
+            statement.set<DateTime>(12, date1)
+            statement.set<DateTime>(13, time1)
+            statement.set<DateTime>(14, timetz1)
+            statement.set<DateTime>(15, timestamp1)
+            statement.set<Duration>(16, interval1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             statement.close()
 
             sql = "select char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1 from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            var char1Got = SqlTimestamp(DateTime.now())
-            var varchar1Got = SqlTimestamp(DateTime.now())
-            var clob1Got = SqlTimestamp(DateTime.now())
-            var blob1Got = SqlTimestamp(DateTime.now())
-            var boolean1Got = SqlBool(true)
-            var tinyint1Got = SqlBigInt(0i64)
-            var smallint1Got = SqlBigInt(0i64)
-            var integer1Got = SqlBigInt(0i64)
-            var bigint1Got = SqlBigInt(0i64)
-            var real1Got = SqlDouble(0.0f64)
-            var double1Got = SqlDouble(0.0f64)
-            var date1Got = SqlTimestamp(DateTime.now())
-            var time1Got = SqlTimestamp(DateTime.now())
-            var timetz1Got = SqlTimestamp(DateTime.now())
-            var timestamp1Got = SqlTimestamp(DateTime.now())
-            var interval1Got = SqlInterval(Duration.second)
-            let queryResult = statement.query(varchar1)
+            var char1Got = DateTime.now()
+            var varchar1Got = DateTime.now()
+            var clob1Got = DateTime.now()
+            var blob1Got = DateTime.now()
+            var boolean1Got = true
+            var tinyint1Got = 0i64
+            var smallint1Got = 0i64
+            var integer1Got = 0i64
+            var bigint1Got = 0i64
+            var real1Got = 0.0f64
+            var double1Got = 0.0f64
+            var date1Got = DateTime.now()
+            var time1Got = DateTime.now()
+            var timetz1Got = DateTime.now()
+            var timestamp1Got = DateTime.now()
+            var interval1Got = Duration.second
+
+            statement.set<DateTime>(1, varchar1)
+            let queryResult = statement.query()
             var count = 0
-            while (queryResult.next(
-                    char1Got,
-                    varchar1Got,
-                    clob1Got,
-                    blob1Got,
-                    boolean1Got,
-                    tinyint1Got,
-                    smallint1Got,
-                    integer1Got,
-                    bigint1Got,
-                    real1Got,
-                    double1Got,
-                    date1Got,
-                    time1Got,
-                    timetz1Got,
-                    timestamp1Got,
-                    interval1Got
-                )) {
-                println("${char1Got.value.toString().trimAscii()} == ${char1.value.toString().trimAscii()}");
-                @Assert(char1Got.value.year == char1.value.year)
-                @Assert(char1Got.value.month == char1.value.month)
-                @Assert(char1Got.value.dayOfMonth == char1.value.dayOfMonth)
-                @Assert(char1Got.value.hour == char1.value.hour)
-                @Assert(char1Got.value.minute == char1.value.minute)
-                @Assert(char1Got.value.second == char1.value.second)
-                @Assert(char1Got.value.nanosecond == char1.value.nanosecond)
-                @Assert(char1Got.value.zoneId == char1.value.zoneId)
-                println("${varchar1Got.value.toString()} == ${varchar1.value.toString().trimAscii()}");
-                @Assert(varchar1Got.value.year == varchar1.value.year)
-                @Assert(varchar1Got.value.month == varchar1.value.month)
-                @Assert(varchar1Got.value.dayOfMonth == varchar1.value.dayOfMonth)
-                @Assert(varchar1Got.value.hour == varchar1.value.hour)
-                @Assert(varchar1Got.value.minute == varchar1.value.minute)
-                @Assert(varchar1Got.value.second == varchar1.value.second)
-                @Assert(varchar1Got.value.nanosecond == varchar1.value.nanosecond)
-                @Assert(varchar1Got.value.zoneId == varchar1.value.zoneId)
-                println("${clob1Got.value.toString()} == ${clob1.value.toString().trimAscii()}");
-                @Assert(clob1Got.value.year == clob1.value.year)
-                @Assert(clob1Got.value.month == clob1.value.month)
-                @Assert(clob1Got.value.dayOfMonth == clob1.value.dayOfMonth)
-                @Assert(clob1Got.value.hour == clob1.value.hour)
-                @Assert(clob1Got.value.minute == clob1.value.minute)
-                @Assert(clob1Got.value.second == clob1.value.second)
-                @Assert(clob1Got.value.nanosecond == clob1.value.nanosecond)
-                @Assert(clob1Got.value.zoneId == clob1.value.zoneId)
-                println("${blob1Got.value.toString().trimAscii()} == ${bytesToString(blob1.value)}");
-                var datetimetmp = bytesToDateTime(blob1.value)
-                @Assert(blob1Got.value.year == datetimetmp.year)
-                @Assert(blob1Got.value.month == datetimetmp.month)
-                @Assert(blob1Got.value.dayOfMonth == datetimetmp.dayOfMonth)
-                @Assert(blob1Got.value.hour == datetimetmp.hour)
-                @Assert(blob1Got.value.minute == datetimetmp.minute)
-                @Assert(blob1Got.value.second == datetimetmp.second)
-                @Assert(blob1Got.value.nanosecond == datetimetmp.nanosecond)
-                @Assert(blob1Got.value.zoneId == datetimetmp.zoneId)
-                println("${boolean1Got.value} == ${boolean1.value}");
-                @Assert(boolean1Got.value == boolean1.value)
-                println("${tinyint1Got.value.toString()} == ${tinyint1.value}");
-                @Assert(tinyint1Got.value == Int64(tinyint1.value))
-                println("${smallint1Got.value.toString()} == ${smallint1.value}");
-                @Assert(smallint1Got.value == Int64(smallint1.value))
-                println("${integer1Got.value} == ${integer1.value}");
-                @Assert(integer1Got.value == Int64(integer1.value))
-                println("${bigint1Got.value} == ${bigint1.value}");
-                @Assert(bigint1Got.value == bigint1.value)
-                println("${real1Got.value.toString()} == ${real1.value}");
-                @Assert(doubleEquals(Float64(real1Got.value), Float64(real1.value)))
-                println("${double1Got.value.toString()} == ${double1.value}");
-                @Assert(doubleEquals(Float64(double1Got.value), Float64(double1.value)))
-                println("${date1Got.value.toString()} == ${date1.value}");
-                @Assert(date1Got.value.year == date1.value.year)
-                @Assert(date1Got.value.month == date1.value.month)
-                @Assert(date1Got.value.dayOfMonth == date1.value.dayOfMonth)
-                println("${time1Got.value.toString()} == ${time1.value}");
-                println("${time1Got.value.nanosecond} == ${time1.value.nanosecond}");
-                @Assert(time1Got.value.hour == time1.value.hour)
-                @Assert(time1Got.value.minute == time1.value.minute)
-                @Assert(time1Got.value.second == time1.value.second)
-                @Assert(time1Got.value.nanosecond == time1.value.nanosecond)
-                println("${timetz1Got.value.toString()} == ${timetz1.value}");
-                @Assert(timetz1Got.value.hour == timetz1.value.hour)
-                @Assert(timetz1Got.value.minute == timetz1.value.minute)
-                @Assert(timetz1Got.value.second == timetz1.value.second)
-                @Assert(timetz1Got.value.nanosecond == timetz1.value.nanosecond)
-                @Assert(timetz1Got.value.zoneId == timetz1.value.zoneId)
-                println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                println("${timestamp1Got.value.nanosecond} == ${timestamp1.value.nanosecond}");
-                @Assert(timestamp1Got.value.toString() == timestamp1.value.toString())
-                @Assert(timestamp1Got.value.nanosecond == timestamp1.value.nanosecond)
-                println("${interval1Got.value.toString()} == ${interval1.value}");
-                @Assert(interval1Got.value == interval1.value)
+            while (queryResult.next()) {
+                char1Got = queryResult.get<DateTime>(1)
+                varchar1Got = queryResult.get<DateTime>(2)
+                clob1Got = queryResult.get<DateTime>(3)
+                blob1Got = queryResult.get<DateTime>(4)
+                boolean1Got = queryResult.get<Bool>(5)
+                tinyint1Got = queryResult.get<Int64>(6)
+                smallint1Got = queryResult.get<Int64>(7)
+                integer1Got = queryResult.get<Int64>(8)
+                bigint1Got = queryResult.get<Int64>(9)
+                real1Got = queryResult.get<Float64>(10)
+                double1Got = queryResult.get<Float64>(11)
+                date1Got = queryResult.get<DateTime>(12)
+                time1Got = queryResult.get<DateTime>(13)
+                timetz1Got = queryResult.get<DateTime>(14)
+                timestamp1Got = queryResult.get<DateTime>(15)
+                interval1Got = queryResult.get<Duration>(16)
+
+                println("${char1Got.toString().trimAscii()} == ${char1.toString().trimAscii()}");
+                @Assert(char1Got.year == char1.year)
+                @Assert(char1Got.month == char1.month)
+                @Assert(char1Got.dayOfMonth == char1.dayOfMonth)
+                @Assert(char1Got.hour == char1.hour)
+                @Assert(char1Got.minute == char1.minute)
+                @Assert(char1Got.second == char1.second)
+                @Assert(char1Got.nanosecond == char1.nanosecond)
+                @Assert(char1Got.zoneId == char1.zoneId)
+                println("${varchar1Got.toString()} == ${varchar1.toString().trimAscii()}");
+                @Assert(varchar1Got.year == varchar1.year)
+                @Assert(varchar1Got.month == varchar1.month)
+                @Assert(varchar1Got.dayOfMonth == varchar1.dayOfMonth)
+                @Assert(varchar1Got.hour == varchar1.hour)
+                @Assert(varchar1Got.minute == varchar1.minute)
+                @Assert(varchar1Got.second == varchar1.second)
+                @Assert(varchar1Got.nanosecond == varchar1.nanosecond)
+                @Assert(varchar1Got.zoneId == varchar1.zoneId)
+                println("${clob1Got.toString()} == ${clob1.toString().trimAscii()}");
+                @Assert(clob1Got.year == clob1.year)
+                @Assert(clob1Got.month == clob1.month)
+                @Assert(clob1Got.dayOfMonth == clob1.dayOfMonth)
+                @Assert(clob1Got.hour == clob1.hour)
+                @Assert(clob1Got.minute == clob1.minute)
+                @Assert(clob1Got.second == clob1.second)
+                @Assert(clob1Got.nanosecond == clob1.nanosecond)
+                @Assert(clob1Got.zoneId == clob1.zoneId)
+                println("${blob1Got.toString().trimAscii()} == ${bytesToString(blob1)}");
+                var datetimetmp = bytesToDateTime(blob1)
+                @Assert(blob1Got.year == datetimetmp.year)
+                @Assert(blob1Got.month == datetimetmp.month)
+                @Assert(blob1Got.dayOfMonth == datetimetmp.dayOfMonth)
+                @Assert(blob1Got.hour == datetimetmp.hour)
+                @Assert(blob1Got.minute == datetimetmp.minute)
+                @Assert(blob1Got.second == datetimetmp.second)
+                @Assert(blob1Got.nanosecond == datetimetmp.nanosecond)
+                @Assert(blob1Got.zoneId == datetimetmp.zoneId)
+                println("${boolean1Got} == ${boolean1}");
+                @Assert(boolean1Got == boolean1)
+                println("${tinyint1Got.toString()} == ${tinyint1}");
+                @Assert(tinyint1Got == Int64(tinyint1))
+                println("${smallint1Got.toString()} == ${smallint1}");
+                @Assert(smallint1Got == Int64(smallint1))
+                println("${integer1Got} == ${integer1}");
+                @Assert(integer1Got == Int64(integer1))
+                println("${bigint1Got} == ${bigint1}");
+                @Assert(bigint1Got == bigint1)
+                println("${real1Got.toString()} == ${real1}");
+                @Assert(doubleEquals(Float64(real1Got), Float64(real1)))
+                println("${double1Got.toString()} == ${double1}");
+                @Assert(doubleEquals(Float64(double1Got), Float64(double1)))
+                println("${date1Got.toString()} == ${date1}");
+                @Assert(date1Got.year == date1.year)
+                @Assert(date1Got.month == date1.month)
+                @Assert(date1Got.dayOfMonth == date1.dayOfMonth)
+                println("${time1Got.toString()} == ${time1}");
+                println("${time1Got.nanosecond} == ${time1.nanosecond}");
+                @Assert(time1Got.hour == time1.hour)
+                @Assert(time1Got.minute == time1.minute)
+                @Assert(time1Got.second == time1.second)
+                @Assert(time1Got.nanosecond == time1.nanosecond)
+                println("${timetz1Got.toString()} == ${timetz1}");
+                @Assert(timetz1Got.hour == timetz1.hour)
+                @Assert(timetz1Got.minute == timetz1.minute)
+                @Assert(timetz1Got.second == timetz1.second)
+                @Assert(timetz1Got.nanosecond == timetz1.nanosecond)
+                @Assert(timetz1Got.zoneId == timetz1.zoneId)
+                println("${timestamp1Got.toString()} == ${timestamp1}");
+                println("${timestamp1Got.nanosecond} == ${timestamp1.nanosecond}");
+                @Assert(timestamp1Got.toString() == timestamp1.toString())
+                @Assert(timestamp1Got.nanosecond == timestamp1.nanosecond)
+                println("${interval1Got.toString()} == ${interval1}");
+                @Assert(interval1Got == interval1)
                 count++
             }
             @Assert(count > 0)
@@ -1878,7 +1920,9 @@ public class TestTypes3 {
 
             sql = "delete from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            statement.update(varchar1)
+
+            statement.set<DateTime>(1, varchar1)
+            statement.update()
             statement.close()
         } catch (ex: Exception) {
             ex.printStackTrace()
@@ -1906,163 +1950,165 @@ public class TestTypes3 {
             @Assert(metadata.size > 0)
             var sql = "insert into typetest1(char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1) values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var char1 = SqlNullableTimestamp(DateTime.parse("2012-10-01 09:18:23 +01", "yyyy-MM-dd HH:mm:ss O"))
-            var varchar1 = SqlNullableTimestamp(DateTime.parse("2013-01-12 19:28:33.312 +02", "yyyy-MM-dd HH:mm:ss.S O")
-            )
-            var clob1 = SqlNullableTimestamp(
-                DateTime.parse("2020-11-12 21:58:53.651712 +03", "yyyy-MM-dd HH:mm:ss.SS O"))
+            var char1 = DateTime.parse("2012-10-01 09:18:23 +01", "yyyy-MM-dd HH:mm:ss O")
+            var varchar1 = DateTime.parse("2013-01-12 19:28:33.312 +02", "yyyy-MM-dd HH:mm:ss.S O")
+            
+            var clob1 = 
+                DateTime.parse("2020-11-12 21:58:53.651712 +03", "yyyy-MM-dd HH:mm:ss.SS O")
             // blob类型目前还需要使用binary类型，要不然会有问题
-            var blob1 = SqlBinary("2020-11-15 21:11:41.31242+04".toArray())
+            var blob1 = "2020-11-15 21:11:41.31242+04".toArray()
             // SqlNullableTimestamp与boolean及数字转换无意义
-            var boolean1 = SqlBool(true)
-            var tinyint1 = SqlByte(113i8)
-            var smallint1 = SqlSmallInt(-21i16)
-            var integer1 = SqlInteger(-19897i32)
-            var bigint1 = SqlBigInt(108917i64)
-            var real1 = SqlReal(909.91f32)
-            var double1 = SqlDouble(9571781818.9819f64)
+            var boolean1 = true
+            var tinyint1 = 113i8
+            var smallint1 = -21i16
+            var integer1 = -19897i32
+            var bigint1 = 108917i64
+            var real1 = 909.91f32
+            var double1 = 9571781818.9819f64
             var date1tmp = DateTime.parse("2020-12-02", "yyyy-MM-dd")
-            var date1 = SqlNullableTimestamp(date1tmp)
+            var date1 = date1tmp
             var time1tmp = DateTime.parse("2018-03-09 10:11:51 126456 +05", "yyyy-MM-dd HH:mm:ss SS O")
-            var time1 = SqlNullableTimestamp(time1tmp)
+            var time1 = time1tmp
             var time1tztmp = DateTime.parse("2016-11-21 21:01:01 223466 +08", "yyyy-MM-dd HH:mm:ss SS O")
-            var timetz1 = SqlNullableTimestamp(time1tztmp)
+            var timetz1 = time1tztmp
             var timestamp1tmp = DateTime.parse("2008-11-15 11:20:11 323456", "yyyy-MM-dd HH:mm:ss SS")
-            var timestamp1 = SqlNullableTimestamp(timestamp1tmp)
+            var timestamp1 = timestamp1tmp
             // SqlNullableTimestamp与SqlInterval转换无意义
-            var interval1 = SqlInterval(Duration.second * 28237)
-            var updateresult = statement.update(
-                char1,
-                varchar1,
-                clob1,
-                blob1,
-                boolean1,
-                tinyint1,
-                smallint1,
-                integer1,
-                bigint1,
-                real1,
-                double1,
-                date1,
-                time1,
-                timetz1,
-                timestamp1,
-                interval1
-            )
+            var interval1 = Duration.second * 28237
+
+            statement.set<DateTime>(1, char1)
+            statement.set<DateTime>(2, varchar1)
+            statement.set<DateTime>(3, clob1)
+            statement.set<Array<Byte>>(4, blob1)
+            statement.set<Bool>(5, boolean1)
+            statement.set<Int8>(6, tinyint1)
+            statement.set<Int16>(7, smallint1)
+            statement.set<Int32>(8, integer1)
+            statement.set<Int64>(9, bigint1)
+            statement.set<Float32>(10, real1)
+            statement.set<Float64>(11, double1)
+            statement.set<DateTime>(12, date1)
+            statement.set<DateTime>(13, time1)
+            statement.set<DateTime>(14, timetz1)
+            statement.set<DateTime>(15, timestamp1)
+            statement.set<Duration>(16, interval1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             statement.close()
 
             sql = "select char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1 from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            var char1Got = SqlNullableTimestamp(DateTime.now())
-            var varchar1Got = SqlNullableTimestamp(DateTime.now())
-            var clob1Got = SqlNullableTimestamp(DateTime.now())
-            var blob1Got = SqlNullableTimestamp(DateTime.now())
-            var boolean1Got = SqlBool(true)
-            var tinyint1Got = SqlBigInt(0i64)
-            var smallint1Got = SqlBigInt(0i64)
-            var integer1Got = SqlBigInt(0i64)
-            var bigint1Got = SqlBigInt(0i64)
-            var real1Got = SqlDouble(0.0f64)
-            var double1Got = SqlDouble(0.0f64)
-            var date1Got = SqlDate(DateTime.now())
-            var time1Got = SqlNullableTimestamp(DateTime.now())
-            var timetz1Got = SqlNullableTimestamp(DateTime.now())
-            var timestamp1Got = SqlNullableTimestamp(DateTime.now())
-            var interval1Got = SqlInterval(Duration.second)
-            let queryResult = statement.query(varchar1)
+            var char1Got = DateTime.now()
+            var varchar1Got = DateTime.now()
+            var clob1Got = DateTime.now()
+            var blob1Got = DateTime.now()
+            var boolean1Got = true
+            var tinyint1Got = 0i64
+            var smallint1Got = 0i64
+            var integer1Got = 0i64
+            var bigint1Got = 0i64
+            var real1Got = 0.0f64
+            var double1Got = 0.0f64
+            var date1Got = DateTime.now()
+            var time1Got = DateTime.now()
+            var timetz1Got = DateTime.now()
+            var timestamp1Got = DateTime.now()
+            var interval1Got = Duration.second
+
+            statement.set<DateTime>(1, varchar1)
+            let queryResult = statement.query()
             var count = 0
-            while (queryResult.next(
-                    char1Got,
-                    varchar1Got,
-                    clob1Got,
-                    blob1Got,
-                    boolean1Got,
-                    tinyint1Got,
-                    smallint1Got,
-                    integer1Got,
-                    bigint1Got,
-                    real1Got,
-                    double1Got,
-                    date1Got,
-                    time1Got,
-                    timetz1Got,
-                    timestamp1Got,
-                    interval1Got
-                )) {
-                println("${char1Got.value.toString().trimAscii()} == ${char1.value.toString().trimAscii()}");
-                @Assert(getDateTime(char1Got.value).year == getDateTime(char1.value).year)
-                @Assert(getDateTime(char1Got.value).month == getDateTime(char1.value).month)
-                @Assert(getDateTime(char1Got.value).dayOfMonth == getDateTime(char1.value).dayOfMonth)
-                @Assert(getDateTime(char1Got.value).hour == getDateTime(char1.value).hour)
-                @Assert(getDateTime(char1Got.value).minute == getDateTime(char1.value).minute)
-                @Assert(getDateTime(char1Got.value).second == getDateTime(char1.value).second)
-                @Assert(getDateTime(char1Got.value).nanosecond == getDateTime(char1.value).nanosecond)
-                @Assert(getDateTime(char1Got.value).zoneId == getDateTime(char1.value).zoneId)
-                println("${varchar1Got.value.toString()} == ${varchar1.value.toString().trimAscii()}");
-                @Assert(getDateTime(varchar1Got.value).year == getDateTime(varchar1.value).year)
-                @Assert(getDateTime(varchar1Got.value).month == getDateTime(varchar1.value).month)
-                @Assert(getDateTime(varchar1Got.value).dayOfMonth == getDateTime(varchar1.value).dayOfMonth)
-                @Assert(getDateTime(varchar1Got.value).hour == getDateTime(varchar1.value).hour)
-                @Assert(getDateTime(varchar1Got.value).minute == getDateTime(varchar1.value).minute)
-                @Assert(getDateTime(varchar1Got.value).second == getDateTime(varchar1.value).second)
-                @Assert(getDateTime(varchar1Got.value).nanosecond == getDateTime(varchar1.value).nanosecond)
-                @Assert(getDateTime(varchar1Got.value).zoneId == getDateTime(varchar1.value).zoneId)
-                println("${clob1Got.value.toString()} == ${clob1.value.toString().trimAscii()}");
-                @Assert(getDateTime(clob1Got.value).year == getDateTime(clob1.value).year)
-                @Assert(getDateTime(clob1Got.value).month == getDateTime(clob1.value).month)
-                @Assert(getDateTime(clob1Got.value).dayOfMonth == getDateTime(clob1.value).dayOfMonth)
-                @Assert(getDateTime(clob1Got.value).hour == getDateTime(clob1.value).hour)
-                @Assert(getDateTime(clob1Got.value).minute == getDateTime(clob1.value).minute)
-                @Assert(getDateTime(clob1Got.value).second == getDateTime(clob1.value).second)
-                @Assert(getDateTime(clob1Got.value).nanosecond == getDateTime(clob1.value).nanosecond)
-                @Assert(getDateTime(clob1Got.value).zoneId == getDateTime(clob1.value).zoneId)
-                println("${blob1Got.value.toString().trimAscii()} == ${bytesToString(blob1.value)}");
-                var datetimetmp = bytesToDateTime(blob1.value)
-                @Assert(getDateTime(blob1Got.value).year == datetimetmp.year)
-                @Assert(getDateTime(blob1Got.value).month == datetimetmp.month)
-                @Assert(getDateTime(blob1Got.value).dayOfMonth == datetimetmp.dayOfMonth)
-                @Assert(getDateTime(blob1Got.value).hour == datetimetmp.hour)
-                @Assert(getDateTime(blob1Got.value).minute == datetimetmp.minute)
-                @Assert(getDateTime(blob1Got.value).second == datetimetmp.second)
-                @Assert(getDateTime(blob1Got.value).nanosecond == datetimetmp.nanosecond)
-                @Assert(getDateTime(blob1Got.value).zoneId == datetimetmp.zoneId)
-                println("${boolean1Got.value} == ${boolean1.value}");
-                @Assert(boolean1Got.value == boolean1.value)
-                println("${tinyint1Got.value.toString()} == ${tinyint1.value}");
-                @Assert(tinyint1Got.value == Int64(tinyint1.value))
-                println("${smallint1Got.value.toString()} == ${smallint1.value}");
-                @Assert(smallint1Got.value == Int64(smallint1.value))
-                println("${integer1Got.value} == ${integer1.value}");
-                @Assert(integer1Got.value == Int64(integer1.value))
-                println("${bigint1Got.value} == ${bigint1.value}");
-                @Assert(bigint1Got.value == bigint1.value)
-                println("${real1Got.value.toString()} == ${real1.value}");
-                @Assert(doubleEquals(Float64(real1Got.value), Float64(real1.value)))
-                println("${double1Got.value.toString()} == ${double1.value}");
-                @Assert(doubleEquals(Float64(double1Got.value), Float64(double1.value)))
-                println("${date1Got.value.toString()} == ${date1.value}");
-                @Assert(getDateTime(date1Got.value).year == getDateTime(date1.value).year)
-                @Assert(getDateTime(date1Got.value).month == getDateTime(date1.value).month)
-                @Assert(getDateTime(date1Got.value).dayOfMonth == getDateTime(date1.value).dayOfMonth)
-                println("${time1Got.value.toString()} == ${time1.value}");
-                println("${getDateTime(time1Got.value).nanosecond} == ${getDateTime(time1.value).nanosecond}");
-                @Assert(getDateTime(time1Got.value).hour == getDateTime(time1.value).hour)
-                @Assert(getDateTime(time1Got.value).minute == getDateTime(time1.value).minute)
-                @Assert(getDateTime(time1Got.value).second == getDateTime(time1.value).second)
-                @Assert(getDateTime(time1Got.value).nanosecond == getDateTime(time1.value).nanosecond)
-                println("${timetz1Got.value.toString()} == ${timetz1.value}");
-                @Assert(getDateTime(timetz1Got.value).hour == getDateTime(timetz1.value).hour)
-                @Assert(getDateTime(timetz1Got.value).minute == getDateTime(timetz1.value).minute)
-                @Assert(getDateTime(timetz1Got.value).second == getDateTime(timetz1.value).second)
-                @Assert(getDateTime(timetz1Got.value).nanosecond == getDateTime(timetz1.value).nanosecond)
-                @Assert(getDateTime(timetz1Got.value).zoneId == getDateTime(timetz1.value).zoneId)
-                println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                println("${getDateTime(timestamp1Got.value).nanosecond} == ${getDateTime(timestamp1.value).nanosecond}");
-                @Assert(getDateTime(timestamp1Got.value).toString() == getDateTime(timestamp1.value).toString())
-                @Assert(getDateTime(timestamp1Got.value).nanosecond == getDateTime(timestamp1.value).nanosecond)
-                println("${interval1Got.value.toString()} == ${interval1.value}");
-                @Assert(interval1Got.value == interval1.value)
+            while (queryResult.next()) {
+                char1Got = queryResult.get<DateTime>(1)
+                varchar1Got = queryResult.get<DateTime>(2)
+                clob1Got = queryResult.get<DateTime>(3)
+                blob1Got = queryResult.get<DateTime>(4)
+                boolean1Got = queryResult.get<Bool>(5)
+                tinyint1Got = queryResult.get<Int64>(6)
+                smallint1Got = queryResult.get<Int64>(7)
+                integer1Got = queryResult.get<Int64>(8)
+                bigint1Got = queryResult.get<Int64>(9)
+                real1Got = queryResult.get<Float64>(10)
+                double1Got = queryResult.get<Float64>(11)
+                date1Got = queryResult.get<DateTime>(12)
+                time1Got = queryResult.get<DateTime>(13)
+                timetz1Got = queryResult.get<DateTime>(14)
+                timestamp1Got = queryResult.get<DateTime>(15)
+                interval1Got = queryResult.get<Duration>(16)
+
+                println("${char1Got.toString().trimAscii()} == ${char1.toString().trimAscii()}");
+                @Assert(getDateTime(char1Got).year == getDateTime(char1).year)
+                @Assert(getDateTime(char1Got).month == getDateTime(char1).month)
+                @Assert(getDateTime(char1Got).dayOfMonth == getDateTime(char1).dayOfMonth)
+                @Assert(getDateTime(char1Got).hour == getDateTime(char1).hour)
+                @Assert(getDateTime(char1Got).minute == getDateTime(char1).minute)
+                @Assert(getDateTime(char1Got).second == getDateTime(char1).second)
+                @Assert(getDateTime(char1Got).nanosecond == getDateTime(char1).nanosecond)
+                @Assert(getDateTime(char1Got).zoneId == getDateTime(char1).zoneId)
+                println("${varchar1Got.toString()} == ${varchar1.toString().trimAscii()}");
+                @Assert(getDateTime(varchar1Got).year == getDateTime(varchar1).year)
+                @Assert(getDateTime(varchar1Got).month == getDateTime(varchar1).month)
+                @Assert(getDateTime(varchar1Got).dayOfMonth == getDateTime(varchar1).dayOfMonth)
+                @Assert(getDateTime(varchar1Got).hour == getDateTime(varchar1).hour)
+                @Assert(getDateTime(varchar1Got).minute == getDateTime(varchar1).minute)
+                @Assert(getDateTime(varchar1Got).second == getDateTime(varchar1).second)
+                @Assert(getDateTime(varchar1Got).nanosecond == getDateTime(varchar1).nanosecond)
+                @Assert(getDateTime(varchar1Got).zoneId == getDateTime(varchar1).zoneId)
+                println("${clob1Got.toString()} == ${clob1.toString().trimAscii()}");
+                @Assert(getDateTime(clob1Got).year == getDateTime(clob1).year)
+                @Assert(getDateTime(clob1Got).month == getDateTime(clob1).month)
+                @Assert(getDateTime(clob1Got).dayOfMonth == getDateTime(clob1).dayOfMonth)
+                @Assert(getDateTime(clob1Got).hour == getDateTime(clob1).hour)
+                @Assert(getDateTime(clob1Got).minute == getDateTime(clob1).minute)
+                @Assert(getDateTime(clob1Got).second == getDateTime(clob1).second)
+                @Assert(getDateTime(clob1Got).nanosecond == getDateTime(clob1).nanosecond)
+                @Assert(getDateTime(clob1Got).zoneId == getDateTime(clob1).zoneId)
+                println("${blob1Got.toString().trimAscii()} == ${bytesToString(blob1)}");
+                var datetimetmp = bytesToDateTime(blob1)
+                @Assert(getDateTime(blob1Got).year == datetimetmp.year)
+                @Assert(getDateTime(blob1Got).month == datetimetmp.month)
+                @Assert(getDateTime(blob1Got).dayOfMonth == datetimetmp.dayOfMonth)
+                @Assert(getDateTime(blob1Got).hour == datetimetmp.hour)
+                @Assert(getDateTime(blob1Got).minute == datetimetmp.minute)
+                @Assert(getDateTime(blob1Got).second == datetimetmp.second)
+                @Assert(getDateTime(blob1Got).nanosecond == datetimetmp.nanosecond)
+                @Assert(getDateTime(blob1Got).zoneId == datetimetmp.zoneId)
+                println("${boolean1Got} == ${boolean1}");
+                @Assert(boolean1Got == boolean1)
+                println("${tinyint1Got.toString()} == ${tinyint1}");
+                @Assert(tinyint1Got == Int64(tinyint1))
+                println("${smallint1Got.toString()} == ${smallint1}");
+                @Assert(smallint1Got == Int64(smallint1))
+                println("${integer1Got} == ${integer1}");
+                @Assert(integer1Got == Int64(integer1))
+                println("${bigint1Got} == ${bigint1}");
+                @Assert(bigint1Got == bigint1)
+                println("${real1Got.toString()} == ${real1}");
+                @Assert(doubleEquals(Float64(real1Got), Float64(real1)))
+                println("${double1Got.toString()} == ${double1}");
+                @Assert(doubleEquals(Float64(double1Got), Float64(double1)))
+                println("${date1Got.toString()} == ${date1}");
+                @Assert(getDateTime(date1Got).year == getDateTime(date1).year)
+                @Assert(getDateTime(date1Got).month == getDateTime(date1).month)
+                @Assert(getDateTime(date1Got).dayOfMonth == getDateTime(date1).dayOfMonth)
+                println("${time1Got.toString()} == ${time1}");
+                println("${getDateTime(time1Got).nanosecond} == ${getDateTime(time1).nanosecond}");
+                @Assert(getDateTime(time1Got).hour == getDateTime(time1).hour)
+                @Assert(getDateTime(time1Got).minute == getDateTime(time1).minute)
+                @Assert(getDateTime(time1Got).second == getDateTime(time1).second)
+                @Assert(getDateTime(time1Got).nanosecond == getDateTime(time1).nanosecond)
+                println("${timetz1Got.toString()} == ${timetz1}");
+                @Assert(getDateTime(timetz1Got).hour == getDateTime(timetz1).hour)
+                @Assert(getDateTime(timetz1Got).minute == getDateTime(timetz1).minute)
+                @Assert(getDateTime(timetz1Got).second == getDateTime(timetz1).second)
+                @Assert(getDateTime(timetz1Got).nanosecond == getDateTime(timetz1).nanosecond)
+                @Assert(getDateTime(timetz1Got).zoneId == getDateTime(timetz1).zoneId)
+                println("${timestamp1Got.toString()} == ${timestamp1}");
+                println("${getDateTime(timestamp1Got).nanosecond} == ${getDateTime(timestamp1).nanosecond}");
+                @Assert(getDateTime(timestamp1Got).toString() == getDateTime(timestamp1).toString())
+                @Assert(getDateTime(timestamp1Got).nanosecond == getDateTime(timestamp1).nanosecond)
+                println("${interval1Got.toString()} == ${interval1}");
+                @Assert(interval1Got == interval1)
                 count++
             }
             @Assert(count > 0)
@@ -2070,7 +2116,9 @@ public class TestTypes3 {
 
             sql = "delete from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            statement.update(varchar1)
+
+            statement.set<DateTime>(1, varchar1)
+            statement.update()
             statement.close()
         } catch (ex: Exception) {
             ex.printStackTrace()
@@ -2098,132 +2146,134 @@ public class TestTypes3 {
             @Assert(metadata.size > 0)
             var sql = "insert into typetest1(char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1) values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var char1 = SqlInterval(Duration.second * 100)
-            var varchar1 = SqlInterval(Duration.minute * 100)
-            var clob1 = SqlInterval(Duration.hour * 100)
+            var char1 = Duration.second * 100
+            var varchar1 = Duration.minute * 100
+            var clob1 = Duration.hour * 100
             // blob类型目前还需要使用binary类型，要不然会有问题
-            var blob1 = SqlBinary("P10-10-10T10:10:10".toArray())
+            var blob1 = "P10-10-10T10:10:10".toArray()
             // SqlInterval与boolean及数字转换无意义
-            var boolean1 = SqlBool(true)
-            var tinyint1 = SqlByte(113i8)
-            var smallint1 = SqlSmallInt(-21i16)
-            var integer1 = SqlInteger(-19897i32)
-            var bigint1 = SqlBigInt(108917i64)
-            var real1 = SqlReal(909.91f32)
-            var double1 = SqlDouble(9571781818.9819f64)
+            var boolean1 = true
+            var tinyint1 = 113i8
+            var smallint1 = -21i16
+            var integer1 = -19897i32
+            var bigint1 = 108917i64
+            var real1 = 909.91f32
+            var double1 = 9571781818.9819f64
             // SqlInterval与SqlDateTime转换无意义
             var date1tmp = DateTime.parse("2020-12-02", "yyyy-MM-dd")
-            var date1 = SqlDate(date1tmp)
+            var date1 = date1tmp
             var time1tmp = DateTime.parse("2018-03-09 10:11:51 126456 +05", "yyyy-MM-dd HH:mm:ss SS O")
-            var time1 = SqlTime(time1tmp)
+            var time1 = time1tmp
             var time1tztmp = DateTime.parse("2016-11-21 21:01:01 223466 +08", "yyyy-MM-dd HH:mm:ss SS O")
-            var timetz1 = SqlTimeTz(time1tztmp)
+            var timetz1 = time1tztmp
             var timestamp1tmp = DateTime.parse("2008-11-15 11:20:11 323456", "yyyy-MM-dd HH:mm:ss SS")
-            var timestamp1 = SqlTimestamp(timestamp1tmp)
-            var interval1 = SqlInterval(Duration.second * 229237)
-            var updateresult = statement.update(
-                char1,
-                varchar1,
-                clob1,
-                blob1,
-                boolean1,
-                tinyint1,
-                smallint1,
-                integer1,
-                bigint1,
-                real1,
-                double1,
-                date1,
-                time1,
-                timetz1,
-                timestamp1,
-                interval1
-            )
+            var timestamp1 = timestamp1tmp
+            var interval1 = Duration.second * 229237
+
+            statement.set<Duration>(1, char1)
+            statement.set<Duration>(2, varchar1)
+            statement.set<Duration>(3, clob1)
+            statement.set<Array<Byte>>(4, blob1)
+            statement.set<Bool>(5, boolean1)
+            statement.set<Int8>(6, tinyint1)
+            statement.set<Int16>(7, smallint1)
+            statement.set<Int32>(8, integer1)
+            statement.set<Int64>(9, bigint1)
+            statement.set<Float32>(10, real1)
+            statement.set<Float64>(11, double1)
+            statement.set<DateTime>(12, date1)
+            statement.set<DateTime>(13, time1)
+            statement.set<DateTime>(14, timetz1)
+            statement.set<DateTime>(15, timestamp1)
+            statement.set<Duration>(16, interval1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             statement.close()
 
             sql = "select char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1 from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            var char1Got = SqlInterval(Duration.second)
-            var varchar1Got = SqlInterval(Duration.second)
-            var clob1Got = SqlInterval(Duration.second)
-            var blob1Got = SqlInterval(Duration.second)
-            var boolean1Got = SqlBool(true)
-            var tinyint1Got = SqlBigInt(0i64)
-            var smallint1Got = SqlBigInt(0i64)
-            var integer1Got = SqlBigInt(0i64)
-            var bigint1Got = SqlBigInt(0i64)
-            var real1Got = SqlDouble(0.0f64)
-            var double1Got = SqlDouble(0.0f64)
-            var date1Got = SqlDate(DateTime.now())
-            var time1Got = SqlTime(DateTime.now())
-            var timetz1Got = SqlTimeTz(DateTime.now())
-            var timestamp1Got = SqlTimestamp(DateTime.now())
-            var interval1Got = SqlInterval(Duration.second)
-            let queryResult = statement.query(varchar1)
+            var char1Got = Duration.second
+            var varchar1Got = Duration.second
+            var clob1Got = Duration.second
+            var blob1Got = Duration.second
+            var boolean1Got = true
+            var tinyint1Got = 0i64
+            var smallint1Got = 0i64
+            var integer1Got = 0i64
+            var bigint1Got = 0i64
+            var real1Got = 0.0f64
+            var double1Got = 0.0f64
+            var date1Got = DateTime.now()
+            var time1Got = DateTime.now()
+            var timetz1Got = DateTime.now()
+            var timestamp1Got = DateTime.now()
+            var interval1Got = Duration.second
+
+            statement.set<Duration>(1, varchar1)
+            let queryResult = statement.query()
             var count = 0
-            while (queryResult.next(
-                    char1Got,
-                    varchar1Got,
-                    clob1Got,
-                    blob1Got,
-                    boolean1Got,
-                    tinyint1Got,
-                    smallint1Got,
-                    integer1Got,
-                    bigint1Got,
-                    real1Got,
-                    double1Got,
-                    date1Got,
-                    time1Got,
-                    timetz1Got,
-                    timestamp1Got,
-                    interval1Got
-                )) {
-                println("${char1Got.value.toString().trimAscii()} == ${char1.value.toString().trimAscii()}");
-                @Assert(char1Got.value == char1.value)
-                println("${varchar1Got.value.toString()} == ${varchar1.value.toString().trimAscii()}");
-                @Assert(varchar1Got.value == varchar1.value)
-                println("${clob1Got.value.toString()} == ${clob1.value.toString().trimAscii()}");
-                @Assert(clob1Got.value == clob1.value)
-                println("${blob1Got.value.toString()} == ${parseDurationStr2(bytesToString(blob1.value))}");
-                @Assert(blob1Got.value.toString() == parseDurationStr2(bytesToString(blob1.value)).toString())
-                println("${boolean1Got.value} == ${boolean1.value}");
-                @Assert(boolean1Got.value == boolean1.value)
-                println("${tinyint1Got.value.toString()} == ${tinyint1.value}");
-                @Assert(tinyint1Got.value == Int64(tinyint1.value))
-                println("${smallint1Got.value.toString()} == ${smallint1.value}");
-                @Assert(smallint1Got.value == Int64(smallint1.value))
-                println("${integer1Got.value} == ${integer1.value}");
-                @Assert(integer1Got.value == Int64(integer1.value))
-                println("${bigint1Got.value} == ${bigint1.value}");
-                @Assert(bigint1Got.value == bigint1.value)
-                println("${real1Got.value.toString()} == ${real1.value}");
-                @Assert(doubleEquals(Float64(real1Got.value), Float64(real1.value)))
-                println("${double1Got.value.toString()} == ${double1.value}");
-                @Assert(doubleEquals(Float64(double1Got.value), Float64(double1.value)))
-                println("${date1Got.value.toString()} == ${date1.value}");
-                @Assert(date1Got.value.year == date1.value.year)
-                @Assert(date1Got.value.month == date1.value.month)
-                @Assert(date1Got.value.dayOfMonth == date1.value.dayOfMonth)
-                println("${time1Got.value.toString()} == ${time1.value}");
-                println("${time1Got.value.nanosecond} == ${time1.value.nanosecond}");
-                @Assert(time1Got.value.hour == time1.value.hour)
-                @Assert(time1Got.value.minute == time1.value.minute)
-                @Assert(time1Got.value.second == time1.value.second)
-                @Assert(time1Got.value.nanosecond == time1.value.nanosecond)
-                println("${timetz1Got.value.toString()} == ${timetz1.value}");
-                @Assert(timetz1Got.value.hour == timetz1.value.hour)
-                @Assert(timetz1Got.value.minute == timetz1.value.minute)
-                @Assert(timetz1Got.value.second == timetz1.value.second)
-                @Assert(timetz1Got.value.nanosecond == timetz1.value.nanosecond)
-                @Assert(timetz1Got.value.zoneId == timetz1.value.zoneId)
-                println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                println("${timestamp1Got.value.nanosecond} == ${timestamp1.value.nanosecond}");
-                @Assert(timestamp1Got.value.toString() == timestamp1.value.toString())
-                @Assert(timestamp1Got.value.nanosecond == timestamp1.value.nanosecond)
-                println("${interval1Got.value.toString()} == ${interval1.value}");
-                @Assert(interval1Got.value == interval1.value)
+            while (queryResult.next()) {
+                char1Got = queryResult.get<Duration>(1)
+                varchar1Got = queryResult.get<Duration>(2)
+                clob1Got = queryResult.get<Duration>(3)
+                blob1Got = queryResult.get<Duration>(4)
+                boolean1Got = queryResult.get<Bool>(5)
+                tinyint1Got = queryResult.get<Int64>(6)
+                smallint1Got = queryResult.get<Int64>(7)
+                integer1Got = queryResult.get<Int64>(8)
+                bigint1Got = queryResult.get<Int64>(9)
+                real1Got = queryResult.get<Float64>(10)
+                double1Got = queryResult.get<Float64>(11)
+                date1Got = queryResult.get<DateTime>(12)
+                time1Got = queryResult.get<DateTime>(13)
+                timetz1Got = queryResult.get<DateTime>(14)
+                timestamp1Got = queryResult.get<DateTime>(15)
+                interval1Got = queryResult.get<Duration>(16)
+
+                println("${char1Got.toString().trimAscii()} == ${char1.toString().trimAscii()}");
+                @Assert(char1Got == char1)
+                println("${varchar1Got.toString()} == ${varchar1.toString().trimAscii()}");
+                @Assert(varchar1Got == varchar1)
+                println("${clob1Got.toString()} == ${clob1.toString().trimAscii()}");
+                @Assert(clob1Got == clob1)
+                println("${blob1Got.toString()} == ${parseDurationStr2(bytesToString(blob1))}");
+                @Assert(blob1Got.toString() == parseDurationStr2(bytesToString(blob1)).toString())
+                println("${boolean1Got} == ${boolean1}");
+                @Assert(boolean1Got == boolean1)
+                println("${tinyint1Got.toString()} == ${tinyint1}");
+                @Assert(tinyint1Got == Int64(tinyint1))
+                println("${smallint1Got.toString()} == ${smallint1}");
+                @Assert(smallint1Got == Int64(smallint1))
+                println("${integer1Got} == ${integer1}");
+                @Assert(integer1Got == Int64(integer1))
+                println("${bigint1Got} == ${bigint1}");
+                @Assert(bigint1Got == bigint1)
+                println("${real1Got.toString()} == ${real1}");
+                @Assert(doubleEquals(Float64(real1Got), Float64(real1)))
+                println("${double1Got.toString()} == ${double1}");
+                @Assert(doubleEquals(Float64(double1Got), Float64(double1)))
+                println("${date1Got.toString()} == ${date1}");
+                @Assert(date1Got.year == date1.year)
+                @Assert(date1Got.month == date1.month)
+                @Assert(date1Got.dayOfMonth == date1.dayOfMonth)
+                println("${time1Got.toString()} == ${time1}");
+                println("${time1Got.nanosecond} == ${time1.nanosecond}");
+                @Assert(time1Got.hour == time1.hour)
+                @Assert(time1Got.minute == time1.minute)
+                @Assert(time1Got.second == time1.second)
+                @Assert(time1Got.nanosecond == time1.nanosecond)
+                println("${timetz1Got.toString()} == ${timetz1}");
+                @Assert(timetz1Got.hour == timetz1.hour)
+                @Assert(timetz1Got.minute == timetz1.minute)
+                @Assert(timetz1Got.second == timetz1.second)
+                @Assert(timetz1Got.nanosecond == timetz1.nanosecond)
+                @Assert(timetz1Got.zoneId == timetz1.zoneId)
+                println("${timestamp1Got.toString()} == ${timestamp1}");
+                println("${timestamp1Got.nanosecond} == ${timestamp1.nanosecond}");
+                @Assert(timestamp1Got.toString() == timestamp1.toString())
+                @Assert(timestamp1Got.nanosecond == timestamp1.nanosecond)
+                println("${interval1Got.toString()} == ${interval1}");
+                @Assert(interval1Got == interval1)
                 count++
             }
             @Assert(count > 0)
@@ -2232,7 +2282,9 @@ public class TestTypes3 {
 
             sql = "delete from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            statement.update(varchar1)
+
+            statement.set<Duration>(1, varchar1)
+            statement.update()
             statement.close()
         } catch (ex: Exception) {
             ex.printStackTrace()
@@ -2260,137 +2312,139 @@ public class TestTypes3 {
             @Assert(metadata.size > 0)
             var sql = "insert into typetest1(char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1) values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var char1 = SqlNullableInterval(Duration.second * 10)
-            var varchar1 = SqlNullableInterval(Duration.minute * 10)
-            var clob1 = SqlNullableInterval(Duration.hour * 10)
+            var char1 = Duration.second * 10
+            var varchar1 = Duration.minute * 10
+            var clob1 = Duration.hour * 10
             // blob类型目前还需要使用binary类型，要不然会有问题
-            var blob1 = SqlBinary("P5-5-5T5:5:5".toArray())
+            var blob1 = "P5-5-5T5:5:5".toArray()
             // SqlNullableInterval与boolean及数字转换无意义
-            var boolean1 = SqlBool(true)
-            var tinyint1 = SqlByte(113i8)
-            var smallint1 = SqlSmallInt(-21i16)
-            var integer1 = SqlInteger(-19897i32)
-            var bigint1 = SqlBigInt(108917i64)
-            var real1 = SqlReal(909.91f32)
-            var double1 = SqlDouble(9571781818.9819f64)
+            var boolean1 = true
+            var tinyint1 = 113i8
+            var smallint1 = -21i16
+            var integer1 = -19897i32
+            var bigint1 = 108917i64
+            var real1 = 909.91f32
+            var double1 = 9571781818.9819f64
             // SqlNullableInterval与SqlDateTime转换无意义
             var date1tmp = DateTime.parse("2020-12-02", "yyyy-MM-dd")
-            var date1 = SqlDate(date1tmp)
+            var date1 = date1tmp
             var time1tmp = DateTime.parse("2018-03-09 10:11:51 126456 +05", "yyyy-MM-dd HH:mm:ss SS O")
-            var time1 = SqlTime(time1tmp)
+            var time1 = time1tmp
             var time1tztmp = DateTime.parse("2016-11-21 21:01:01 223466 +08", "yyyy-MM-dd HH:mm:ss SS O")
-            var timetz1 = SqlTimeTz(time1tztmp)
+            var timetz1 = time1tztmp
             var timestamp1tmp = DateTime.parse("2008-11-15 11:20:11 323456", "yyyy-MM-dd HH:mm:ss SS")
-            var timestamp1 = SqlTimestamp(timestamp1tmp)
-            var interval1 = SqlNullableInterval(Duration.second * 99837)
-            var updateresult = statement.update(
-                char1,
-                varchar1,
-                clob1,
-                blob1,
-                boolean1,
-                tinyint1,
-                smallint1,
-                integer1,
-                bigint1,
-                real1,
-                double1,
-                date1,
-                time1,
-                timetz1,
-                timestamp1,
-                interval1
-            )
+            var timestamp1 = timestamp1tmp
+            var interval1 = Duration.second * 99837
+
+            statement.set<Duration>(1, char1)
+            statement.set<Duration>(2, varchar1)
+            statement.set<Duration>(3, clob1)
+            statement.set<Array<Byte>>(4, blob1)
+            statement.set<Bool>(5, boolean1)
+            statement.set<Int8>(6, tinyint1)
+            statement.set<Int16>(7, smallint1)
+            statement.set<Int32>(8, integer1)
+            statement.set<Int64>(9, bigint1)
+            statement.set<Float32>(10, real1)
+            statement.set<Float64>(11, double1)
+            statement.set<DateTime>(12, date1)
+            statement.set<DateTime>(13, time1)
+            statement.set<DateTime>(14, timetz1)
+            statement.set<DateTime>(15, timestamp1)
+            statement.set<Duration>(16, interval1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             statement.close()
 
             sql = "select char1, varchar1, clob1, blob1, boolean1, tinyint1, smallint1, integer1, bigint1, real1, double1, date1, time1, timetz1, timestamp1, interval1 from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            var char1Got = SqlNullableInterval(Duration.second)
-            var varchar1Got = SqlNullableInterval(Duration.second)
-            var clob1Got = SqlNullableInterval(Duration.second)
-            var blob1Got = SqlNullableInterval(Duration.second)
-            var boolean1Got = SqlBool(true)
-            var tinyint1Got = SqlBigInt(0i64)
-            var smallint1Got = SqlBigInt(0i64)
-            var integer1Got = SqlBigInt(0i64)
-            var bigint1Got = SqlBigInt(0i64)
-            var real1Got = SqlDouble(0.0f64)
-            var double1Got = SqlDouble(0.0f64)
-            var date1Got = SqlDate(DateTime.now())
-            var time1Got = SqlTime(DateTime.now())
-            var timetz1Got = SqlTimeTz(DateTime.now())
-            var timestamp1Got = SqlTimestamp(DateTime.now())
-            var interval1Got = SqlNullableInterval(Duration.second)
-            let queryResult = statement.query(varchar1)
+            var char1Got = Duration.second
+            var varchar1Got = Duration.second
+            var clob1Got = Duration.second
+            var blob1Got = Duration.second
+            var boolean1Got = true
+            var tinyint1Got = 0i64
+            var smallint1Got = 0i64
+            var integer1Got = 0i64
+            var bigint1Got = 0i64
+            var real1Got = 0.0f64
+            var double1Got = 0.0f64
+            var date1Got = DateTime.now()
+            var time1Got = DateTime.now()
+            var timetz1Got = DateTime.now()
+            var timestamp1Got = DateTime.now()
+            var interval1Got = Duration.second
+
+            statement.set<Duration>(1, varchar1)
+            let queryResult = statement.query()
             var count = 0
-            while (queryResult.next(
-                    char1Got,
-                    varchar1Got,
-                    clob1Got,
-                    blob1Got,
-                    boolean1Got,
-                    tinyint1Got,
-                    smallint1Got,
-                    integer1Got,
-                    bigint1Got,
-                    real1Got,
-                    double1Got,
-                    date1Got,
-                    time1Got,
-                    timetz1Got,
-                    timestamp1Got,
-                    interval1Got
-                )) {
+            while (queryResult.next()) {
+                char1Got = queryResult.get<Duration>(1)
+                varchar1Got = queryResult.get<Duration>(2)
+                clob1Got = queryResult.get<Duration>(3)
+                blob1Got = queryResult.get<Duration>(4)
+                boolean1Got = queryResult.get<Bool>(5)
+                tinyint1Got = queryResult.get<Int64>(6)
+                smallint1Got = queryResult.get<Int64>(7)
+                integer1Got = queryResult.get<Int64>(8)
+                bigint1Got = queryResult.get<Int64>(9)
+                real1Got = queryResult.get<Float64>(10)
+                double1Got = queryResult.get<Float64>(11)
+                date1Got = queryResult.get<DateTime>(12)
+                time1Got = queryResult.get<DateTime>(13)
+                timetz1Got = queryResult.get<DateTime>(14)
+                timestamp1Got = queryResult.get<DateTime>(15)
+                interval1Got = queryResult.get<Duration>(16)
+
                 println(
-                    "${getDuration(char1Got.value).toString().trimAscii()} == ${getDuration(char1.value).toString().trimAscii()}"
+                    "${getDuration(char1Got).toString().trimAscii()} == ${getDuration(char1).toString().trimAscii()}"
                 );
-                @Assert(getDuration(char1Got.value) == getDuration(char1.value))
+                @Assert(getDuration(char1Got) == getDuration(char1))
                 println(
-                    "${getDuration(varchar1Got.value).toString()} == ${getDuration(varchar1.value).toString().trimAscii()}"
+                    "${getDuration(varchar1Got).toString()} == ${getDuration(varchar1).toString().trimAscii()}"
                 );
-                @Assert(getDuration(varchar1Got.value) == getDuration(varchar1.value))
+                @Assert(getDuration(varchar1Got) == getDuration(varchar1))
                 println(
-                    "${getDuration(clob1Got.value).toString()} == ${getDuration(clob1.value).toString().trimAscii()}");
-                @Assert(getDuration(clob1Got.value) == getDuration(clob1.value))
-                println("${getDuration(blob1Got.value).toString()} == ${parseDurationStr2(bytesToString(blob1.value))}");
-                @Assert(getDuration(blob1Got.value).toString() == parseDurationStr2(bytesToString(blob1.value)).toString())
-                println("${boolean1Got.value} == ${boolean1.value}");
-                @Assert(boolean1Got.value == boolean1.value)
-                println("${tinyint1Got.value.toString()} == ${tinyint1.value}");
-                @Assert(tinyint1Got.value == Int64(tinyint1.value))
-                println("${smallint1Got.value.toString()} == ${smallint1.value}");
-                @Assert(smallint1Got.value == Int64(smallint1.value))
-                println("${integer1Got.value} == ${integer1.value}");
-                @Assert(integer1Got.value == Int64(integer1.value))
-                println("${bigint1Got.value} == ${bigint1.value}");
-                @Assert(bigint1Got.value == bigint1.value)
-                println("${real1Got.value.toString()} == ${real1.value}");
-                @Assert(doubleEquals(Float64(real1Got.value), Float64(real1.value)))
-                println("${double1Got.value.toString()} == ${double1.value}");
-                @Assert(doubleEquals(Float64(double1Got.value), Float64(double1.value)))
-                println("${date1Got.value.toString()} == ${date1.value}");
-                @Assert(date1Got.value.year == date1.value.year)
-                @Assert(date1Got.value.month == date1.value.month)
-                @Assert(date1Got.value.dayOfMonth == date1.value.dayOfMonth)
-                println("${time1Got.value.toString()} == ${time1.value}");
-                println("${time1Got.value.nanosecond} == ${time1.value.nanosecond}");
-                @Assert(time1Got.value.hour == time1.value.hour)
-                @Assert(time1Got.value.minute == time1.value.minute)
-                @Assert(time1Got.value.second == time1.value.second)
-                @Assert(time1Got.value.nanosecond == time1.value.nanosecond)
-                println("${timetz1Got.value.toString()} == ${timetz1.value}");
-                @Assert(timetz1Got.value.hour == timetz1.value.hour)
-                @Assert(timetz1Got.value.minute == timetz1.value.minute)
-                @Assert(timetz1Got.value.second == timetz1.value.second)
-                @Assert(timetz1Got.value.nanosecond == timetz1.value.nanosecond)
-                @Assert(timetz1Got.value.zoneId == timetz1.value.zoneId)
-                println("${timestamp1Got.value.toString()} == ${timestamp1.value}");
-                println("${timestamp1Got.value.nanosecond} == ${timestamp1.value.nanosecond}");
-                @Assert(timestamp1Got.value.toString() == timestamp1.value.toString())
-                @Assert(timestamp1Got.value.nanosecond == timestamp1.value.nanosecond)
-                println("${getDuration(interval1Got.value).toString()} == ${getDuration(interval1.value)}");
-                @Assert(getDuration(interval1Got.value) == getDuration(interval1.value))
+                    "${getDuration(clob1Got).toString()} == ${getDuration(clob1).toString().trimAscii()}");
+                @Assert(getDuration(clob1Got) == getDuration(clob1))
+                println("${getDuration(blob1Got).toString()} == ${parseDurationStr2(bytesToString(blob1))}");
+                @Assert(getDuration(blob1Got).toString() == parseDurationStr2(bytesToString(blob1)).toString())
+                println("${boolean1Got} == ${boolean1}");
+                @Assert(boolean1Got == boolean1)
+                println("${tinyint1Got.toString()} == ${tinyint1}");
+                @Assert(tinyint1Got == Int64(tinyint1))
+                println("${smallint1Got.toString()} == ${smallint1}");
+                @Assert(smallint1Got == Int64(smallint1))
+                println("${integer1Got} == ${integer1}");
+                @Assert(integer1Got == Int64(integer1))
+                println("${bigint1Got} == ${bigint1}");
+                @Assert(bigint1Got == bigint1)
+                println("${real1Got.toString()} == ${real1}");
+                @Assert(doubleEquals(Float64(real1Got), Float64(real1)))
+                println("${double1Got.toString()} == ${double1}");
+                @Assert(doubleEquals(Float64(double1Got), Float64(double1)))
+                println("${date1Got.toString()} == ${date1}");
+                @Assert(date1Got.year == date1.year)
+                @Assert(date1Got.month == date1.month)
+                @Assert(date1Got.dayOfMonth == date1.dayOfMonth)
+                println("${time1Got.toString()} == ${time1}");
+                println("${time1Got.nanosecond} == ${time1.nanosecond}");
+                @Assert(time1Got.hour == time1.hour)
+                @Assert(time1Got.minute == time1.minute)
+                @Assert(time1Got.second == time1.second)
+                @Assert(time1Got.nanosecond == time1.nanosecond)
+                println("${timetz1Got.toString()} == ${timetz1}");
+                @Assert(timetz1Got.hour == timetz1.hour)
+                @Assert(timetz1Got.minute == timetz1.minute)
+                @Assert(timetz1Got.second == timetz1.second)
+                @Assert(timetz1Got.nanosecond == timetz1.nanosecond)
+                @Assert(timetz1Got.zoneId == timetz1.zoneId)
+                println("${timestamp1Got.toString()} == ${timestamp1}");
+                println("${timestamp1Got.nanosecond} == ${timestamp1.nanosecond}");
+                @Assert(timestamp1Got.toString() == timestamp1.toString())
+                @Assert(timestamp1Got.nanosecond == timestamp1.nanosecond)
+                println("${getDuration(interval1Got).toString()} == ${getDuration(interval1)}");
+                @Assert(getDuration(interval1Got) == getDuration(interval1))
                 count++
             }
             @Assert(count > 0)
@@ -2399,7 +2453,9 @@ public class TestTypes3 {
 
             sql = "delete from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            statement.update(varchar1)
+
+            statement.set<Duration>(1, varchar1)
+            statement.update()
             statement.close()
         } catch (ex: Exception) {
             ex.printStackTrace()

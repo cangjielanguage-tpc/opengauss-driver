@@ -58,61 +58,81 @@ public class TestTransaction {
             // 插入第一条数据
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var id = SqlVarchar("testTransaction ${DateTime.now()}")
-            var updatetime = SqlTimestamp(DateTime.now())
-            var text1 = SqlVarchar("${id.value + " text1"}")
-            var updateresult = statement.update(id, updatetime, text1)
+            var id = "testTransaction ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            var updateresult = statement.update()
 
             // 保存点
             var savePointName = "savepoint1"
             transaction.save(savePointName)
 
             // 插入第二条数据
-            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
-            var updatetime2 = SqlTimestamp(DateTime.now())
-            var text2 = SqlVarchar("${id2.value + " text2"}")
-            updateresult = statement.update(id2, updatetime2, text2)
+            var id2 = "testTransaction2 ${DateTime.now()}"
+            var updatetime2 = DateTime.now()
+            var text2 = "${id2 + " text2"}"
+
+            statement.set<String>(1, id2)
+            statement.set<DateTime>(2, updatetime2)
+            statement.set<String>(3, text2)
+            updateresult = statement.update()
             statement.close()
 
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            var text1Got = SqlVarchar("")
-            var queryResult = statement.query(id)
+            var updatetimeGot = DateTime.UnixEpoch
+            var text1Got = ""
+
+            statement.set<String>(1, id)
+            var queryResult = statement.query()
             var count: Int32 = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 在事务中应该可以获取到数据2
-            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            var text2Got = SqlVarchar("")
-            var queryResult2 = statement.query(id2)
+            var updatetime2Got = DateTime.UnixEpoch
+            var text2Got = ""
+
+            statement.set<String>(1, id2)
+            var queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             println("==============count=${count}")
@@ -125,31 +145,43 @@ public class TestTransaction {
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 因为rollback了保存点1，在事务中应该获取不到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
                 @Assert(false)
                 count++
             }
@@ -162,22 +194,34 @@ public class TestTransaction {
             // 因为执行了rollback，因此应该不可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
                 @Assert(false)
                 count++
             }
             @Assert(count == 0)
 
             // 因为执行了rollback，因此应该获取不到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
                 @Assert(false)
                 count++
             }
@@ -216,10 +260,14 @@ public class TestTransaction {
             // 插入第一条数据
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var id = SqlVarchar("testTransaction ${DateTime.now()}")
-            var updatetime = SqlTimestamp(DateTime.now())
-            var text1 = SqlVarchar("${id.value + " text1"}")
-            var updateresult = statement.update(id, updatetime, text1)
+            var id = "testTransaction ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
             // 保存点
@@ -227,51 +275,67 @@ public class TestTransaction {
             transaction.save(savePointName)
 
             // 插入第二条数据
-            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
-            var updatetime2 = SqlTimestamp(DateTime.now())
-            var text2 = SqlVarchar("${id2.value + " text2"}")
-            updateresult = statement.update(id2, updatetime2, text2)
+            var id2 = "testTransaction2 ${DateTime.now()}"
+            var updatetime2 = DateTime.now()
+            var text2 = "${id2 + " text2"}"
+
+            statement.set<String>(1, id2)
+            statement.set<DateTime>(2, updatetime2)
+            statement.set<String>(3, text2)
+            updateresult = statement.update()
             statement.close()
 
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            var text1Got = SqlVarchar("")
-            var queryResult = statement.query(id)
+            var updatetimeGot = DateTime.UnixEpoch
+            var text1Got = ""
+
+            statement.set<String>(1, id)
+            var queryResult = statement.query()
             var count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 在事务中应该可以获取到数据2
-            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            var text2Got = SqlVarchar("")
-            var queryResult2 = statement.query(id2)
+            var updatetime2Got = DateTime.UnixEpoch
+            var text2Got = ""
+
+            statement.set<String>(1, id2)
+            var queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             @Assert(count == 1)
@@ -286,31 +350,43 @@ public class TestTransaction {
             // 因为执行了commit，因此应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 因为中间执行了rollback保存点1，因此在事务commit后应该可以获取不到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
                 @Assert(false)
                 count++
             }
@@ -350,10 +426,14 @@ public class TestTransaction {
             // 插入第一条数据
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var id = SqlVarchar("testTransaction ${DateTime.now()}")
-            var updatetime = SqlTimestamp(DateTime.now())
-            var text1 = SqlVarchar("${id.value + " text1"}")
-            var updateresult = statement.update(id, updatetime, text1)
+            var id = "testTransaction ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
             // 保存点
@@ -361,51 +441,67 @@ public class TestTransaction {
             transaction.save(savePointName)
 
             // 插入第二条数据
-            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
-            var updatetime2 = SqlTimestamp(DateTime.now())
-            var text2 = SqlVarchar("${id2.value + " text2"}")
-            updateresult = statement.update(id2, updatetime2, text2)
+            var id2 = "testTransaction2 ${DateTime.now()}"
+            var updatetime2 = DateTime.now()
+            var text2 = "${id2 + " text2"}"
+
+            statement.set<String>(1, id2)
+            statement.set<DateTime>(2, updatetime2)
+            statement.set<String>(3, text2)
+            updateresult = statement.update()
             statement.close()
 
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            var text1Got = SqlVarchar("")
-            var queryResult = statement.query(id)
+            var updatetimeGot = DateTime.UnixEpoch
+            var text1Got = ""
+
+            statement.set<String>(1, id)
+            var queryResult = statement.query()
             var count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 在事务中应该可以获取到数据2
-            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            var text2Got = SqlVarchar("")
-            var queryResult2 = statement.query(id2)
+            var updatetime2Got = DateTime.UnixEpoch
+            var text2Got = ""
+
+            statement.set<String>(1, id2)
+            var queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             @Assert(count == 1)
@@ -429,22 +525,34 @@ public class TestTransaction {
             // 虽然执行了commit，但是由于中间出现了异常，因此commit实际是rollback，因此获取不到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
                 @Assert(false)
                 count++
             }
             @Assert(count == 0)
 
             // 虽然执行了commit，但是由于中间出现了异常，因此commit实际是rollback，因此获取不到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
                 @Assert(false)
                 count++
             }
@@ -484,10 +592,14 @@ public class TestTransaction {
             // 插入第一条数据
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var id = SqlVarchar("testTransaction ${DateTime.now()}")
-            var updatetime = SqlTimestamp(DateTime.now())
-            var text1 = SqlVarchar("${id.value + " text1"}")
-            var updateresult = statement.update(id, updatetime, text1)
+            var id = "testTransaction ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
             // 保存点
@@ -495,51 +607,67 @@ public class TestTransaction {
             transaction.save(savePointName)
 
             // 插入第二条数据
-            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
-            var updatetime2 = SqlTimestamp(DateTime.now())
-            var text2 = SqlVarchar("${id2.value + " text2"}")
-            updateresult = statement.update(id2, updatetime2, text2)
+            var id2 = "testTransaction2 ${DateTime.now()}"
+            var updatetime2 = DateTime.now()
+            var text2 = "${id2 + " text2"}"
+
+            statement.set<String>(1, id2)
+            statement.set<DateTime>(2, updatetime2)
+            statement.set<String>(3, text2)
+            updateresult = statement.update()
             statement.close()
 
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            var text1Got = SqlVarchar("")
-            var queryResult = statement.query(id)
+            var updatetimeGot = DateTime.UnixEpoch
+            var text1Got = ""
+
+            statement.set<String>(1, id)
+            var queryResult = statement.query()
             var count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 在事务中应该可以获取到数据2
-            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            var text2Got = SqlVarchar("")
-            var queryResult2 = statement.query(id2)
+            var updatetime2Got = DateTime.UnixEpoch
+            var text2Got = ""
+
+            statement.set<String>(1, id2)
+            var queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             @Assert(count == 1)
@@ -554,42 +682,54 @@ public class TestTransaction {
             // 因为执行了commit，因此应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 因为执行了commit，因此在事务commit后应该可以获取到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             @Assert(count == 1)
@@ -632,11 +772,15 @@ public class TestTransaction {
             // 插入第一条数据
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var id = SqlVarchar("testTransaction ${DateTime.now()}")
-            var updatetime = SqlTimestamp(DateTime.now())
-            var text1 = SqlVarchar("${id.value + " text1"}")
+            var id = "testTransaction ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
             atinsert = true
-            var updateresult = statement.update(id, updatetime, text1)
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            var updateresult = statement.update()
             // 因为是readonly transaction，因此插入数据应该会报错，所以如果能走到这里，那么则说明出现了问题
             @Assert(false)
         } catch (ex: Exception) {
@@ -679,61 +823,81 @@ public class TestTransaction {
             // 插入第一条数据
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var id = SqlVarchar("testTransaction ${DateTime.now()}")
-            var updatetime = SqlTimestamp(DateTime.now())
-            var text1 = SqlVarchar("${id.value + " text1"}")
-            var updateresult = statement.update(id, updatetime, text1)
+            var id = "testTransaction ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            var updateresult = statement.update()
 
             // 保存点
             var savePointName = "savepoint1"
             transaction.save(savePointName)
 
             // 插入第二条数据
-            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
-            var updatetime2 = SqlTimestamp(DateTime.now())
-            var text2 = SqlVarchar("${id2.value + " text2"}")
-            updateresult = statement.update(id2, updatetime2, text2)
+            var id2 = "testTransaction2 ${DateTime.now()}"
+            var updatetime2 = DateTime.now()
+            var text2 = "${id2 + " text2"}"
+
+            statement.set<String>(1, id2)
+            statement.set<DateTime>(2, updatetime2)
+            statement.set<String>(3, text2)
+            updateresult = statement.update()
             statement.close()
 
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            var text1Got = SqlVarchar("")
-            var queryResult = statement.query(id)
+            var updatetimeGot = DateTime.UnixEpoch
+            var text1Got = ""
+
+            statement.set<String>(1, id)
+            var queryResult = statement.query()
             var count: Int32 = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 在事务中应该可以获取到数据2
-            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            var text2Got = SqlVarchar("")
-            var queryResult2 = statement.query(id2)
+            var updatetime2Got = DateTime.UnixEpoch
+            var text2Got = ""
+
+            statement.set<String>(1, id2)
+            var queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             println("==============count=${count}")
@@ -746,31 +910,43 @@ public class TestTransaction {
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 因为rollback了保存点1，在事务中应该获取不到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
                 @Assert(false)
                 count++
             }
@@ -783,22 +959,34 @@ public class TestTransaction {
             // 因为执行了rollback，因此应该不可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
                 @Assert(false)
                 count++
             }
             @Assert(count == 0)
 
             // 因为执行了rollback，因此应该获取不到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
                 @Assert(false)
                 count++
             }
@@ -843,10 +1031,14 @@ public class TestTransaction {
             // 插入第一条数据
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var id = SqlVarchar("testTransaction ${DateTime.now()}")
-            var updatetime = SqlTimestamp(DateTime.now())
-            var text1 = SqlVarchar("${id.value + " text1"}")
-            var updateresult = statement.update(id, updatetime, text1)
+            var id = "testTransaction ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
             // 保存点
@@ -854,51 +1046,67 @@ public class TestTransaction {
             transaction.save(savePointName)
 
             // 插入第二条数据
-            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
-            var updatetime2 = SqlTimestamp(DateTime.now())
-            var text2 = SqlVarchar("${id2.value + " text2"}")
-            updateresult = statement.update(id2, updatetime2, text2)
+            var id2 = "testTransaction2 ${DateTime.now()}"
+            var updatetime2 = DateTime.now()
+            var text2 = "${id2 + " text2"}"
+
+            statement.set<String>(1, id2)
+            statement.set<DateTime>(2, updatetime2)
+            statement.set<String>(3, text2)
+            updateresult = statement.update()
             statement.close()
 
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            var text1Got = SqlVarchar("")
-            var queryResult = statement.query(id)
+            var updatetimeGot = DateTime.UnixEpoch
+            var text1Got = ""
+
+            statement.set<String>(1, id)
+            var queryResult = statement.query()
             var count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 在事务中应该可以获取到数据2
-            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            var text2Got = SqlVarchar("")
-            var queryResult2 = statement.query(id2)
+            var updatetime2Got = DateTime.UnixEpoch
+            var text2Got = ""
+
+            statement.set<String>(1, id2)
+            var queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             @Assert(count == 1)
@@ -913,31 +1121,43 @@ public class TestTransaction {
             // 因为执行了commit，因此应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 因为中间执行了rollback保存点1，因此在事务commit后应该可以获取不到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
                 @Assert(false)
                 count++
             }
@@ -983,10 +1203,14 @@ public class TestTransaction {
             // 插入第一条数据
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var id = SqlVarchar("testTransaction ${DateTime.now()}")
-            var updatetime = SqlTimestamp(DateTime.now())
-            var text1 = SqlVarchar("${id.value + " text1"}")
-            var updateresult = statement.update(id, updatetime, text1)
+            var id = "testTransaction ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
             // 保存点
@@ -994,51 +1218,67 @@ public class TestTransaction {
             transaction.save(savePointName)
 
             // 插入第二条数据
-            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
-            var updatetime2 = SqlTimestamp(DateTime.now())
-            var text2 = SqlVarchar("${id2.value + " text2"}")
-            updateresult = statement.update(id2, updatetime2, text2)
+            var id2 = "testTransaction2 ${DateTime.now()}"
+            var updatetime2 = DateTime.now()
+            var text2 = "${id2 + " text2"}"
+
+            statement.set<String>(1, id2)
+            statement.set<DateTime>(2, updatetime2)
+            statement.set<String>(3, text2)
+            updateresult = statement.update()
             statement.close()
 
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            var text1Got = SqlVarchar("")
-            var queryResult = statement.query(id)
+            var updatetimeGot = DateTime.UnixEpoch
+            var text1Got = ""
+
+            statement.set<String>(1, id)
+            var queryResult = statement.query()
             var count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 在事务中应该可以获取到数据2
-            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            var text2Got = SqlVarchar("")
-            var queryResult2 = statement.query(id2)
+            var updatetime2Got = DateTime.UnixEpoch
+            var text2Got = ""
+
+            statement.set<String>(1, id2)
+            var queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             @Assert(count == 1)
@@ -1062,22 +1302,34 @@ public class TestTransaction {
             // 虽然执行了commit，但是由于中间出现了异常，因此commit实际是rollback，因此获取不到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
                 @Assert(false)
                 count++
             }
             @Assert(count == 0)
 
             // 虽然执行了commit，但是由于中间出现了异常，因此commit实际是rollback，因此获取不到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
                 @Assert(false)
                 count++
             }
@@ -1123,10 +1375,14 @@ public class TestTransaction {
             // 插入第一条数据
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var id = SqlVarchar("testTransaction ${DateTime.now()}")
-            var updatetime = SqlTimestamp(DateTime.now())
-            var text1 = SqlVarchar("${id.value + " text1"}")
-            var updateresult = statement.update(id, updatetime, text1)
+            var id = "testTransaction ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
             // 保存点
@@ -1134,51 +1390,67 @@ public class TestTransaction {
             transaction.save(savePointName)
 
             // 插入第二条数据
-            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
-            var updatetime2 = SqlTimestamp(DateTime.now())
-            var text2 = SqlVarchar("${id2.value + " text2"}")
-            updateresult = statement.update(id2, updatetime2, text2)
+            var id2 = "testTransaction2 ${DateTime.now()}"
+            var updatetime2 = DateTime.now()
+            var text2 = "${id2 + " text2"}"
+
+            statement.set<String>(1, id2)
+            statement.set<DateTime>(2, updatetime2)
+            statement.set<String>(3, text2)
+            updateresult = statement.update()
             statement.close()
 
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            var text1Got = SqlVarchar("")
-            var queryResult = statement.query(id)
+            var updatetimeGot = DateTime.UnixEpoch
+            var text1Got = ""
+
+            statement.set<String>(1, id)
+            var queryResult = statement.query()
             var count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 在事务中应该可以获取到数据2
-            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            var text2Got = SqlVarchar("")
-            var queryResult2 = statement.query(id2)
+            var updatetime2Got = DateTime.UnixEpoch
+            var text2Got = ""
+
+            statement.set<String>(1, id2)
+            var queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             @Assert(count == 1)
@@ -1193,42 +1465,54 @@ public class TestTransaction {
             // 因为执行了commit，因此应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 因为执行了commit，因此在事务commit后应该可以获取到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             @Assert(count == 1)
@@ -1272,61 +1556,81 @@ public class TestTransaction {
             // 插入第一条数据
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var id = SqlVarchar("testTransaction ${DateTime.now()}")
-            var updatetime = SqlTimestamp(DateTime.now())
-            var text1 = SqlVarchar("${id.value + " text1"}")
-            var updateresult = statement.update(id, updatetime, text1)
+            var id = "testTransaction ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            var updateresult = statement.update()
 
             // 保存点
             var savePointName = "savepoint1"
             transaction.save(savePointName)
 
             // 插入第二条数据
-            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
-            var updatetime2 = SqlTimestamp(DateTime.now())
-            var text2 = SqlVarchar("${id2.value + " text2"}")
-            updateresult = statement.update(id2, updatetime2, text2)
+            var id2 = "testTransaction2 ${DateTime.now()}"
+            var updatetime2 = DateTime.now()
+            var text2 = "${id2 + " text2"}"
+
+            statement.set<String>(1, id2)
+            statement.set<DateTime>(2, updatetime2)
+            statement.set<String>(3, text2)
+            updateresult = statement.update()
             statement.close()
 
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            var text1Got = SqlVarchar("")
-            var queryResult = statement.query(id)
+            var updatetimeGot = DateTime.UnixEpoch
+            var text1Got = ""
+
+            statement.set<String>(1, id)
+            var queryResult = statement.query()
             var count: Int32 = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 在事务中应该可以获取到数据2
-            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            var text2Got = SqlVarchar("")
-            var queryResult2 = statement.query(id2)
+            var updatetime2Got = DateTime.UnixEpoch
+            var text2Got = ""
+
+            statement.set<String>(1, id2)
+            var queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             println("==============count=${count}")
@@ -1339,31 +1643,43 @@ public class TestTransaction {
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 因为rollback了保存点1，在事务中应该获取不到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
                 @Assert(false)
                 count++
             }
@@ -1376,22 +1692,34 @@ public class TestTransaction {
             // 因为执行了rollback，因此应该不可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
                 @Assert(false)
                 count++
             }
             @Assert(count == 0)
 
             // 因为执行了rollback，因此应该获取不到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
                 @Assert(false)
                 count++
             }
@@ -1436,10 +1764,14 @@ public class TestTransaction {
             // 插入第一条数据
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var id = SqlVarchar("testTransaction ${DateTime.now()}")
-            var updatetime = SqlTimestamp(DateTime.now())
-            var text1 = SqlVarchar("${id.value + " text1"}")
-            var updateresult = statement.update(id, updatetime, text1)
+            var id = "testTransaction ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
             // 保存点
@@ -1447,51 +1779,67 @@ public class TestTransaction {
             transaction.save(savePointName)
 
             // 插入第二条数据
-            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
-            var updatetime2 = SqlTimestamp(DateTime.now())
-            var text2 = SqlVarchar("${id2.value + " text2"}")
-            updateresult = statement.update(id2, updatetime2, text2)
+            var id2 = "testTransaction2 ${DateTime.now()}"
+            var updatetime2 = DateTime.now()
+            var text2 = "${id2 + " text2"}"
+
+            statement.set<String>(1, id2)
+            statement.set<DateTime>(2, updatetime2)
+            statement.set<String>(3, text2)
+            updateresult = statement.update()
             statement.close()
 
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            var text1Got = SqlVarchar("")
-            var queryResult = statement.query(id)
+            var updatetimeGot = DateTime.UnixEpoch
+            var text1Got = ""
+
+            statement.set<String>(1, id)
+            var queryResult = statement.query()
             var count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 在事务中应该可以获取到数据2
-            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            var text2Got = SqlVarchar("")
-            var queryResult2 = statement.query(id2)
+            var updatetime2Got = DateTime.UnixEpoch
+            var text2Got = ""
+
+            statement.set<String>(1, id2)
+            var queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             @Assert(count == 1)
@@ -1506,31 +1854,43 @@ public class TestTransaction {
             // 因为执行了commit，因此应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 因为中间执行了rollback保存点1，因此在事务commit后应该可以获取不到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
                 @Assert(false)
                 count++
             }
@@ -1576,10 +1936,14 @@ public class TestTransaction {
             // 插入第一条数据
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var id = SqlVarchar("testTransaction ${DateTime.now()}")
-            var updatetime = SqlTimestamp(DateTime.now())
-            var text1 = SqlVarchar("${id.value + " text1"}")
-            var updateresult = statement.update(id, updatetime, text1)
+            var id = "testTransaction ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
             // 保存点
@@ -1587,51 +1951,67 @@ public class TestTransaction {
             transaction.save(savePointName)
 
             // 插入第二条数据
-            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
-            var updatetime2 = SqlTimestamp(DateTime.now())
-            var text2 = SqlVarchar("${id2.value + " text2"}")
-            updateresult = statement.update(id2, updatetime2, text2)
+            var id2 = "testTransaction2 ${DateTime.now()}"
+            var updatetime2 = DateTime.now()
+            var text2 = "${id2 + " text2"}"
+
+            statement.set<String>(1, id2)
+            statement.set<DateTime>(2, updatetime2)
+            statement.set<String>(3, text2)
+            updateresult = statement.update()
             statement.close()
 
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            var text1Got = SqlVarchar("")
-            var queryResult = statement.query(id)
+            var updatetimeGot = DateTime.UnixEpoch
+            var text1Got = ""
+
+            statement.set<String>(1, id)
+            var queryResult = statement.query()
             var count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 在事务中应该可以获取到数据2
-            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            var text2Got = SqlVarchar("")
-            var queryResult2 = statement.query(id2)
+            var updatetime2Got = DateTime.UnixEpoch
+            var text2Got = ""
+
+            statement.set<String>(1, id2)
+            var queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             @Assert(count == 1)
@@ -1655,22 +2035,34 @@ public class TestTransaction {
             // 虽然执行了commit，但是由于中间出现了异常，因此commit实际是rollback，因此获取不到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
                 @Assert(false)
                 count++
             }
             @Assert(count == 0)
 
             // 虽然执行了commit，但是由于中间出现了异常，因此commit实际是rollback，因此获取不到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
                 @Assert(false)
                 count++
             }
@@ -1716,10 +2108,14 @@ public class TestTransaction {
             // 插入第一条数据
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var id = SqlVarchar("testTransaction ${DateTime.now()}")
-            var updatetime = SqlTimestamp(DateTime.now())
-            var text1 = SqlVarchar("${id.value + " text1"}")
-            var updateresult = statement.update(id, updatetime, text1)
+            var id = "testTransaction ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
             // 保存点
@@ -1727,51 +2123,67 @@ public class TestTransaction {
             transaction.save(savePointName)
 
             // 插入第二条数据
-            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
-            var updatetime2 = SqlTimestamp(DateTime.now())
-            var text2 = SqlVarchar("${id2.value + " text2"}")
-            updateresult = statement.update(id2, updatetime2, text2)
+            var id2 = "testTransaction2 ${DateTime.now()}"
+            var updatetime2 = DateTime.now()
+            var text2 = "${id2 + " text2"}"
+
+            statement.set<String>(1, id2)
+            statement.set<DateTime>(2, updatetime2)
+            statement.set<String>(3, text2)
+            updateresult = statement.update()
             statement.close()
 
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            var text1Got = SqlVarchar("")
-            var queryResult = statement.query(id)
+            var updatetimeGot = DateTime.UnixEpoch
+            var text1Got = ""
+
+            statement.set<String>(1, id)
+            var queryResult = statement.query()
             var count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 在事务中应该可以获取到数据2
-            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            var text2Got = SqlVarchar("")
-            var queryResult2 = statement.query(id2)
+            var updatetime2Got = DateTime.UnixEpoch
+            var text2Got = ""
+
+            statement.set<String>(1, id2)
+            var queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             @Assert(count == 1)
@@ -1786,42 +2198,54 @@ public class TestTransaction {
             // 因为执行了commit，因此应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 因为执行了commit，因此在事务commit后应该可以获取到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             @Assert(count == 1)
@@ -1865,61 +2289,81 @@ public class TestTransaction {
             // 插入第一条数据
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var id = SqlVarchar("testTransaction ${DateTime.now()}")
-            var updatetime = SqlTimestamp(DateTime.now())
-            var text1 = SqlVarchar("${id.value + " text1"}")
-            var updateresult = statement.update(id, updatetime, text1)
+            var id = "testTransaction ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            var updateresult = statement.update()
 
             // 保存点
             var savePointName = "savepoint1"
             transaction.save(savePointName)
 
             // 插入第二条数据
-            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
-            var updatetime2 = SqlTimestamp(DateTime.now())
-            var text2 = SqlVarchar("${id2.value + " text2"}")
-            updateresult = statement.update(id2, updatetime2, text2)
+            var id2 = "testTransaction2 ${DateTime.now()}"
+            var updatetime2 = DateTime.now()
+            var text2 = "${id2 + " text2"}"
+
+            statement.set<String>(1, id2)
+            statement.set<DateTime>(2, updatetime2)
+            statement.set<String>(3, text2)
+            updateresult = statement.update()
             statement.close()
 
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            var text1Got = SqlVarchar("")
-            var queryResult = statement.query(id)
+            var updatetimeGot = DateTime.UnixEpoch
+            var text1Got = ""
+
+            statement.set<String>(1, id)
+            var queryResult = statement.query()
             var count: Int32 = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 在事务中应该可以获取到数据2
-            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            var text2Got = SqlVarchar("")
-            var queryResult2 = statement.query(id2)
+            var updatetime2Got = DateTime.UnixEpoch
+            var text2Got = ""
+
+            statement.set<String>(1, id2)
+            var queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             println("==============count=${count}")
@@ -1932,31 +2376,43 @@ public class TestTransaction {
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 因为rollback了保存点1，在事务中应该获取不到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
                 @Assert(false)
                 count++
             }
@@ -1969,22 +2425,34 @@ public class TestTransaction {
             // 因为执行了rollback，因此应该不可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
                 @Assert(false)
                 count++
             }
             @Assert(count == 0)
 
             // 因为执行了rollback，因此应该获取不到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
                 @Assert(false)
                 count++
             }
@@ -2029,10 +2497,14 @@ public class TestTransaction {
             // 插入第一条数据
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var id = SqlVarchar("testTransaction ${DateTime.now()}")
-            var updatetime = SqlTimestamp(DateTime.now())
-            var text1 = SqlVarchar("${id.value + " text1"}")
-            var updateresult = statement.update(id, updatetime, text1)
+            var id = "testTransaction ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
             // 保存点
@@ -2040,51 +2512,67 @@ public class TestTransaction {
             transaction.save(savePointName)
 
             // 插入第二条数据
-            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
-            var updatetime2 = SqlTimestamp(DateTime.now())
-            var text2 = SqlVarchar("${id2.value + " text2"}")
-            updateresult = statement.update(id2, updatetime2, text2)
+            var id2 = "testTransaction2 ${DateTime.now()}"
+            var updatetime2 = DateTime.now()
+            var text2 = "${id2 + " text2"}"
+
+            statement.set<String>(1, id2)
+            statement.set<DateTime>(2, updatetime2)
+            statement.set<String>(3, text2)
+            updateresult = statement.update()
             statement.close()
 
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            var text1Got = SqlVarchar("")
-            var queryResult = statement.query(id)
+            var updatetimeGot = DateTime.UnixEpoch
+            var text1Got = ""
+
+            statement.set<String>(1, id)
+            var queryResult = statement.query()
             var count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 在事务中应该可以获取到数据2
-            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            var text2Got = SqlVarchar("")
-            var queryResult2 = statement.query(id2)
+            var updatetime2Got = DateTime.UnixEpoch
+            var text2Got = ""
+
+            statement.set<String>(1, id2)
+            var queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             @Assert(count == 1)
@@ -2099,31 +2587,43 @@ public class TestTransaction {
             // 因为执行了commit，因此应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 因为中间执行了rollback保存点1，因此在事务commit后应该可以获取不到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
                 @Assert(false)
                 count++
             }
@@ -2169,10 +2669,14 @@ public class TestTransaction {
             // 插入第一条数据
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var id = SqlVarchar("testTransaction ${DateTime.now()}")
-            var updatetime = SqlTimestamp(DateTime.now())
-            var text1 = SqlVarchar("${id.value + " text1"}")
-            var updateresult = statement.update(id, updatetime, text1)
+            var id = "testTransaction ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
             // 保存点
@@ -2180,51 +2684,67 @@ public class TestTransaction {
             transaction.save(savePointName)
 
             // 插入第二条数据
-            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
-            var updatetime2 = SqlTimestamp(DateTime.now())
-            var text2 = SqlVarchar("${id2.value + " text2"}")
-            updateresult = statement.update(id2, updatetime2, text2)
+            var id2 = "testTransaction2 ${DateTime.now()}"
+            var updatetime2 = DateTime.now()
+            var text2 = "${id2 + " text2"}"
+
+            statement.set<String>(1, id2)
+            statement.set<DateTime>(2, updatetime2)
+            statement.set<String>(3, text2)
+            updateresult = statement.update()
             statement.close()
 
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            var text1Got = SqlVarchar("")
-            var queryResult = statement.query(id)
+            var updatetimeGot = DateTime.UnixEpoch
+            var text1Got = ""
+
+            statement.set<String>(1, id)
+            var queryResult = statement.query()
             var count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 在事务中应该可以获取到数据2
-            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            var text2Got = SqlVarchar("")
-            var queryResult2 = statement.query(id2)
+            var updatetime2Got = DateTime.UnixEpoch
+            var text2Got = ""
+
+            statement.set<String>(1, id2)
+            var queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             @Assert(count == 1)
@@ -2248,22 +2768,34 @@ public class TestTransaction {
             // 虽然执行了commit，但是由于中间出现了异常，因此commit实际是rollback，因此获取不到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
                 @Assert(false)
                 count++
             }
             @Assert(count == 0)
 
             // 虽然执行了commit，但是由于中间出现了异常，因此commit实际是rollback，因此获取不到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
                 @Assert(false)
                 count++
             }
@@ -2309,10 +2841,14 @@ public class TestTransaction {
             // 插入第一条数据
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var id = SqlVarchar("testTransaction ${DateTime.now()}")
-            var updatetime = SqlTimestamp(DateTime.now())
-            var text1 = SqlVarchar("${id.value + " text1"}")
-            var updateresult = statement.update(id, updatetime, text1)
+            var id = "testTransaction ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
             // 保存点
@@ -2320,51 +2856,67 @@ public class TestTransaction {
             transaction.save(savePointName)
 
             // 插入第二条数据
-            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
-            var updatetime2 = SqlTimestamp(DateTime.now())
-            var text2 = SqlVarchar("${id2.value + " text2"}")
-            updateresult = statement.update(id2, updatetime2, text2)
+            var id2 = "testTransaction2 ${DateTime.now()}"
+            var updatetime2 = DateTime.now()
+            var text2 = "${id2 + " text2"}"
+
+            statement.set<String>(1, id2)
+            statement.set<DateTime>(2, updatetime2)
+            statement.set<String>(3, text2)
+            updateresult = statement.update()
             statement.close()
 
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            var text1Got = SqlVarchar("")
-            var queryResult = statement.query(id)
+            var updatetimeGot = DateTime.UnixEpoch
+            var text1Got = ""
+
+            statement.set<String>(1, id)
+            var queryResult = statement.query()
             var count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 在事务中应该可以获取到数据2
-            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            var text2Got = SqlVarchar("")
-            var queryResult2 = statement.query(id2)
+            var updatetime2Got = DateTime.UnixEpoch
+            var text2Got = ""
+
+            statement.set<String>(1, id2)
+            var queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             @Assert(count == 1)
@@ -2379,42 +2931,54 @@ public class TestTransaction {
             // 因为执行了commit，因此应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 因为执行了commit，因此在事务commit后应该可以获取到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             @Assert(count == 1)
@@ -2458,61 +3022,81 @@ public class TestTransaction {
             // 插入第一条数据
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var id = SqlVarchar("testTransaction ${DateTime.now()}")
-            var updatetime = SqlTimestamp(DateTime.now())
-            var text1 = SqlVarchar("${id.value + " text1"}")
-            var updateresult = statement.update(id, updatetime, text1)
+            var id = "testTransaction ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            var updateresult = statement.update()
 
             // 保存点
             var savePointName = "savepoint1"
             transaction.save(savePointName)
 
             // 插入第二条数据
-            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
-            var updatetime2 = SqlTimestamp(DateTime.now())
-            var text2 = SqlVarchar("${id2.value + " text2"}")
-            updateresult = statement.update(id2, updatetime2, text2)
+            var id2 = "testTransaction2 ${DateTime.now()}"
+            var updatetime2 = DateTime.now()
+            var text2 = "${id2 + " text2"}"
+
+            statement.set<String>(1, id2)
+            statement.set<DateTime>(2, updatetime2)
+            statement.set<String>(3, text2)
+            updateresult = statement.update()
             statement.close()
 
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            var text1Got = SqlVarchar("")
-            var queryResult = statement.query(id)
+            var updatetimeGot = DateTime.UnixEpoch
+            var text1Got = ""
+
+            statement.set<String>(1, id)
+            var queryResult = statement.query()
             var count: Int32 = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 在事务中应该可以获取到数据2
-            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            var text2Got = SqlVarchar("")
-            var queryResult2 = statement.query(id2)
+            var updatetime2Got = DateTime.UnixEpoch
+            var text2Got = ""
+
+            statement.set<String>(1, id2)
+            var queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             println("==============count=${count}")
@@ -2525,31 +3109,43 @@ public class TestTransaction {
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 因为rollback了保存点1，在事务中应该获取不到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
                 @Assert(false)
                 count++
             }
@@ -2562,22 +3158,34 @@ public class TestTransaction {
             // 因为执行了rollback，因此应该不可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
                 @Assert(false)
                 count++
             }
             @Assert(count == 0)
 
             // 因为执行了rollback，因此应该获取不到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
                 @Assert(false)
                 count++
             }
@@ -2622,10 +3230,14 @@ public class TestTransaction {
             // 插入第一条数据
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var id = SqlVarchar("testTransaction ${DateTime.now()}")
-            var updatetime = SqlTimestamp(DateTime.now())
-            var text1 = SqlVarchar("${id.value + " text1"}")
-            var updateresult = statement.update(id, updatetime, text1)
+            var id = "testTransaction ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
             // 保存点
@@ -2633,51 +3245,67 @@ public class TestTransaction {
             transaction.save(savePointName)
 
             // 插入第二条数据
-            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
-            var updatetime2 = SqlTimestamp(DateTime.now())
-            var text2 = SqlVarchar("${id2.value + " text2"}")
-            updateresult = statement.update(id2, updatetime2, text2)
+            var id2 = "testTransaction2 ${DateTime.now()}"
+            var updatetime2 = DateTime.now()
+            var text2 = "${id2 + " text2"}"
+
+            statement.set<String>(1, id2)
+            statement.set<DateTime>(2, updatetime2)
+            statement.set<String>(3, text2)
+            updateresult = statement.update()
             statement.close()
 
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            var text1Got = SqlVarchar("")
-            var queryResult = statement.query(id)
+            var updatetimeGot = DateTime.UnixEpoch
+            var text1Got = ""
+
+            statement.set<String>(1, id)
+            var queryResult = statement.query()
             var count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 在事务中应该可以获取到数据2
-            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            var text2Got = SqlVarchar("")
-            var queryResult2 = statement.query(id2)
+            var updatetime2Got = DateTime.UnixEpoch
+            var text2Got = ""
+
+            statement.set<String>(1, id2)
+            var queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             @Assert(count == 1)
@@ -2692,31 +3320,43 @@ public class TestTransaction {
             // 因为执行了commit，因此应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 因为中间执行了rollback保存点1，因此在事务commit后应该可以获取不到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
                 @Assert(false)
                 count++
             }
@@ -2762,10 +3402,14 @@ public class TestTransaction {
             // 插入第一条数据
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var id = SqlVarchar("testTransaction ${DateTime.now()}")
-            var updatetime = SqlTimestamp(DateTime.now())
-            var text1 = SqlVarchar("${id.value + " text1"}")
-            var updateresult = statement.update(id, updatetime, text1)
+            var id = "testTransaction ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
             // 保存点
@@ -2773,51 +3417,67 @@ public class TestTransaction {
             transaction.save(savePointName)
 
             // 插入第二条数据
-            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
-            var updatetime2 = SqlTimestamp(DateTime.now())
-            var text2 = SqlVarchar("${id2.value + " text2"}")
-            updateresult = statement.update(id2, updatetime2, text2)
+            var id2 = "testTransaction2 ${DateTime.now()}"
+            var updatetime2 = DateTime.now()
+            var text2 = "${id2 + " text2"}"
+
+            statement.set<String>(1, id2)
+            statement.set<DateTime>(2, updatetime2)
+            statement.set<String>(3, text2)
+            updateresult = statement.update()
             statement.close()
 
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            var text1Got = SqlVarchar("")
-            var queryResult = statement.query(id)
+            var updatetimeGot = DateTime.UnixEpoch
+            var text1Got = ""
+
+            statement.set<String>(1, id)
+            var queryResult = statement.query()
             var count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 在事务中应该可以获取到数据2
-            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            var text2Got = SqlVarchar("")
-            var queryResult2 = statement.query(id2)
+            var updatetime2Got = DateTime.UnixEpoch
+            var text2Got = ""
+
+            statement.set<String>(1, id2)
+            var queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             @Assert(count == 1)
@@ -2841,22 +3501,34 @@ public class TestTransaction {
             // 虽然执行了commit，但是由于中间出现了异常，因此commit实际是rollback，因此获取不到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
                 @Assert(false)
                 count++
             }
             @Assert(count == 0)
 
             // 虽然执行了commit，但是由于中间出现了异常，因此commit实际是rollback，因此获取不到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
                 @Assert(false)
                 count++
             }
@@ -2902,10 +3574,14 @@ public class TestTransaction {
             // 插入第一条数据
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var id = SqlVarchar("testTransaction ${DateTime.now()}")
-            var updatetime = SqlTimestamp(DateTime.now())
-            var text1 = SqlVarchar("${id.value + " text1"}")
-            var updateresult = statement.update(id, updatetime, text1)
+            var id = "testTransaction ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
             // 保存点
@@ -2913,51 +3589,67 @@ public class TestTransaction {
             transaction.save(savePointName)
 
             // 插入第二条数据
-            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
-            var updatetime2 = SqlTimestamp(DateTime.now())
-            var text2 = SqlVarchar("${id2.value + " text2"}")
-            updateresult = statement.update(id2, updatetime2, text2)
+            var id2 = "testTransaction2 ${DateTime.now()}"
+            var updatetime2 = DateTime.now()
+            var text2 = "${id2 + " text2"}"
+
+            statement.set<String>(1, id2)
+            statement.set<DateTime>(2, updatetime2)
+            statement.set<String>(3, text2)
+            updateresult = statement.update()
             statement.close()
 
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            var text1Got = SqlVarchar("")
-            var queryResult = statement.query(id)
+            var updatetimeGot = DateTime.UnixEpoch
+            var text1Got = ""
+
+            statement.set<String>(1, id)
+            var queryResult = statement.query()
             var count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 在事务中应该可以获取到数据2
-            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            var text2Got = SqlVarchar("")
-            var queryResult2 = statement.query(id2)
+            var updatetime2Got = DateTime.UnixEpoch
+            var text2Got = ""
+
+            statement.set<String>(1, id2)
+            var queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             @Assert(count == 1)
@@ -2972,42 +3664,54 @@ public class TestTransaction {
             // 因为执行了commit，因此应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 因为执行了commit，因此在事务commit后应该可以获取到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             @Assert(count == 1)
@@ -3051,61 +3755,81 @@ public class TestTransaction {
             // 插入第一条数据
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var id = SqlVarchar("testTransaction ${DateTime.now()}")
-            var updatetime = SqlTimestamp(DateTime.now())
-            var text1 = SqlVarchar("${id.value + " text1"}")
-            var updateresult = statement.update(id, updatetime, text1)
+            var id = "testTransaction ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            var updateresult = statement.update()
 
             // 保存点
             var savePointName = "savepoint1"
             transaction.save(savePointName)
 
             // 插入第二条数据
-            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
-            var updatetime2 = SqlTimestamp(DateTime.now())
-            var text2 = SqlVarchar("${id2.value + " text2"}")
-            updateresult = statement.update(id2, updatetime2, text2)
+            var id2 = "testTransaction2 ${DateTime.now()}"
+            var updatetime2 = DateTime.now()
+            var text2 = "${id2 + " text2"}"
+
+            statement.set<String>(1, id2)
+            statement.set<DateTime>(2, updatetime2)
+            statement.set<String>(3, text2)
+            updateresult = statement.update()
             statement.close()
 
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            var text1Got = SqlVarchar("")
-            var queryResult = statement.query(id)
+            var updatetimeGot = DateTime.UnixEpoch
+            var text1Got = ""
+
+            statement.set<String>(1, id)
+            var queryResult = statement.query()
             var count: Int32 = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 在事务中应该可以获取到数据2
-            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            var text2Got = SqlVarchar("")
-            var queryResult2 = statement.query(id2)
+            var updatetime2Got = DateTime.UnixEpoch
+            var text2Got = ""
+
+            statement.set<String>(1, id2)
+            var queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             println("==============count=${count}")
@@ -3118,31 +3842,43 @@ public class TestTransaction {
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 因为rollback了保存点1，在事务中应该获取不到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
                 @Assert(false)
                 count++
             }
@@ -3155,22 +3891,34 @@ public class TestTransaction {
             // 因为执行了rollback，因此应该不可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
                 @Assert(false)
                 count++
             }
             @Assert(count == 0)
 
             // 因为执行了rollback，因此应该获取不到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
                 @Assert(false)
                 count++
             }
@@ -3215,10 +3963,14 @@ public class TestTransaction {
             // 插入第一条数据
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var id = SqlVarchar("testTransaction ${DateTime.now()}")
-            var updatetime = SqlTimestamp(DateTime.now())
-            var text1 = SqlVarchar("${id.value + " text1"}")
-            var updateresult = statement.update(id, updatetime, text1)
+            var id = "testTransaction ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
             // 保存点
@@ -3226,51 +3978,67 @@ public class TestTransaction {
             transaction.save(savePointName)
 
             // 插入第二条数据
-            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
-            var updatetime2 = SqlTimestamp(DateTime.now())
-            var text2 = SqlVarchar("${id2.value + " text2"}")
-            updateresult = statement.update(id2, updatetime2, text2)
+            var id2 = "testTransaction2 ${DateTime.now()}"
+            var updatetime2 = DateTime.now()
+            var text2 = "${id2 + " text2"}"
+
+            statement.set<String>(1, id2)
+            statement.set<DateTime>(2, updatetime2)
+            statement.set<String>(3, text2)
+            updateresult = statement.update()
             statement.close()
 
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            var text1Got = SqlVarchar("")
-            var queryResult = statement.query(id)
+            var updatetimeGot = DateTime.UnixEpoch
+            var text1Got = ""
+
+            statement.set<String>(1, id)
+            var queryResult = statement.query()
             var count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 在事务中应该可以获取到数据2
-            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            var text2Got = SqlVarchar("")
-            var queryResult2 = statement.query(id2)
+            var updatetime2Got = DateTime.UnixEpoch
+            var text2Got = ""
+
+            statement.set<String>(1, id2)
+            var queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             @Assert(count == 1)
@@ -3285,31 +4053,43 @@ public class TestTransaction {
             // 因为执行了commit，因此应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 因为中间执行了rollback保存点1，因此在事务commit后应该可以获取不到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
                 @Assert(false)
                 count++
             }
@@ -3355,10 +4135,14 @@ public class TestTransaction {
             // 插入第一条数据
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var id = SqlVarchar("testTransaction ${DateTime.now()}")
-            var updatetime = SqlTimestamp(DateTime.now())
-            var text1 = SqlVarchar("${id.value + " text1"}")
-            var updateresult = statement.update(id, updatetime, text1)
+            var id = "testTransaction ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
             // 保存点
@@ -3366,51 +4150,67 @@ public class TestTransaction {
             transaction.save(savePointName)
 
             // 插入第二条数据
-            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
-            var updatetime2 = SqlTimestamp(DateTime.now())
-            var text2 = SqlVarchar("${id2.value + " text2"}")
-            updateresult = statement.update(id2, updatetime2, text2)
+            var id2 = "testTransaction2 ${DateTime.now()}"
+            var updatetime2 = DateTime.now()
+            var text2 = "${id2 + " text2"}"
+
+            statement.set<String>(1, id2)
+            statement.set<DateTime>(2, updatetime2)
+            statement.set<String>(3, text2)
+            updateresult = statement.update()
             statement.close()
 
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            var text1Got = SqlVarchar("")
-            var queryResult = statement.query(id)
+            var updatetimeGot = DateTime.UnixEpoch
+            var text1Got = ""
+
+            statement.set<String>(1, id)
+            var queryResult = statement.query()
             var count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 在事务中应该可以获取到数据2
-            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            var text2Got = SqlVarchar("")
-            var queryResult2 = statement.query(id2)
+            var updatetime2Got = DateTime.UnixEpoch
+            var text2Got = ""
+
+            statement.set<String>(1, id2)
+            var queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             @Assert(count == 1)
@@ -3434,22 +4234,34 @@ public class TestTransaction {
             // 虽然执行了commit，但是由于中间出现了异常，因此commit实际是rollback，因此获取不到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
                 @Assert(false)
                 count++
             }
             @Assert(count == 0)
 
             // 虽然执行了commit，但是由于中间出现了异常，因此commit实际是rollback，因此获取不到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
                 @Assert(false)
                 count++
             }
@@ -3495,10 +4307,14 @@ public class TestTransaction {
             // 插入第一条数据
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var id = SqlVarchar("testTransaction ${DateTime.now()}")
-            var updatetime = SqlTimestamp(DateTime.now())
-            var text1 = SqlVarchar("${id.value + " text1"}")
-            var updateresult = statement.update(id, updatetime, text1)
+            var id = "testTransaction ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
             // 保存点
@@ -3506,51 +4322,67 @@ public class TestTransaction {
             transaction.save(savePointName)
 
             // 插入第二条数据
-            var id2 = SqlVarchar("testTransaction2 ${DateTime.now()}")
-            var updatetime2 = SqlTimestamp(DateTime.now())
-            var text2 = SqlVarchar("${id2.value + " text2"}")
-            updateresult = statement.update(id2, updatetime2, text2)
+            var id2 = "testTransaction2 ${DateTime.now()}"
+            var updatetime2 = DateTime.now()
+            var text2 = "${id2 + " text2"}"
+
+            statement.set<String>(1, id2)
+            statement.set<DateTime>(2, updatetime2)
+            statement.set<String>(3, text2)
+            updateresult = statement.update()
             statement.close()
 
             // 在事务中应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            var updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            var text1Got = SqlVarchar("")
-            var queryResult = statement.query(id)
+            var updatetimeGot = DateTime.UnixEpoch
+            var text1Got = ""
+
+            statement.set<String>(1, id)
+            var queryResult = statement.query()
             var count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 在事务中应该可以获取到数据2
-            var updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            var text2Got = SqlVarchar("")
-            var queryResult2 = statement.query(id2)
+            var updatetime2Got = DateTime.UnixEpoch
+            var text2Got = ""
+
+            statement.set<String>(1, id2)
+            var queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             @Assert(count == 1)
@@ -3565,42 +4397,54 @@ public class TestTransaction {
             // 因为执行了commit，因此应该可以获取到数据1
             sql = "select id, updatetime, text1 from simpletest1 where id = ?"
             statement = conn.prepareStatement(sql)
-            updatetimeGot = SqlTimestamp(DateTime.UnixEpoch)
-            text1Got = SqlVarchar("")
-            queryResult = statement.query(id)
+            updatetimeGot = DateTime.UnixEpoch
+            text1Got = ""
+
+            statement.set<String>(1, id)
+            queryResult = statement.query()
             count = 0
-            while (queryResult.next(id, updatetimeGot, text1Got)) {
-                println("updatetimeGot=${updatetimeGot.value} updatetime=${updatetime.value}")
-                println("text1Got=${text1Got.value} text1=${text1.value}")
-                if (updatetimeGot.value != updatetime.value) {
+            while (queryResult.next()) {
+                id = queryResult.get<String>(1)
+                updatetimeGot = queryResult.get<DateTime>(2)
+                text1Got = queryResult.get<String>(3)
+
+                println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
+                println("text1Got=${text1Got} text1=${text1}")
+                if (updatetimeGot != updatetime) {
                     println(
-                        "updatetimeGot.nanosecond=${updatetimeGot.value.nanosecond} updatetime.nanosecond=${updatetime.value.nanosecond}"
+                        "updatetimeGot.nanosecond=${updatetimeGot.nanosecond} updatetime.nanosecond=${updatetime.nanosecond}"
                     )
-                    println("updatetimeGot.zone=${updatetimeGot.value.zone} updatetime.zone=${updatetime.value.zone}")
+                    println("updatetimeGot.zone=${updatetimeGot.zone} updatetime.zone=${updatetime.zone}")
                 }
-                @Assert(updatetimeGot.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text1Got.value == text1.value)
+                @Assert(updatetimeGot.format("yyyy-MM-dd HH:mm:ss.S") == updatetime.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text1Got == text1)
                 count++
             }
             @Assert(count == 1)
 
             // 因为执行了commit，因此在事务commit后应该可以获取到数据2
-            updatetime2Got = SqlTimestamp(DateTime.UnixEpoch)
-            text2Got = SqlVarchar("")
-            queryResult2 = statement.query(id2)
+            updatetime2Got = DateTime.UnixEpoch
+            text2Got = ""
+
+            statement.set<String>(1, id2)
+            queryResult2 = statement.query()
             count = 0
-            while (queryResult2.next(id2, updatetime2Got, text2Got)) {
-                println("updatetime2Got=${updatetime2Got.value} updatetime2=${updatetime2.value}")
-                println("text2Got=${text2Got.value} text2=${text2.value}")
-                if (updatetime2Got.value != updatetime2.value) {
+            while (queryResult2.next()) {
+                id2 = queryResult2.get<String>(1)
+                updatetime2Got = queryResult2.get<DateTime>(2)
+                text2Got = queryResult2.get<String>(3)
+
+                println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
+                println("text2Got=${text2Got} text2=${text2}")
+                if (updatetime2Got != updatetime2) {
                     println(
-                        "updatetime2Got.nanosecond=${updatetime2Got.value.nanosecond} updatetime2.nanosecond=${updatetime2.value.nanosecond}"
+                        "updatetime2Got.nanosecond=${updatetime2Got.nanosecond} updatetime2.nanosecond=${updatetime2.nanosecond}"
                     )
                     println(
-                        "updatetime2Got.zone=${updatetime2Got.value.zone} updatetime2.zone=${updatetime2.value.zone}")
+                        "updatetime2Got.zone=${updatetime2Got.zone} updatetime2.zone=${updatetime2.zone}")
                 }
-                @Assert(updatetime2Got.value.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.value.format("yyyy-MM-dd HH:mm:ss.S"))
-                @Assert(text2Got.value == text2.value)
+                @Assert(updatetime2Got.format("yyyy-MM-dd HH:mm:ss.S") == updatetime2.format("yyyy-MM-dd HH:mm:ss.S"))
+                @Assert(text2Got == text2)
                 count++
             }
             @Assert(count == 1)

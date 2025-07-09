@@ -15,10 +15,10 @@ package opengauss
 internal import std.collection.*
 internal import std.sync.*
 internal import std.time.*
-internal import log.*
+internal import stdx.log.*
 internal import std.database.sql.*
-internal import encoding.json.*
-internal import net.tls.*
+internal import stdx.encoding.json.*
+internal import stdx.net.tls.*
 import opengauss.driver.*
 import opengauss.pgconn.*
 import opengauss.sema.*
@@ -32,10 +32,14 @@ let logger = slog.Default()
 func do_insert(cn: Connection): Unit {
     let sql = "INSERT INTO some_types (created_at,updated_at,deleted_at,source) VALUES (?,?,NULL,?) RETURNING id"
     try (st = cn.prepareStatement(sql)) {
-        let create_at = SqlTimestamp(DateTime.now())
-        let updated_at = SqlTimestamp(DateTime.now())
-        let source = SqlVarchar("walawala")
-        let ur = st.update(create_at, updated_at, source)
+        let create_at = DateTime.now()
+        let updated_at = DateTime.now()
+        let source = "walawala"
+
+        st.set<DateTime>(1, create_at)
+        st.set<DateTime>(2, updated_at)
+        st.set<String>(3, source)
+        let ur = st.update()
         logger.info("${ur.rowCount}, ${ur.lastInsertId}")
     } catch (e: Exception) {
         logger.error(e.message)
@@ -47,16 +51,25 @@ func do_query_single(cn: Connection): Unit {
     let sql = "SELECT * FROM public.change_logs ORDER BY id ASC"
     try (st = cn.prepareStatement(sql)) {
         let qr = st.query()
-        let id = SqlVarchar("")
-        let create_at = SqlTimestamp(DateTime.UnixEpoch)
-        let object_id = SqlVarchar("")
-        let object_type = SqlVarchar("")
-        let raw_object = SqlVarchar("")
-        let raw_meta = SqlVarchar("")
-        let raw_diff = SqlVarchar("")
-        while (qr.next(id, create_at, object_id, object_type, raw_object, raw_meta, raw_diff)) {
+        var id = ""
+        var create_at = DateTime.UnixEpoch
+        var object_id = ""
+        var object_type = ""
+        var raw_object = ""
+        var raw_meta = ""
+        var raw_diff = ""
+        
+        while (qr.next()) {
+            id = qr.get<String>(1)
+            create_at = qr.get<DateTime>(2)
+            object_id = qr.get<String>(3)
+            object_type = qr.get<String>(4)
+            raw_object = qr.get<String>(5)
+            raw_meta = qr.get<String>(6)
+            raw_diff = qr.get<String>(7)
+
             logger.info(
-                "${id.value} ${create_at.value} ${object_id.value} ${object_type.value} ${raw_object.value} ${raw_meta.value} ${raw_diff.value}"
+                "${id} ${create_at} ${object_id} ${object_type} ${raw_object} ${raw_meta} ${raw_diff}"
             )
         }
         qr.close()
@@ -71,15 +84,23 @@ func do_query1(i: Int64, db: Datasource) {
         let cn = db.connect()
         let sql = "SELECT * FROM public.some_types WHERE id = $1 ORDER BY id ASC"
         try (st = cn.prepareStatement(sql)) {
-            let id = SqlBigInt(i % 8)
-            let qr = st.query(id)
-            let create_at = SqlTimestamp(DateTime.UnixEpoch)
-            let updated_at = SqlTimestamp(DateTime.UnixEpoch)
-            let deleted_at = SqlTimestamp(DateTime.UnixEpoch)
-            let source = SqlVarchar("")
-            while (qr.next(id, create_at, updated_at, deleted_at, source)) {
+            var id = i % 8
+
+            st.set<Int64>(1, id)
+            let qr = st.query()
+            var create_at = DateTime.UnixEpoch
+            var updated_at = DateTime.UnixEpoch
+            var deleted_at = DateTime.UnixEpoch
+            var source = ""
+            while (qr.next()) {
+                id = qr.get<Int64>(1)
+                create_at = qr.get<DateTime>(1)
+                updated_at = qr.get<DateTime>(1)
+                deleted_at = qr.get<DateTime>(1)
+                source = qr.get<String>(1)
+
                 logger.info(
-                    "${id.value} ${create_at.value} ${updated_at.value} ${deleted_at.value} ${source.value} "
+                    "${id} ${create_at} ${updated_at} ${deleted_at} ${source} "
                 )
             }
             qr.close()

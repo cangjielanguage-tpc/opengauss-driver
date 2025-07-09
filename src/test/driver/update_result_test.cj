@@ -51,10 +51,14 @@ public class TestUpateResult {
             @Assert(metadata.size > 0)
             var sql = "insert into simpletest1(id, updatetime, text1) values(?, ?, ?)"
             var statement = conn.prepareStatement(sql)
-            var id = SqlVarchar("testStatement ${DateTime.now()}")
-            var updatetime = SqlTimestamp(DateTime.now())
-            var text1 = SqlVarchar("${id.value + " text1"}")
-            var updateresult = statement.update(id, updatetime, text1)
+            var id = "testStatement ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
+
+            statement.set<String>(1, id)
+            statement.set<DateTime>(2, updatetime)
+            statement.set<String>(3, text1)
+            var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
         } catch (ex: Exception) {
             ex.printStackTrace()

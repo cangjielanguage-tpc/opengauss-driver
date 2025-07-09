@@ -145,7 +145,7 @@ func PGdate(val: Array<Byte>, fmtCode: Int16): ToString {
 func PGtime(val: Array<Byte>, fmtCode: Int16): ToString {
     let current = time.DateTime.now()
     return PGtimestamp(
-        "${current.year.format("04")}-${current.month.value().format("02")}-${current.dayOfMonth.format("02")} ${bytesToString(val)}"
+        "${current.year.format("04")}-${current.month.toInteger().format("02")}-${current.dayOfMonth.format("02")} ${bytesToString(val)}"
             .toArray(),
         0
     )
@@ -154,7 +154,7 @@ func PGtime(val: Array<Byte>, fmtCode: Int16): ToString {
 func PGtimetz(val: Array<Byte>, fmtCode: Int16): ToString {
     let current = time.DateTime.now()
     return PGtimestamptz(
-        "${current.year.format("04")}-${current.month.value().format("02")}-${current.dayOfMonth.format("02")} ${bytesToString(val)}"
+        "${current.year.format("04")}-${current.month.toInteger().format("02")}-${current.dayOfMonth.format("02")} ${bytesToString(val)}"
             .toArray(),
         0
     )

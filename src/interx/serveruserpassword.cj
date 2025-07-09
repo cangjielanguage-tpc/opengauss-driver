@@ -44,9 +44,9 @@ public interface ServerUserPasswordInterceptorInteface <: Interceptor {
 public class ServerUserPasswordInterceptorManager {
     var interceptors = ArrayList<ServerUserPasswordInterceptorInteface>()
     var interceptorcount = 0i64
-    let interceptorsLock = ReentrantReadWriteMutex()
+    let interceptorsLock = ReadWriteLock()
 
-    static let instLock = ReentrantMutex()
+    static let instLock = Mutex()
     static var inst: ?ServerUserPasswordInterceptorManager = Option<ServerUserPasswordInterceptorManager>.None
 
     let logger = slog.Default()
@@ -74,7 +74,7 @@ public class ServerUserPasswordInterceptorManager {
         var add = false
         var index = 0i64
         try {
-            interceptorsLock.writeMutex.lock()
+            interceptorsLock.writeLock.lock()
             for (itcpt in interceptors) {
                 if (interceptor.name() == itcpt.name()) {
                     throw SqlException("the interceptor ${interceptor.name()} exists already")
@@ -93,13 +93,13 @@ public class ServerUserPasswordInterceptorManager {
             }
             interceptorcount = interceptors.size
         } finally {
-            interceptorsLock.writeMutex.unlock()
+            interceptorsLock.writeLock.unlock()
         }
     }
 
     public func unregisterInterceptor(name: String): Unit {
         try {
-            interceptorsLock.writeMutex.lock()
+            interceptorsLock.writeLock.lock()
             var index = 0
             for (itcpt in interceptors) {
                 if (name == itcpt.name()) {
@@ -112,19 +112,19 @@ public class ServerUserPasswordInterceptorManager {
             }
             interceptorcount = interceptors.size
         } finally {
-            interceptorsLock.writeMutex.unlock()
+            interceptorsLock.writeLock.unlock()
         }
     }
 
     public func listInterceptors(): ArrayList<ServerUserPasswordInterceptorInteface> {
         var ret = ArrayList<ServerUserPasswordInterceptorInteface>()
         try {
-            interceptorsLock.readMutex.lock()
+            interceptorsLock.readLock.lock()
             for (itcpt in interceptors) {
                 ret.add(itcpt)
             }
         } finally {
-            interceptorsLock.readMutex.unlock()
+            interceptorsLock.readLock.unlock()
         }
         return ret
     }

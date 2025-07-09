@@ -64,6 +64,11 @@ public class Rows <: QueryResult {
             }
             return cis.toArray()
         }
+    }    
+
+    @Deprecated
+    public func next(_: Array<SqlDbType>): Bool {
+        throw UnsupportedException("Deprecated method")
     }
 
     /*
@@ -71,7 +76,7 @@ public class Rows <: QueryResult {
      * 当返回 false 时结束。当是 false 时调用其它 get 函数会抛异常。
      * 返回值 Bool - 存在下一行则返回true，否则返回false
      */
-    public func next(values: Array<SqlDbType>): Bool {
+    public func next(): Bool {
         if (isClosed()) {
             return false
         }
@@ -79,70 +84,65 @@ public class Rows <: QueryResult {
             this.close()
             return false
         }
-        if (values.size > rr.values.size) {
-            throw SqlException("the value count(${values.size}) is more than the column count(${rr.values.size})")
-        } else if (values.size < rr.values.size) {
-            let sb = StringBuilder();
-            sb.append("(")
-            for (index in values.size..rr.values.size) {
-                if (index > values.size) {
-                    sb.append(", ")
-                }
-                sb.append(rr.columns[index].name)
-            }
-            sb.append(")")
-            logger.warn(
-                "the value count(${values.size}) is less than the column count(${rr.values.size}). the values of column ${sb.toString()} will be ignored."
-            )
-        }
-        for (i in 0..values.size) {
-            try {
-                fillData(values[i], rr.values[i], rr.columns[i], i)
-            } catch (e: SqlException) {
-                // sql异常直接抛出
-                throw e
-            } catch (e: Exception) {
-                // 普通异常转换为sql异常抛出
-                var err = ""
-                if (rr.columns.size > i) {
-                    err = "cannot get the value of the param ${i + 1} and the column is ${rr.columns[i].name}. the value is ${bytesToString(rr.values[i].val, true)}. fillData error: ${e.toString()}"
-                } else {
-                    err = "cannot get the value of the param ${i + 1}. the value is ${bytesToString(rr.values[i].val, true)}. fillData error: ${e.toString()}"
-                }
-                logger.error("${err}")
-                throw SqlException(err)
-            }
-        }
 
         return true
     }
 
-    func fillData(outer: SqlDbType, df: DataField, fd: FieldDescription, paramindex: Int64): Unit {
+    public func get<T>(index: Int): T {
+        getOrNull<T>(index).getOrThrow()
+    }
+
+    public func getOrNull<T>(index: Int): ?T {
+        if (index > rr.values.size || 0 >= index) {
+            throw SqlException("index: ${index} out of bounds: ${rr.values.size}")
+        }
+
+        let pos = index - 1
+        try {
+            var res: Option<T> = None
+            fillData(res, rr.values[pos], rr.columns[pos], pos)
+        } catch (e: SqlException) {
+            // sql异常直接抛出
+            throw e
+        } catch (e: Exception) {
+            // 普通异常转换为sql异常抛出
+            var err = ""
+            if (rr.columns.size > pos) {
+                err = "cannot get the value of the param ${pos + 1} and the column is ${rr.columns[pos].name}. the value is ${bytesToString(rr.values[pos].val, true)}. fillData error: ${e.toString()}"
+            } else {
+                err = "cannot get the value of the param ${pos + 1}. the value is ${bytesToString(rr.values[pos].val, true)}. fillData error: ${e.toString()}"
+            }
+            logger.error("${err}")
+            throw SqlException(err)
+        }
+    }
+
+    func fillData<T>(outer: ?T, df: DataField, fd: FieldDescription, paramindex: Int64): ?T {
+        var res: ?T = None
+
         if (df.valLen == -1) {
             match (outer) {
-                case v: SqlNullableBool => v.value = None
-                case v: SqlNullableChar => v.value = None
-                case v: SqlNullableVarchar => v.value = None
-                case v: SqlNullableBinary => v.value = None
-                case v: SqlNullableVarBinary => v.value = None
-                case v: SqlNullableBlob => v.value = None
-                case v: SqlNullableClob => v.value = None
-                case v: SqlNullableByte => v.value = None
-                case v: SqlNullableSmallInt => v.value = None
-                case v: SqlNullableInteger => v.value = None
-                case v: SqlNullableBigInt => v.value = None
-                case v: SqlNullableReal => v.value = None
-                case v: SqlNullableDouble => v.value = None
-                case v: SqlNullableDate => v.value = None
-                case v: SqlNullableTime => v.value = None
-                case v: SqlNullableTimeTz => v.value = None
-                case v: SqlNullableTimestamp => v.value = None
-                case v: SqlNullableInterval => v.value = None
-                case v: SqlVarchar => v.value = bytesToString(df.val)
+                case v: Option<Bool> => res = None
+                case v: Option<Array<Byte>> => res = None
+                case v: Option<InputStream> => res = None
+                case v: Option<Int8> => res = None
+                case v: Option<Int16> => res = None
+                case v: Option<Int32> => res = None
+                case v: Option<Int64> => res = None
+                case v: Option<Float32> => res = None
+                case v: Option<Float64> => res = None
+                case v: Option<DateTime> => res = None
+                case v: Option<Duration> => res = None
+                case v: Option<String> => 
+                    if (0 < df.val.size) {
+                        res = bytesToString(df.val) as T
+                    } else {
+                        res = None
+                    }                    
                 case _ => throw SqlException(
-                    "not supported type ${outer.name} of param ${paramindex} and the column is ${fd.name}")
+                    "not supported type of param ${paramindex} and the column is ${fd.name}")
             }
-            return
+            return res
         }
         var dfval = df.val
         match (fd.datatypeOid) {
@@ -158,37 +158,28 @@ public class Rows <: QueryResult {
             case _ => ()
         }
         match (outer) {
-            case v: SqlVarchar =>
-                v.value = bytesToString(dfval)
-                return
-            case v: SqlNullableVarchar =>
-                v.value = bytesToString(dfval)
-                return
-            case v: SqlChar =>
-                v.value = bytesToString(dfval)
-                return
-            case v: SqlNullableChar =>
-                v.value = bytesToString(dfval)
-                return
+            case v: Option<String> =>
+                res = bytesToString(dfval) as T
+                return res
             case _ => ()
         }
         match (fd.datatypeOid) {
             case 1000 | 1001 | 1002 | 1005 | 1007 | 1016 | 1009 | 199 | 143 | 1021 | 1022 | 1015 | 1182 | 1183 | 1115 | 1185 | 1270 =>
                 match (outer) {
-                    case v: SqlArray<?Bool> => v.value = getSqlArrayValue<Bool>(dfval, fd.fmtCode)
-                    case v: SqlArray<?Float32> => v.value = getSqlArrayValue<Float32>(dfval, fd.fmtCode)
-                    case v: SqlArray<?Float64> => v.value = getSqlArrayValue<Float64>(dfval, fd.fmtCode)
-                    case v: SqlArray<?Int8> => v.value = getSqlArrayValue<Int8>(dfval, fd.fmtCode)
-                    case v: SqlArray<?Int16> => v.value = getSqlArrayValue<Int16>(dfval, fd.fmtCode)
-                    case v: SqlArray<?Int32> => v.value = getSqlArrayValue<Int32>(dfval, fd.fmtCode)
-                    case v: SqlArray<?Int64> => v.value = getSqlArrayValue<Int64>(dfval, fd.fmtCode)
-                    case v: SqlArray<?String> => v.value = getSqlArrayValue<String>(dfval, fd.fmtCode)
-                    case v: SqlArray<?Array<UInt8>> => v.value = getSqlArrayValue<Array<UInt8>>(dfval, fd.fmtCode)
-                    case v: SqlArray<?DateTime> => v.value = getSqlArrayValue<DateTime>(dfval, fd.fmtCode)
+                    case v: SqlArray<?Bool> => res = getSqlArrayValue<Bool>(dfval, fd.fmtCode) as T
+                    case v: SqlArray<?Float32> => res = getSqlArrayValue<Float32>(dfval, fd.fmtCode) as T
+                    case v: SqlArray<?Float64> => res = getSqlArrayValue<Float64>(dfval, fd.fmtCode) as T
+                    case v: SqlArray<?Int8> => res = getSqlArrayValue<Int8>(dfval, fd.fmtCode) as T
+                    case v: SqlArray<?Int16> => res = getSqlArrayValue<Int16>(dfval, fd.fmtCode) as T
+                    case v: SqlArray<?Int32> => res = getSqlArrayValue<Int32>(dfval, fd.fmtCode) as T
+                    case v: SqlArray<?Int64> => res = getSqlArrayValue<Int64>(dfval, fd.fmtCode) as T
+                    case v: SqlArray<?String> => res = getSqlArrayValue<String>(dfval, fd.fmtCode) as T
+                    case v: SqlArray<?Array<UInt8>> => res = getSqlArrayValue<Array<UInt8>>(dfval, fd.fmtCode) as T
+                    case v: SqlArray<?DateTime> => res = getSqlArrayValue<DateTime>(dfval, fd.fmtCode) as T
                     case _ => throw SqlException(
-                        "not supported type ${outer.name} of param ${paramindex} and the column is ${fd.name}")
+                        "not supported type of param ${paramindex} and the column is ${fd.name}")
                 }
-                return
+                return res
             case _ => ()
         }
         match (PGTypeMap.get(fd.datatypeOid)) {
@@ -196,620 +187,271 @@ public class Rows <: QueryResult {
                 let v = fromFunc(dfval, fd.fmtCode)
                 match (v) {
                     case value: Bool => match (outer) {
-                        case v: SqlBool => v.value = value
-                        case v: SqlNullableBool => v.value = value
-                        case v: SqlVarchar => v.value = value.toString()
-                        case v: SqlNullableVarchar => v.value = value.toString()
-                        case v: SqlChar => v.value = value.toString()
-                        case v: SqlNullableChar => v.value = value.toString()
-                        case v: SqlClob =>
+                        case v: Option<Bool> => res = (value as T) ?? throw Exception()
+                        case v: Option<String> => res = value.toString() as T
+                        case v: Option<InputStream> =>
                             var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlNullableClob =>
-                            var bas = ByteBuffer()
-                            bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlBlob =>
-                            var bas = ByteBuffer()
-                            bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlNullableBlob =>
-                            var bas = ByteBuffer()
-                            bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlBinary => v.value = value.toString().toArray()
-                        case v: SqlNullableBinary => v.value = value.toString().toArray()
-                        case v: SqlVarBinary => v.value = value.toString().toArray()
-                        case v: SqlNullableVarBinary => v.value = value.toString().toArray()
-                        case v: SqlByte =>
+                            res = bas as T
+                        case v: Option<Array<Byte>> => res = value.toString().toArray() as T
+                        case v: Option<Int8> =>
                             if (value) {
-                                v.value = 1
+                                res = 1i8 as T
                             } else {
-                                v.value = 0
+                                res = 0i8 as T
                             }
-                        case v: SqlNullableByte =>
+                        case v: Option<Int16> =>
                             if (value) {
-                                v.value = 1
+                                res = 1i16 as T
                             } else {
-                                v.value = 0
+                                res = 0i16 as T
                             }
-                        case v: SqlSmallInt =>
+                        case v: Option<Int32> =>
                             if (value) {
-                                v.value = 1
+                                res = 1i32 as T
                             } else {
-                                v.value = 0
+                                res = 0i32 as T
                             }
-                        case v: SqlNullableSmallInt =>
+                        case v: Option<Int64> =>
                             if (value) {
-                                v.value = 1
+                                res = 1i64 as T
                             } else {
-                                v.value = 0
+                                res = 0i64 as T
                             }
-                        case v: SqlInteger =>
+                        case v: Option<Float32> =>
                             if (value) {
-                                v.value = 1
+                                res = 1.0f32 as T
                             } else {
-                                v.value = 0
+                                res = 0.0f32 as T
                             }
-                        case v: SqlNullableInteger =>
+                        case v: Option<Float64> =>
                             if (value) {
-                                v.value = 1
+                                res = 1.0f64 as T
                             } else {
-                                v.value = 0
-                            }
-                        case v: SqlBigInt =>
-                            if (value) {
-                                v.value = 1
-                            } else {
-                                v.value = 0
-                            }
-                        case v: SqlNullableBigInt =>
-                            if (value) {
-                                v.value = 1
-                            } else {
-                                v.value = 0
-                            }
-                        case v: SqlReal =>
-                            if (value) {
-                                v.value = 1.0f32
-                            } else {
-                                v.value = 0.0f32
-                            }
-                        case v: SqlNullableReal =>
-                            if (value) {
-                                v.value = 1.0f32
-                            } else {
-                                v.value = 0.0f32
-                            }
-                        case v: SqlDouble =>
-                            if (value) {
-                                v.value = 1.0f64
-                            } else {
-                                v.value = 0.0f64
-                            }
-                        case v: SqlNullableDouble =>
-                            if (value) {
-                                v.value = 1.0f64
-                            } else {
-                                v.value = 0.0f64
+                                res = 0.0f64 as T
                             }
                         case _ => throw SqlException(
-                            "not supported type ${outer.name} of param ${paramindex} and the column is ${fd.name}")
+                            "not supported type of param ${paramindex} and the column is ${fd.name}")
                     }
                     case value: String => match (outer) {
-                        case v: SqlChar => v.value = value
-                        case v: SqlNullableChar => v.value = value
-                        case v: SqlVarchar => v.value = value
-                        case v: SqlNullableVarchar => v.value = value
-                        case v: SqlClob =>
+                        case v: Option<String> => res = value as T
+                        case v: Option<InputStream> =>
                             var bas = ByteBuffer()
                             bas.write(dfval.toArray())
-                            v.value = bas
-                        case v: SqlNullableClob =>
-                            var bas = ByteBuffer()
-                            bas.write(dfval.toArray())
-                            v.value = bas
-                        case v: SqlBinary => v.value = dfval
-                        case v: SqlNullableBinary => v.value = dfval
-                        case v: SqlVarBinary => v.value = dfval
-                        case v: SqlNullableVarBinary => v.value = dfval
-                        case v: SqlBlob =>
-                            var bas = ByteBuffer()
-                            bas.write(dfval.toArray())
-                            v.value = bas
-                        case v: SqlNullableBlob =>
-                            var bas = ByteBuffer()
-                            bas.write(dfval.toArray())
-                            v.value = bas
-                        case v: SqlBool => v.value = parseBool(bytesToString(dfval).trimAscii())
-                        case v: SqlNullableBool => v.value = parseBool(bytesToString(dfval).trimAscii())
-                        case v: SqlByte => v.value = Int8.parse(bytesToString(dfval).trimAscii())
-                        case v: SqlNullableByte => v.value = Int8.parse(bytesToString(dfval).trimAscii())
-                        case v: SqlSmallInt => v.value = Int16.parse(bytesToString(dfval).trimAscii())
-                        case v: SqlNullableSmallInt => v.value = Int16.parse(bytesToString(dfval).trimAscii())
-                        case v: SqlInteger => v.value = Int32.parse(bytesToString(dfval).trimAscii())
-                        case v: SqlNullableInteger => v.value = Int32.parse(bytesToString(dfval).trimAscii())
-                        case v: SqlBigInt => v.value = Int64.parse(bytesToString(dfval).trimAscii())
-                        case v: SqlNullableBigInt => v.value = Int64.parse(bytesToString(dfval).trimAscii())
-                        case v: SqlReal => v.value = Float32.parse(bytesToString(dfval).trimAscii())
-                        case v: SqlNullableReal => v.value = Float32.parse(bytesToString(dfval).trimAscii())
-                        case v: SqlDouble => v.value = Float64.parse(bytesToString(dfval).trimAscii())
-                        case v: SqlNullableDouble => v.value = Float64.parse(bytesToString(dfval).trimAscii())
-                        case v: SqlDate => v.value = bytesToDateTime(dfval)
-                        case v: SqlNullableDate => v.value = bytesToDateTime(dfval)
-                        case v: SqlTime => v.value = bytesToDateTime(dfval)
-                        case v: SqlNullableTime => v.value = bytesToDateTime(dfval)
-                        case v: SqlTimeTz => v.value = bytesToDateTime(dfval)
-                        case v: SqlNullableTimeTz => v.value = bytesToDateTime(dfval)
-                        case v: SqlTimestamp => v.value = bytesToDateTime(dfval)
-                        case v: SqlNullableTimestamp => v.value = bytesToDateTime(dfval)
-                        case v: SqlInterval => v.value = parseDurationStr(bytesToString(dfval))
-                        case v: SqlNullableInterval => v.value = parseDurationStr(bytesToString(dfval))
+                            res = bas as T
+                        case v: Option<Array<Byte>> => res = dfval as T
+                        case v: Option<Bool> => res = parseBool(bytesToString(dfval).trimAscii()) as T
+                        case v: Option<Int8> => res = Int8.parse(bytesToString(dfval).trimAscii()) as T
+                        case v: Option<Int16> => res = Int16.parse(bytesToString(dfval).trimAscii()) as T
+                        case v: Option<Int32> => res = Int32.parse(bytesToString(dfval).trimAscii()) as T
+                        case v: Option<Int64> => res = Int64.parse(bytesToString(dfval).trimAscii()) as T
+                        case v: Option<Float32> => res = Float32.parse(bytesToString(dfval).trimAscii()) as T
+                        case v: Option<Float64> => res = Float64.parse(bytesToString(dfval).trimAscii()) as T
+                        case v: Option<DateTime> => res = bytesToDateTime(dfval) as T
+                        case v: Option<Duration> => res = parseDurationStr(bytesToString(dfval)) as T
                         case _ => throw SqlException(
-                            "not supported type ${outer.name} of param ${paramindex} and the column is ${fd.name}")
+                            "not supported type of param ${paramindex} and the column is ${fd.name}")
                     }
                     case value: Array<Byte> => match (outer) {
-                        case v: SqlBinary => v.value = value
-                        case v: SqlNullableBinary => v.value = value
-                        case v: SqlVarBinary => v.value = value
-                        case v: SqlNullableVarBinary => v.value = value
+                        case v: Option<Array<Byte>> => res = value as T
                         case _ => throw SqlException(
-                            "not supported type ${outer.name} of param ${paramindex} and the column is ${fd.name}")
+                            "not supported type of param ${paramindex} and the column is ${fd.name}")
                     }
                     case value: InputStream => match (outer) {
-                        case v: SqlBlob => v.value = value
-                        case v: SqlNullableBlob => v.value = value
-                        case v: SqlClob => v.value = value
-                        case v: SqlNullableClob => v.value = value
+                        case v: Option<InputStream> => res = value as T
                         case _ => throw SqlException(
-                            "not supported type ${outer.name} of param ${paramindex} and the column is ${fd.name}")
+                            "not supported type of param ${paramindex} and the column is ${fd.name}")
                     }
                     case value: Int8 => match (outer) {
-                        case v: SqlByte => v.value = value
-                        case v: SqlNullableByte => v.value = value
-                        case v: SqlSmallInt => v.value = Int16(value)
-                        case v: SqlNullableSmallInt => v.value = Int16(value)
-                        case v: SqlInteger => v.value = Int32(value)
-                        case v: SqlNullableInteger => v.value = Int32(value)
-                        case v: SqlBigInt => v.value = Int64(value)
-                        case v: SqlNullableBigInt => v.value = Int64(value)
-                        case v: SqlVarchar => v.value = value.toString()
-                        case v: SqlNullableVarchar => v.value = value.toString()
-                        case v: SqlChar => v.value = value.toString()
-                        case v: SqlNullableChar => v.value = value.toString()
-                        case v: SqlClob =>
+                        case v: Option<Int8> => res = value as T
+                        case v: Option<Int16> => res = Int16(value) as T
+                        case v: Option<Int32> => res = Int32(value) as T
+                        case v: Option<Int64> => res = Int64(value) as T
+                        case v: Option<String> => res = value.toString() as T
+                        case v: Option<InputStream> =>
                             var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlNullableClob =>
-                            var bas = ByteBuffer()
-                            bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlBlob =>
-                            var bas = ByteBuffer()
-                            bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlNullableBlob =>
-                            var bas = ByteBuffer()
-                            bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlBinary => v.value = value.toString().toArray()
-                        case v: SqlNullableBinary => v.value = value.toString().toArray()
-                        case v: SqlVarBinary => v.value = value.toString().toArray()
-                        case v: SqlNullableVarBinary => v.value = value.toString().toArray()
-                        case v: SqlBool =>
+                            res = bas as T
+                        case v: Option<Array<Byte>> => res = value.toString().toArray() as T
+                        case v: Option<Bool> =>
                             if (value == 0) {
-                                v.value = false
+                                res = false as T
                             } else {
-                                v.value = true
+                                res = true as T
                             }
-                        case v: SqlNullableBool =>
-                            if (value == 0) {
-                                v.value = false
-                            } else {
-                                v.value = true
-                            }
-                        case v: SqlReal => v.value = Float32(value)
-                        case v: SqlNullableReal => v.value = Float32(value)
-                        case v: SqlDouble => v.value = Float64(value)
-                        case v: SqlNullableDouble => v.value = Float64(value)
+                        case v: Option<Float32> => res = Float32(value) as T
+                        case v: Option<Float64> => res = Float64(value) as T
                         case _ => throw SqlException(
-                            "not supported type ${outer.name} of param ${paramindex} and the column is ${fd.name}")
+                            "not supported type of param ${paramindex} and the column is ${fd.name}")
                     }
                     case value: Int16 => match (outer) {
-                        case v: SqlByte => v.value = Int8(value)
-                        case v: SqlNullableByte => v.value = Int8(value)
-                        case v: SqlSmallInt => v.value = value
-                        case v: SqlNullableSmallInt => v.value = value
-                        case v: SqlInteger => v.value = Int32(value)
-                        case v: SqlNullableInteger => v.value = Int32(value)
-                        case v: SqlBigInt => v.value = Int64(value)
-                        case v: SqlNullableBigInt => v.value = Int64(value)
-                        case v: SqlVarchar => v.value = value.toString()
-                        case v: SqlNullableVarchar => v.value = value.toString()
-                        case v: SqlChar => v.value = value.toString()
-                        case v: SqlNullableChar => v.value = value.toString()
-                        case v: SqlClob =>
+                        case v: Option<Int8> => res = Int8(value) as T
+                        case v: Option<Int16> => res = value as T
+                        case v: Option<Int32> => res = Int32(value) as T
+                        case v: Option<Int64> => res = Int64(value) as T
+                        case v: Option<String> => res = value.toString() as T
+                        case v: Option<InputStream> =>
                             var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlNullableClob =>
-                            var bas = ByteBuffer()
-                            bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlBlob =>
-                            var bas = ByteBuffer()
-                            bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlNullableBlob =>
-                            var bas = ByteBuffer()
-                            bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlBinary => v.value = value.toString().toArray()
-                        case v: SqlNullableBinary => v.value = value.toString().toArray()
-                        case v: SqlVarBinary => v.value = value.toString().toArray()
-                        case v: SqlNullableVarBinary => v.value = value.toString().toArray()
-                        case v: SqlBool =>
+                            res = bas as T
+                        case v: Option<Array<Byte>> => res = value.toString().toArray() as T
+                        case v: Option<Bool> =>
                             if (value == 0) {
-                                v.value = false
+                                res = false as T
                             } else {
-                                v.value = true
+                                res = true as T
                             }
-                        case v: SqlNullableBool =>
-                            if (value == 0) {
-                                v.value = false
-                            } else {
-                                v.value = true
-                            }
-                        case v: SqlReal => v.value = Float32(value)
-                        case v: SqlNullableReal => v.value = Float32(value)
-                        case v: SqlDouble => v.value = Float64(value)
-                        case v: SqlNullableDouble => v.value = Float64(value)
+                        case v: Option<Float32> => res = Float32(value) as T
+                        case v: Option<Float64> => res = Float64(value) as T
                         case _ => throw SqlException(
-                            "not supported type ${outer.name} of param ${paramindex} and the column is ${fd.name}")
+                            "not supported type of param ${paramindex} and the column is ${fd.name}")
                     }
                     case value: Int32 => match (outer) {
-                        case v: SqlByte => v.value = Int8(value)
-                        case v: SqlNullableByte => v.value = Int8(value)
-                        case v: SqlSmallInt => v.value = Int16(value)
-                        case v: SqlNullableSmallInt => v.value = Int16(value)
-                        case v: SqlInteger => v.value = value
-                        case v: SqlNullableInteger => v.value = value
-                        case v: SqlBigInt => v.value = Int64(value)
-                        case v: SqlNullableBigInt => v.value = Int64(value)
-                        case v: SqlVarchar => v.value = value.toString()
-                        case v: SqlNullableVarchar => v.value = value.toString()
-                        case v: SqlChar => v.value = value.toString()
-                        case v: SqlNullableChar => v.value = value.toString()
-                        case v: SqlClob =>
+                        case v: Option<Int8> => res = Int8(value) as T
+                        case v: Option<Int16> => res = Int16(value) as T
+                        case v: Option<Int32> => res = value as T
+                        case v: Option<Int64> => res = Int64(value) as T
+                        case v: Option<String> => res = value.toString() as T
+                        case v: Option<InputStream> =>
                             var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlNullableClob =>
-                            var bas = ByteBuffer()
-                            bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlBlob =>
-                            var bas = ByteBuffer()
-                            bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlNullableBlob =>
-                            var bas = ByteBuffer()
-                            bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlBinary => v.value = value.toString().toArray()
-                        case v: SqlNullableBinary => v.value = value.toString().toArray()
-                        case v: SqlVarBinary => v.value = value.toString().toArray()
-                        case v: SqlNullableVarBinary => v.value = value.toString().toArray()
-                        case v: SqlBool =>
+                            res = bas as T
+                        case v: Option<Array<Byte>> => res = value.toString().toArray() as T
+                        case v: Option<Bool> =>
                             if (value == 0) {
-                                v.value = false
+                                res = false as T
                             } else {
-                                v.value = true
+                                res = true as T
                             }
-                        case v: SqlNullableBool =>
-                            if (value == 0) {
-                                v.value = false
-                            } else {
-                                v.value = true
-                            }
-                        case v: SqlReal => v.value = Float32(value)
-                        case v: SqlNullableReal => v.value = Float32(value)
-                        case v: SqlDouble => v.value = Float64(value)
-                        case v: SqlNullableDouble => v.value = Float64(value)
+                        case v: Option<Float32> => res = Float32(value) as T
+                        case v: Option<Float64> => res = Float64(value) as T
                         case _ => throw SqlException(
-                            "not supported type ${outer.name} of param ${paramindex} and the column is ${fd.name}")
+                            "not supported type of param ${paramindex} and the column is ${fd.name}")
                     }
                     case value: Int64 => match (outer) {
-                        case v: SqlByte => v.value = Int8(value)
-                        case v: SqlNullableByte => v.value = Int8(value)
-                        case v: SqlSmallInt => v.value = Int16(value)
-                        case v: SqlNullableSmallInt => v.value = Int16(value)
-                        case v: SqlInteger => v.value = Int32(value)
-                        case v: SqlNullableInteger => v.value = Int32(value)
-                        case v: SqlBigInt => v.value = value
-                        case v: SqlNullableBigInt => v.value = value
-                        case v: SqlVarchar => v.value = value.toString()
-                        case v: SqlNullableVarchar => v.value = value.toString()
-                        case v: SqlChar => v.value = value.toString()
-                        case v: SqlNullableChar => v.value = value.toString()
-                        case v: SqlClob =>
+                        case v: Option<Int8> => res = Int8(value) as T
+                        case v: Option<Int16> => res = Int16(value) as T
+                        case v: Option<Int32> => res = Int32(value) as T
+                        case v: Option<Int64> => res = value as T
+                        case v: Option<String> => res = value.toString() as T
+                        case v: Option<InputStream> =>
                             var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlNullableClob =>
-                            var bas = ByteBuffer()
-                            bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlBlob =>
-                            var bas = ByteBuffer()
-                            bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlNullableBlob =>
-                            var bas = ByteBuffer()
-                            bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlBinary => v.value = value.toString().toArray()
-                        case v: SqlNullableBinary => v.value = value.toString().toArray()
-                        case v: SqlVarBinary => v.value = value.toString().toArray()
-                        case v: SqlNullableVarBinary => v.value = value.toString().toArray()
-                        case v: SqlBool =>
+                            res = bas as T
+                        case v: Option<Array<Byte>> => res = value.toString().toArray() as T
+                        case v: Option<Bool> =>
                             if (value == 0) {
-                                v.value = false
+                                res = false as T
                             } else {
-                                v.value = true
+                                res = true as T
                             }
-                        case v: SqlNullableBool =>
-                            if (value == 0) {
-                                v.value = false
-                            } else {
-                                v.value = true
-                            }
-                        case v: SqlReal => v.value = Float32(value)
-                        case v: SqlNullableReal => v.value = Float32(value)
-                        case v: SqlDouble => v.value = Float64(value)
-                        case v: SqlNullableDouble => v.value = Float64(value)
+                        case v: Option<Float32> => res = Float32(value) as T
+                        case v: Option<Float64> => res = Float64(value) as T
                         case _ => throw SqlException(
-                            "not supported type ${outer.name} of param ${paramindex} and the column is ${fd.name}")
+                            "not supported type of param ${paramindex} and the column is ${fd.name}")
                     }
                     case value: Float32 => match (outer) {
-                        case v: SqlByte => v.value = Int8(value)
-                        case v: SqlNullableByte => v.value = Int8(value)
-                        case v: SqlSmallInt => v.value = Int16(value)
-                        case v: SqlNullableSmallInt => v.value = Int16(value)
-                        case v: SqlInteger => v.value = Int32(value)
-                        case v: SqlNullableInteger => v.value = Int32(value)
-                        case v: SqlBigInt => v.value = Int64(value)
-                        case v: SqlNullableBigInt => v.value = Int64(value)
-                        case v: SqlReal => v.value = value
-                        case v: SqlNullableReal => v.value = value
-                        case v: SqlVarchar => v.value = value.toString()
-                        case v: SqlNullableVarchar => v.value = value.toString()
-                        case v: SqlChar => v.value = value.toString()
-                        case v: SqlNullableChar => v.value = value.toString()
-                        case v: SqlClob =>
+                        case v: Option<Int8> => res = Int8(value) as T
+                        case v: Option<Int16> => res = Int16(value) as T
+                        case v: Option<Int32> => res = Int32(value) as T
+                        case v: Option<Int64> => res = Int64(value) as T
+                        case v: Option<Float32> => res = value as T
+                        case v: Option<String> => res = value.toString() as T
+                        case v: Option<InputStream> =>
                             var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlNullableClob =>
-                            var bas = ByteBuffer()
-                            bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlBlob =>
-                            var bas = ByteBuffer()
-                            bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlNullableBlob =>
-                            var bas = ByteBuffer()
-                            bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlBinary => v.value = value.toString().toArray()
-                        case v: SqlNullableBinary => v.value = value.toString().toArray()
-                        case v: SqlVarBinary => v.value = value.toString().toArray()
-                        case v: SqlNullableVarBinary => v.value = value.toString().toArray()
-                        case v: SqlBool =>
+                            res = bas as T
+                        case v: Option<Array<Byte>> => res = value.toString().toArray() as T
+                        case v: Option<Bool> =>
                             if (value == 0.0f32) {
-                                v.value = false
+                                res = false as T
                             } else {
-                                v.value = true
+                                res = true as T
                             }
-                        case v: SqlNullableBool =>
-                            if (value == 0.0f32) {
-                                v.value = false
-                            } else {
-                                v.value = true
-                            }
-                        case v: SqlDouble => v.value = Float64(value)
-                        case v: SqlNullableDouble => v.value = Float64(value)
+                        case v: Option<Float64> => res = Float64(value) as T
                         case _ => throw SqlException(
-                            "not supported type ${outer.name} of param ${paramindex} and the column is ${fd.name}")
+                            "not supported type of param ${paramindex} and the column is ${fd.name}")
                     }
                     case value: Float64 => match (outer) {
-                        case v: SqlByte => v.value = Int8(value)
-                        case v: SqlNullableByte => v.value = Int8(value)
-                        case v: SqlSmallInt => v.value = Int16(value)
-                        case v: SqlNullableSmallInt => v.value = Int16(value)
-                        case v: SqlInteger => v.value = Int32(value)
-                        case v: SqlNullableInteger => v.value = Int32(value)
-                        case v: SqlBigInt => v.value = Int64(value)
-                        case v: SqlNullableBigInt => v.value = Int64(value)
-                        case v: SqlReal => v.value = Float32(value)
-                        case v: SqlNullableReal => v.value = Float32(value)
-                        case v: SqlDouble => v.value = value
-                        case v: SqlNullableDouble => v.value = value
-                        case v: SqlVarchar => v.value = value.toString()
-                        case v: SqlNullableVarchar => v.value = value.toString()
-                        case v: SqlChar => v.value = value.toString()
-                        case v: SqlNullableChar => v.value = value.toString()
-                        case v: SqlClob =>
+                        case v: Option<Int8> => res = Int8(value) as T
+                        case v: Option<Int16> => res = Int16(value) as T
+                        case v: Option<Int32> => res = Int32(value) as T
+                        case v: Option<Int64> => res = Int64(value) as T
+                        case v: Option<Float32> => res = Float32(value) as T
+                        case v: Option<Float64> => res = value as T
+                        case v: Option<String> => res = value.toString() as T
+                        case v: Option<InputStream> =>
                             var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlNullableClob =>
-                            var bas = ByteBuffer()
-                            bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlBlob =>
-                            var bas = ByteBuffer()
-                            bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlNullableBlob =>
-                            var bas = ByteBuffer()
-                            bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlBinary => v.value = value.toString().toArray()
-                        case v: SqlNullableBinary => v.value = value.toString().toArray()
-                        case v: SqlVarBinary => v.value = value.toString().toArray()
-                        case v: SqlNullableVarBinary => v.value = value.toString().toArray()
-                        case v: SqlBool =>
+                            res = bas as T
+                        case v: Option<Array<Byte>> => res = value.toString().toArray() as T
+                        case v: Option<Bool> =>
                             if (value == 0.0f64) {
-                                v.value = false
+                                res = false as T
                             } else {
-                                v.value = true
-                            }
-                        case v: SqlNullableBool =>
-                            if (value == 0.0f64) {
-                                v.value = false
-                            } else {
-                                v.value = true
+                                res = true as T
                             }
                         case _ => throw SqlException(
-                            "not supported type ${outer.name} of param ${paramindex} and the column is ${fd.name}")
+                            "not supported type of param ${paramindex} and the column is ${fd.name}")
                     }
                     case value: DateTime => match (outer) {
-                        case v: SqlDate => v.value = value
-                        case v: SqlNullableDate => v.value = value
-                        case v: SqlTime => v.value = value
-                        case v: SqlNullableTime => v.value = value
-                        case v: SqlTimeTz => v.value = value
-                        case v: SqlNullableTimeTz => v.value = value
-                        case v: SqlTimestamp => v.value = value
-                        case v: SqlNullableTimestamp => v.value = value
-                        case v: SqlVarchar => v.value = value.format("yyyy-MM-dd HH:mm:ss.SSO")
-                        case v: SqlNullableVarchar => v.value = value.format("yyyy-MM-dd HH:mm:ss.SSO")
-                        case v: SqlChar => v.value = value.format("yyyy-MM-dd HH:mm:ss.SSO")
-                        case v: SqlNullableChar => v.value = value.format("yyyy-MM-dd HH:mm:ss.SSO")
-                        case v: SqlClob =>
+                        case v: Option<DateTime> => res = value as T
+                        case v: Option<String> => res = value.format("yyyy-MM-dd HH:mm:ss.SSO") as T
+                        case v: Option<InputStream> =>
                             var bas = ByteBuffer()
                             bas.write(value.format("yyyy-MM-dd HH:mm:ss.SSO").toArray())
-                            v.value = bas
-                        case v: SqlNullableClob =>
-                            var bas = ByteBuffer()
-                            bas.write(value.format("yyyy-MM-dd HH:mm:ss.SSO").toArray())
-                            v.value = bas
-                        case v: SqlBlob =>
-                            var bas = ByteBuffer()
-                            bas.write(value.format("yyyy-MM-dd HH:mm:ss.SSO").toArray())
-                            v.value = bas
-                        case v: SqlNullableBlob =>
-                            var bas = ByteBuffer()
-                            bas.write(value.format("yyyy-MM-dd HH:mm:ss.SSO").toArray())
-                            v.value = bas
-                        case v: SqlBinary => v.value = value.format("yyyy-MM-dd HH:mm:ss.SSO").toArray()
-                        case v: SqlNullableBinary => v.value = value.format("yyyy-MM-dd HH:mm:ss.SSO").toArray()
-                        case v: SqlVarBinary => v.value = value.format("yyyy-MM-dd HH:mm:ss.SSO").toArray()
-                        case v: SqlNullableVarBinary => v.value = value.format("yyyy-MM-dd HH:mm:ss.SSO").toArray()
+                            res = bas as T
+                        case v: Option<Array<Byte>> => res = value.format("yyyy-MM-dd HH:mm:ss.SSO").toArray() as T
                         case _ => throw SqlException(
-                            "not supported type ${outer.name} of param ${paramindex} and the column is ${fd.name}")
+                            "not supported type of param ${paramindex} and the column is ${fd.name}")
                     }
                     case value: Duration => match (outer) {
-                        case v: SqlInterval => v.value = value
-                        case v: SqlNullableInterval => v.value = value
-                        case v: SqlVarchar => v.value = value.toString()
-                        case v: SqlNullableVarchar => v.value = value.toString()
-                        case v: SqlChar => v.value = value.toString()
-                        case v: SqlNullableChar => v.value = value.toString()
-                        case v: SqlClob =>
+                        case v: Option<Duration> => res = value as T
+                        case v: Option<String> => res = value.toString() as T
+                        case v: Option<InputStream> =>
                             var bas = ByteBuffer()
                             bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlNullableClob =>
-                            var bas = ByteBuffer()
-                            bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlBlob =>
-                            var bas = ByteBuffer()
-                            bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlNullableBlob =>
-                            var bas = ByteBuffer()
-                            bas.write(value.toString().toArray())
-                            v.value = bas
-                        case v: SqlBinary => v.value = value.toString().toArray()
-                        case v: SqlNullableBinary => v.value = value.toString().toArray()
-                        case v: SqlVarBinary => v.value = value.toString().toArray()
-                        case v: SqlNullableVarBinary => v.value = value.toString().toArray()
+                            res = bas as T
+                        case v: Option<Array<Byte>> => res = value.toString().toArray() as T
                         case _ => throw SqlException(
-                            "not supported type ${outer.name} of param ${paramindex} and the column is ${fd.name}")
+                            "not supported typeof param ${paramindex} and the column is ${fd.name}")
                     }
                     case _ => throw SqlException(
-                        "not supported type ${outer.name} of param ${paramindex} and the column is ${fd.name}")
+                        "not supported type of param ${paramindex} and the column is ${fd.name}")
                 }
             // 不知道的类型直接通过string来解析
             case _ => match (outer) {
-                case v: SqlArray<?Bool> => v.value = getSqlArrayValue<Bool>(dfval, fd.fmtCode)
-                case v: SqlArray<?Float32> => v.value = getSqlArrayValue<Float32>(dfval, fd.fmtCode)
-                case v: SqlArray<?Float64> => v.value = getSqlArrayValue<Float64>(dfval, fd.fmtCode)
-                case v: SqlArray<?Int8> => v.value = getSqlArrayValue<Int8>(dfval, fd.fmtCode)
-                case v: SqlArray<?Int16> => v.value = getSqlArrayValue<Int16>(dfval, fd.fmtCode)
-                case v: SqlArray<?Int32> => v.value = getSqlArrayValue<Int32>(dfval, fd.fmtCode)
-                case v: SqlArray<?Int64> => v.value = getSqlArrayValue<Int64>(dfval, fd.fmtCode)
-                case v: SqlArray<?String> => v.value = getSqlArrayValue<String>(dfval, fd.fmtCode)
-                case v: SqlArray<?Array<UInt8>> => v.value = getSqlArrayValue<Array<UInt8>>(dfval, fd.fmtCode)
-                case v: SqlArray<?DateTime> => v.value = getSqlArrayValue<DateTime>(dfval, fd.fmtCode)
-                case v: SqlChar => v.value = bytesToString(dfval)
-                case v: SqlNullableChar => v.value = bytesToString(dfval)
-                case v: SqlVarchar => v.value = bytesToString(dfval)
-                case v: SqlNullableVarchar => v.value = bytesToString(dfval)
-                case v: SqlClob =>
+                case v: SqlArray<?Bool> => res = getSqlArrayValue<Bool>(dfval, fd.fmtCode) as T
+                case v: SqlArray<?Float32> => res = getSqlArrayValue<Float32>(dfval, fd.fmtCode) as T
+                case v: SqlArray<?Float64> => res = getSqlArrayValue<Float64>(dfval, fd.fmtCode) as T
+                case v: SqlArray<?Int8> => res = getSqlArrayValue<Int8>(dfval, fd.fmtCode) as T
+                case v: SqlArray<?Int16> => res = getSqlArrayValue<Int16>(dfval, fd.fmtCode) as T
+                case v: SqlArray<?Int32> => res = getSqlArrayValue<Int32>(dfval, fd.fmtCode) as T
+                case v: SqlArray<?Int64> => res = getSqlArrayValue<Int64>(dfval, fd.fmtCode) as T
+                case v: SqlArray<?String> => res = getSqlArrayValue<String>(dfval, fd.fmtCode) as T
+                case v: SqlArray<?Array<UInt8>> => res = getSqlArrayValue<Array<UInt8>>(dfval, fd.fmtCode) as T
+                case v: SqlArray<?DateTime> => res = getSqlArrayValue<DateTime>(dfval, fd.fmtCode) as T
+                case v: Option<String> => res = bytesToString(dfval) as T            
+                case v: Option<InputStream> =>
                     var bas = ByteBuffer()
                     bas.write(dfval.toArray())
-                    v.value = bas
-                case v: SqlNullableClob =>
-                    var bas = ByteBuffer()
-                    bas.write(dfval.toArray())
-                    v.value = bas
-                case v: SqlBinary => v.value = dfval
-                case v: SqlNullableBinary => v.value = dfval
-                case v: SqlVarBinary => v.value = dfval
-                case v: SqlNullableVarBinary => v.value = dfval
-                case v: SqlBlob =>
-                    var bas = ByteBuffer()
-                    bas.write(dfval.toArray())
-                    v.value = bas
-                case v: SqlNullableBlob =>
-                    var bas = ByteBuffer()
-                    bas.write(dfval.toArray())
-                    v.value = bas
-                case v: SqlBool => v.value = parseBool(bytesToString(dfval).trimAscii())
-                case v: SqlNullableBool => v.value = parseBool(bytesToString(dfval).trimAscii())
-                case v: SqlByte => v.value = Int8.parse(bytesToString(dfval).trimAscii())
-                case v: SqlNullableByte => v.value = Int8.parse(bytesToString(dfval).trimAscii())
-                case v: SqlSmallInt => v.value = Int16.parse(bytesToString(dfval).trimAscii())
-                case v: SqlNullableSmallInt => v.value = Int16.parse(bytesToString(dfval).trimAscii())
-                case v: SqlInteger => v.value = Int32.parse(bytesToString(dfval).trimAscii())
-                case v: SqlNullableInteger => v.value = Int32.parse(bytesToString(dfval).trimAscii())
-                case v: SqlBigInt => v.value = Int64.parse(bytesToString(dfval).trimAscii())
-                case v: SqlNullableBigInt => v.value = Int64.parse(bytesToString(dfval).trimAscii())
-                case v: SqlReal => v.value = Float32.parse(bytesToString(dfval).trimAscii())
-                case v: SqlNullableReal => v.value = Float32.parse(bytesToString(dfval).trimAscii())
-                case v: SqlDouble => v.value = Float64.parse(bytesToString(dfval).trimAscii())
-                case v: SqlNullableDouble => v.value = Float64.parse(bytesToString(dfval).trimAscii())
-                case v: SqlDate => v.value = bytesToDateTime(dfval)
-                case v: SqlNullableDate => v.value = bytesToDateTime(dfval)
-                case v: SqlTime => v.value = bytesToDateTime(dfval)
-                case v: SqlNullableTime => v.value = bytesToDateTime(dfval)
-                case v: SqlTimeTz => v.value = bytesToDateTime(dfval)
-                case v: SqlNullableTimeTz => v.value = bytesToDateTime(dfval)
-                case v: SqlTimestamp => v.value = bytesToDateTime(dfval)
-                case v: SqlNullableTimestamp => v.value = bytesToDateTime(dfval)
-                case v: SqlInterval => v.value = parseDurationStr(bytesToString(dfval))
-                case v: SqlNullableInterval => v.value = parseDurationStr(bytesToString(dfval))
+                    res = bas as T                
+                case v: Option<Array<Byte>> => res = dfval as T
+                case v: Option<Bool> => res = parseBool(bytesToString(dfval).trimAscii()) as T
+                case v: Option<Int8> => res = Int8.parse(bytesToString(dfval).trimAscii()) as T
+                case v: Option<Int16> => res = Int16.parse(bytesToString(dfval).trimAscii()) as T
+                case v: Option<Int32> => res = Int32.parse(bytesToString(dfval).trimAscii()) as T
+                case v: Option<Int64> => res = Int64.parse(bytesToString(dfval).trimAscii()) as T
+                case v: Option<Float32> => res = Float32.parse(bytesToString(dfval).trimAscii()) as T
+                case v: Option<Float64> => res = Float64.parse(bytesToString(dfval).trimAscii()) as T
+                case v: Option<DateTime> => res = bytesToDateTime(dfval) as T
+                case v: Option<Duration> => res = parseDurationStr(bytesToString(dfval)) as T
                 case _ => throw SqlException(
-                    "not supported type ${outer.name} of param ${paramindex} and the column is ${fd.name}")
+                    "not supported type of param ${paramindex} and the column is ${fd.name}")
             }
         }
+
+        return res
     }
 
     func convertBlob(u8arr: Array<UInt8>): Array<UInt8> {

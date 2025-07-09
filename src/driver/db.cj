@@ -17,7 +17,7 @@ import std.database.sql.*
 import std.random.{Random}
 import std.sync.*
 import std.time.*
-import net.tls.*
+import stdx.net.tls.*
 import opengauss.utils.*
 import opengauss.interx.*
 import opengauss.pgconn.*
@@ -114,14 +114,12 @@ public class PGDB <: Datasource & PGDBInteface {
         var ret = false
         var (pgConn, index) = pgconn.connectDirect(config, host, port, info)
         try (connection = PGConnection(pgConn)) {
-            try (qr = connection.query("select local_role, db_state from pg_stat_get_stream_replications()")) {
-                var role = SqlVarchar("")
-                var state = SqlVarchar("")
-                while (qr.next(
-                        role,
-                        state
-                    )) {
-                    if ((role.value.toAsciiLower() == "primary") && (state.value.toAsciiLower() == "normal")) {
+            try (qr = connection.query("select local_role, db_state from pg_stat_get_stream_replications()")) {                
+                while (qr.next()) {
+                    var role = qr.get<String>(1)
+                    var state = qr.get<String>(2)
+
+                    if ((role.toAsciiLower() == "primary") && (state.toAsciiLower() == "normal")) {
                         ret = true
                     }
                     break
@@ -139,7 +137,7 @@ public class PGDB <: Datasource & PGDBInteface {
             // 如果服务地址列表只有一个，那么直接返回列表中的地址，目前这种情况不检查是否是master数据库
             return (config.addrs[0][0], config.addrs[0][1])
         }
-        let exsbMutex = ReentrantMutex()
+        let exsbMutex = Mutex()
         let exsb = StringBuilder(256)
         let sb = StringBuilder(256)
         let futlist = ArrayList<Future<?(String, UInt16)>>()

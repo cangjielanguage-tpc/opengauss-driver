@@ -26,7 +26,7 @@ package opengauss.test.driver
 import std.unittest.*
 import std.unittest.testmacro.*
 import std.database.sql.*
-import net.tls.*
+import stdx.net.tls.*
 import opengauss.utils.*
 import opengauss.driver.*
 

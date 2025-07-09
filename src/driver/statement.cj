@@ -32,6 +32,9 @@ public class Stmt <: Statement {
     let name: String
     let stmtId: Int64
     var execstart = false
+    var values: Array<BindParameter>
+    var paramCount: Int64
+    var isParameterInit: Array<Bool>
 
     let closed = AtomicBool(false)
 
@@ -41,6 +44,10 @@ public class Stmt <: Statement {
         this.stmtId = stmtIdSeed.fetchAdd(1)
         this.name = "${DateTime.now()} ${stmtId}"
         stDesc.localname = name
+        this.paramCount = Int64(this.stDesc.paramCount)
+
+        this.values = Array<BindParameter>(paramCount, {x:Int64 => BindParameter()})
+        this.isParameterInit = Array<Bool>(paramCount, {x:Int64 => false})
     }
 
     public func getStmtId(): Int64 {
@@ -95,10 +102,12 @@ public class Stmt <: Statement {
         }
     }
 
-    public func update(params: Array<SqlDbType>): UpdateResult {
+    public func update(): UpdateResult {
         if (isClosed()) {
             throw SqlException("the statement is closed")
         }
+        checkIfParamIsInit()
+
         while (true) {
             // 锁连接，这个可以选择往外抛异常，和一直等待，目前暂时做一直等待处理，后续增加配置处理
             match (cn.lock(name)) {
@@ -121,18 +130,6 @@ public class Stmt <: Statement {
             match (context) {
                 case Some(v) => StmtInterceptorManager.instance().updateStart(v)
                 case _ => ()
-            }
-            let values = ArrayList<BindParameter>()
-            for (i in 0..params.size) {
-                let p = params[i]
-                let oid = 0i32 //stDesc.paramOIDs[i]
-                try {
-                    values.add(bindParams(p, oid))
-                } catch (ex: Exception) {
-                    var err = "bind the ${i + 1} param error: ${ex.toString()}"
-                    logger.error(err)
-                    throw SqlException(err)
-                }
             }
             match (stDesc.parse) {
                 case Some(v) =>
@@ -179,10 +176,12 @@ public class Stmt <: Statement {
         }
     }
 
-    public func query(params: Array<SqlDbType>): QueryResult {
+    public func query(): QueryResult {
         if (isClosed()) {
             throw SqlException("the statement is closed")
         }
+        checkIfParamIsInit()
+
         while (true) {
             // 锁连接，这个可以选择往外抛异常，和一直等待，目前暂时做一直等待处理，后续增加配置处理
             match (cn.lock(name)) {
@@ -204,12 +203,6 @@ public class Stmt <: Statement {
             match (context) {
                 case Some(v) => StmtInterceptorManager.instance().queryStart(v)
                 case _ => ()
-            }
-            let values = ArrayList<BindParameter>()
-            for (i in 0..params.size) {
-                let p = params[i]
-                let oid = 0i32 //stDesc.paramOIDs.size>i?stDesc.paramOIDs[i]:0i32
-                values.add(bindParams(p, oid))
             }
             match (stDesc.parse) {
                 case Some(v) =>
@@ -295,109 +288,49 @@ public class Stmt <: Statement {
         }
     }
 
-    func bindParams(param: SqlDbType, oid: Int32): BindParameter {
-        match (param) {
-            case p: SqlNullableDbType => bindNullableParams(p, oid)
-            case p: SqlChar => bindValue(p.value, oid)
-            case p: SqlVarchar => bindValue(p.value, oid)
-            case p: SqlBinary => bindValue(p.value, oid)
-            case p: SqlVarBinary => bindValue(p.value, oid)
-            case p: SqlBlob => bindValue(p.value, oid)
-            case p: SqlClob => bindValue(p.value, oid)
-            case p: SqlBool => bindValue(p.value, oid)
-            case p: SqlByte => bindValue(p.value, oid)
-            case p: SqlSmallInt => bindValue(p.value, oid)
-            case p: SqlInteger => bindValue(p.value, oid)
-            case p: SqlBigInt => bindValue(p.value, oid)
-            case p: SqlReal => bindValue(p.value, oid)
-            case p: SqlDouble => bindValue(p.value, oid)
-            case p: SqlDate => bindValue(p.value, oid)
-            case p: SqlTime => bindValue(p.value, oid)
-            case p: SqlTimeTz => bindValue(p.value, oid)
-            case p: SqlTimestamp => bindValue(p.value, oid)
-            case p: SqlInterval => bindValue(p.value, oid)
-            case _ => throw SqlException("not supported type ${param.name}")
-        }
+    @Deprecated
+    public override func query(_: Array<SqlDbType>): QueryResult {
+        throw UnsupportedException("Deprecated method")
     }
 
-    func bindNullableParams(param: SqlNullableDbType, oid: Int32): BindParameter {
-        match (param) {
-            case p: SqlNullableChar => match (p.value) {
-                case Some(v) => return bindValue(v, oid)
-                case None => ()
-            }
-            case p: SqlNullableVarchar => match (p.value) {
-                case Some(v) => return bindValue(v, oid)
-                case None => ()
-            }
-            case p: SqlNullableBinary => match (p.value) {
-                case Some(v) => return bindValue(v, oid)
-                case None => ()
-            }
-            case p: SqlNullableVarBinary => match (p.value) {
-                case Some(v) => return bindValue(v, oid)
-                case None => ()
-            }
-            case p: SqlNullableBlob => match (p.value) {
-                case Some(v) => return bindValue(v, oid)
-                case None => ()
-            }
-            case p: SqlNullableClob => match (p.value) {
-                case Some(v) => return bindValue(v, oid)
-                case None => ()
-            }
-            case p: SqlNullableBool => match (p.value) {
-                case Some(v) => return bindValue(v, oid)
-                case None => ()
-            }
-            case p: SqlNullableByte => match (p.value) {
-                case Some(v) => return bindValue(v, oid)
-                case None => ()
-            }
-            case p: SqlNullableSmallInt => match (p.value) {
-                case Some(v) => return bindValue(v, oid)
-                case None => ()
-            }
-            case p: SqlNullableInteger => match (p.value) {
-                case Some(v) => return bindValue(v, oid)
-                case None => ()
-            }
-            case p: SqlNullableBigInt => match (p.value) {
-                case Some(v) => return bindValue(v, oid)
-                case None => ()
-            }
-            case p: SqlNullableReal => match (p.value) {
-                case Some(v) => return bindValue(v, oid)
-                case None => ()
-            }
-            case p: SqlNullableDouble => match (p.value) {
-                case Some(v) => return bindValue(v, oid)
-                case None => ()
-            }
-            case p: SqlNullableDate => match (p.value) {
-                case Some(v) => return bindValue(v, oid)
-                case None => ()
-            }
-            case p: SqlNullableTime => match (p.value) {
-                case Some(v) => return bindValue(v, oid)
-                case None => ()
-            }
-            case p: SqlNullableTimeTz => match (p.value) {
-                case Some(v) => return bindValue(v, oid)
-                case None => ()
-            }
-            case p: SqlNullableTimestamp => match (p.value) {
-                case Some(v) => return bindValue(v, oid)
-                case None => ()
-            }
-            case p: SqlNullableInterval => match (p.value) {
-                case Some(v) => return bindValue(v, oid)
-                case None => ()
-            }
-            case _ => throw SqlException("not supported type ${param.name}")
+    @Deprecated
+    public override func update(_: Array<SqlDbType>): UpdateResult {
+        throw UnsupportedException("Deprecated method")
+    }
+
+    public func set<T>(index: Int, value: T): Unit {
+        if (index > paramCount || 0 >= index) {
+            throw SqlException("index: ${index} out of bounds: ${paramCount}")
         }
 
-        return BindParameter(-1, [])
+        let pos = index - 1
+        let oid = 0i32 //stDesc.paramOIDs.size>i?stDesc.paramOIDs[pos]:0i32
+        match (value) {
+            case p: String => values[pos] = bindValue(value, oid)
+            case p: Array<Byte> => values[pos] = bindValue(value, oid)
+            case p: InputStream => values[pos] = bindValue(value, oid)
+            case p: Bool => values[pos] = bindValue(value, oid)
+            case p: Int8 => values[pos] = bindValue(value, oid)
+            case p: Int16 => values[pos] = bindValue(value, oid)
+            case p: Int32 => values[pos] = bindValue(value, oid)
+            case p: Int64 => values[pos] = bindValue(value, oid)
+            case p: Float32 => values[pos] = bindValue(value, oid)
+            case p: Float64 => values[pos] = bindValue(value, oid)
+            case p: DateTime => values[pos] = bindValue(value, oid)
+            case p: Duration => values[pos] = bindValue(value, oid)
+            case _ => throw SqlException("not supported type ${stDesc.name}")
+        }
+        this.isParameterInit[pos] = true
+    }
+
+    public func setNull(index: Int): Unit {
+        if (index > paramCount || 0 >= index) {
+            throw SqlException("index: ${index} out of bounds: ${paramCount}")
+        }
+
+        let pos = index - 1
+        values[pos] = BindParameter(-1, [])
+        this.isParameterInit[pos] = true
     }
 
     func bindValue(value: Any, oid: Int32): BindParameter {
@@ -572,5 +505,13 @@ public class Stmt <: Statement {
         let minutes = seconds / Duration.minute.toSeconds()
         seconds -= minutes * Duration.minute.toSeconds()
         return "P0-0-${days}T${hours}:${minutes}:${seconds}"
+    }
+
+    func checkIfParamIsInit(): Unit {
+        for (i in 0..isParameterInit.size) {
+            if (!isParameterInit[i]) {
+                throw SqlException("The parameter at the ${i + 1} position has not been set.")
+            }
+        }
     }
 }
