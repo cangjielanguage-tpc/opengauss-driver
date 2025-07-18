@@ -29,3 +29,5 @@ module-lock.json
 module-resolve.json
 cjpm.lock
 target
+
+main.cj

@@ -23,7 +23,16 @@ func fd2column(fd: FieldDescription): ColumnInfo {
     }
     ci._name = fd.name
     ci._typename = oid2typename(fd.datatypeOid)
-    ci._length = precision
+    if (precision == -1) {
+        ci._length  = 0
+    } else {
+        ci._length = precision
+    }
     ci._scale = scale
+    if (fd.typeModifier == -1) {
+        ci._displaySize = Int64.Max
+    } else {
+        ci._displaySize = Int64(fd.typeModifier - 4)
+    }
     return ci
 }
