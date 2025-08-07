@@ -58,4 +58,48 @@ public class TestDriver {
             @Assert(false)
         }
     }
+
+    @TestCase
+    func testPostgresDriver(): Unit {
+        try {
+            loadDefaultEnv()
+            let drvopt = DriverManager.getDriver("postgres")
+            var drv: Driver
+            match (drvopt) {
+                case Some(v) => drv = v
+                case None =>
+                    @Assert(false)
+                    return
+            }
+            @Assert(drv.name == "opengauss")
+            @Assert(drv.version != "")
+            @Assert(drv.preferredPooling == true)
+        } catch (ex: Exception) {
+            println("testPostgresDriver exception: ${ex}")
+            ex.printStackTrace()
+            @Assert(false)
+        }
+    }
+
+    @TestCase
+    func testChinamobiledbDriver(): Unit {
+        try {
+            loadDefaultEnv()
+            let drvopt = DriverManager.getDriver("chinamobiledb")
+            var drv: Driver
+            match (drvopt) {
+                case Some(v) => drv = v
+                case None =>
+                    @Assert(false)
+                    return
+            }
+            @Assert(drv.name == "opengauss")
+            @Assert(drv.version != "")
+            @Assert(drv.preferredPooling == true)
+        } catch (ex: Exception) {
+            println("testPostgresDriver exception: ${ex}")
+            ex.printStackTrace()
+            @Assert(false)
+        }
+    }
 }
