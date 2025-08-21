@@ -416,4 +416,82 @@ public class TestConnection {
             @Assert(false)
         }
     }
+
+    @TestCase
+    func testQuery(): Unit {
+        println("testQuery--------------------------")
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+        let ds = drv.open(url)
+        try (conn = ds.connect()) {
+            @Assert(conn.state == ConnectionState.Connected)
+            let metadata = conn.getMetaData()
+            @Assert(metadata.size > 0)
+
+            let pgConnOption = conn as PGConnection
+            var pgConn: PGConnection
+            match (pgConnOption) {
+                case Some(v) => pgConn = v
+                case None =>
+                    @Assert(false)
+                    return
+            }
+
+            let sql1 = "select 'sql1', now()"
+            let result = pgConn.query(sql1)
+            if (!result.next()) {
+                println("testQuery failed")
+                @Assert(false)
+            }
+        }
+    }
+
+    @TestCase
+    func testUpdate(): Unit {
+        println("testUpdate--------------------------")
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+        let ds = drv.open(url)
+        try (conn = ds.connect()) {
+            @Assert(conn.state == ConnectionState.Connected)
+            let metadata = conn.getMetaData()
+            @Assert(metadata.size > 0)
+
+            let pgConnOption = conn as PGConnection
+            var pgConn: PGConnection
+            match (pgConnOption) {
+                case Some(v) => pgConn = v
+                case None =>
+                    @Assert(false)
+                    return
+            }
+
+            var id = "testConnection ${DateTime.now()}"
+            var updatetime = DateTime.now()
+            var text1 = "${id + " text1"}"
+            var sql = "insert into simpletest1(id, text1) values('${id}', '${text1}')"
+
+            let result = pgConn.update(sql)
+            if (1 != result.rowCount) {
+                println("testUpdate failed")
+                @Assert(false)
+            }
+        }
+    }
 }

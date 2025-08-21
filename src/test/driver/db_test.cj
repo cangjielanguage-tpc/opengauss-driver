@@ -26,9 +26,11 @@ package opengauss.test.driver
 import std.unittest.*
 import std.unittest.testmacro.*
 import std.database.sql.*
+import std.collection.*
 import stdx.net.tls.*
 import opengauss.utils.*
 import opengauss.driver.*
+import opengauss.pgconn.*
 
 @Test
 public class TestDatasource {
@@ -87,5 +89,97 @@ public class TestDatasource {
 
         ds.close()
         @Assert(ds.isClosed() == true)
+    }
+
+    @TestCase
+    func testCheckIsMaster(): Unit {
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+
+        let urlparse = URLParser(url)
+        let cfgopt = urlparse.parse()
+        var cfg: Config
+        match (cfgopt) {
+            case Some(v) => cfg = v
+            case None =>
+                @Assert(false)
+                return
+        }
+
+        let ds = drv.open(url)
+        let pgdboption = ds as PGDB
+        var pgdb: PGDB
+        match (pgdboption) {
+            case Some(v) => pgdb = v
+            case None =>
+                @Assert(false)
+                return
+        }
+
+        try {
+            let ret = pgdb.checkIsMaster(cfg.host, cfg.port)
+            if (ret) {
+                println("testCheckIsMaster: checkIsMaster failed")
+                @Assert(false)
+            }
+
+            pgdb.close()
+        } catch (ex: Exception) {
+            println("testCheckIsMaster exception: ${ex}")
+            ex.printStackTrace()
+            @Assert(false)
+        }
+    }
+
+    @TestCase
+    func testFindMaster(): Unit {
+        loadDefaultEnv()
+        var url = getEnvString("connectionString")
+        let drvopt = DriverManager.getDriver("opengauss")
+        var drv: Driver
+        match (drvopt) {
+            case Some(v) => drv = v
+            case None =>
+                @Assert(false)
+                return
+        }
+
+        let urlparse = URLParser(url)
+        let cfgopt = urlparse.parse()
+        var cfg: Config
+        match (cfgopt) {
+            case Some(v) => cfg = v
+            case None =>
+                @Assert(false)
+                return
+        }
+
+        let ds = drv.open(url)
+        let pgdboption = ds as PGDB
+        var pgdb: PGDB
+        match (pgdboption) {
+            case Some(v) => pgdb = v
+            case None =>
+                @Assert(false)
+                return
+        }
+
+        try {
+            let cfg_tmp = cfg
+            let addrs = ArrayList<(String, UInt16)>(1, {i => (cfg_tmp.host, cfg_tmp.port)})
+            pgdb.findMaster(addrs)
+        } catch (ex: Exception) {
+            println("testFindMaster exception: ${ex}")
+            ex.printStackTrace()
+            @Assert(false)
+        }
     }
 }
