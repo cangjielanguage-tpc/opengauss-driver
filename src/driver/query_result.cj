@@ -97,7 +97,7 @@ public class Rows <: QueryResult {
             throw SqlException("index: ${index} out of bounds: ${rr.values.size}")
         }
 
-        let pos = index - 1
+        let pos = index
         try {
             var res: Option<T> = None
             fillData(res, rr.values[pos], rr.columns[pos], pos)

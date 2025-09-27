@@ -303,24 +303,23 @@ public class Stmt <: Statement {
             throw SqlException("index: ${index} out of bounds: ${paramCount}")
         }
 
-        let pos = index - 1
-        let oid = 0i32 //stDesc.paramOIDs.size>i?stDesc.paramOIDs[pos]:0i32
+        let oid = 0i32 //stDesc.paramOIDs.size>i?stDesc.paramOIDs[index]:0i32
         match (value) {
-            case p: String => values[pos] = bindValue(value, oid)
-            case p: Array<Byte> => values[pos] = bindValue(value, oid)
-            case p: InputStream => values[pos] = bindValue(value, oid)
-            case p: Bool => values[pos] = bindValue(value, oid)
-            case p: Int8 => values[pos] = bindValue(value, oid)
-            case p: Int16 => values[pos] = bindValue(value, oid)
-            case p: Int32 => values[pos] = bindValue(value, oid)
-            case p: Int64 => values[pos] = bindValue(value, oid)
-            case p: Float32 => values[pos] = bindValue(value, oid)
-            case p: Float64 => values[pos] = bindValue(value, oid)
-            case p: DateTime => values[pos] = bindValue(value, oid)
-            case p: Duration => values[pos] = bindValue(value, oid)
+            case p: String => values[index] = bindValue(value, oid)
+            case p: Array<Byte> => values[index] = bindValue(value, oid)
+            case p: InputStream => values[index] = bindValue(value, oid)
+            case p: Bool => values[index] = bindValue(value, oid)
+            case p: Int8 => values[index] = bindValue(value, oid)
+            case p: Int16 => values[index] = bindValue(value, oid)
+            case p: Int32 => values[index] = bindValue(value, oid)
+            case p: Int64 => values[index] = bindValue(value, oid)
+            case p: Float32 => values[index] = bindValue(value, oid)
+            case p: Float64 => values[index] = bindValue(value, oid)
+            case p: DateTime => values[index] = bindValue(value, oid)
+            case p: Duration => values[index] = bindValue(value, oid)
             case _ => throw SqlException("not supported type ${stDesc.name}")
         }
-        this.isParameterInit[pos] = true
+        this.isParameterInit[index] = true
     }
 
     public func setNull(index: Int): Unit {
@@ -328,9 +327,8 @@ public class Stmt <: Statement {
             throw SqlException("index: ${index} out of bounds: ${paramCount}")
         }
 
-        let pos = index - 1
-        values[pos] = BindParameter(-1, [])
-        this.isParameterInit[pos] = true
+        values[index] = BindParameter(-1, [])
+        this.isParameterInit[index] = true
     }
 
     func bindValue(value: Any, oid: Int32): BindParameter {

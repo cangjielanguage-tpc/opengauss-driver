@@ -31,3 +31,5 @@ cjpm.lock
 target
 
 main.cj
+.arts/
+.devbrain/

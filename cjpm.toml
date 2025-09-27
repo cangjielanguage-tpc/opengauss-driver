@@ -6,7 +6,7 @@
   description = "opengauss driver for cangjie"
   link-option = "-lcrypto"
   name = "opengauss"
-  output-type = "static"
+  output-type = "dynamic"
   src-dir = "src"
   target-dir = ""
   version = "1.0.2"
