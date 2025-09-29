@@ -299,7 +299,7 @@ public class Stmt <: Statement {
     }
 
     public func set<T>(index: Int, value: T): Unit {
-        if (index > paramCount || 0 >= index) {
+        if (index >= paramCount || 0 > index) {
             throw SqlException("index: ${index} out of bounds: ${paramCount}")
         }
 
@@ -323,7 +323,7 @@ public class Stmt <: Statement {
     }
 
     public func setNull(index: Int): Unit {
-        if (index > paramCount || 0 >= index) {
+        if (index >= paramCount || 0 > index) {
             throw SqlException("index: ${index} out of bounds: ${paramCount}")
         }
 
@@ -508,7 +508,7 @@ public class Stmt <: Statement {
     func checkIfParamIsInit(): Unit {
         for (i in 0..isParameterInit.size) {
             if (!isParameterInit[i]) {
-                throw SqlException("The parameter at the ${i + 1} position has not been set.")
+                throw SqlException("The parameter at the ${i} position has not been set.")
             }
         }
     }
