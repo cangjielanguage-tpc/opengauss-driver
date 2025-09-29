@@ -93,24 +93,23 @@ public class Rows <: QueryResult {
     }
 
     public func getOrNull<T>(index: Int): ?T {
-        if (index > rr.values.size || 0 >= index) {
+        if (index >= rr.values.size || 0 > index) {
             throw SqlException("index: ${index} out of bounds: ${rr.values.size}")
         }
 
-        let pos = index
         try {
             var res: Option<T> = None
-            fillData(res, rr.values[pos], rr.columns[pos], pos)
+            fillData(res, rr.values[index], rr.columns[index], index)
         } catch (e: SqlException) {
             // sql异常直接抛出
             throw e
         } catch (e: Exception) {
             // 普通异常转换为sql异常抛出
             var err = ""
-            if (rr.columns.size > pos) {
-                err = "cannot get the value of the param ${pos + 1} and the column is ${rr.columns[pos].name}. the value is ${bytesToString(rr.values[pos].val, true)}. fillData error: ${e.toString()}"
+            if (rr.columns.size > index) {
+                err = "cannot get the value of the param ${index} and the column is ${rr.columns[index].name}. the value is ${bytesToString(rr.values[index].val, true)}. fillData error: ${e.toString()}"
             } else {
-                err = "cannot get the value of the param ${pos + 1}. the value is ${bytesToString(rr.values[pos].val, true)}. fillData error: ${e.toString()}"
+                err = "cannot get the value of the param ${index}. the value is ${bytesToString(rr.values[index].val, true)}. fillData error: ${e.toString()}"
             }
             logger.error("${err}")
             throw SqlException(err)
