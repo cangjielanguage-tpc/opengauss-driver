@@ -68,7 +68,7 @@ public struct SASLInitialResponse <: FrontendMessage & Serializable<SASLInitialR
         result.len = Int32.deserialize(dms.get("len"))
         result.name = String.deserialize(dms.get("name"))
         result.datalen = Int32.deserialize(dms.get("datalen"))
-        result.data = Array<Byte>.deserialize(dms.get("data"))
+        result.data = String.deserialize(dms.get("data")).toArray()
         return result
     }
 

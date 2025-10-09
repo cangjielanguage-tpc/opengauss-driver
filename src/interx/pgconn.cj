@@ -74,7 +74,7 @@ public class PgConnInterceptorManager {
     }
 
     public func isInterceptorEnable(): Bool {
-        return (interceptorcount > 0) && isDisableInterceptor()
+        return (interceptorcount > 0) && !isDisableInterceptor()
     }
 
     public func registerInterceptor(interceptor: PgConnInterceptorInteface): Unit {

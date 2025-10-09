@@ -12,6 +12,8 @@
 
 package opengauss
 
+import std.unittest.*
+import std.unittest.testmacro.*
 internal import std.collection.*
 internal import std.sync.*
 internal import std.time.*
@@ -26,91 +28,82 @@ import opengauss.collections.*
 import opengauss.url.*
 import opengauss.sqlpool.*
 import opengauss.slog
+import opengauss.utils.*
 
 let logger = slog.Default()
 
 func do_insert(cn: Connection): Unit {
-    let sql = "INSERT INTO some_types (created_at,updated_at,deleted_at,source) VALUES (?,?,NULL,?) RETURNING id"
+    var sql = "INSERT INTO some_types (created_at,updated_at,deleted_at,source) VALUES (?,?,NULL,?) RETURNING id"
     try (st = cn.prepareStatement(sql)) {
         let create_at = DateTime.now()
         let updated_at = DateTime.now()
         let source = "walawala"
 
-        st.set<DateTime>(1, create_at)
-        st.set<DateTime>(2, updated_at)
-        st.set<String>(3, source)
+        st.set<DateTime>(0, create_at)
+        st.set<DateTime>(1, updated_at)
+        st.set<String>(2, source)
         let ur = st.update()
         logger.info("${ur.rowCount}, ${ur.lastInsertId}")
     } catch (e: Exception) {
-        logger.error(e.message)
-        e.printStackTrace()
+        logger.error("main exception do_insert e.message:${e.message}  e.printStackTrace:${e.printStackTrace()}")
     }
 }
 
 func do_query_single(cn: Connection): Unit {
-    let sql = "SELECT * FROM public.change_logs ORDER BY id ASC"
+    let sql = "SELECT * FROM public.some_types limit 1"
     try (st = cn.prepareStatement(sql)) {
         let qr = st.query()
-        var id = ""
+        var id = 0i64
         var create_at = DateTime.UnixEpoch
-        var object_id = ""
-        var object_type = ""
-        var raw_object = ""
-        var raw_meta = ""
-        var raw_diff = ""
-        
+        var updated_at = DateTime.UnixEpoch
+        var deleted_at = DateTime.UnixEpoch
+        var source = ""
         while (qr.next()) {
-            id = qr.get<String>(1)
-            create_at = qr.get<DateTime>(2)
-            object_id = qr.get<String>(3)
-            object_type = qr.get<String>(4)
-            raw_object = qr.get<String>(5)
-            raw_meta = qr.get<String>(6)
-            raw_diff = qr.get<String>(7)
+            id = qr.get<Int64>(0)
+            create_at = qr.get<DateTime>(1)
+            updated_at = qr.get<DateTime>(2)
+            deleted_at = qr.get<DateTime>(3)
 
             logger.info(
-                "${id} ${create_at} ${object_id} ${object_type} ${raw_object} ${raw_meta} ${raw_diff}"
+                "${id} ${create_at} ${updated_at} ${deleted_at} "
             )
         }
         qr.close()
     } catch (e: Exception) {
-        logger.error("main exception ${e.message}")
-        e.printStackTrace()
+        logger.error("main exception do_query_single e.message:${e.message}  e.printStackTrace:${e.printStackTrace()}")        
     }
 }
 func do_query1(i: Int64, db: Datasource) {
     logger.info("do_query1 ${i}")
     try {
         let cn = db.connect()
-        let sql = "SELECT * FROM public.some_types WHERE id = $1 ORDER BY id ASC"
+        let sql = "SELECT * FROM public.some_types WHERE id = ? ORDER BY id ASC"
         try (st = cn.prepareStatement(sql)) {
             var id = i % 8
 
-            st.set<Int64>(1, id)
+            st.set<Int64>(0, id)
             let qr = st.query()
             var create_at = DateTime.UnixEpoch
             var updated_at = DateTime.UnixEpoch
             var deleted_at = DateTime.UnixEpoch
             var source = ""
             while (qr.next()) {
-                id = qr.get<Int64>(1)
+                id = qr.get<Int64>(0)
                 create_at = qr.get<DateTime>(1)
-                updated_at = qr.get<DateTime>(1)
-                deleted_at = qr.get<DateTime>(1)
-                source = qr.get<String>(1)
+                updated_at = qr.get<DateTime>(2)
+                deleted_at = qr.get<DateTime>(3)
 
                 logger.info(
-                    "${id} ${create_at} ${updated_at} ${deleted_at} ${source} "
+                    "${id} ${create_at} ${updated_at} ${deleted_at} "
                 )
             }
             qr.close()
         }
         cn.close()
     } catch (e: Exception) {
-        logger.error("main exception ${e.message}")
-        e.printStackTrace()
+        logger.error("main exception ${e.message} e.printStackTrace:${e.printStackTrace()}")        
     } finally {}
-    sleep(Duration.second * 5)
+    sleep(Duration.second * 1)
 }
 
 func test_parallel_query(db: Datasource): Unit {
@@ -131,13 +124,17 @@ func multi_query(db: Datasource) {
         do_query1(i, db)
     }
 }
-func test_og(): Unit {
-    var url = "opengauss://gorm:pass@127.0.0.1:5432/loggable?sslmode=disable"
+@Test
+func test_pg(): Unit {
+    // var url = "opengauss://gorm:pass@127.0.0.1:5432/loggable?sslmode=disable"
+    loadDefaultEnv()
+    var url = getEnvString("connectionString")
     let drv = DriverManager.getDriver("postgres") ?? return
     let ds = drv.open(url)
     println("connect opengauss OK.")
 }
-func test_pg(): Unit {
+@Test
+func test_og(): Unit {
     logger.level = LogLevel.DEBUG
     var tlsconfig = TlsClientConfig()
 
@@ -145,16 +142,19 @@ func test_pg(): Unit {
     // tlsconfig.certificateChainFile = "client.crt"
     registerTLSConfig("custom", tlsconfig)
 
-    var url = "postgres://gorm:pass@127.0.0.1:5432/loggable?sslmode=disable"
-    let drv = DriverManager.getDriver("postgres") ?? return
+    // var url = "postgres://gorm:pass@127.0.0.1:5432/loggable?sslmode=disable"
+    loadDefaultEnv()
+    var url = getEnvString("connectionString")
+    let drv = DriverManager.getDriver("opengauss") ?? return
     let ds = drv.open(url)
     try (cn = ds.connect()) {
-        do_query_single(cn)
+        do_insert(cn)
+        do_query_single(cn)        
     }
     println("ping postgres OK.")
-    // do_query1(2, ds)
-    // do_insert(ds)
-    // do_query1(3, ds)
-    // multi_query(ds)
-    // test_parallel_query(ds)
+    do_query1(1, ds)    
+    do_query1(2, ds)    
+    do_query1(3, ds)
+    multi_query(ds)
+    test_parallel_query(ds)
 }

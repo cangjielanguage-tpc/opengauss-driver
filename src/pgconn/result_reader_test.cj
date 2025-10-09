@@ -64,12 +64,30 @@ public class TestResultReader {
             let result = pgconn.simpleExec("select id, updatetime, text1 from simpletest1 limit 1")
 
             @Assert(result.rows() == 0)
-            @Assert(result.nextRow())
+            @Assert(result.nextRow())            
             pgconn.close()
         } catch (ex: Exception) {
             println("TestResultReader testQuery exception: ${ex}")
             ex.printStackTrace()
             @Assert(false)
+        }
+    }
+
+    @TestCase
+    func testErrorSql(): Unit {
+        try
+        {
+            var cfg: Config = getConfig()
+            let (pgconn, index) = connect(cfg, "testQuery")
+            var result = pgconn.simpleExec("select * from simpletest1 limit 1")
+            @Assert(!result.isClosed())
+            result.rowsToString()
+
+            result = pgconn.simpleExec("select id from typetest1 limit 1")     
+            @Assert(result.isClosed())  
+            pgconn.close()
+        } catch (ex: Exception) {
+
         }
     }
 

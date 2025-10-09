@@ -21,7 +21,7 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
-package opengauss.test.driver
+package opengauss.driver
 
 import std.unittest.*
 import std.unittest.testmacro.*
@@ -29,7 +29,6 @@ import std.database.sql.*
 import std.time.*
 import std.sync.*
 import opengauss.utils.*
-import opengauss.driver.*
 
 @Test
 public class TestConnection {
@@ -60,16 +59,16 @@ public class TestConnection {
                         var now = DateTime.UnixEpoch
 
                         while (qr.next()) {
-                            sql = qr.get<String>(1);
-                            sl = qr.get<String>(2);
-                            now = qr.get<DateTime>(3);
+                            sql = qr.get<String>(0);
+                            sl = qr.get<String>(1);
+                            now = qr.get<DateTime>(2);
 
                             println("${DateTime.now()} ${sql} ${sl} ${now}")
                         }
                         sleep(Duration.second)
                     } catch (ex: Exception) {
-                        println("sql1 exception: ${ex}")
-                        ex.printStackTrace()
+                        // println("sql1 exception: ${ex}")
+                        // ex.printStackTrace()
                         @Assert(false)
                     }
                 }
@@ -85,14 +84,14 @@ public class TestConnection {
                         var sql = ""
                         var now = DateTime.UnixEpoch
                         while (qr.next()) {
-                            sql = qr.get<String>(1);
-                            now = qr.get<DateTime>(2);
+                            sql = qr.get<String>(0);
+                            now = qr.get<DateTime>(1);
 
                             println("${DateTime.now()} ${sql} ${now}")
                         }
                     } catch (ex: Exception) {
-                        println("sql2 exception: ${ex}")
-                        ex.printStackTrace()
+                        // println("sql2 exception: ${ex}")
+                        // ex.printStackTrace()
                         @Assert(false)
                     }
                 }
@@ -101,8 +100,8 @@ public class TestConnection {
             sql1fut.get()
             sql2fut.get()
         } catch (ex: Exception) {
-            println("testConcurrentSingleConnectionMultiStatement exception: ${ex}")
-            ex.printStackTrace()
+            // println("testConcurrentSingleConnectionMultiStatement exception: ${ex}")
+            // ex.printStackTrace()
             @Assert(false)
         }
     }
@@ -132,21 +131,21 @@ public class TestConnection {
                         var sl = ""
                         var now = DateTime.UnixEpoch
                         while (qr.next()) {
-                            sql = qr.get<String>(1);
-                            sl = qr.get<String>(2);
-                            now = qr.get<DateTime>(3);
+                            sql = qr.get<String>(0);
+                            sl = qr.get<String>(1);
+                            now = qr.get<DateTime>(2);
 
                             println("${DateTime.now()} ${sql} ${sl} ${now}")
                         }
                     } catch (ex: Exception) {
-                        println("sql1 exception: ${ex}")
-                        ex.printStackTrace()
+                        // println("sql1 exception: ${ex}")
+                        // ex.printStackTrace()
                         @Assert(false)
                     }
                 }
             } catch (ex: Exception) {
-                println("testConcurrentMultiConnection exception: ${ex}")
-                ex.printStackTrace()
+                // println("testConcurrentMultiConnection exception: ${ex}")
+                // ex.printStackTrace()
                 @Assert(false)
             }
         }
@@ -161,20 +160,20 @@ public class TestConnection {
                         var sql = ""
                         var now = DateTime.UnixEpoch
                         while (qr.next()) {
-                            sql = qr.get<String>(1);
-                            now = qr.get<DateTime>(2);
+                            sql = qr.get<String>(0);
+                            now = qr.get<DateTime>(1);
 
                             println("${DateTime.now()} ${sql} ${now}")
                         }
                     } catch (ex: Exception) {
-                        println("sql2 exception: ${ex}")
-                        ex.printStackTrace()
+                        // println("sql2 exception: ${ex}")
+                        // ex.printStackTrace()
                         @Assert(false)
                     }
                 }
             } catch (ex: Exception) {
-                println("testConcurrentMultiConnection exception: ${ex}")
-                ex.printStackTrace()
+                // println("testConcurrentMultiConnection exception: ${ex}")
+                // ex.printStackTrace()
                 @Assert(false)
             }
         }
@@ -207,9 +206,9 @@ public class TestConnection {
             var updatetime = DateTime.now()
             var text1 = "${id + " text1"}"
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             statement.close()
@@ -218,13 +217,13 @@ public class TestConnection {
             statement = conn.prepareStatement(sql)
             var updatetimeGot = DateTime.UnixEpoch
             var text1Got = ""
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             let queryResult = statement.query()
             var count: Int32 = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -244,7 +243,7 @@ public class TestConnection {
             conn.close()
             @Assert(conn.state == ConnectionState.Closed)
         } catch (ex: Exception) {
-            ex.printStackTrace()
+            // ex.printStackTrace()
             @Assert(false)
         }
     }
@@ -275,9 +274,9 @@ public class TestConnection {
             var updatetime = DateTime.now()
             var text1 = "${id + " text1"}"
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             statement.close()
@@ -288,13 +287,13 @@ public class TestConnection {
             var updatetimeGot = DateTime.UnixEpoch
             var text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             var queryResult = statement.query()
             var count: Int32 = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -319,13 +318,14 @@ public class TestConnection {
             statement = conn.prepareStatement(sql)
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                // Assert(count == 0)，不需要读取
+                // id = queryResult.get<String>(0)
+                // updatetimeGot = queryResult.get<DateTime>(1)
+                // text1Got = queryResult.get<String>(2)
 
                 @Assert(false)
                 count++
@@ -343,9 +343,9 @@ public class TestConnection {
             updatetime = DateTime.now()
             text1 = "${id + " text1"}"
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             statement.close()
@@ -355,13 +355,13 @@ public class TestConnection {
             statement = conn.prepareStatement(sql)
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -386,13 +386,13 @@ public class TestConnection {
             statement = conn.prepareStatement(sql)
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -412,7 +412,7 @@ public class TestConnection {
             conn.close()
             @Assert(conn.state == ConnectionState.Closed)
         } catch (ex: Exception) {
-            ex.printStackTrace()
+            // ex.printStackTrace()
             @Assert(false)
         }
     }
@@ -448,7 +448,7 @@ public class TestConnection {
             let sql1 = "select 'sql1', now()"
             let result = pgConn.query(sql1)
             if (!result.next()) {
-                println("testQuery failed")
+                // println("testQuery failed")
                 @Assert(false)
             }
         }
@@ -489,7 +489,7 @@ public class TestConnection {
 
             let result = pgConn.update(sql)
             if (1 != result.rowCount) {
-                println("testUpdate failed")
+                // println("testUpdate failed")
                 @Assert(false)
             }
         }

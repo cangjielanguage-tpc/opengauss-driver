@@ -85,8 +85,8 @@ public struct AuthenticationRFC5802 <: AuthenticationMessage & Serializable<Auth
         var result = AuthenticationRFC5802()
         result.kind = Byte.deserialize(dms.get("kind"))
         result.len = Int32.deserialize(dms.get("len"))
-        result.code = AuthCode.of(Int32.deserialize(dms.get("code")))
-        result.data = Array<Byte>.deserialize(dms.get("data"))
+        result.code = AuthCode.of(Int32.deserialize(dms.get("code")))        
+        result.data = fromHexString(String.deserialize(dms.get("data"))).getOrThrow()
         return result
     }
 

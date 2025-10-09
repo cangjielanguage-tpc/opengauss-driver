@@ -21,7 +21,25 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
-package opengauss.test
+package opengauss.pgconn
 
-public func dummyfunc(): Unit {
+import std.unittest.*
+import std.unittest.testmacro.*
+
+@Test
+public class TestRfc5802alg {
+    @TestCase
+    func testRfc5802alg(): Unit {
+        let ret = RFC5802Algorithm(
+            "password",
+            "salt",
+            "token",
+            "",
+            0i64,
+            "sha256"
+        )
+
+        println("testRfc5802alg sha256 ret:${ret}")
+        @Assert(ret == "b76e31b64556a4d2b6f5a95c8133990ac5a340786af4d86a526fe4cbcd468f09")
+    }
 }

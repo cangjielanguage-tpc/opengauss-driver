@@ -102,10 +102,10 @@ public class TestStartupMessage {
     @TestCase
     func decode(): Unit {
         var src: Array<UInt8> = [
-            0x0,
-            0x0,
-            0x0,
-            0x40,
+            // 0x0, // len在Backend.receiveMessage已经处理了，在decode中不需要
+            // 0x0,
+            // 0x0,
+            // 0x40,
             0x0,
             0x3,
             0x0,

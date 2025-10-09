@@ -47,6 +47,7 @@ public class PGDB <: Datasource & PGDBInteface {
             case "write_timeout" => config.writeTimeout = Duration.millisecond * Int64.parse(value)
             case "send_buffer_size" => config.sendBufferSize = Int64.parse(value)
             case "receive_buffer_size" => config.receiveBufferSize = Int64.parse(value)
+            case "unix_domain_socket" => config.udsfile = value
             case "binary_transfer" => config.binarytransfer = stringToBool(value)
             case "namedstatement" => config.namedstatement = stringToBool(value)
             case "balance" => config.balance = BalanceType.of(value)
@@ -116,8 +117,8 @@ public class PGDB <: Datasource & PGDBInteface {
         try (connection = PGConnection(pgConn)) {
             try (qr = connection.query("select local_role, db_state from pg_stat_get_stream_replications()")) {                
                 while (qr.next()) {
-                    var role = qr.get<String>(1)
-                    var state = qr.get<String>(2)
+                    var role = qr.get<String>(0)
+                    var state = qr.get<String>(1)
 
                     if ((role.toAsciiLower() == "primary") && (state.toAsciiLower() == "normal")) {
                         ret = true

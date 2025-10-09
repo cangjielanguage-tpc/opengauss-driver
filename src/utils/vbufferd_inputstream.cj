@@ -37,6 +37,10 @@ public class VBufferedInputStream {
     }
 
     public func get(dst: Array<UInt8>, offset: Int64, length: Int64): VBufferedInputStream {
+        if (0 == length) {
+            return this
+        }            
+
         if (length >= buflen) {
             // 如果要获取的消息比较大，那么直接读取数据
             var tmpoffset = offset

@@ -19,7 +19,7 @@ package opengauss.collections
 internal import std.collection.*
 
 /*
- * This class Stack
+ * This class InnerStack
  * @author
  * @since 0.28.4
  */
@@ -52,17 +52,17 @@ public class StackIterator<T> <: Iterator<T> {
 }
 
 /**
- * The class is Stack<T> inherited from Collection<T>
+ * The class is InnerStack<T> inherited from Collection<T>
  * @author
  * @since 0.28.4
  */
-public class Stack<T> <: Collection<T> {
+public class InnerStack<T> <: Collection<T> {
     private var mySize: Int64 = 0
     private var myStack: ArrayList<T>
     let defaultCapacity: Int64 = 16
 
     /**
-     * Stack initialization constructor
+     * InnerStack initialization constructor
      *
      * @since 0.28.4
      */
@@ -72,7 +72,7 @@ public class Stack<T> <: Collection<T> {
     }
 
     /**
-     * Stack initialization constructor
+     * InnerStack initialization constructor
      *
      * @param elements Initialization datas
      *
@@ -84,7 +84,7 @@ public class Stack<T> <: Collection<T> {
     }
 
     /**
-     * Stack initialization constructor
+     * InnerStack initialization constructor
      *
      * @param size Initialization datas size
      * @param elements Initialization datas
@@ -97,7 +97,7 @@ public class Stack<T> <: Collection<T> {
     }
 
     /**
-     * Stack size
+     * InnerStack size
      *
      * @return Int64 Return stack value
      * @since 0.28.4
@@ -158,17 +158,17 @@ public class Stack<T> <: Collection<T> {
     /**
      * Clone stack
      *
-     * @return Stack<T> The return type of Stack<T>
+     * @return InnerStack<T> The return type of InnerStack<T>
      * @since 0.28.4
      */
-    public func clone(): Stack<T> {
-        return Stack<T>(this)
+    public func clone(): InnerStack<T> {
+        return InnerStack<T>(this)
     }
 
     /**
-     * Stack iterator
+     * InnerStack iterator
      *
-     * @return Iterator<T> Return Stack<T>
+     * @return Iterator<T> Return InnerStack<T>
      * @since 0.28.4
      */
     public func iterator(): Iterator<T> {

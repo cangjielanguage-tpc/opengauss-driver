@@ -21,14 +21,13 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
-package opengauss.test.driver
+package opengauss.driver
 
 import std.unittest.*
 import std.unittest.testmacro.*
 import std.database.sql.*
 import std.time.*
 import opengauss.utils.*
-import opengauss.driver.*
 
 @Test
 public class TestUpateResult {
@@ -55,9 +54,9 @@ public class TestUpateResult {
             var updatetime = DateTime.now()
             var text1 = "${id + " text1"}"
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
         } catch (ex: Exception) {

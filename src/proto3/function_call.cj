@@ -68,7 +68,7 @@ public struct FunctionCall <: FrontendMessage & Serializable<FunctionCall> {
         for (i in 0..Int64(argNum)) {
             var arg = FunctionArgument()
             arg.decode(buf)
-            this.args[i] = arg
+            this.args.add(arg)
         }
         this.resultFmt = buf.getInt16()
     }

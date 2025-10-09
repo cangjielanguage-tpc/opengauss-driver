@@ -21,7 +21,7 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
-package opengauss.test.dbtypes
+package opengauss.driver
 
 import std.unittest.*
 import std.unittest.testmacro.*
@@ -29,7 +29,6 @@ import std.database.sql.*
 import std.io.*
 import std.time.*
 import std.convert.*
-import opengauss.driver.*
 import opengauss.utils.*
 
 @Test
@@ -135,86 +134,86 @@ public class TestAllDbTypes {
             var hash161 = "9009890"
             var hash321 = "87910131879101318791013187910131"
 
-            statement.set<Int8>(1, tinyint1)
-            statement.set<Int16>(2, smallint1)
-            statement.set<Int32>(3, integer1)
-            statement.set<Int64>(4, binteger1)
-            statement.set<Int64>(5, bigint1)
-            statement.set<Float64>(6, numeric1)
-            statement.set<Float64>(7, decimal1)
-            statement.set<Float64>(8, number1)
-            statement.set<Int32>(9, smallserial1)
-            statement.set<Int32>(10, serial1)
-            statement.set<Int32>(11, bigserial1)
-            statement.set<Int32>(12, largeserial1)
-            statement.set<Float32>(13, real1)
-            statement.set<Float32>(14, float41)
-            statement.set<Float64>(15, double1)
-            statement.set<Float64>(16, float81)
-            statement.set<Float64>(17, float7)
-            statement.set<Float64>(18, dec1)
-            statement.set<Int32>(19, interger1)
-            statement.set<Bool>(20, boolean1)
-            statement.set<String>(21, char1)
-            statement.set<String>(22, character1)
-            statement.set<String>(23, nchar1)
-            statement.set<String>(24, varchar1)
-            statement.set<String>(25, characterv1)
-            statement.set<String>(26, varchar21)
-            statement.set<String>(27, nvarchar21)
-            statement.set<String>(28, text1)
-            statement.set<String>(29, clob1)
-            statement.set<Array<Byte>>(30, blob1)
-            statement.set<Array<Byte>>(31, raw1)
-            statement.set<Array<Byte>>(32, bytea1)
-            statement.set<DateTime>(33, date1)
-            statement.set<DateTime>(34, time1)
-            statement.set<DateTime>(35, time2)
-            statement.set<DateTime>(36, timestamp1)
-            statement.set<DateTime>(37, timestamp2)
-            statement.set<DateTime>(38, smalldatetime1)
-            statement.set<String>(39, interval1)
-            statement.set<String>(40, interval2)
-            statement.set<String>(41, interval3)
-            statement.set<String>(42, interval4)
-            statement.set<String>(43, interval5)
-            statement.set<String>(44, interval6)
-            statement.set<String>(45, interval7)
-            statement.set<String>(46, interval8)
-            statement.set<String>(47, interval9)
-            statement.set<String>(48, interval10)
-            statement.set<String>(49, interval11)
-            statement.set<String>(50, interval12)
-            statement.set<String>(51, reltime1)
-            statement.set<String>(52, abstime1)
-            statement.set<String>(53, point1)
-            statement.set<String>(54, lseg1)
-            statement.set<String>(55, box1)
-            statement.set<String>(56, path1)
-            statement.set<String>(57, path2)
-            statement.set<String>(58, polygon1)
-            statement.set<String>(59, circle1)
-            statement.set<String>(60, cidr1)
-            statement.set<String>(61, inet1)
-            statement.set<String>(62, macaddr1)
-            statement.set<String>(63, bit1)
-            statement.set<String>(64, bitv1)
-            statement.set<String>(65, tsvector1)
-            statement.set<String>(66, tsquery1)
-            statement.set<String>(67, uuid1)
-            statement.set<String>(68, json1)
-            statement.set<String>(69, jsonb1)
-            statement.set<String>(70, hll1)
-            statement.set<String>(71, int4range1)
-            statement.set<String>(72, int8range1)
-            statement.set<String>(73, numrange1)
-            statement.set<String>(74, tsrange1)
-            statement.set<String>(75, tstzrange1)
-            statement.set<String>(76, daterange1)
-            statement.set<String>(77, money1)
-            statement.set<String>(78, xml1)
-            statement.set<String>(79, hash161)
-            statement.set<String>(80, hash321)
+            statement.set<Int8>(0, tinyint1)
+            statement.set<Int16>(1, smallint1)
+            statement.set<Int32>(2, integer1)
+            statement.set<Int64>(3, binteger1)
+            statement.set<Int64>(4, bigint1)
+            statement.set<Float64>(5, numeric1)
+            statement.set<Float64>(6, decimal1)
+            statement.set<Float64>(7, number1)
+            statement.set<Int32>(8, smallserial1)
+            statement.set<Int32>(9, serial1)
+            statement.set<Int32>(10, bigserial1)
+            statement.set<Int32>(11, largeserial1)
+            statement.set<Float32>(12, real1)
+            statement.set<Float32>(13, float41)
+            statement.set<Float64>(14, double1)
+            statement.set<Float64>(15, float81)
+            statement.set<Float64>(16, float7)
+            statement.set<Float64>(17, dec1)
+            statement.set<Int32>(18, interger1)
+            statement.set<Bool>(19, boolean1)
+            statement.set<String>(20, char1)
+            statement.set<String>(21, character1)
+            statement.set<String>(22, nchar1)
+            statement.set<String>(23, varchar1)
+            statement.set<String>(24, characterv1)
+            statement.set<String>(25, varchar21)
+            statement.set<String>(26, nvarchar21)
+            statement.set<String>(27, text1)
+            statement.set<String>(28, clob1)
+            statement.set<Array<Byte>>(29, blob1)
+            statement.set<Array<Byte>>(30, raw1)
+            statement.set<Array<Byte>>(31, bytea1)
+            statement.set<DateTime>(32, date1)
+            statement.set<DateTime>(33, time1)
+            statement.set<DateTime>(34, time2)
+            statement.set<DateTime>(35, timestamp1)
+            statement.set<DateTime>(36, timestamp2)
+            statement.set<DateTime>(37, smalldatetime1)
+            statement.set<String>(38, interval1)
+            statement.set<String>(39, interval2)
+            statement.set<String>(40, interval3)
+            statement.set<String>(41, interval4)
+            statement.set<String>(42, interval5)
+            statement.set<String>(43, interval6)
+            statement.set<String>(44, interval7)
+            statement.set<String>(45, interval8)
+            statement.set<String>(46, interval9)
+            statement.set<String>(47, interval10)
+            statement.set<String>(48, interval11)
+            statement.set<String>(49, interval12)
+            statement.set<String>(50, reltime1)
+            statement.set<String>(51, abstime1)
+            statement.set<String>(52, point1)
+            statement.set<String>(53, lseg1)
+            statement.set<String>(54, box1)
+            statement.set<String>(55, path1)
+            statement.set<String>(56, path2)
+            statement.set<String>(57, polygon1)
+            statement.set<String>(58, circle1)
+            statement.set<String>(59, cidr1)
+            statement.set<String>(60, inet1)
+            statement.set<String>(61, macaddr1)
+            statement.set<String>(62, bit1)
+            statement.set<String>(63, bitv1)
+            statement.set<String>(64, tsvector1)
+            statement.set<String>(65, tsquery1)
+            statement.set<String>(66, uuid1)
+            statement.set<String>(67, json1)
+            statement.set<String>(68, jsonb1)
+            statement.set<String>(69, hll1)
+            statement.set<String>(70, int4range1)
+            statement.set<String>(71, int8range1)
+            statement.set<String>(72, numrange1)
+            statement.set<String>(73, tsrange1)
+            statement.set<String>(74, tstzrange1)
+            statement.set<String>(75, daterange1)
+            statement.set<String>(76, money1)
+            statement.set<String>(77, xml1)
+            statement.set<String>(78, hash161)
+            statement.set<String>(79, hash321)
 
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
@@ -304,7 +303,7 @@ public class TestAllDbTypes {
             var hash161Got = ""
             var hash321Got = ""
 
-            statement.set<String>(1, varchar1)
+            statement.set<String>(0, varchar1)
             let queryResult = statement.query()
             let rowsOption = queryResult as Rows
             // match (rowsOption) {
@@ -319,86 +318,86 @@ public class TestAllDbTypes {
             // }
             var count = 0
             while (queryResult.next()) {
-                tinyint1Got = queryResult.get<Int8>(1);
-                smallint1Got = queryResult.get<Int16>(2);
-                integer1Got = queryResult.get<Int32>(3);
-                binteger1Got = queryResult.get<Int64>(4);
-                bigint1Got = queryResult.get<Int64>(5);
-                numeric1Got = queryResult.get<Float64>(6);
-                decimal1Got = queryResult.get<Float64>(7);
-                number1Got = queryResult.get<Float64>(8);
-                smallserial1Got = queryResult.get<Int32>(9);
-                serial1Got = queryResult.get<Int32>(10);
-                bigserial1Got = queryResult.get<Int32>(11);
-                largeserial1Got = queryResult.get<Int32>(12);
-                real1Got = queryResult.get<Float32>(13);
-                float41Got = queryResult.get<Float32>(14);
-                double1Got = queryResult.get<Float64>(15);
-                float81Got = queryResult.get<Float64>(16);
-                float7Got = queryResult.get<Float64>(17);
-                dec1Got = queryResult.get<Float64>(18);
-                interger1Got = queryResult.get<Float64>(19);
-                boolean1Got = queryResult.get<Bool>(20);
-                char1Got = queryResult.get<String>(21);
-                character1Got = queryResult.get<String>(22);
-                nchar1Got = queryResult.get<String>(23);
-                varchar1Got = queryResult.get<String>(24);
-                characterv1Got = queryResult.get<String>(25);
-                varchar21Got = queryResult.get<String>(26);
-                nvarchar21Got = queryResult.get<String>(27);
-                text1Got = queryResult.get<String>(28);
-                clob1Got = queryResult.get<String>(29);
-                blob1Got = queryResult.get<Array<Byte>>(30);
-                raw1Got = queryResult.get<Array<Byte>>(31);
-                bytea1Got = queryResult.get<Array<Byte>>(32);
-                date1Got = queryResult.get<DateTime>(33);
-                time1Got = queryResult.get<DateTime>(34);
-                time2Got = queryResult.get<DateTime>(35);
-                timestamp1Got = queryResult.get<DateTime>(36);
-                timestamp2Got = queryResult.get<DateTime>(37);
-                smalldatetime1Got = queryResult.get<DateTime>(38);
-                interval1Got = queryResult.get<Duration>(39);
-                interval2Got = queryResult.get<Duration>(40);
-                interval3Got = queryResult.get<Duration>(41);
-                interval4Got = queryResult.get<Duration>(42);
-                interval5Got = queryResult.get<Duration>(43);
-                interval6Got = queryResult.get<Duration>(44);
-                interval7Got = queryResult.get<Duration>(45);
-                interval8Got = queryResult.get<Duration>(46);
-                interval9Got = queryResult.get<Duration>(47);
-                interval10Got = queryResult.get<Duration>(48);
-                interval11Got = queryResult.get<Duration>(49);
-                interval12Got = queryResult.get<Duration>(50);
-                reltime1Got = queryResult.get<Duration>(51);
-                abstime1Got = queryResult.get<DateTime>(52);
-                point1Got = queryResult.get<String>(53);
-                lseg1Got = queryResult.get<String>(54);
-                box1Got = queryResult.get<String>(55);
-                path1Got = queryResult.get<String>(56);
-                path2Got = queryResult.get<String>(57);
-                polygon1Got = queryResult.get<String>(58);
-                circle1Got = queryResult.get<String>(59);
-                cidr1Got = queryResult.get<String>(60);
-                inet1Got = queryResult.get<String>(61);
-                macaddr1Got = queryResult.get<String>(62);
-                bit1Got = queryResult.get<String>(63);
-                bitv1Got = queryResult.get<String>(64);
-                tsvector1Got = queryResult.get<String>(65);
-                tsquery1Got = queryResult.get<String>(66);
-                uuid1Got = queryResult.get<String>(67);
-                json1Got = queryResult.get<String>(68);
-                jsonb1Got = queryResult.get<String>(69);
-                hll1Got = queryResult.get<String>(70);
-                int4range1Got = queryResult.get<String>(71);
-                int8range1Got = queryResult.get<String>(72);
-                numrange1Got = queryResult.get<String>(73);
-                tsrange1Got = queryResult.get<String>(74);
-                tstzrange1Got = queryResult.get<String>(75);
-                daterange1Got = queryResult.get<String>(76);
-                money1Got = queryResult.get<String>(77);
-                xml1Got = queryResult.get<String>(78);
-                hash161Got = queryResult.get<String>(79);
-                hash321Got =queryResult.get<String>(80);
+                tinyint1Got = queryResult.get<Int8>(0);
+                smallint1Got = queryResult.get<Int16>(1);
+                integer1Got = queryResult.get<Int32>(2);
+                binteger1Got = queryResult.get<Int64>(3);
+                bigint1Got = queryResult.get<Int64>(4);
+                numeric1Got = queryResult.get<Float64>(5);
+                decimal1Got = queryResult.get<Float64>(6);
+                number1Got = queryResult.get<Float64>(7);
+                smallserial1Got = queryResult.get<Int32>(8);
+                serial1Got = queryResult.get<Int32>(9);
+                bigserial1Got = queryResult.get<Int32>(10);
+                largeserial1Got = queryResult.get<Int32>(11);
+                real1Got = queryResult.get<Float32>(12);
+                float41Got = queryResult.get<Float32>(13);
+                double1Got = queryResult.get<Float64>(14);
+                float81Got = queryResult.get<Float64>(15);
+                float7Got = queryResult.get<Float64>(16);
+                dec1Got = queryResult.get<Float64>(17);
+                interger1Got = queryResult.get<Float64>(18);
+                boolean1Got = queryResult.get<Bool>(19);
+                char1Got = queryResult.get<String>(20);
+                character1Got = queryResult.get<String>(21);
+                nchar1Got = queryResult.get<String>(22);
+                varchar1Got = queryResult.get<String>(23);
+                characterv1Got = queryResult.get<String>(24);
+                varchar21Got = queryResult.get<String>(25);
+                nvarchar21Got = queryResult.get<String>(26);
+                text1Got = queryResult.get<String>(27);
+                clob1Got = queryResult.get<String>(28);
+                blob1Got = queryResult.get<Array<Byte>>(29);
+                raw1Got = queryResult.get<Array<Byte>>(30);
+                bytea1Got = queryResult.get<Array<Byte>>(31);
+                date1Got = queryResult.get<DateTime>(32);
+                time1Got = queryResult.get<DateTime>(33);
+                time2Got = queryResult.get<DateTime>(34);
+                timestamp1Got = queryResult.get<DateTime>(35);
+                timestamp2Got = queryResult.get<DateTime>(36);
+                smalldatetime1Got = queryResult.get<DateTime>(37);
+                interval1Got = queryResult.get<Duration>(38);
+                interval2Got = queryResult.get<Duration>(39);
+                interval3Got = queryResult.get<Duration>(40);
+                interval4Got = queryResult.get<Duration>(41);
+                interval5Got = queryResult.get<Duration>(42);
+                interval6Got = queryResult.get<Duration>(43);
+                interval7Got = queryResult.get<Duration>(44);
+                interval8Got = queryResult.get<Duration>(45);
+                interval9Got = queryResult.get<Duration>(46);
+                interval10Got = queryResult.get<Duration>(47);
+                interval11Got = queryResult.get<Duration>(48);
+                interval12Got = queryResult.get<Duration>(49);
+                reltime1Got = queryResult.get<Duration>(50);
+                abstime1Got = queryResult.get<DateTime>(51);
+                point1Got = queryResult.get<String>(52);
+                lseg1Got = queryResult.get<String>(53);
+                box1Got = queryResult.get<String>(54);
+                path1Got = queryResult.get<String>(55);
+                path2Got = queryResult.get<String>(56);
+                polygon1Got = queryResult.get<String>(57);
+                circle1Got = queryResult.get<String>(58);
+                cidr1Got = queryResult.get<String>(59);
+                inet1Got = queryResult.get<String>(60);
+                macaddr1Got = queryResult.get<String>(61);
+                bit1Got = queryResult.get<String>(62);
+                bitv1Got = queryResult.get<String>(63);
+                tsvector1Got = queryResult.get<String>(64);
+                tsquery1Got = queryResult.get<String>(65);
+                uuid1Got = queryResult.get<String>(66);
+                json1Got = queryResult.get<String>(67);
+                jsonb1Got = queryResult.get<String>(68);
+                hll1Got = queryResult.get<String>(69);
+                int4range1Got = queryResult.get<String>(70);
+                int8range1Got = queryResult.get<String>(71);
+                numrange1Got = queryResult.get<String>(72);
+                tsrange1Got = queryResult.get<String>(73);
+                tstzrange1Got = queryResult.get<String>(74);
+                daterange1Got = queryResult.get<String>(75);
+                money1Got = queryResult.get<String>(76);
+                xml1Got = queryResult.get<String>(77);
+                hash161Got = queryResult.get<String>(78);
+                hash321Got =queryResult.get<String>(79);
 
 
                 println("${tinyint1Got} == ${tinyint1}")
@@ -585,7 +584,7 @@ public class TestAllDbTypes {
 
             sql = "delete from typetest2 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
-            statement.set<String>(1, varchar1)
+            statement.set<String>(0, varchar1)
             statement.update()
             statement.close()
             println("test finished and the test case is OK.")
