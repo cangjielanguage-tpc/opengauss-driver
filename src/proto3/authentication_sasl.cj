@@ -25,6 +25,9 @@ public struct AuthenticationSASL <: AuthenticationMessage & Serializable<Authent
         let mechanismList = ArrayList<String>()
         var buf = data
         this.code = AuthCode.of(Int32.readBigEndian(buf))
+        if (0 == buf.size - 4){
+            return
+        }
         while (buf.size > 0) {
             if (let Some(idx) <- buf.indexOf(0u8)) {
                 let mechanism = String.fromUtf8(buf[0..idx]).trimAscii()

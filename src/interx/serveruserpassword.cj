@@ -67,7 +67,7 @@ public class ServerUserPasswordInterceptorManager {
     }
 
     public func isInterceptorEnable(): Bool {
-        return (interceptorcount > 0) && isDisableInterceptor()
+        return (interceptorcount > 0) && !isDisableInterceptor()
     }
 
     public func registerInterceptor(interceptor: ServerUserPasswordInterceptorInteface): Unit {

@@ -55,7 +55,7 @@ public enum ConnStatus <: Equatable<ConnStatus> {
     }
 }
 
-func startTls(socket: TcpSocket, tlscfg: TlsClientConfig): TlsSocket {
+func startTls(socket: StreamingSocket, tlscfg: TlsClientConfig): TlsSocket {
     let sslReq = SSLRequest()
     socket.write(sslReq.encode())
     socket.flush()
@@ -150,7 +150,13 @@ public func connectDirect(config: Config, host: String, port: UInt16, info: Stri
 }
 
 func connect(connId: Int64, config: Config, host: String, port: UInt16, index: Int32, info: String): (PgConn, Int32) {
-    var socket = connect(config, host, port, info)
+    var socket: StreamingSocket
+    if(config.udsfile.trimAscii().isEmpty()) {
+        socket = connect(config, host, port, info)
+    } else {
+        // 通过UnixSocket连接数据库
+        socket = connect(config, config.udsfile.trimAscii(), info)
+    }
     let pgConn = PgConn(connId, config, socket, host, port, index)
     pgConn.startup()
     return (pgConn, index)
@@ -191,6 +197,41 @@ func setSocketOps(socket: TcpSocket, config: Config, host: String, port: UInt16)
     }
 }
 
+func setSocketOps(socket: UnixSocket, config: Config, uds: String) {
+    match(config.readTimeout) {
+        case Some(v) => 
+            if (v.toMicroseconds() > 0) {
+                socket.readTimeout = v
+                logger.info("${uds} readTimeout=${v}")
+            }
+        case _ => ()
+    }
+    match(config.writeTimeout) {
+        case Some(v) => 
+            if (v.toMicroseconds() > 0) {
+                socket.writeTimeout = v
+                logger.info("${uds} writeTimeout=${v}")
+            }
+        case _ => ()
+    }
+    match(config.sendBufferSize) {
+        case Some(v) => 
+            if (v > 0) {
+                socket.sendBufferSize = v
+                logger.info("${uds} sendBufferSize=${v}")
+            }
+        case _ => ()
+    }
+    match(config.receiveBufferSize) {
+        case Some(v) => 
+            if (v > 0) {
+                socket.receiveBufferSize = v
+                logger.info("${uds} receiveBufferSize=${v}")
+            }
+        case _ => ()
+    }
+}
+
 func connect(config: Config, selectedhost: String, selectedport: UInt16, info: String): StreamingSocket {
     logger.info("connect ${selectedhost}:${selectedport} with timeout ${config.connTimeout} ${info}")
     var socket = TcpSocket(selectedhost, selectedport)
@@ -222,10 +263,50 @@ func connect(config: Config, selectedhost: String, selectedport: UInt16, info: S
     return conn
 }
 
+func connect(config: Config, udsfile: String, info: String): StreamingSocket {
+    logger.info("connect ${config.host}:${config.port} by ${udsfile} with timeout ${config.connTimeout} ${info}")
+    var socket = UnixSocket(udsfile)
+    setSocketOps(socket, config, udsfile)
+    socket.connect(timeout: config.connTimeout)
+    var conn: StreamingSocket
+    if (let Some(tlscfg) <- config.tlsconfig) {
+        try {
+            let tls = startTls(socket, tlscfg)
+            tls.handshake(timeout: config.connTimeout)
+            conn = tls
+        } catch (ex: Exception) {
+            if (config.sslmode == "prefer") {
+                logger.info(
+                    "cannot connect server by ${udsfile} with ssl. ${ex.toString()}\ntry to connect without ssl"
+                )
+                socket.close()
+                socket = UnixSocket(udsfile)
+                setSocketOps(socket, config, udsfile)
+                socket.connect(timeout: config.connTimeout)
+                conn = socket
+            } else {
+                throw ex
+            }
+        }
+    } else {
+        conn = socket
+    }
+    return conn
+}
+
 func getServerAddr(config: Config, ignoreAddrs: Map<String, String>, errorInterceptorAddrs: Map<String, String>): (String, 
     UInt16, Int32, Bool) {
     // 返回值格式，(地址, 端口, config地址的索引, 是否是插件返回的地址)
     var addrs = ArrayList<(String, UInt16)>()
+    if (!config.udsfile.trimAscii().isEmpty()) {
+        // 指定了unix domain socket文件
+        if (config.addrs.size > 1) {
+            logger.warn("only one address(${config.host}:${config.port}) will be used when the unix_domain_socket parameter is set")
+            config.addrs.clear()
+            config.addrs.add((config.host, config.port))
+        }
+        return (config.host, config.port, 0, false)
+    }
     if (config.addrs.size > 0) {
         addrs.add(all: config.addrs)
     } else {

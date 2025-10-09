@@ -56,7 +56,7 @@ public struct AuthenticationSASLFinal <: AuthenticationMessage & Serializable<Au
         result.kind = Byte.deserialize(dms.get("kind"))
         result.len = Int32.deserialize(dms.get("len"))
         result.code = AuthCode.of(Int32.deserialize(dms.get("code")))
-        result.data = Array<Byte>.deserialize(dms.get("data"))
+        result.data = String.deserialize(dms.get("data")).toArray()
         return result
     }
 

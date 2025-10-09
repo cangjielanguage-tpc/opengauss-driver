@@ -60,6 +60,12 @@ public struct ErrorResponse <: BackendMessage & Serializable<ErrorResponse> {
         var buf = ReadWriteBuffer()
         buf.add(kind)
         buf.add(len)
+        for ((k, v) in params) {
+            buf.add(k)
+            buf.add(v)
+        }
+        buf.add(0i8)
+
         var arr = buf.data()
         arr[1..5] = UInt32(arr.size - 1).toBeBytes()
         return arr
@@ -84,7 +90,7 @@ public struct ErrorResponse <: BackendMessage & Serializable<ErrorResponse> {
         result.kind = Byte.deserialize(dms.get("kind"))
         result.len = Int32.deserialize(dms.get("len"))
         // 因为序列化时用了toString()，因此这个反序列化会有问题，先维持现状，因为反序列化用不到
-        result.params = HashMap<UInt8, String>.deserialize(dms.get("params"))
+        // result.params = HashMap<UInt8, String>.deserialize(dms.get("params"))
         return result
     }
 

@@ -138,8 +138,8 @@ public class TestPGConn {
             socket.connect(timeout: cfg.connTimeout)
             startTls(socket, tlscfg)
         } catch (ex: Exception) {
-            println("testStartTls exception: ${ex}")
-            ex.printStackTrace()
+            // println("testStartTls exception: ${ex}")
+            // ex.printStackTrace()
             @Assert(false)
         }
         
@@ -154,8 +154,8 @@ public class TestPGConn {
             socket.connect(timeout: cfg.connTimeout)
             startTls(socket, tlscfg)
         } catch (ex: Exception) {
-            println("testStartTls exception: ${ex}")
-            ex.printStackTrace()
+            // println("testStartTls exception: ${ex}")
+            // ex.printStackTrace()
             @Assert(false)
         }        
     }
@@ -169,8 +169,8 @@ public class TestPGConn {
             var cfg: Config = getConfig()
             connect(cfg, "testConnect")
         } catch (ex: Exception) {
-            println("testConnect exception: ${ex}")
-            ex.printStackTrace()
+            // println("testConnect exception: ${ex}")
+            // ex.printStackTrace()
             @Assert(false)
         }
     }
@@ -183,8 +183,8 @@ public class TestPGConn {
             var cfg: Config = getConfig()
             connectDirect(cfg, cfg.host, cfg.port, "testConnectDirect")
         } catch (ex: Exception) {
-            println("testConnectDirect exception: ${ex}")
-            ex.printStackTrace()
+            // println("testConnectDirect exception: ${ex}")
+            // ex.printStackTrace()
             @Assert(false)
         }
     }
@@ -199,34 +199,34 @@ public class TestPGConn {
         {
             connect(1, cfg, cfg.host, cfg.port, 2, "testConnect2")
         } catch (ex: Exception) {
-            println("testConnect2 exception: ${ex}")
-            ex.printStackTrace()
+            // println("testConnect2 exception: ${ex}")
+            // ex.printStackTrace()
             @Assert(false)
         }
     }
 
-    // @TestCase
-    // func testSetSocketOps(): Unit {
-    //     var cfg: Config = getConfig()
+    @TestCase
+    func testSetSocketOps(): Unit {
+        var cfg: Config = getConfig()
 
-    //     var socket = TcpSocket(cfg.host, cfg.port)
-    //     let readTimeout = Duration.millisecond * 100
-    //     let writeTimeout = Duration.millisecond *200
-    //     let sendBufferSize = 4096
-    //     let receiveBufferSize = 2048
-    //     cfg.readTimeout = readTimeout
-    //     cfg.writeTimeout = writeTimeout
-    //     cfg.sendBufferSize = sendBufferSize
-    //     cfg.receiveBufferSize = receiveBufferSize
-    //     setSocketOps(socket, cfg, cfg.host, cfg.port)
+        var socket = TcpSocket(cfg.host, cfg.port)
+        let readTimeout = Duration.millisecond * 100
+        let writeTimeout = Duration.millisecond *200
+        let sendBufferSize = 4096
+        let receiveBufferSize = 2048
+        cfg.readTimeout = readTimeout
+        cfg.writeTimeout = writeTimeout
+        cfg.sendBufferSize = sendBufferSize
+        cfg.receiveBufferSize = receiveBufferSize
+        setSocketOps(socket, cfg, cfg.host, cfg.port)
 
-    //     @Assert(socket.readTimeout == readTimeout)
-    //     @Assert(socket.writeTimeout == writeTimeout)
-    //     println("socket.sendBufferSize:${socket.sendBufferSize} sendBufferSize:${sendBufferSize}")
-    //     @Assert(socket.sendBufferSize == sendBufferSize)
-    //     println("socket.receiveBufferSize:${socket.receiveBufferSize} receiveBufferSize:${receiveBufferSize}")
-    //     @Assert(socket.receiveBufferSize == receiveBufferSize)
-    // }
+        @Assert(socket.readTimeout == readTimeout)
+        @Assert(socket.writeTimeout == writeTimeout)
+        // println("socket.sendBufferSize:${socket.sendBufferSize} sendBufferSize:${sendBufferSize}")
+        // @Assert(socket.sendBufferSize == sendBufferSize)
+        // println("socket.receiveBufferSize:${socket.receiveBufferSize} receiveBufferSize:${receiveBufferSize}")
+        // @Assert(socket.receiveBufferSize == receiveBufferSize)
+    }
 
     @TestCase
     func testConnect3(): Unit {
@@ -239,9 +239,53 @@ public class TestPGConn {
             let stream_conn = connect(cfg, cfg.host, cfg.port, "testConnect3")
             let pgConn = PgConn(1, cfg, stream_conn, cfg.host, cfg.port, 2)
             pgConn.startup()
+            @Assert(!pgConn.isClosed())
+            @Assert(0 < pgConn.toString().size)
+            pgConn.asyncClose()
         } catch (ex: Exception) {
-            println("testConnect3 exception: ${ex}")
-            ex.printStackTrace()
+            // println("testConnect3 exception: ${ex}")
+            // ex.printStackTrace()
+            @Assert(false)
+        }        
+    }
+
+    @TestCase
+    func testConnect4(): Unit {
+        // func connect(config: Config, selectedhost: String, selectedport: UInt16, info: String): StreamingSocket
+
+        var cfg: Config = getConfig()
+
+        try
+        {
+            let stream_conn = connect(cfg, cfg.host, cfg.port, "testConnect3")
+            let pgConn = PgConn(1, cfg, stream_conn, cfg.host, cfg.port, 2)
+            pgConn.startup()
+            @Assert(!pgConn.isClosed())
+
+            pgConn.addNotice(NoticeResponse())
+            @Assert(1 == pgConn.getAllNotices(NoticeResponse()).size)
+            @Assert(0 < pgConn.genStmtName().size)
+
+            pgConn.closeStmt("test")
+        } catch (ex: Exception) {
+            @Assert(false)
+        }        
+    }
+
+    @TestCase
+    func testExecParams(): Unit {
+        var cfg: Config = getConfig()
+
+        try
+        {
+            let stream_conn = connect(cfg, cfg.host, cfg.port, "testConnect3")
+            let pgConn = PgConn(1, cfg, stream_conn, cfg.host, cfg.port, 2)
+            pgConn.startup()
+
+            let result = pgConn.execParams("select id, updatetime, text1 from simpletest1 limit 1", 
+                Array<BindParameter>(0, {i: Int64 => BindParameter()}), Array<Int32>(0, {i: Int64 => 0}))
+            @Assert(!pgConn.isClosed())
+        } catch (ex: Exception) {
             @Assert(false)
         }        
     }
@@ -367,8 +411,8 @@ public class TestPGConn {
         try {
             pgConn.exec("select 'testExec'")
         } catch (e: SqlException) {
-            println("testExec exception: ${e}")
-            e.printStackTrace()
+            // println("testExec exception: ${e}")
+            // e.printStackTrace()
             @Assert(false)
         }
     }
@@ -404,8 +448,8 @@ public class TestPGConn {
                 case _ => @Assert(true)
             }   
         } catch (ex: SqlException) {
-            println("2 testLock exception: ${ex}")
-            ex.printStackTrace()
+            // println("2 testLock exception: ${ex}")
+            // ex.printStackTrace()
             @Assert(false)
         }
 
@@ -436,8 +480,8 @@ public class TestPGConn {
             pgConn.unlock("")
             pgConn.lock("")
         } catch (ex: SqlException) {
-            println("testUnLock exception: ${ex}")
-            ex.printStackTrace()
+            // println("testUnLock exception: ${ex}")
+            // ex.printStackTrace()
             @Assert(false)
         }
 
@@ -448,8 +492,8 @@ public class TestPGConn {
             pgConn.unlock("statement1")
             pgConn.lock("statement1")
         } catch (ex: SqlException) {
-            println("testUnLock exception: ${ex}")
-            ex.printStackTrace()
+            // println("testUnLock exception: ${ex}")
+            // ex.printStackTrace()
             @Assert(false)
         }
 
@@ -459,10 +503,24 @@ public class TestPGConn {
             pgConn.lock("statement1")
             pgConn.unlock("statement2")
 
-            println("testUnLock failed!")
+            // println("testUnLock failed!")
             @Assert(false)
         } catch (e: SqlException) {}
     }
 
+    @TestCase
+    func testResetToMasterConnection(): Unit {
+        try {
+            var cfg: Config = getConfig()
 
+            var stream_conn = connect(cfg, cfg.host, cfg.port, "testUnLock")
+            var pgConn = PgConn(1, cfg, stream_conn, cfg.host, cfg.port, 2)
+            let ignoreAddrs = ArrayList<(String, UInt16)>(1)
+
+            pgConn.curPort = 0u16
+            pgConn.resetToMasterConnection(ignoreAddrs)
+        } catch (e: SqlException) {
+            @Assert(false)
+        }        
+    }
 }

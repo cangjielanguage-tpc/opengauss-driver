@@ -21,7 +21,7 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
-package opengauss.test.driver
+package opengauss.driver
 
 import std.unittest.*
 import std.unittest.testmacro.*
@@ -29,7 +29,6 @@ import std.database.sql.*
 import std.time.*
 import std.sync.*
 import opengauss.utils.*
-import opengauss.driver.*
 
 @Test
 public class TestTransaction {
@@ -62,9 +61,9 @@ public class TestTransaction {
             var updatetime = DateTime.now()
             var text1 = "${id + " text1"}"
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             var updateresult = statement.update()
 
             // 保存点
@@ -76,9 +75,9 @@ public class TestTransaction {
             var updatetime2 = DateTime.now()
             var text2 = "${id2 + " text2"}"
 
-            statement.set<String>(1, id2)
-            statement.set<DateTime>(2, updatetime2)
-            statement.set<String>(3, text2)
+            statement.set<String>(0, id2)
+            statement.set<DateTime>(1, updatetime2)
+            statement.set<String>(2, text2)
             updateresult = statement.update()
             statement.close()
 
@@ -88,13 +87,13 @@ public class TestTransaction {
             var updatetimeGot = DateTime.UnixEpoch
             var text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             var queryResult = statement.query()
             var count: Int32 = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -114,13 +113,13 @@ public class TestTransaction {
             var updatetime2Got = DateTime.UnixEpoch
             var text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             var queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -148,13 +147,13 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -174,16 +173,17 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                // 预期是0行，不需要取值
+                // id2 = queryResult2.get<String>(0)
+                // updatetime2Got = queryResult2.get<DateTime>(1)
+                // text2Got = queryResult2.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
             statement.close()
@@ -197,16 +197,17 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                // 预期是0行，不需要取值
+                // id = queryResult.get<String>(0)
+                // updatetimeGot = queryResult.get<DateTime>(1)
+                // text1Got = queryResult.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
 
@@ -214,16 +215,17 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                // 预期是0行，不需要取值
+                // id2 = queryResult2.get<String>(0)
+                // updatetime2Got = queryResult2.get<DateTime>(1)
+                // text2Got = queryResult2.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
             statement.close()
@@ -264,9 +266,9 @@ public class TestTransaction {
             var updatetime = DateTime.now()
             var text1 = "${id + " text1"}"
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
@@ -279,9 +281,9 @@ public class TestTransaction {
             var updatetime2 = DateTime.now()
             var text2 = "${id2 + " text2"}"
 
-            statement.set<String>(1, id2)
-            statement.set<DateTime>(2, updatetime2)
-            statement.set<String>(3, text2)
+            statement.set<String>(0, id2)
+            statement.set<DateTime>(1, updatetime2)
+            statement.set<String>(2, text2)
             updateresult = statement.update()
             statement.close()
 
@@ -291,13 +293,13 @@ public class TestTransaction {
             var updatetimeGot = DateTime.UnixEpoch
             var text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             var queryResult = statement.query()
             var count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -317,13 +319,13 @@ public class TestTransaction {
             var updatetime2Got = DateTime.UnixEpoch
             var text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             var queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -353,13 +355,13 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -379,16 +381,17 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                // 预期是0行，不需要取值
+                // id2 = queryResult2.get<String>(0)
+                // updatetime2Got = queryResult2.get<DateTime>(1)
+                // text2Got = queryResult2.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
             statement.close()
@@ -430,9 +433,9 @@ public class TestTransaction {
             var updatetime = DateTime.now()
             var text1 = "${id + " text1"}"
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
@@ -445,9 +448,9 @@ public class TestTransaction {
             var updatetime2 = DateTime.now()
             var text2 = "${id2 + " text2"}"
 
-            statement.set<String>(1, id2)
-            statement.set<DateTime>(2, updatetime2)
-            statement.set<String>(3, text2)
+            statement.set<String>(0, id2)
+            statement.set<DateTime>(1, updatetime2)
+            statement.set<String>(2, text2)
             updateresult = statement.update()
             statement.close()
 
@@ -457,13 +460,13 @@ public class TestTransaction {
             var updatetimeGot = DateTime.UnixEpoch
             var text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             var queryResult = statement.query()
             var count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -483,13 +486,13 @@ public class TestTransaction {
             var updatetime2Got = DateTime.UnixEpoch
             var text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             var queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -528,16 +531,17 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                // 预期是0行，不需要取值
+                // id = queryResult.get<String>(0)
+                // updatetimeGot = queryResult.get<DateTime>(1)
+                // text1Got = queryResult.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
 
@@ -545,16 +549,17 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                // 预期是0行，不需要取值
+                // id2 = queryResult2.get<String>(0)
+                // updatetime2Got = queryResult2.get<DateTime>(1)
+                // text2Got = queryResult2.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
             statement.close()
@@ -596,9 +601,9 @@ public class TestTransaction {
             var updatetime = DateTime.now()
             var text1 = "${id + " text1"}"
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
@@ -611,9 +616,9 @@ public class TestTransaction {
             var updatetime2 = DateTime.now()
             var text2 = "${id2 + " text2"}"
 
-            statement.set<String>(1, id2)
-            statement.set<DateTime>(2, updatetime2)
-            statement.set<String>(3, text2)
+            statement.set<String>(0, id2)
+            statement.set<DateTime>(1, updatetime2)
+            statement.set<String>(2, text2)
             updateresult = statement.update()
             statement.close()
 
@@ -623,13 +628,13 @@ public class TestTransaction {
             var updatetimeGot = DateTime.UnixEpoch
             var text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             var queryResult = statement.query()
             var count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -649,13 +654,13 @@ public class TestTransaction {
             var updatetime2Got = DateTime.UnixEpoch
             var text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             var queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -685,13 +690,13 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -711,13 +716,13 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -777,9 +782,9 @@ public class TestTransaction {
             var text1 = "${id + " text1"}"
             atinsert = true
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             var updateresult = statement.update()
             // 因为是readonly transaction，因此插入数据应该会报错，所以如果能走到这里，那么则说明出现了问题
             @Assert(false)
@@ -827,9 +832,9 @@ public class TestTransaction {
             var updatetime = DateTime.now()
             var text1 = "${id + " text1"}"
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             var updateresult = statement.update()
 
             // 保存点
@@ -841,9 +846,9 @@ public class TestTransaction {
             var updatetime2 = DateTime.now()
             var text2 = "${id2 + " text2"}"
 
-            statement.set<String>(1, id2)
-            statement.set<DateTime>(2, updatetime2)
-            statement.set<String>(3, text2)
+            statement.set<String>(0, id2)
+            statement.set<DateTime>(1, updatetime2)
+            statement.set<String>(2, text2)
             updateresult = statement.update()
             statement.close()
 
@@ -853,13 +858,13 @@ public class TestTransaction {
             var updatetimeGot = DateTime.UnixEpoch
             var text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             var queryResult = statement.query()
             var count: Int32 = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -879,13 +884,13 @@ public class TestTransaction {
             var updatetime2Got = DateTime.UnixEpoch
             var text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             var queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -913,13 +918,13 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -939,16 +944,17 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                // 预期是0行，不需要取值
+                // id2 = queryResult2.get<String>(0)
+                // updatetime2Got = queryResult2.get<DateTime>(1)
+                // text2Got = queryResult2.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
             statement.close()
@@ -962,16 +968,17 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                // 预期是0行，不需要取值
+                // id = queryResult.get<String>(0)
+                // updatetimeGot = queryResult.get<DateTime>(1)
+                // text1Got = queryResult.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
 
@@ -979,16 +986,17 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                // 预期是0行，不需要取值
+                // id2 = queryResult2.get<String>(0)
+                // updatetime2Got = queryResult2.get<DateTime>(1)
+                // text2Got = queryResult2.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
             statement.close()
@@ -1035,9 +1043,9 @@ public class TestTransaction {
             var updatetime = DateTime.now()
             var text1 = "${id + " text1"}"
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
@@ -1050,9 +1058,9 @@ public class TestTransaction {
             var updatetime2 = DateTime.now()
             var text2 = "${id2 + " text2"}"
 
-            statement.set<String>(1, id2)
-            statement.set<DateTime>(2, updatetime2)
-            statement.set<String>(3, text2)
+            statement.set<String>(0, id2)
+            statement.set<DateTime>(1, updatetime2)
+            statement.set<String>(2, text2)
             updateresult = statement.update()
             statement.close()
 
@@ -1062,13 +1070,13 @@ public class TestTransaction {
             var updatetimeGot = DateTime.UnixEpoch
             var text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             var queryResult = statement.query()
             var count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -1088,13 +1096,13 @@ public class TestTransaction {
             var updatetime2Got = DateTime.UnixEpoch
             var text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             var queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -1124,13 +1132,13 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -1150,16 +1158,17 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                // 预期是0行，不需要取值
+                // id2 = queryResult2.get<String>(0)
+                // updatetime2Got = queryResult2.get<DateTime>(1)
+                // text2Got = queryResult2.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
             statement.close()
@@ -1207,9 +1216,9 @@ public class TestTransaction {
             var updatetime = DateTime.now()
             var text1 = "${id + " text1"}"
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
@@ -1222,9 +1231,9 @@ public class TestTransaction {
             var updatetime2 = DateTime.now()
             var text2 = "${id2 + " text2"}"
 
-            statement.set<String>(1, id2)
-            statement.set<DateTime>(2, updatetime2)
-            statement.set<String>(3, text2)
+            statement.set<String>(0, id2)
+            statement.set<DateTime>(1, updatetime2)
+            statement.set<String>(2, text2)
             updateresult = statement.update()
             statement.close()
 
@@ -1234,13 +1243,13 @@ public class TestTransaction {
             var updatetimeGot = DateTime.UnixEpoch
             var text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             var queryResult = statement.query()
             var count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -1260,13 +1269,13 @@ public class TestTransaction {
             var updatetime2Got = DateTime.UnixEpoch
             var text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             var queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -1305,16 +1314,17 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                // 预期是0行，不需要取值
+                // id = queryResult.get<String>(0)
+                // updatetimeGot = queryResult.get<DateTime>(1)
+                // text1Got = queryResult.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
 
@@ -1322,16 +1332,17 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                // 预期是0行，不需要取值
+                // id2 = queryResult2.get<String>(0)
+                // updatetime2Got = queryResult2.get<DateTime>(1)
+                // text2Got = queryResult2.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
             statement.close()
@@ -1379,9 +1390,9 @@ public class TestTransaction {
             var updatetime = DateTime.now()
             var text1 = "${id + " text1"}"
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
@@ -1394,9 +1405,9 @@ public class TestTransaction {
             var updatetime2 = DateTime.now()
             var text2 = "${id2 + " text2"}"
 
-            statement.set<String>(1, id2)
-            statement.set<DateTime>(2, updatetime2)
-            statement.set<String>(3, text2)
+            statement.set<String>(0, id2)
+            statement.set<DateTime>(1, updatetime2)
+            statement.set<String>(2, text2)
             updateresult = statement.update()
             statement.close()
 
@@ -1406,13 +1417,13 @@ public class TestTransaction {
             var updatetimeGot = DateTime.UnixEpoch
             var text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             var queryResult = statement.query()
             var count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -1432,13 +1443,13 @@ public class TestTransaction {
             var updatetime2Got = DateTime.UnixEpoch
             var text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             var queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -1468,13 +1479,13 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -1494,13 +1505,13 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -1560,9 +1571,9 @@ public class TestTransaction {
             var updatetime = DateTime.now()
             var text1 = "${id + " text1"}"
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             var updateresult = statement.update()
 
             // 保存点
@@ -1574,9 +1585,9 @@ public class TestTransaction {
             var updatetime2 = DateTime.now()
             var text2 = "${id2 + " text2"}"
 
-            statement.set<String>(1, id2)
-            statement.set<DateTime>(2, updatetime2)
-            statement.set<String>(3, text2)
+            statement.set<String>(0, id2)
+            statement.set<DateTime>(1, updatetime2)
+            statement.set<String>(2, text2)
             updateresult = statement.update()
             statement.close()
 
@@ -1586,13 +1597,13 @@ public class TestTransaction {
             var updatetimeGot = DateTime.UnixEpoch
             var text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             var queryResult = statement.query()
             var count: Int32 = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -1612,13 +1623,13 @@ public class TestTransaction {
             var updatetime2Got = DateTime.UnixEpoch
             var text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             var queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -1646,13 +1657,13 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -1672,16 +1683,17 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                // 预期是0行，不需要取值
+                // id2 = queryResult2.get<String>(0)
+                // updatetime2Got = queryResult2.get<DateTime>(1)
+                // text2Got = queryResult2.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
             statement.close()
@@ -1695,16 +1707,17 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                // 预期是0行，不需要取值
+                // id = queryResult.get<String>(0)
+                // updatetimeGot = queryResult.get<DateTime>(1)
+                // text1Got = queryResult.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
 
@@ -1712,16 +1725,17 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                // 预期是0行，不需要取值
+                // id2 = queryResult2.get<String>(0)
+                // updatetime2Got = queryResult2.get<DateTime>(1)
+                // text2Got = queryResult2.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
             statement.close()
@@ -1768,9 +1782,9 @@ public class TestTransaction {
             var updatetime = DateTime.now()
             var text1 = "${id + " text1"}"
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
@@ -1783,9 +1797,9 @@ public class TestTransaction {
             var updatetime2 = DateTime.now()
             var text2 = "${id2 + " text2"}"
 
-            statement.set<String>(1, id2)
-            statement.set<DateTime>(2, updatetime2)
-            statement.set<String>(3, text2)
+            statement.set<String>(0, id2)
+            statement.set<DateTime>(1, updatetime2)
+            statement.set<String>(2, text2)
             updateresult = statement.update()
             statement.close()
 
@@ -1795,13 +1809,13 @@ public class TestTransaction {
             var updatetimeGot = DateTime.UnixEpoch
             var text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             var queryResult = statement.query()
             var count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -1821,13 +1835,13 @@ public class TestTransaction {
             var updatetime2Got = DateTime.UnixEpoch
             var text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             var queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -1857,13 +1871,13 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -1883,16 +1897,17 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                // 预期是0行，不需要取值
+                // id2 = queryResult2.get<String>(0)
+                // updatetime2Got = queryResult2.get<DateTime>(1)
+                // text2Got = queryResult2.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
             statement.close()
@@ -1940,9 +1955,9 @@ public class TestTransaction {
             var updatetime = DateTime.now()
             var text1 = "${id + " text1"}"
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
@@ -1955,9 +1970,9 @@ public class TestTransaction {
             var updatetime2 = DateTime.now()
             var text2 = "${id2 + " text2"}"
 
-            statement.set<String>(1, id2)
-            statement.set<DateTime>(2, updatetime2)
-            statement.set<String>(3, text2)
+            statement.set<String>(0, id2)
+            statement.set<DateTime>(1, updatetime2)
+            statement.set<String>(2, text2)
             updateresult = statement.update()
             statement.close()
 
@@ -1967,13 +1982,13 @@ public class TestTransaction {
             var updatetimeGot = DateTime.UnixEpoch
             var text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             var queryResult = statement.query()
             var count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -1993,13 +2008,13 @@ public class TestTransaction {
             var updatetime2Got = DateTime.UnixEpoch
             var text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             var queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -2038,16 +2053,17 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                // 预期是0行，不需要取值
+                // id = queryResult.get<String>(0)
+                // updatetimeGot = queryResult.get<DateTime>(1)
+                // text1Got = queryResult.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
 
@@ -2055,16 +2071,17 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                // 预期是0行，不需要取值
+                // id2 = queryResult2.get<String>(0)
+                // updatetime2Got = queryResult2.get<DateTime>(1)
+                // text2Got = queryResult2.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
             statement.close()
@@ -2112,9 +2129,9 @@ public class TestTransaction {
             var updatetime = DateTime.now()
             var text1 = "${id + " text1"}"
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
@@ -2127,9 +2144,9 @@ public class TestTransaction {
             var updatetime2 = DateTime.now()
             var text2 = "${id2 + " text2"}"
 
-            statement.set<String>(1, id2)
-            statement.set<DateTime>(2, updatetime2)
-            statement.set<String>(3, text2)
+            statement.set<String>(0, id2)
+            statement.set<DateTime>(1, updatetime2)
+            statement.set<String>(2, text2)
             updateresult = statement.update()
             statement.close()
 
@@ -2139,13 +2156,13 @@ public class TestTransaction {
             var updatetimeGot = DateTime.UnixEpoch
             var text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             var queryResult = statement.query()
             var count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -2165,13 +2182,13 @@ public class TestTransaction {
             var updatetime2Got = DateTime.UnixEpoch
             var text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             var queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -2201,13 +2218,13 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -2227,13 +2244,13 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -2293,9 +2310,9 @@ public class TestTransaction {
             var updatetime = DateTime.now()
             var text1 = "${id + " text1"}"
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             var updateresult = statement.update()
 
             // 保存点
@@ -2307,9 +2324,9 @@ public class TestTransaction {
             var updatetime2 = DateTime.now()
             var text2 = "${id2 + " text2"}"
 
-            statement.set<String>(1, id2)
-            statement.set<DateTime>(2, updatetime2)
-            statement.set<String>(3, text2)
+            statement.set<String>(0, id2)
+            statement.set<DateTime>(1, updatetime2)
+            statement.set<String>(2, text2)
             updateresult = statement.update()
             statement.close()
 
@@ -2319,13 +2336,13 @@ public class TestTransaction {
             var updatetimeGot = DateTime.UnixEpoch
             var text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             var queryResult = statement.query()
             var count: Int32 = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -2345,13 +2362,13 @@ public class TestTransaction {
             var updatetime2Got = DateTime.UnixEpoch
             var text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             var queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -2379,13 +2396,13 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -2405,16 +2422,17 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                // 预期是0行，不需要取值
+                // id2 = queryResult2.get<String>(0)
+                // updatetime2Got = queryResult2.get<DateTime>(1)
+                // text2Got = queryResult2.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
             statement.close()
@@ -2428,16 +2446,17 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                // 预期是0行，不需要取值
+                // id = queryResult.get<String>(0)
+                // updatetimeGot = queryResult.get<DateTime>(1)
+                // text1Got = queryResult.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
 
@@ -2445,16 +2464,17 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                // 预期是0行，不需要取值
+                // id2 = queryResult2.get<String>(0)
+                // updatetime2Got = queryResult2.get<DateTime>(1)
+                // text2Got = queryResult2.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
             statement.close()
@@ -2501,9 +2521,9 @@ public class TestTransaction {
             var updatetime = DateTime.now()
             var text1 = "${id + " text1"}"
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
@@ -2516,9 +2536,9 @@ public class TestTransaction {
             var updatetime2 = DateTime.now()
             var text2 = "${id2 + " text2"}"
 
-            statement.set<String>(1, id2)
-            statement.set<DateTime>(2, updatetime2)
-            statement.set<String>(3, text2)
+            statement.set<String>(0, id2)
+            statement.set<DateTime>(1, updatetime2)
+            statement.set<String>(2, text2)
             updateresult = statement.update()
             statement.close()
 
@@ -2528,13 +2548,13 @@ public class TestTransaction {
             var updatetimeGot = DateTime.UnixEpoch
             var text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             var queryResult = statement.query()
             var count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -2554,13 +2574,13 @@ public class TestTransaction {
             var updatetime2Got = DateTime.UnixEpoch
             var text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             var queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -2590,13 +2610,13 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -2616,16 +2636,17 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                // 预期是0行，不需要取值
+                // id2 = queryResult2.get<String>(0)
+                // updatetime2Got = queryResult2.get<DateTime>(1)
+                // text2Got = queryResult2.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
             statement.close()
@@ -2673,9 +2694,9 @@ public class TestTransaction {
             var updatetime = DateTime.now()
             var text1 = "${id + " text1"}"
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
@@ -2688,9 +2709,9 @@ public class TestTransaction {
             var updatetime2 = DateTime.now()
             var text2 = "${id2 + " text2"}"
 
-            statement.set<String>(1, id2)
-            statement.set<DateTime>(2, updatetime2)
-            statement.set<String>(3, text2)
+            statement.set<String>(0, id2)
+            statement.set<DateTime>(1, updatetime2)
+            statement.set<String>(2, text2)
             updateresult = statement.update()
             statement.close()
 
@@ -2700,13 +2721,13 @@ public class TestTransaction {
             var updatetimeGot = DateTime.UnixEpoch
             var text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             var queryResult = statement.query()
             var count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -2726,13 +2747,13 @@ public class TestTransaction {
             var updatetime2Got = DateTime.UnixEpoch
             var text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             var queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -2771,16 +2792,17 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                // 预期是0行，不需要取值
+                // id = queryResult.get<String>(0)
+                // updatetimeGot = queryResult.get<DateTime>(1)
+                // text1Got = queryResult.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
 
@@ -2788,16 +2810,17 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                // 预期是0行，不需要取值
+                // id2 = queryResult2.get<String>(0)
+                // updatetime2Got = queryResult2.get<DateTime>(1)
+                // text2Got = queryResult2.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
             statement.close()
@@ -2845,9 +2868,9 @@ public class TestTransaction {
             var updatetime = DateTime.now()
             var text1 = "${id + " text1"}"
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
@@ -2860,9 +2883,9 @@ public class TestTransaction {
             var updatetime2 = DateTime.now()
             var text2 = "${id2 + " text2"}"
 
-            statement.set<String>(1, id2)
-            statement.set<DateTime>(2, updatetime2)
-            statement.set<String>(3, text2)
+            statement.set<String>(0, id2)
+            statement.set<DateTime>(1, updatetime2)
+            statement.set<String>(2, text2)
             updateresult = statement.update()
             statement.close()
 
@@ -2872,13 +2895,13 @@ public class TestTransaction {
             var updatetimeGot = DateTime.UnixEpoch
             var text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             var queryResult = statement.query()
             var count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -2898,13 +2921,13 @@ public class TestTransaction {
             var updatetime2Got = DateTime.UnixEpoch
             var text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             var queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -2934,13 +2957,13 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -2960,13 +2983,13 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -3026,9 +3049,9 @@ public class TestTransaction {
             var updatetime = DateTime.now()
             var text1 = "${id + " text1"}"
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             var updateresult = statement.update()
 
             // 保存点
@@ -3040,9 +3063,9 @@ public class TestTransaction {
             var updatetime2 = DateTime.now()
             var text2 = "${id2 + " text2"}"
 
-            statement.set<String>(1, id2)
-            statement.set<DateTime>(2, updatetime2)
-            statement.set<String>(3, text2)
+            statement.set<String>(0, id2)
+            statement.set<DateTime>(1, updatetime2)
+            statement.set<String>(2, text2)
             updateresult = statement.update()
             statement.close()
 
@@ -3052,13 +3075,13 @@ public class TestTransaction {
             var updatetimeGot = DateTime.UnixEpoch
             var text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             var queryResult = statement.query()
             var count: Int32 = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -3078,13 +3101,13 @@ public class TestTransaction {
             var updatetime2Got = DateTime.UnixEpoch
             var text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             var queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -3112,13 +3135,13 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -3138,16 +3161,17 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                // 预期是0行，不需要取值
+                // id2 = queryResult2.get<String>(0)
+                // updatetime2Got = queryResult2.get<DateTime>(1)
+                // text2Got = queryResult2.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
             statement.close()
@@ -3161,16 +3185,17 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                // 预期是0行，不需要取值
+                // id = queryResult.get<String>(0)
+                // updatetimeGot = queryResult.get<DateTime>(1)
+                // text1Got = queryResult.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
 
@@ -3178,16 +3203,17 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                // 预期是0行，不需要取值
+                // id2 = queryResult2.get<String>(0)
+                // updatetime2Got = queryResult2.get<DateTime>(1)
+                // text2Got = queryResult2.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
             statement.close()
@@ -3234,9 +3260,9 @@ public class TestTransaction {
             var updatetime = DateTime.now()
             var text1 = "${id + " text1"}"
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
@@ -3249,9 +3275,9 @@ public class TestTransaction {
             var updatetime2 = DateTime.now()
             var text2 = "${id2 + " text2"}"
 
-            statement.set<String>(1, id2)
-            statement.set<DateTime>(2, updatetime2)
-            statement.set<String>(3, text2)
+            statement.set<String>(0, id2)
+            statement.set<DateTime>(1, updatetime2)
+            statement.set<String>(2, text2)
             updateresult = statement.update()
             statement.close()
 
@@ -3261,13 +3287,13 @@ public class TestTransaction {
             var updatetimeGot = DateTime.UnixEpoch
             var text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             var queryResult = statement.query()
             var count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -3287,13 +3313,13 @@ public class TestTransaction {
             var updatetime2Got = DateTime.UnixEpoch
             var text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             var queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -3323,13 +3349,13 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -3349,16 +3375,17 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                // 预期是0行，不需要取值
+                // id2 = queryResult2.get<String>(0)
+                // updatetime2Got = queryResult2.get<DateTime>(1)
+                // text2Got = queryResult2.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
             statement.close()
@@ -3406,9 +3433,9 @@ public class TestTransaction {
             var updatetime = DateTime.now()
             var text1 = "${id + " text1"}"
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
@@ -3421,9 +3448,9 @@ public class TestTransaction {
             var updatetime2 = DateTime.now()
             var text2 = "${id2 + " text2"}"
 
-            statement.set<String>(1, id2)
-            statement.set<DateTime>(2, updatetime2)
-            statement.set<String>(3, text2)
+            statement.set<String>(0, id2)
+            statement.set<DateTime>(1, updatetime2)
+            statement.set<String>(2, text2)
             updateresult = statement.update()
             statement.close()
 
@@ -3433,13 +3460,13 @@ public class TestTransaction {
             var updatetimeGot = DateTime.UnixEpoch
             var text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             var queryResult = statement.query()
             var count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -3459,13 +3486,13 @@ public class TestTransaction {
             var updatetime2Got = DateTime.UnixEpoch
             var text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             var queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -3504,16 +3531,17 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                // 预期是0行，不需要取值
+                // id = queryResult.get<String>(0)
+                // updatetimeGot = queryResult.get<DateTime>(1)
+                // text1Got = queryResult.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
 
@@ -3521,16 +3549,17 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                // 预期是0行，不需要取值
+                // id2 = queryResult2.get<String>(0)
+                // updatetime2Got = queryResult2.get<DateTime>(1)
+                // text2Got = queryResult2.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
             statement.close()
@@ -3578,9 +3607,9 @@ public class TestTransaction {
             var updatetime = DateTime.now()
             var text1 = "${id + " text1"}"
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
@@ -3593,9 +3622,9 @@ public class TestTransaction {
             var updatetime2 = DateTime.now()
             var text2 = "${id2 + " text2"}"
 
-            statement.set<String>(1, id2)
-            statement.set<DateTime>(2, updatetime2)
-            statement.set<String>(3, text2)
+            statement.set<String>(0, id2)
+            statement.set<DateTime>(1, updatetime2)
+            statement.set<String>(2, text2)
             updateresult = statement.update()
             statement.close()
 
@@ -3605,13 +3634,13 @@ public class TestTransaction {
             var updatetimeGot = DateTime.UnixEpoch
             var text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             var queryResult = statement.query()
             var count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -3631,13 +3660,13 @@ public class TestTransaction {
             var updatetime2Got = DateTime.UnixEpoch
             var text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             var queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -3667,13 +3696,13 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -3693,13 +3722,13 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -3759,9 +3788,9 @@ public class TestTransaction {
             var updatetime = DateTime.now()
             var text1 = "${id + " text1"}"
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             var updateresult = statement.update()
 
             // 保存点
@@ -3773,9 +3802,9 @@ public class TestTransaction {
             var updatetime2 = DateTime.now()
             var text2 = "${id2 + " text2"}"
 
-            statement.set<String>(1, id2)
-            statement.set<DateTime>(2, updatetime2)
-            statement.set<String>(3, text2)
+            statement.set<String>(0, id2)
+            statement.set<DateTime>(1, updatetime2)
+            statement.set<String>(2, text2)
             updateresult = statement.update()
             statement.close()
 
@@ -3785,13 +3814,13 @@ public class TestTransaction {
             var updatetimeGot = DateTime.UnixEpoch
             var text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             var queryResult = statement.query()
             var count: Int32 = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -3811,13 +3840,13 @@ public class TestTransaction {
             var updatetime2Got = DateTime.UnixEpoch
             var text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             var queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -3845,13 +3874,13 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -3871,16 +3900,17 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                // 预期是0行，不需要取值
+                // id2 = queryResult2.get<String>(0)
+                // updatetime2Got = queryResult2.get<DateTime>(1)
+                // text2Got = queryResult2.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
             statement.close()
@@ -3894,16 +3924,17 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                // 预期是0行，不需要取值
+                // id = queryResult.get<String>(0)
+                // updatetimeGot = queryResult.get<DateTime>(1)
+                // text1Got = queryResult.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
 
@@ -3911,16 +3942,17 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                // 预期是0行，不需要取值
+                // id2 = queryResult2.get<String>(0)
+                // updatetime2Got = queryResult2.get<DateTime>(1)
+                // text2Got = queryResult2.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
             statement.close()
@@ -3967,9 +3999,9 @@ public class TestTransaction {
             var updatetime = DateTime.now()
             var text1 = "${id + " text1"}"
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
@@ -3982,9 +4014,9 @@ public class TestTransaction {
             var updatetime2 = DateTime.now()
             var text2 = "${id2 + " text2"}"
 
-            statement.set<String>(1, id2)
-            statement.set<DateTime>(2, updatetime2)
-            statement.set<String>(3, text2)
+            statement.set<String>(0, id2)
+            statement.set<DateTime>(1, updatetime2)
+            statement.set<String>(2, text2)
             updateresult = statement.update()
             statement.close()
 
@@ -3994,13 +4026,13 @@ public class TestTransaction {
             var updatetimeGot = DateTime.UnixEpoch
             var text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             var queryResult = statement.query()
             var count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -4020,13 +4052,13 @@ public class TestTransaction {
             var updatetime2Got = DateTime.UnixEpoch
             var text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             var queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -4056,13 +4088,13 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -4082,16 +4114,17 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                // 预期是0行，不需要取值
+                // id2 = queryResult2.get<String>(0)
+                // updatetime2Got = queryResult2.get<DateTime>(1)
+                // text2Got = queryResult2.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
             statement.close()
@@ -4139,9 +4172,9 @@ public class TestTransaction {
             var updatetime = DateTime.now()
             var text1 = "${id + " text1"}"
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
@@ -4154,9 +4187,9 @@ public class TestTransaction {
             var updatetime2 = DateTime.now()
             var text2 = "${id2 + " text2"}"
 
-            statement.set<String>(1, id2)
-            statement.set<DateTime>(2, updatetime2)
-            statement.set<String>(3, text2)
+            statement.set<String>(0, id2)
+            statement.set<DateTime>(1, updatetime2)
+            statement.set<String>(2, text2)
             updateresult = statement.update()
             statement.close()
 
@@ -4166,13 +4199,13 @@ public class TestTransaction {
             var updatetimeGot = DateTime.UnixEpoch
             var text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             var queryResult = statement.query()
             var count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -4192,13 +4225,13 @@ public class TestTransaction {
             var updatetime2Got = DateTime.UnixEpoch
             var text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             var queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -4237,16 +4270,17 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                // 预期是0行，不需要取值
+                // id = queryResult.get<String>(0)
+                // updatetimeGot = queryResult.get<DateTime>(1)
+                // text1Got = queryResult.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
 
@@ -4254,16 +4288,17 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                // 预期是0行，不需要取值
+                // id2 = queryResult2.get<String>(0)
+                // updatetime2Got = queryResult2.get<DateTime>(1)
+                // text2Got = queryResult2.get<String>(2)
 
                 @Assert(false)
-                count++
+                // count++
             }
             @Assert(count == 0)
             statement.close()
@@ -4311,9 +4346,9 @@ public class TestTransaction {
             var updatetime = DateTime.now()
             var text1 = "${id + " text1"}"
 
-            statement.set<String>(1, id)
-            statement.set<DateTime>(2, updatetime)
-            statement.set<String>(3, text1)
+            statement.set<String>(0, id)
+            statement.set<DateTime>(1, updatetime)
+            statement.set<String>(2, text1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
 
@@ -4326,9 +4361,9 @@ public class TestTransaction {
             var updatetime2 = DateTime.now()
             var text2 = "${id2 + " text2"}"
 
-            statement.set<String>(1, id2)
-            statement.set<DateTime>(2, updatetime2)
-            statement.set<String>(3, text2)
+            statement.set<String>(0, id2)
+            statement.set<DateTime>(1, updatetime2)
+            statement.set<String>(2, text2)
             updateresult = statement.update()
             statement.close()
 
@@ -4338,13 +4373,13 @@ public class TestTransaction {
             var updatetimeGot = DateTime.UnixEpoch
             var text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             var queryResult = statement.query()
             var count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -4364,13 +4399,13 @@ public class TestTransaction {
             var updatetime2Got = DateTime.UnixEpoch
             var text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             var queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")
@@ -4400,13 +4435,13 @@ public class TestTransaction {
             updatetimeGot = DateTime.UnixEpoch
             text1Got = ""
 
-            statement.set<String>(1, id)
+            statement.set<String>(0, id)
             queryResult = statement.query()
             count = 0
             while (queryResult.next()) {
-                id = queryResult.get<String>(1)
-                updatetimeGot = queryResult.get<DateTime>(2)
-                text1Got = queryResult.get<String>(3)
+                id = queryResult.get<String>(0)
+                updatetimeGot = queryResult.get<DateTime>(1)
+                text1Got = queryResult.get<String>(2)
 
                 println("updatetimeGot=${updatetimeGot} updatetime=${updatetime}")
                 println("text1Got=${text1Got} text1=${text1}")
@@ -4426,13 +4461,13 @@ public class TestTransaction {
             updatetime2Got = DateTime.UnixEpoch
             text2Got = ""
 
-            statement.set<String>(1, id2)
+            statement.set<String>(0, id2)
             queryResult2 = statement.query()
             count = 0
             while (queryResult2.next()) {
-                id2 = queryResult2.get<String>(1)
-                updatetime2Got = queryResult2.get<DateTime>(2)
-                text2Got = queryResult2.get<String>(3)
+                id2 = queryResult2.get<String>(0)
+                updatetime2Got = queryResult2.get<DateTime>(1)
+                text2Got = queryResult2.get<String>(2)
 
                 println("updatetime2Got=${updatetime2Got} updatetime2=${updatetime2}")
                 println("text2Got=${text2Got} text2=${text2}")

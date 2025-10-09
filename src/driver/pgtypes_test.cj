@@ -21,7 +21,7 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
-package opengauss.test.sqltypes
+package opengauss.driver
 
 import std.unittest.*
 import std.unittest.testmacro.*
@@ -29,7 +29,6 @@ import std.database.sql.*
 import std.io.*
 import std.time.*
 import std.convert.*
-import opengauss.driver.*
 import opengauss.utils.*
 
 @Test
@@ -72,22 +71,22 @@ public class TestTypes {
             var timestamp1 = "2020-01-05 01:10:11"
             var interval1 = "1000"
 
-            statement.set<String>(1, char1)
-            statement.set<String>(2, varchar1)
-            statement.set<String>(3, clob1)
-            statement.set<Array<Byte>>(4, blob1)
-            statement.set<String>(5, boolean1)
-            statement.set<String>(6, tinyint1)
-            statement.set<String>(7, smallint1)
-            statement.set<String>(8, integer1)
-            statement.set<String>(9, bigint1)
-            statement.set<String>(10, real1)
-            statement.set<String>(11, double1)
-            statement.set<String>(12, date1)
-            statement.set<String>(13, time1)
-            statement.set<String>(14, timetz1)
-            statement.set<String>(15, timestamp1)
-            statement.set<String>(16, interval1)
+            statement.set<String>(0, char1)
+            statement.set<String>(1, varchar1)
+            statement.set<String>(2, clob1)
+            statement.set<Array<Byte>>(3, blob1)
+            statement.set<String>(4, boolean1)
+            statement.set<String>(5, tinyint1)
+            statement.set<String>(6, smallint1)
+            statement.set<String>(7, integer1)
+            statement.set<String>(8, bigint1)
+            statement.set<String>(9, real1)
+            statement.set<String>(10, double1)
+            statement.set<String>(11, date1)
+            statement.set<String>(12, time1)
+            statement.set<String>(13, timetz1)
+            statement.set<String>(14, timestamp1)
+            statement.set<String>(15, interval1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             statement.close()
@@ -111,26 +110,26 @@ public class TestTypes {
             var timestamp1Got = ""
             var interval1Got = ""
 
-            statement.set<String>(1, varchar1)
+            statement.set<String>(0, varchar1)
             let queryResult = statement.query()
             var count = 0
             while (queryResult.next()) {
-                char1Got = queryResult.get<String>(1)
-                varchar1Got = queryResult.get<String>(2)
-                clob1Got = queryResult.get<String>(3)
-                blob1Got = queryResult.get<String>(4)
-                boolean1Got = queryResult.get<String>(5)
-                tinyint1Got = queryResult.get<String>(6)
-                smallint1Got = queryResult.get<String>(7)
-                integer1Got = queryResult.get<String>(8)
-                bigint1Got = queryResult.get<String>(9)
-                real1Got = queryResult.get<String>(10)
-                double1Got = queryResult.get<String>(11)
-                date1Got = queryResult.get<String>(12)
-                time1Got = queryResult.get<String>(13)
-                timetz1Got = queryResult.get<String>(14)
-                timestamp1Got = queryResult.get<String>(15)
-                interval1Got = queryResult.get<String>(16)
+                char1Got = queryResult.get<String>(0)
+                varchar1Got = queryResult.get<String>(1)
+                clob1Got = queryResult.get<String>(2)
+                blob1Got = queryResult.get<String>(3)
+                boolean1Got = queryResult.get<String>(4)
+                tinyint1Got = queryResult.get<String>(5)
+                smallint1Got = queryResult.get<String>(6)
+                integer1Got = queryResult.get<String>(7)
+                bigint1Got = queryResult.get<String>(8)
+                real1Got = queryResult.get<String>(9)
+                double1Got = queryResult.get<String>(10)
+                date1Got = queryResult.get<String>(11)
+                time1Got = queryResult.get<String>(12)
+                timetz1Got = queryResult.get<String>(13)
+                timestamp1Got = queryResult.get<String>(14)
+                interval1Got = queryResult.get<String>(15)
 
                 @Assert(char1Got.toString().trimAscii() == char1.toString().trimAscii())
                 @Assert(varchar1Got.toString() == varchar1.toString())
@@ -169,7 +168,7 @@ public class TestTypes {
             sql = "delete from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
 
-            statement.set<String>(1, varchar1)
+            statement.set<String>(0, varchar1)
             statement.update()
             statement.close()
         } catch (ex: Exception) {
@@ -216,22 +215,22 @@ public class TestTypes {
             var timestamp1 = "2020-01-05 01:10:11"
             var interval1 = "1000"
 
-            statement.set<String>(1, char1)
-            statement.set<String>(2, varchar1)
-            statement.set<String>(3, clob1)
-            statement.set<Array<Byte>>(4, blob1)
-            statement.set<String>(5, boolean1)
-            statement.set<String>(6, tinyint1)
-            statement.set<String>(7, smallint1)
-            statement.set<String>(8, integer1)
-            statement.set<String>(9, bigint1)
-            statement.set<String>(10, real1)
-            statement.set<String>(11, double1)
-            statement.set<String>(12, date1)
-            statement.set<String>(13, time1)
-            statement.set<String>(14, timetz1)
-            statement.set<String>(15, timestamp1)
-            statement.set<String>(16, interval1)
+            statement.set<String>(0, char1)
+            statement.set<String>(1, varchar1)
+            statement.set<String>(2, clob1)
+            statement.set<Array<Byte>>(3, blob1)
+            statement.set<String>(4, boolean1)
+            statement.set<String>(5, tinyint1)
+            statement.set<String>(6, smallint1)
+            statement.set<String>(7, integer1)
+            statement.set<String>(8, bigint1)
+            statement.set<String>(9, real1)
+            statement.set<String>(10, double1)
+            statement.set<String>(11, date1)
+            statement.set<String>(12, time1)
+            statement.set<String>(13, timetz1)
+            statement.set<String>(14, timestamp1)
+            statement.set<String>(15, interval1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             statement.close()
@@ -255,26 +254,26 @@ public class TestTypes {
             var timestamp1Got = ""
             var interval1Got = ""
 
-            statement.set<String>(1, varchar1)
+            statement.set<String>(0, varchar1)
             let queryResult = statement.query()
             var count = 0
             while (queryResult.next()) {
-                char1Got = queryResult.get<String>(1)
-                varchar1Got = queryResult.get<String>(2)
-                clob1Got = queryResult.get<String>(3)
-                blob1Got = queryResult.get<String>(4)
-                boolean1Got = queryResult.get<String>(5)
-                tinyint1Got = queryResult.get<String>(6)
-                smallint1Got = queryResult.get<String>(7)
-                integer1Got = queryResult.get<String>(8)
-                bigint1Got = queryResult.get<String>(9)
-                real1Got = queryResult.get<String>(10)
-                double1Got = queryResult.get<String>(11)
-                date1Got = queryResult.get<String>(12)
-                time1Got = queryResult.get<String>(13)
-                timetz1Got = queryResult.get<String>(14)
-                timestamp1Got = queryResult.get<String>(15)
-                interval1Got = queryResult.get<String>(16)
+                char1Got = queryResult.get<String>(0)
+                varchar1Got = queryResult.get<String>(1)
+                clob1Got = queryResult.get<String>(2)
+                blob1Got = queryResult.get<String>(3)
+                boolean1Got = queryResult.get<String>(4)
+                tinyint1Got = queryResult.get<String>(5)
+                smallint1Got = queryResult.get<String>(6)
+                integer1Got = queryResult.get<String>(7)
+                bigint1Got = queryResult.get<String>(8)
+                real1Got = queryResult.get<String>(9)
+                double1Got = queryResult.get<String>(10)
+                date1Got = queryResult.get<String>(11)
+                time1Got = queryResult.get<String>(12)
+                timetz1Got = queryResult.get<String>(13)
+                timestamp1Got = queryResult.get<String>(14)
+                interval1Got = queryResult.get<String>(15)
 
                 @Assert(getString(char1Got).trimAscii() == getString(char1).trimAscii())
                 @Assert(getString(varchar1Got) == getString(varchar1))
@@ -313,7 +312,7 @@ public class TestTypes {
             sql = "delete from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
 
-            statement.set<String>(1, varchar1)
+            statement.set<String>(0, varchar1)
             statement.update()
             statement.close()
         } catch (ex: Exception) {
@@ -360,22 +359,22 @@ public class TestTypes {
             var timestamp1 = "2021-01-05 01:10:11"
             var interval1 = "2000"
 
-            statement.set<String>(1, char1)
-            statement.set<String>(2, varchar1)
-            statement.set<String>(3, clob1)
-            statement.set<Array<Byte>>(4, blob1)
-            statement.set<String>(5, boolean1)
-            statement.set<String>(6, tinyint1)
-            statement.set<String>(7, smallint1)
-            statement.set<String>(8, integer1)
-            statement.set<String>(9, bigint1)
-            statement.set<String>(10, real1)
-            statement.set<String>(11, double1)
-            statement.set<String>(12, date1)
-            statement.set<String>(13, time1)
-            statement.set<String>(14, timetz1)
-            statement.set<String>(15, timestamp1)
-            statement.set<String>(16, interval1)
+            statement.set<String>(0, char1)
+            statement.set<String>(1, varchar1)
+            statement.set<String>(2, clob1)
+            statement.set<Array<Byte>>(3, blob1)
+            statement.set<String>(4, boolean1)
+            statement.set<String>(5, tinyint1)
+            statement.set<String>(6, smallint1)
+            statement.set<String>(7, integer1)
+            statement.set<String>(8, bigint1)
+            statement.set<String>(9, real1)
+            statement.set<String>(10, double1)
+            statement.set<String>(11, date1)
+            statement.set<String>(12, time1)
+            statement.set<String>(13, timetz1)
+            statement.set<String>(14, timestamp1)
+            statement.set<String>(15, interval1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             statement.close()
@@ -399,26 +398,26 @@ public class TestTypes {
             var timestamp1Got = ""
             var interval1Got = ""
 
-            statement.set<String>(1, varchar1)
+            statement.set<String>(0, varchar1)
             let queryResult = statement.query()
             var count = 0
             while (queryResult.next()) {
-                char1Got = queryResult.get<String>(1)
-                varchar1Got = queryResult.get<String>(2)
-                clob1Got = queryResult.get<String>(3)
-                blob1Got = queryResult.get<String>(4)
-                boolean1Got = queryResult.get<String>(5)
-                tinyint1Got = queryResult.get<String>(6)
-                smallint1Got = queryResult.get<String>(7)
-                integer1Got = queryResult.get<String>(8)
-                bigint1Got = queryResult.get<String>(9)
-                real1Got = queryResult.get<String>(10)
-                double1Got = queryResult.get<String>(11)
-                date1Got = queryResult.get<String>(12)
-                time1Got = queryResult.get<String>(13)
-                timetz1Got = queryResult.get<String>(14)
-                timestamp1Got = queryResult.get<String>(15)
-                interval1Got = queryResult.get<String>(16)
+                char1Got = queryResult.get<String>(0)
+                varchar1Got = queryResult.get<String>(1)
+                clob1Got = queryResult.get<String>(2)
+                blob1Got = queryResult.get<String>(3)
+                boolean1Got = queryResult.get<String>(4)
+                tinyint1Got = queryResult.get<String>(5)
+                smallint1Got = queryResult.get<String>(6)
+                integer1Got = queryResult.get<String>(7)
+                bigint1Got = queryResult.get<String>(8)
+                real1Got = queryResult.get<String>(9)
+                double1Got = queryResult.get<String>(10)
+                date1Got = queryResult.get<String>(11)
+                time1Got = queryResult.get<String>(12)
+                timetz1Got = queryResult.get<String>(13)
+                timestamp1Got = queryResult.get<String>(14)
+                interval1Got = queryResult.get<String>(15)
 
                 @Assert(char1Got.toString().trimAscii() == char1.toString().trimAscii())
                 @Assert(varchar1Got.toString() == varchar1.toString())
@@ -457,7 +456,7 @@ public class TestTypes {
             sql = "delete from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
 
-            statement.set<String>(1, varchar1)
+            statement.set<String>(0, varchar1)
             statement.update()
             statement.close()
         } catch (ex: Exception) {
@@ -504,22 +503,22 @@ public class TestTypes {
             var timestamp1 = "2021-01-05 01:10:11"
             var interval1 = "2000"
 
-            statement.set<String>(1, char1)
-            statement.set<String>(2, varchar1)
-            statement.set<String>(3, clob1)
-            statement.set<Array<Byte>>(4, blob1)
-            statement.set<String>(5, boolean1)
-            statement.set<String>(6, tinyint1)
-            statement.set<String>(7, smallint1)
-            statement.set<String>(8, integer1)
-            statement.set<String>(9, bigint1)
-            statement.set<String>(10, real1)
-            statement.set<String>(11, double1)
-            statement.set<String>(12, date1)
-            statement.set<String>(13, time1)
-            statement.set<String>(14, timetz1)
-            statement.set<String>(15, timestamp1)
-            statement.set<String>(16, interval1)
+            statement.set<String>(0, char1)
+            statement.set<String>(1, varchar1)
+            statement.set<String>(2, clob1)
+            statement.set<Array<Byte>>(3, blob1)
+            statement.set<String>(4, boolean1)
+            statement.set<String>(5, tinyint1)
+            statement.set<String>(6, smallint1)
+            statement.set<String>(7, integer1)
+            statement.set<String>(8, bigint1)
+            statement.set<String>(9, real1)
+            statement.set<String>(10, double1)
+            statement.set<String>(11, date1)
+            statement.set<String>(12, time1)
+            statement.set<String>(13, timetz1)
+            statement.set<String>(14, timestamp1)
+            statement.set<String>(15, interval1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             statement.close()
@@ -543,26 +542,26 @@ public class TestTypes {
             var timestamp1Got = ""
             var interval1Got = ""
 
-            statement.set<String>(1, varchar1)
+            statement.set<String>(0, varchar1)
             let queryResult = statement.query()
             var count = 0
             while (queryResult.next()) {
-                char1Got = queryResult.get<String>(1)
-                varchar1Got = queryResult.get<String>(2)
-                clob1Got = queryResult.get<String>(3)
-                blob1Got = queryResult.get<String>(4)
-                boolean1Got = queryResult.get<String>(5)
-                tinyint1Got = queryResult.get<String>(6)
-                smallint1Got = queryResult.get<String>(7)
-                integer1Got = queryResult.get<String>(8)
-                bigint1Got = queryResult.get<String>(9)
-                real1Got = queryResult.get<String>(10)
-                double1Got = queryResult.get<String>(11)
-                date1Got = queryResult.get<String>(12)
-                time1Got = queryResult.get<String>(13)
-                timetz1Got = queryResult.get<String>(14)
-                timestamp1Got = queryResult.get<String>(15)
-                interval1Got = queryResult.get<String>(16)
+                char1Got = queryResult.get<String>(0)
+                varchar1Got = queryResult.get<String>(1)
+                clob1Got = queryResult.get<String>(2)
+                blob1Got = queryResult.get<String>(3)
+                boolean1Got = queryResult.get<String>(4)
+                tinyint1Got = queryResult.get<String>(5)
+                smallint1Got = queryResult.get<String>(6)
+                integer1Got = queryResult.get<String>(7)
+                bigint1Got = queryResult.get<String>(8)
+                real1Got = queryResult.get<String>(9)
+                double1Got = queryResult.get<String>(10)
+                date1Got = queryResult.get<String>(11)
+                time1Got = queryResult.get<String>(12)
+                timetz1Got = queryResult.get<String>(13)
+                timestamp1Got = queryResult.get<String>(14)
+                interval1Got = queryResult.get<String>(15)
 
                 @Assert(getString(char1Got).trimAscii() == getString(char1).trimAscii())
                 @Assert(getString(varchar1Got) == getString(varchar1))
@@ -601,7 +600,7 @@ public class TestTypes {
             sql = "delete from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
 
-            statement.set<String>(1, varchar1)
+            statement.set<String>(0, varchar1)
             statement.update()
             statement.close()
         } catch (ex: Exception) {
@@ -700,22 +699,22 @@ public class TestTypes {
             var interval1 = 
                 Duration.day * 23456 + Duration.hour * 13 + Duration.minute * 29 + Duration.second * 37
 
-            statement.set<InputStream>(1, char1)
-            statement.set<InputStream>(2, varchar1)
-            statement.set<InputStream>(3, clob1)
-            statement.set<Array<Byte>>(4, blob1)
-            statement.set<InputStream>(5, boolean1)
-            statement.set<InputStream>(6, tinyint1)
-            statement.set<InputStream>(7, smallint1)
-            statement.set<InputStream>(8, integer1)
-            statement.set<InputStream>(9, bigint1)
-            statement.set<InputStream>(10, real1)
-            statement.set<InputStream>(11, double1)
-            statement.set<DateTime>(12, date1)
-            statement.set<DateTime>(13, time1)
-            statement.set<DateTime>(14, timetz1)
-            statement.set<DateTime>(15, timestamp1)
-            statement.set<Duration>(16, interval1)
+            statement.set<InputStream>(0, char1)
+            statement.set<InputStream>(1, varchar1)
+            statement.set<InputStream>(2, clob1)
+            statement.set<Array<Byte>>(3, blob1)
+            statement.set<InputStream>(4, boolean1)
+            statement.set<InputStream>(5, tinyint1)
+            statement.set<InputStream>(6, smallint1)
+            statement.set<InputStream>(7, integer1)
+            statement.set<InputStream>(8, bigint1)
+            statement.set<InputStream>(9, real1)
+            statement.set<InputStream>(10, double1)
+            statement.set<DateTime>(11, date1)
+            statement.set<DateTime>(12, time1)
+            statement.set<DateTime>(13, timetz1)
+            statement.set<DateTime>(14, timestamp1)
+            statement.set<Duration>(15, interval1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             statement.close()
@@ -740,27 +739,27 @@ public class TestTypes {
             var timestamp1Got = tmp
             var interval1Got = tmp
 
-            statement.set<InputStream>(1, varchar1query)
+            statement.set<InputStream>(0, varchar1query)
             let queryResult = statement.query()
             let buffer = Array<Byte>(10000, repeat: 0)
             var count = 0
             while (queryResult.next()) {
-                char1Got = queryResult.get<InputStream>(1)
-                varchar1Got = queryResult.get<InputStream>(2)
-                clob1Got = queryResult.get<InputStream>(3)
-                blob1Got = queryResult.get<InputStream>(4)
-                boolean1Got = queryResult.get<InputStream>(5)
-                tinyint1Got = queryResult.get<InputStream>(6)
-                smallint1Got = queryResult.get<InputStream>(7)
-                integer1Got = queryResult.get<InputStream>(8)
-                bigint1Got = queryResult.get<InputStream>(9)
-                real1Got = queryResult.get<InputStream>(10)
-                double1Got = queryResult.get<InputStream>(11)
-                date1Got = queryResult.get<InputStream>(12)
-                time1Got = queryResult.get<InputStream>(13)
-                timetz1Got = queryResult.get<InputStream>(14)
-                timestamp1Got = queryResult.get<InputStream>(15)
-                interval1Got = queryResult.get<InputStream>(16)
+                char1Got = queryResult.get<InputStream>(0)
+                varchar1Got = queryResult.get<InputStream>(1)
+                clob1Got = queryResult.get<InputStream>(2)
+                blob1Got = queryResult.get<InputStream>(3)
+                boolean1Got = queryResult.get<InputStream>(4)
+                tinyint1Got = queryResult.get<InputStream>(5)
+                smallint1Got = queryResult.get<InputStream>(6)
+                integer1Got = queryResult.get<InputStream>(7)
+                bigint1Got = queryResult.get<InputStream>(8)
+                real1Got = queryResult.get<InputStream>(9)
+                double1Got = queryResult.get<InputStream>(10)
+                date1Got = queryResult.get<InputStream>(11)
+                time1Got = queryResult.get<InputStream>(12)
+                timetz1Got = queryResult.get<InputStream>(13)
+                timestamp1Got = queryResult.get<InputStream>(14)
+                interval1Got = queryResult.get<InputStream>(15)
 
                 var tmpcmpstr = inputStreamToStringMax1024(char1Got)
                 println("${tmpcmpstr}==${char1value}")
@@ -834,7 +833,7 @@ public class TestTypes {
             varchar1querybas2.write(varchar1value.toArray())
             var varchar1query2 = varchar1querybas2
 
-            statement.set<InputStream>(1, varchar1query2)
+            statement.set<InputStream>(0, varchar1query2)
             statement.query()
             statement.close()
         } catch (ex: Exception) {
@@ -933,22 +932,22 @@ public class TestTypes {
             var interval1 = 
                 Duration.day * 23456 + Duration.hour * 13 + Duration.minute * 29 + Duration.second * 37
 
-            statement.set<InputStream>(1, char1)
-            statement.set<InputStream>(2, varchar1)
-            statement.set<InputStream>(3, clob1)
-            statement.set<Array<Byte>>(4, blob1)
-            statement.set<InputStream>(5, boolean1)
-            statement.set<InputStream>(6, tinyint1)
-            statement.set<InputStream>(7, smallint1)
-            statement.set<InputStream>(8, integer1)
-            statement.set<InputStream>(9, bigint1)
-            statement.set<InputStream>(10, real1)
-            statement.set<InputStream>(11, double1)
-            statement.set<DateTime>(12, date1)
-            statement.set<DateTime>(13, time1)
-            statement.set<DateTime>(14, timetz1)
-            statement.set<DateTime>(15, timestamp1)
-            statement.set<Duration>(16, interval1)
+            statement.set<InputStream>(0, char1)
+            statement.set<InputStream>(1, varchar1)
+            statement.set<InputStream>(2, clob1)
+            statement.set<Array<Byte>>(3, blob1)
+            statement.set<InputStream>(4, boolean1)
+            statement.set<InputStream>(5, tinyint1)
+            statement.set<InputStream>(6, smallint1)
+            statement.set<InputStream>(7, integer1)
+            statement.set<InputStream>(8, bigint1)
+            statement.set<InputStream>(9, real1)
+            statement.set<InputStream>(10, double1)
+            statement.set<DateTime>(11, date1)
+            statement.set<DateTime>(12, time1)
+            statement.set<DateTime>(13, timetz1)
+            statement.set<DateTime>(14, timestamp1)
+            statement.set<Duration>(15, interval1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             statement.close()
@@ -973,27 +972,27 @@ public class TestTypes {
             var timestamp1Got = tmp
             var interval1Got = tmp
 
-            statement.set<InputStream>(1, varchar1query)
+            statement.set<InputStream>(0, varchar1query)
             let queryResult = statement.query()
             let buffer = Array<Byte>(10000, repeat: 0)
             var count = 0
             while (queryResult.next()) {
-                char1Got = queryResult.get<InputStream>(1)
-                varchar1Got = queryResult.get<InputStream>(2)
-                clob1Got = queryResult.get<InputStream>(3)
-                blob1Got = queryResult.get<InputStream>(4)
-                boolean1Got = queryResult.get<InputStream>(5)
-                tinyint1Got = queryResult.get<InputStream>(6)
-                smallint1Got = queryResult.get<InputStream>(7)
-                integer1Got = queryResult.get<InputStream>(8)
-                bigint1Got = queryResult.get<InputStream>(9)
-                real1Got = queryResult.get<InputStream>(10)
-                double1Got = queryResult.get<InputStream>(11)
-                date1Got = queryResult.get<InputStream>(12)
-                time1Got = queryResult.get<InputStream>(13)
-                timetz1Got = queryResult.get<InputStream>(14)
-                timestamp1Got = queryResult.get<InputStream>(15)
-                interval1Got = queryResult.get<InputStream>(16)
+                char1Got = queryResult.get<InputStream>(0)
+                varchar1Got = queryResult.get<InputStream>(1)
+                clob1Got = queryResult.get<InputStream>(2)
+                blob1Got = queryResult.get<InputStream>(3)
+                boolean1Got = queryResult.get<InputStream>(4)
+                tinyint1Got = queryResult.get<InputStream>(5)
+                smallint1Got = queryResult.get<InputStream>(6)
+                integer1Got = queryResult.get<InputStream>(7)
+                bigint1Got = queryResult.get<InputStream>(8)
+                real1Got = queryResult.get<InputStream>(9)
+                double1Got = queryResult.get<InputStream>(10)
+                date1Got = queryResult.get<InputStream>(11)
+                time1Got = queryResult.get<InputStream>(12)
+                timetz1Got = queryResult.get<InputStream>(13)
+                timestamp1Got = queryResult.get<InputStream>(14)
+                interval1Got = queryResult.get<InputStream>(15)
 
                 var tmpcmpstr = inputStreamToStringMax1024(char1Got)
                 println("${tmpcmpstr}==${char1value}")
@@ -1067,7 +1066,7 @@ public class TestTypes {
             varchar1querybas2.write(varchar1value.toArray())
             var varchar1query2 = varchar1querybas2
 
-            statement.set<InputStream>(1, varchar1query2)
+            statement.set<InputStream>(0, varchar1query2)
             statement.query()
             statement.close()
         } catch (ex: Exception) {
@@ -1151,22 +1150,22 @@ public class TestTypes {
             var interval1 = 
                 Duration.day * 23456 + Duration.hour * 13 + Duration.minute * 29 + Duration.second * 37
 
-            statement.set<Array<Byte>>(1, char1)
-            statement.set<Array<Byte>>(2, varchar1)
-            statement.set<Array<Byte>>(3, clob1)
-            statement.set<Array<Byte>>(4, blob1)
-            statement.set<Array<Byte>>(5, boolean1)
-            statement.set<Array<Byte>>(6, tinyint1)
-            statement.set<Array<Byte>>(7, smallint1)
-            statement.set<Array<Byte>>(8, integer1)
-            statement.set<Array<Byte>>(9, bigint1)
-            statement.set<Array<Byte>>(10, real1)
-            statement.set<Array<Byte>>(11, double1)
-            statement.set<DateTime>(12, date1)
-            statement.set<DateTime>(13, time1)
-            statement.set<DateTime>(14, timetz1)
-            statement.set<DateTime>(15, timestamp1)
-            statement.set<Duration>(16, interval1)
+            statement.set<Array<Byte>>(0, char1)
+            statement.set<Array<Byte>>(1, varchar1)
+            statement.set<Array<Byte>>(2, clob1)
+            statement.set<Array<Byte>>(3, blob1)
+            statement.set<Array<Byte>>(4, boolean1)
+            statement.set<Array<Byte>>(5, tinyint1)
+            statement.set<Array<Byte>>(6, smallint1)
+            statement.set<Array<Byte>>(7, integer1)
+            statement.set<Array<Byte>>(8, bigint1)
+            statement.set<Array<Byte>>(9, real1)
+            statement.set<Array<Byte>>(10, double1)
+            statement.set<DateTime>(11, date1)
+            statement.set<DateTime>(12, time1)
+            statement.set<DateTime>(13, timetz1)
+            statement.set<DateTime>(14, timestamp1)
+            statement.set<Duration>(15, interval1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             statement.close()
@@ -1192,27 +1191,27 @@ public class TestTypes {
             var interval1Got = tmp
 
             
-            statement.set<Array<Byte>>(1, varchar1)
+            statement.set<Array<Byte>>(0, varchar1)
             let queryResult = statement.query()
             let buffer = Array<Byte>(10000, repeat: 0)
             var count = 0
             while (queryResult.next()) {
-                char1Got = queryResult.get<Array<Byte>>(1)
-                varchar1Got = queryResult.get<Array<Byte>>(2)
-                clob1Got = queryResult.get<Array<Byte>>(3)
-                blob1Got = queryResult.get<Array<Byte>>(4)
-                boolean1Got = queryResult.get<Array<Byte>>(5)
-                tinyint1Got = queryResult.get<Array<Byte>>(6)
-                smallint1Got = queryResult.get<Array<Byte>>(7)
-                integer1Got = queryResult.get<Array<Byte>>(8)
-                bigint1Got = queryResult.get<Array<Byte>>(9)
-                real1Got = queryResult.get<Array<Byte>>(10)
-                double1Got = queryResult.get<Array<Byte>>(11)
-                date1Got = queryResult.get<Array<Byte>>(12)
-                time1Got = queryResult.get<Array<Byte>>(13)
-                timetz1Got = queryResult.get<Array<Byte>>(14)
-                timestamp1Got = queryResult.get<Array<Byte>>(15)
-                interval1Got = queryResult.get<Array<Byte>>(16)
+                char1Got = queryResult.get<Array<Byte>>(0)
+                varchar1Got = queryResult.get<Array<Byte>>(1)
+                clob1Got = queryResult.get<Array<Byte>>(2)
+                blob1Got = queryResult.get<Array<Byte>>(3)
+                boolean1Got = queryResult.get<Array<Byte>>(4)
+                tinyint1Got = queryResult.get<Array<Byte>>(5)
+                smallint1Got = queryResult.get<Array<Byte>>(6)
+                integer1Got = queryResult.get<Array<Byte>>(7)
+                bigint1Got = queryResult.get<Array<Byte>>(8)
+                real1Got = queryResult.get<Array<Byte>>(9)
+                double1Got = queryResult.get<Array<Byte>>(10)
+                date1Got = queryResult.get<Array<Byte>>(11)
+                time1Got = queryResult.get<Array<Byte>>(12)
+                timetz1Got = queryResult.get<Array<Byte>>(13)
+                timestamp1Got = queryResult.get<Array<Byte>>(14)
+                interval1Got = queryResult.get<Array<Byte>>(15)
 
                 var tmpcmpstr = bytesToString(char1Got)
                 println("${tmpcmpstr}==${char1value}")
@@ -1283,7 +1282,7 @@ public class TestTypes {
             sql = "delete from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
 
-            statement.set<Array<Byte>>(1, varchar1)
+            statement.set<Array<Byte>>(0, varchar1)
             statement.update()
             statement.close()
         } catch (ex: Exception) {
@@ -1367,22 +1366,22 @@ public class TestTypes {
             var interval1 = 
                 Duration.day * 23456 + Duration.hour * 13 + Duration.minute * 29 + Duration.second * 37
 
-            statement.set<Array<Byte>>(1, char1)
-            statement.set<Array<Byte>>(2, varchar1)
-            statement.set<Array<Byte>>(3, clob1)
-            statement.set<Array<Byte>>(4, blob1)
-            statement.set<Array<Byte>>(5, boolean1)
-            statement.set<Array<Byte>>(6, tinyint1)
-            statement.set<Array<Byte>>(7, smallint1)
-            statement.set<Array<Byte>>(8, integer1)
-            statement.set<Array<Byte>>(9, bigint1)
-            statement.set<Array<Byte>>(10, real1)
-            statement.set<Array<Byte>>(11, double1)
-            statement.set<DateTime>(12, date1)
-            statement.set<DateTime>(13, time1)
-            statement.set<DateTime>(14, timetz1)
-            statement.set<DateTime>(15, timestamp1)
-            statement.set<Duration>(16, interval1)
+            statement.set<Array<Byte>>(0, char1)
+            statement.set<Array<Byte>>(1, varchar1)
+            statement.set<Array<Byte>>(2, clob1)
+            statement.set<Array<Byte>>(3, blob1)
+            statement.set<Array<Byte>>(4, boolean1)
+            statement.set<Array<Byte>>(5, tinyint1)
+            statement.set<Array<Byte>>(6, smallint1)
+            statement.set<Array<Byte>>(7, integer1)
+            statement.set<Array<Byte>>(8, bigint1)
+            statement.set<Array<Byte>>(9, real1)
+            statement.set<Array<Byte>>(10, double1)
+            statement.set<DateTime>(11, date1)
+            statement.set<DateTime>(12, time1)
+            statement.set<DateTime>(13, timetz1)
+            statement.set<DateTime>(14, timestamp1)
+            statement.set<Duration>(15, interval1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             statement.close()
@@ -1407,27 +1406,27 @@ public class TestTypes {
             var timestamp1Got = tmp
             var interval1Got = tmp
 
-            statement.set<Array<Byte>>(1, varchar1)
+            statement.set<Array<Byte>>(0, varchar1)
             let queryResult = statement.query()
             let buffer = Array<Byte>(10000, repeat: 0)
             var count = 0
             while (queryResult.next()) {
-                char1Got = queryResult.get<Array<Byte>>(1)
-                varchar1Got = queryResult.get<Array<Byte>>(2)
-                clob1Got = queryResult.get<Array<Byte>>(3)
-                blob1Got = queryResult.get<Array<Byte>>(4)
-                boolean1Got = queryResult.get<Array<Byte>>(5)
-                tinyint1Got = queryResult.get<Array<Byte>>(6)
-                smallint1Got = queryResult.get<Array<Byte>>(7)
-                integer1Got = queryResult.get<Array<Byte>>(8)
-                bigint1Got = queryResult.get<Array<Byte>>(9)
-                real1Got = queryResult.get<Array<Byte>>(10)
-                double1Got = queryResult.get<Array<Byte>>(11)
-                date1Got = queryResult.get<Array<Byte>>(12)
-                time1Got = queryResult.get<Array<Byte>>(13)
-                timetz1Got = queryResult.get<Array<Byte>>(14)
-                timestamp1Got = queryResult.get<Array<Byte>>(15)
-                interval1Got = queryResult.get<Array<Byte>>(16)
+                char1Got = queryResult.get<Array<Byte>>(0)
+                varchar1Got = queryResult.get<Array<Byte>>(1)
+                clob1Got = queryResult.get<Array<Byte>>(2)
+                blob1Got = queryResult.get<Array<Byte>>(3)
+                boolean1Got = queryResult.get<Array<Byte>>(4)
+                tinyint1Got = queryResult.get<Array<Byte>>(5)
+                smallint1Got = queryResult.get<Array<Byte>>(6)
+                integer1Got = queryResult.get<Array<Byte>>(7)
+                bigint1Got = queryResult.get<Array<Byte>>(8)
+                real1Got = queryResult.get<Array<Byte>>(9)
+                double1Got = queryResult.get<Array<Byte>>(10)
+                date1Got = queryResult.get<Array<Byte>>(11)
+                time1Got = queryResult.get<Array<Byte>>(12)
+                timetz1Got = queryResult.get<Array<Byte>>(13)
+                timestamp1Got = queryResult.get<Array<Byte>>(14)
+                interval1Got = queryResult.get<Array<Byte>>(15)
 
                 var tmpcmpstr = opBytesToString(char1Got)
                 println("${tmpcmpstr}==${char1value}")
@@ -1498,7 +1497,7 @@ public class TestTypes {
             sql = "delete from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
 
-            statement.set<Array<Byte>>(1, varchar1)
+            statement.set<Array<Byte>>(0, varchar1)
             statement.update()
             statement.close()
         } catch (ex: Exception) {
@@ -1582,22 +1581,22 @@ public class TestTypes {
             var interval1 = 
                 Duration.day * 23456 + Duration.hour * 13 + Duration.minute * 29 + Duration.second * 37
 
-            statement.set<Array<Byte>>(1, char1)
-            statement.set<Array<Byte>>(2, varchar1)
-            statement.set<Array<Byte>>(3, clob1)
-            statement.set<Array<Byte>>(4, blob1)
-            statement.set<Array<Byte>>(5, boolean1)
-            statement.set<Array<Byte>>(6, tinyint1)
-            statement.set<Array<Byte>>(7, smallint1)
-            statement.set<Array<Byte>>(8, integer1)
-            statement.set<Array<Byte>>(9, bigint1)
-            statement.set<Array<Byte>>(10, real1)
-            statement.set<Array<Byte>>(11, double1)
-            statement.set<DateTime>(12, date1)
-            statement.set<DateTime>(13, time1)
-            statement.set<DateTime>(14, timetz1)
-            statement.set<DateTime>(15, timestamp1)
-            statement.set<Duration>(16, interval1)
+            statement.set<Array<Byte>>(0, char1)
+            statement.set<Array<Byte>>(1, varchar1)
+            statement.set<Array<Byte>>(2, clob1)
+            statement.set<Array<Byte>>(3, blob1)
+            statement.set<Array<Byte>>(4, boolean1)
+            statement.set<Array<Byte>>(5, tinyint1)
+            statement.set<Array<Byte>>(6, smallint1)
+            statement.set<Array<Byte>>(7, integer1)
+            statement.set<Array<Byte>>(8, bigint1)
+            statement.set<Array<Byte>>(9, real1)
+            statement.set<Array<Byte>>(10, double1)
+            statement.set<DateTime>(11, date1)
+            statement.set<DateTime>(12, time1)
+            statement.set<DateTime>(13, timetz1)
+            statement.set<DateTime>(14, timestamp1)
+            statement.set<Duration>(15, interval1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             statement.close()
@@ -1622,27 +1621,27 @@ public class TestTypes {
             var timestamp1Got = tmp
             var interval1Got = tmp
 
-            statement.set<Array<Byte>>(1, varchar1)
+            statement.set<Array<Byte>>(0, varchar1)
             let queryResult = statement.query()
             let buffer = Array<Byte>(10000, repeat: 0)
             var count = 0
             while (queryResult.next()) {
-                char1Got = queryResult.get<Array<Byte>>(1)
-                varchar1Got = queryResult.get<Array<Byte>>(2)
-                clob1Got = queryResult.get<Array<Byte>>(3)
-                blob1Got = queryResult.get<Array<Byte>>(4)
-                boolean1Got = queryResult.get<Array<Byte>>(5)
-                tinyint1Got = queryResult.get<Array<Byte>>(6)
-                smallint1Got = queryResult.get<Array<Byte>>(7)
-                integer1Got = queryResult.get<Array<Byte>>(8)
-                bigint1Got = queryResult.get<Array<Byte>>(9)
-                real1Got = queryResult.get<Array<Byte>>(10)
-                double1Got = queryResult.get<Array<Byte>>(11)
-                date1Got = queryResult.get<Array<Byte>>(12)
-                time1Got = queryResult.get<Array<Byte>>(13)
-                timetz1Got = queryResult.get<Array<Byte>>(14)
-                timestamp1Got = queryResult.get<Array<Byte>>(15)
-                interval1Got = queryResult.get<Array<Byte>>(16)
+                char1Got = queryResult.get<Array<Byte>>(0)
+                varchar1Got = queryResult.get<Array<Byte>>(1)
+                clob1Got = queryResult.get<Array<Byte>>(2)
+                blob1Got = queryResult.get<Array<Byte>>(3)
+                boolean1Got = queryResult.get<Array<Byte>>(4)
+                tinyint1Got = queryResult.get<Array<Byte>>(5)
+                smallint1Got = queryResult.get<Array<Byte>>(6)
+                integer1Got = queryResult.get<Array<Byte>>(7)
+                bigint1Got = queryResult.get<Array<Byte>>(8)
+                real1Got = queryResult.get<Array<Byte>>(9)
+                double1Got = queryResult.get<Array<Byte>>(10)
+                date1Got = queryResult.get<Array<Byte>>(11)
+                time1Got = queryResult.get<Array<Byte>>(12)
+                timetz1Got = queryResult.get<Array<Byte>>(13)
+                timestamp1Got = queryResult.get<Array<Byte>>(14)
+                interval1Got = queryResult.get<Array<Byte>>(15)
 
                 var tmpcmpstr = bytesToString(char1Got)
                 println("${tmpcmpstr}==${char1value}")
@@ -1713,7 +1712,7 @@ public class TestTypes {
             sql = "delete from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
 
-            statement.set<Array<Byte>>(1, varchar1)
+            statement.set<Array<Byte>>(0, varchar1)
             statement.update()
             statement.close()
         } catch (ex: Exception) {
@@ -1797,22 +1796,22 @@ public class TestTypes {
             var interval1 = 
                 Duration.day * 23456 + Duration.hour * 13 + Duration.minute * 29 + Duration.second * 37
 
-            statement.set<Array<Byte>>(1, char1)
-            statement.set<Array<Byte>>(2, varchar1)
-            statement.set<Array<Byte>>(3, clob1)
-            statement.set<Array<Byte>>(4, blob1)
-            statement.set<Array<Byte>>(5, boolean1)
-            statement.set<Array<Byte>>(6, tinyint1)
-            statement.set<Array<Byte>>(7, smallint1)
-            statement.set<Array<Byte>>(8, integer1)
-            statement.set<Array<Byte>>(9, bigint1)
-            statement.set<Array<Byte>>(10, real1)
-            statement.set<Array<Byte>>(11, double1)
-            statement.set<DateTime>(12, date1)
-            statement.set<DateTime>(13, time1)
-            statement.set<DateTime>(14, timetz1)
-            statement.set<DateTime>(15, timestamp1)
-            statement.set<Duration>(16, interval1)
+            statement.set<Array<Byte>>(0, char1)
+            statement.set<Array<Byte>>(1, varchar1)
+            statement.set<Array<Byte>>(2, clob1)
+            statement.set<Array<Byte>>(3, blob1)
+            statement.set<Array<Byte>>(4, boolean1)
+            statement.set<Array<Byte>>(5, tinyint1)
+            statement.set<Array<Byte>>(6, smallint1)
+            statement.set<Array<Byte>>(7, integer1)
+            statement.set<Array<Byte>>(8, bigint1)
+            statement.set<Array<Byte>>(9, real1)
+            statement.set<Array<Byte>>(10, double1)
+            statement.set<DateTime>(11, date1)
+            statement.set<DateTime>(12, time1)
+            statement.set<DateTime>(13, timetz1)
+            statement.set<DateTime>(14, timestamp1)
+            statement.set<Duration>(15, interval1)
             var updateresult = statement.update()
             @Assert(updateresult.rowCount == 1)
             statement.close()
@@ -1837,27 +1836,27 @@ public class TestTypes {
             var timestamp1Got = tmp
             var interval1Got = tmp
 
-            statement.set<Array<Byte>>(1, varchar1)
+            statement.set<Array<Byte>>(0, varchar1)
             let queryResult = statement.query()
             let buffer = Array<Byte>(10000, repeat: 0)
             var count = 0
             while (queryResult.next()) {
-                char1Got = queryResult.get<Array<Byte>>(1)
-                varchar1Got = queryResult.get<Array<Byte>>(2)
-                clob1Got = queryResult.get<Array<Byte>>(3)
-                blob1Got = queryResult.get<Array<Byte>>(4)
-                boolean1Got = queryResult.get<Array<Byte>>(5)
-                tinyint1Got = queryResult.get<Array<Byte>>(6)
-                smallint1Got = queryResult.get<Array<Byte>>(7)
-                integer1Got = queryResult.get<Array<Byte>>(8)
-                bigint1Got = queryResult.get<Array<Byte>>(9)
-                real1Got = queryResult.get<Array<Byte>>(10)
-                double1Got = queryResult.get<Array<Byte>>(11)
-                date1Got = queryResult.get<Array<Byte>>(12)
-                time1Got = queryResult.get<Array<Byte>>(13)
-                timetz1Got = queryResult.get<Array<Byte>>(14)
-                timestamp1Got = queryResult.get<Array<Byte>>(15)
-                interval1Got = queryResult.get<Array<Byte>>(16)
+                char1Got = queryResult.get<Array<Byte>>(0)
+                varchar1Got = queryResult.get<Array<Byte>>(1)
+                clob1Got = queryResult.get<Array<Byte>>(2)
+                blob1Got = queryResult.get<Array<Byte>>(3)
+                boolean1Got = queryResult.get<Array<Byte>>(4)
+                tinyint1Got = queryResult.get<Array<Byte>>(5)
+                smallint1Got = queryResult.get<Array<Byte>>(6)
+                integer1Got = queryResult.get<Array<Byte>>(7)
+                bigint1Got = queryResult.get<Array<Byte>>(8)
+                real1Got = queryResult.get<Array<Byte>>(9)
+                double1Got = queryResult.get<Array<Byte>>(10)
+                date1Got = queryResult.get<Array<Byte>>(11)
+                time1Got = queryResult.get<Array<Byte>>(12)
+                timetz1Got = queryResult.get<Array<Byte>>(13)
+                timestamp1Got = queryResult.get<Array<Byte>>(14)
+                interval1Got = queryResult.get<Array<Byte>>(15)
 
                 var tmpcmpstr = opBytesToString(char1Got)
                 println("${tmpcmpstr}==${char1value}")
@@ -1928,7 +1927,7 @@ public class TestTypes {
             sql = "delete from typetest1 where varchar1 = ?"
             statement = conn.prepareStatement(sql)
 
-            statement.set<Array<Byte>>(1, varchar1)
+            statement.set<Array<Byte>>(0, varchar1)
             statement.update()
             statement.close()
         } catch (ex: Exception) {
@@ -1937,234 +1936,4 @@ public class TestTypes {
         }
     }
 
-    func inputStreamToStringMax1024(inputStream: InputStream): String {
-        var buf = Array<Byte>(1024, repeat: 0)
-        var readlen = inputStream.read(buf)
-        return bytesToString(buf, 0, readlen)
-    }
-
-    func inputStreamToStringMax1024(inputStream: ?InputStream): String {
-        match (inputStream) {
-            case Some(v) =>
-                var buf = Array<Byte>(1024, repeat: 0)
-                var readlen = v.read(buf)
-                return bytesToString(buf, 0, readlen)
-            case _ => return "<NONE>"
-        }
-    }
-
-    func intervalToString(duration: Duration) {
-        var seconds = duration.toSeconds()
-        let days = seconds / Duration.day.toSeconds()
-        seconds -= days * Duration.day.toSeconds()
-        let hours = seconds / Duration.hour.toSeconds()
-        seconds -= hours * Duration.hour.toSeconds()
-        let minutes = seconds / Duration.minute.toSeconds()
-        seconds -= minutes * Duration.minute.toSeconds()
-        return "${days} days ${hours}:${minutes}:${seconds}"
-    }
-
-    func opBytesToString(u8arr: ?Array<UInt8>): String {
-        match (u8arr) {
-            case Some(v) => return bytesToString(v)
-            case _ => return "<NONE>"
-        }
-    }
-
-    func doubleEquals(double1: Float64, double2: Float64): Bool {
-        return (double1 == double2) || ((double2 - 0.01 < double1) && (double1 < double2 + 0.01)) || ((double1 - 0.01 <
-            double2) && (double2 < double1 + 0.01))
-    }
-
-    func getString(str: ?String): String {
-        match (str) {
-            case Some(v) => return v
-            case _ => return "<NONE>"
-        }
-    }
-
-    func getString(b: ?Bool): String {
-        match (b) {
-            case Some(v) => return v.toString()
-            case _ => return "<NONE>"
-        }
-    }
-
-    func getString(b: ?UInt8): String {
-        match (b) {
-            case Some(v) => return v.toString()
-            case _ => return "<NONE>"
-        }
-    }
-
-    func getString(b: ?Int8): String {
-        match (b) {
-            case Some(v) => return v.toString()
-            case _ => return "<NONE>"
-        }
-    }
-
-    func getString(b: ?UInt16): String {
-        match (b) {
-            case Some(v) => return v.toString()
-            case _ => return "<NONE>"
-        }
-    }
-
-    func getString(b: ?Int16): String {
-        match (b) {
-            case Some(v) => return v.toString()
-            case _ => return "<NONE>"
-        }
-    }
-
-    func getString(b: ?UInt32): String {
-        match (b) {
-            case Some(v) => return v.toString()
-            case _ => return "<NONE>"
-        }
-    }
-
-    func getString(b: ?Int32): String {
-        match (b) {
-            case Some(v) => return v.toString()
-            case _ => return "<NONE>"
-        }
-    }
-
-    func getString(b: ?Int64): String {
-        match (b) {
-            case Some(v) => return v.toString()
-            case _ => return "<NONE>"
-        }
-    }
-
-    func getString(b: ?UInt64): String {
-        match (b) {
-            case Some(v) => return v.toString()
-            case _ => return "<NONE>"
-        }
-    }
-
-    func getString(b: ?Float32): String {
-        match (b) {
-            case Some(v) => return v.toString()
-            case _ => return "<NONE>"
-        }
-    }
-
-    func getFloat32(b: ?Float32): Float32 {
-        match (b) {
-            case Some(v) => return v
-            case _ => return 0.0f32
-        }
-    }
-
-    func getString(b: ?Float64): String {
-        match (b) {
-            case Some(v) => return v.toString()
-            case _ => return "<NONE>"
-        }
-    }
-
-    func getFloat64(b: ?Float64): Float64 {
-        match (b) {
-            case Some(v) => return v
-            case _ => return 0.0f64
-        }
-    }
-
-    func getString(b: ?DateTime): String {
-        match (b) {
-            case Some(v) => return v.toString()
-            case _ => return "<NONE>"
-        }
-    }
-
-    func getDateTime(b: ?DateTime): DateTime {
-        match (b) {
-            case Some(v) => return v
-            case _ => return DateTime.ofEpoch(second: 0, nanosecond: 0)
-        }
-    }
-
-    func getString(b: ?Duration): String {
-        match (b) {
-            case Some(v) => return v.toString()
-            case _ => return "<NONE>"
-        }
-    }
-
-    func getDuration(b: ?Duration): Duration {
-        match (b) {
-            case Some(v) => return v
-            case _ => return Duration.second * 0
-        }
-    }
-
-    func parseDurationStr2(str: String): Duration {
-        // 格式: Pyear-month-dayThour:minute:second
-        var ret = Duration.second
-        try {
-            let pStr = "P"
-            var pIndexOption = str.indexOf(pStr)
-            var pIndex = -1
-            match (pIndexOption) {
-                case Some(v) => pIndex = v
-                case None => ()
-            }
-            let tStr = "T"
-            var tIndexOption = str.indexOf(tStr)
-            var tIndex = -1
-            match (tIndexOption) {
-                case Some(v) => tIndex = v
-                case None => ()
-            }
-            if ((pIndex == -1) && (tIndex == -1)) {
-                throw SqlException("the format is not a PX-X-XTX:X:X interval format")
-            }
-            var year = 0i32
-            var month = 0i32
-            var day = 0i32
-            var hour = 0i32
-            var minute = 0i32
-            var second = 0i32
-            if (pIndex != -1) {
-                var ymd = str
-                if (tIndex != -1) {
-                    ymd = ymd[0..Int64(tIndex)]
-                }
-                ymd = ymd[Int64(pIndex + 1)..].trimAscii()
-                var ymdarr = ymd.split("-", 3)
-                if (ymdarr.size > 0) {
-                    year = Int32.parse(ymdarr[0].trimAscii())
-                }
-                if (ymdarr.size > 1) {
-                    month = Int32.parse(ymdarr[1].trimAscii())
-                }
-                if (ymdarr.size > 2) {
-                    day = Int32.parse(ymdarr[2].trimAscii())
-                }
-            }
-            if (tIndex != -1) {
-                var hms = str[Int64(tIndex + 1)..].trimAscii()
-                var hmsarr = hms.split(":", 3)
-                if (hmsarr.size > 0) {
-                    hour = Int32.parse(hmsarr[0].trimAscii())
-                }
-                if (hmsarr.size > 1) {
-                    minute = Int32.parse(hmsarr[1].trimAscii())
-                }
-                if (hmsarr.size > 2) {
-                    second = Int32.parse(hmsarr[2].trimAscii())
-                }
-            }
-            // 没找到ISO-8601中一年几天和一月几天的描述，暂时以一年365天、一个月30天来计算
-            ret = Duration.day * Int64(year) * 365 + Duration.day * Int64(month) * 30 + Duration.day * Int64(day) +
-                Duration.hour * Int64(hour) + Duration.minute * Int64(minute) + Duration.second * Int64(second)
-        } catch (ex: Exception) {
-            throw SqlException("cannot parse duration ${str}: ${ex.toString()}")
-        }
-        return ret
-    }
 }

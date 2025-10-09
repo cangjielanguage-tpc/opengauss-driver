@@ -35,7 +35,8 @@ let DriverSetting = HashSet<String>(
         "read_timeout",
         "write_timeout",
         "send_buffer_size",
-        "receive_buffer_size"
+        "receive_buffer_size",
+        "unix_domain_socket"
     ]
 )
 
@@ -63,11 +64,14 @@ public struct StartupMessage <: FrontendMessage & Serializable<StartupMessage> {
 
     public mut func decode(data: Array<UInt8>): Unit {
         var buf = ReadOnlyBuffer(data)
-        this.len = buf.getInt32()
+        // this.len = buf.getInt32()
         var protocolVersion = buf.getInt32()
         if (protocolVersion != this.protocolVersion) {
             throw Exception(
-                "Bad startup message version number. Expected ${this.protocolVersion}, got ${protocolVersion}")
+                "Bad startup message version number. Expected ${this.protocolVersion}, got ${protocolVersion}, remaining ${buf.remaining()}")
+        }
+        if (1 == buf.remaining()) { // 为空的情况
+            return
         }
         while (true) {
             var k = buf.getString()

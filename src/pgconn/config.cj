@@ -24,6 +24,7 @@ public struct Config <: ToString {
     public var database = "postgres"
     public var user = "postgres"
     public var password = ""
+    public var udsfile = ""
     // 默认连接超时设置为3分钟
     public var connTimeout: Option<Duration> = Duration.minute * 3
     public var readTimeout = Option<Duration>.None

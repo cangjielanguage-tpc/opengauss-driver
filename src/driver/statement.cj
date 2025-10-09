@@ -232,61 +232,62 @@ public class Stmt <: Statement {
         }
     }
 
-    private func getFields(): Unit {
-        if (isClosed()) {
-            throw SqlException("the statement is closed")
-        }
-        while (true) {
-            // 锁连接，这个可以选择往外抛异常，和一直等待，目前暂时做一直等待处理，后续增加配置处理
-            match (cn.lock(name)) {
-                case Some(v) =>
-                    logger.info("${v.message}. sleep 1 second and try again")
-                    sleep(Duration.second)
-                case _ => break
-            }
-        }
-        try {
-            match (stDesc.parse) {
-                case Some(v) =>
-                    if (stDesc.name.isEmpty()) {
-                        // 匿名语句总是发送，因为Parse消息、transaction等消息都有可能关闭匿名语句，因此总是发送匿名语句
-                        cn.send(v)
-                    } else {
-                        // 命名语句只发送一次
-                        cn.send(v)
-                        stDesc.parse = Option<Parse>.None
-                    }
-                case _ => ()
-            }
-            let desc = Describe(b'S', stDesc.name)
-            cn.send(desc)
-            let sync = Sync()
-            cn.send(sync)
-            cn.flush()
-            stDesc.fieldsgot = true
+    // 当前没有用到，先注释掉
+    // private func getFields(): Unit {
+    //     if (isClosed()) {
+    //         throw SqlException("the statement is closed")
+    //     }
+    //     while (true) {
+    //         // 锁连接，这个可以选择往外抛异常，和一直等待，目前暂时做一直等待处理，后续增加配置处理
+    //         match (cn.lock(name)) {
+    //             case Some(v) =>
+    //                 logger.info("${v.message}. sleep 1 second and try again")
+    //                 sleep(Duration.second)
+    //             case _ => break
+    //         }
+    //     }
+    //     try {
+    //         match (stDesc.parse) {
+    //             case Some(v) =>
+    //                 if (stDesc.name.isEmpty()) {
+    //                     // 匿名语句总是发送，因为Parse消息、transaction等消息都有可能关闭匿名语句，因此总是发送匿名语句
+    //                     cn.send(v)
+    //                 } else {
+    //                     // 命名语句只发送一次
+    //                     cn.send(v)
+    //                     stDesc.parse = Option<Parse>.None
+    //                 }
+    //             case _ => ()
+    //         }
+    //         let desc = Describe(b'S', stDesc.name)
+    //         cn.send(desc)
+    //         let sync = Sync()
+    //         cn.send(sync)
+    //         cn.flush()
+    //         stDesc.fieldsgot = true
 
-            while (true) {
-                let m = cn.receiveMessage()
-                if (logger.level >= LogLevel.DEBUG) {
-                    logger.debug("getfields recv ${m}")
-                }
-                match (m) {
-                    case Ok(msg) => match (msg) {
-                        case bm: ParameterDescription => stDesc.paramOIDs = bm.paramOids
-                        case bm: RowDescription => stDesc.fields = bm.fields
-                        case bm: ErrorResponse =>
-                            var ex = SqlException(bm.getMessage())
-                            throw ex
-                        case bm: ReadyForQuery => break
-                        case _ => ()
-                    }
-                    case Err(e) => throw e
-                }
-            }
-        } finally {
-            cn.unlock(name)
-        }
-    }
+    //         while (true) {
+    //             let m = cn.receiveMessage()
+    //             if (logger.level >= LogLevel.DEBUG) {
+    //                 logger.debug("getfields recv ${m}")
+    //             }
+    //             match (m) {
+    //                 case Ok(msg) => match (msg) {
+    //                     case bm: ParameterDescription => stDesc.paramOIDs = bm.paramOids
+    //                     case bm: RowDescription => stDesc.fields = bm.fields
+    //                     case bm: ErrorResponse =>
+    //                         var ex = SqlException(bm.getMessage())
+    //                         throw ex
+    //                     case bm: ReadyForQuery => break
+    //                     case _ => ()
+    //                 }
+    //                 case Err(e) => throw e
+    //             }
+    //         }
+    //     } finally {
+    //         cn.unlock(name)
+    //     }
+    // }
 
     @Deprecated
     public override func query(_: Array<SqlDbType>): QueryResult {

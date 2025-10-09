@@ -49,7 +49,7 @@ public struct CommandComplete <: BackendMessage & Serializable<CommandComplete> 
             case _ => throw Exception("this data is not DataModelStruct")
         }
         var result = CommandComplete()
-        result.kind = Byte.deserialize(dms.get("kind"))
+        result.kind = UInt8(UInt32(Rune.deserialize(dms.get("type"))))
         result.len = Int32.deserialize(dms.get("len"))
         result.commandTag = String.deserialize(dms.get("commandTag"))
         return result

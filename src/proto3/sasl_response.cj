@@ -56,7 +56,7 @@ public struct SASLResponse <: FrontendMessage & Serializable<SASLResponse> {
         var result = SASLResponse()
         result.kind = Byte.deserialize(dms.get("kind"))
         result.len = Int32.deserialize(dms.get("len"))
-        result.data = Array<Byte>.deserialize(dms.get("data"))
+        result.data = String.deserialize(dms.get("data")).toArray()
         return result
     }
 

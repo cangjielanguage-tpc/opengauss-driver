@@ -21,13 +21,12 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
-package opengauss.test.pgconn
+package opengauss.pgconn
 
 import std.unittest.*
 import std.unittest.testmacro.*
 import stdx.crypto.digest.{SHA256, SHA1}
 import stdx.encoding.hex.*
-import opengauss.pgconn.*
 
 func newSHA256(): SHA256 {
     SHA256()

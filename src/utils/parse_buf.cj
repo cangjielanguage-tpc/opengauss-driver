@@ -41,7 +41,7 @@ public struct ParseBuf {
 
     public mut func parseEOFStr(): String {
         let len = this.cap - this.pos
-        pos += len
+        // pos += len
         return String.fromUtf8(parse(Int64(len)))
     }
 

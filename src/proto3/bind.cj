@@ -162,7 +162,7 @@ public struct Bind <: FrontendMessage & Serializable<Bind> {
             case _ => throw Exception("this data is not DataModelStruct")
         }
         var result = Bind()
-        result.kind = Byte.deserialize(dms.get("kind"))
+        result.kind = UInt8(UInt32(Rune.deserialize(dms.get("type"))))
         result.len = Int32.deserialize(dms.get("len"))
         result.dstPortalName = String.deserialize(dms.get("dstPortalName"))
         result.srcPrepStmtName = String.deserialize(dms.get("srcPrepStmtName"))
