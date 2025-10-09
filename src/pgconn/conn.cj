@@ -94,7 +94,7 @@ public func connect(config: Config, info: String): (PgConn, Int32) {
             }
             return ret
         } catch (ex: Exception) {
-            logger.info(
+            logger.debug(
                 "connect ${addr[0]}:${addr[1]} with timeout ${config.connTimeout} ${info} error. ${ex.toString()}")
             if (interceptorenabled) {
                 PgConnInterceptorManager.instance().connectException(context, ex)
@@ -167,7 +167,7 @@ func setSocketOps(socket: TcpSocket, config: Config, host: String, port: UInt16)
         case Some(v) =>
             if (v.toMicroseconds() > 0) {
                 socket.readTimeout = v
-                logger.info("${host}:${port} readTimeout=${v}")
+                logger.debug("${host}:${port} readTimeout=${v}")
             }
         case _ => ()
     }
@@ -175,7 +175,7 @@ func setSocketOps(socket: TcpSocket, config: Config, host: String, port: UInt16)
         case Some(v) =>
             if (v.toMicroseconds() > 0) {
                 socket.writeTimeout = v
-                logger.info("${host}:${port} writeTimeout=${v}")
+                logger.debug("${host}:${port} writeTimeout=${v}")
             }
         case _ => ()
     }
@@ -183,7 +183,7 @@ func setSocketOps(socket: TcpSocket, config: Config, host: String, port: UInt16)
         case Some(v) =>
             if (v > 0) {
                 socket.sendBufferSize = v
-                logger.info("${host}:${port} sendBufferSize=${v}")
+                logger.debug("${host}:${port} sendBufferSize=${v}")
             }
         case _ => ()
     }
@@ -191,7 +191,7 @@ func setSocketOps(socket: TcpSocket, config: Config, host: String, port: UInt16)
         case Some(v) =>
             if (v > 0) {
                 socket.receiveBufferSize = v
-                logger.info("${host}:${port} receiveBufferSize=${v}")
+                logger.debug("${host}:${port} receiveBufferSize=${v}")
             }
         case _ => ()
     }
@@ -202,7 +202,7 @@ func setSocketOps(socket: UnixSocket, config: Config, uds: String) {
         case Some(v) => 
             if (v.toMicroseconds() > 0) {
                 socket.readTimeout = v
-                logger.info("${uds} readTimeout=${v}")
+                logger.debug("${uds} readTimeout=${v}")
             }
         case _ => ()
     }
@@ -210,7 +210,7 @@ func setSocketOps(socket: UnixSocket, config: Config, uds: String) {
         case Some(v) => 
             if (v.toMicroseconds() > 0) {
                 socket.writeTimeout = v
-                logger.info("${uds} writeTimeout=${v}")
+                logger.debug("${uds} writeTimeout=${v}")
             }
         case _ => ()
     }
@@ -218,7 +218,7 @@ func setSocketOps(socket: UnixSocket, config: Config, uds: String) {
         case Some(v) => 
             if (v > 0) {
                 socket.sendBufferSize = v
-                logger.info("${uds} sendBufferSize=${v}")
+                logger.debug("${uds} sendBufferSize=${v}")
             }
         case _ => ()
     }
@@ -226,14 +226,14 @@ func setSocketOps(socket: UnixSocket, config: Config, uds: String) {
         case Some(v) => 
             if (v > 0) {
                 socket.receiveBufferSize = v
-                logger.info("${uds} receiveBufferSize=${v}")
+                logger.debug("${uds} receiveBufferSize=${v}")
             }
         case _ => ()
     }
 }
 
 func connect(config: Config, selectedhost: String, selectedport: UInt16, info: String): StreamingSocket {
-    logger.info("connect ${selectedhost}:${selectedport} with timeout ${config.connTimeout} ${info}")
+    logger.debug("connect ${selectedhost}:${selectedport} with timeout ${config.connTimeout} ${info}")
     var socket = TcpSocket(selectedhost, selectedport)
     setSocketOps(socket, config, selectedhost, selectedport)
     socket.connect(timeout: config.connTimeout)
@@ -245,7 +245,7 @@ func connect(config: Config, selectedhost: String, selectedport: UInt16, info: S
             conn = tls
         } catch (ex: Exception) {
             if (config.sslmode == "prefer") {
-                logger.info(
+                logger.debug(
                     "cannot connect ${selectedhost}:${selectedport} with ssl. ${ex.toString()}\ntry to connect without ssl"
                 )
                 socket.close()
@@ -264,7 +264,7 @@ func connect(config: Config, selectedhost: String, selectedport: UInt16, info: S
 }
 
 func connect(config: Config, udsfile: String, info: String): StreamingSocket {
-    logger.info("connect ${config.host}:${config.port} by ${udsfile} with timeout ${config.connTimeout} ${info}")
+    logger.debug("connect ${config.host}:${config.port} by ${udsfile} with timeout ${config.connTimeout} ${info}")
     var socket = UnixSocket(udsfile)
     setSocketOps(socket, config, udsfile)
     socket.connect(timeout: config.connTimeout)
@@ -276,7 +276,7 @@ func connect(config: Config, udsfile: String, info: String): StreamingSocket {
             conn = tls
         } catch (ex: Exception) {
             if (config.sslmode == "prefer") {
-                logger.info(
+                logger.debug(
                     "cannot connect server by ${udsfile} with ssl. ${ex.toString()}\ntry to connect without ssl"
                 )
                 socket.close()
@@ -694,7 +694,7 @@ public class PgConn {
             // 连接，这个可以选择往外抛异常，和一直等待，目前暂时做一直等待处理，后续增加配置处理
             match (lock("")) {
                 case Some(v) =>
-                    logger.info("${v.message}. sleep 1 second and try again")
+                    logger.debug("${v.message}. sleep 1 second and try again")
                     sleep(Duration.second)
                 case _ => break
             }
@@ -757,7 +757,7 @@ public class PgConn {
             // 锁连接，这个可以选择往外抛异常，和一直等待，目前暂时做一直等待处理，后续增加配置处理
             match (lock("")) {
                 case Some(v) =>
-                    logger.info("${v.message}. sleep 1 second and try again")
+                    logger.debug("${v.message}. sleep 1 second and try again")
                     sleep(Duration.second)
                 case _ => break
             }
@@ -831,7 +831,7 @@ public class PgConn {
             // 锁连接，这个可以选择往外抛异常，和一直等待，目前暂时做一直等待处理，后续增加配置处理
             match (lock("")) {
                 case Some(v) =>
-                    logger.info("${v.message}. sleep 1 second and try again")
+                    logger.debug("${v.message}. sleep 1 second and try again")
                     sleep(Duration.second)
                 case _ => break
             }

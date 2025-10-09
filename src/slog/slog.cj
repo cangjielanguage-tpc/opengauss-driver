@@ -16,12 +16,45 @@ import std.sync.*
 import stdx.logger.*
 import std.env.*
 
-let logger = Box<Logger>(SimpleLogger(getStdOut()))
-var defaultLogger = AtomicReference<Box<Logger>>(logger)
 public func Default(): Logger {
-    return defaultLogger.load().value
+    return LoggerWrapper.logger
 }
 public func setDefault(l: Logger) {
-    let box = Box<Logger>(l)
-    defaultLogger.store(box)
+    LoggerWrapper.logger.replace(l)
+}
+public class LoggerWrapper <: Logger {
+    static let logger = LoggerWrapper()
+    private let ref: AtomicReference<Logger>
+    public init(wrap: Logger){
+        ref = AtomicReference<Logger>(wrap)
+    }
+    private func load(){
+        ref.load()
+    }
+    public init(){
+        this(SimpleLogger(getStdOut()))
+    }
+    public func replace(logger: Logger){
+        ref.store(logger)
+    }
+    public func close(): Unit {
+        load().close()
+    }
+    public func isClosed(): Bool {
+        load().isClosed()
+    }
+    public func log(record: LogRecord): Unit {
+        load().log(record)
+    }
+    public func withAttrs(attrs: Array<Attr>): Logger {
+        load().withAttrs(attrs)
+    }
+    public mut prop level: LogLevel {
+        get(){
+            load().level
+        }
+        set(value){
+            load().level = value
+        }
+    } 
 }
