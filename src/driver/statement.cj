@@ -112,7 +112,7 @@ public class Stmt <: Statement {
             // 锁连接，这个可以选择往外抛异常，和一直等待，目前暂时做一直等待处理，后续增加配置处理
             match (cn.lock(name)) {
                 case Some(v) =>
-                    logger.info("${v.message}. sleep 1 second and try again")
+                    logger.debug("${v.message}. sleep 1 second and try again")
                     sleep(Duration.second)
                 case _ => break
             }
@@ -186,7 +186,7 @@ public class Stmt <: Statement {
             // 锁连接，这个可以选择往外抛异常，和一直等待，目前暂时做一直等待处理，后续增加配置处理
             match (cn.lock(name)) {
                 case Some(v) =>
-                    logger.info("${v.message}. sleep 1 second and try again")
+                    logger.debug("${v.message}. sleep 1 second and try again")
                     sleep(Duration.second)
                 case _ => break
             }
@@ -241,7 +241,7 @@ public class Stmt <: Statement {
     //         // 锁连接，这个可以选择往外抛异常，和一直等待，目前暂时做一直等待处理，后续增加配置处理
     //         match (cn.lock(name)) {
     //             case Some(v) =>
-    //                 logger.info("${v.message}. sleep 1 second and try again")
+    //                 logger.debug("${v.message}. sleep 1 second and try again")
     //                 sleep(Duration.second)
     //             case _ => break
     //         }
