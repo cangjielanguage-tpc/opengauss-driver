@@ -15,6 +15,7 @@ import std.collection.*
 internal import std.convert.*
 import std.database.sql.*
 import std.io.*
+import std.math.numeric.Decimal
 import std.sync.*
 import std.time.*
 import opengauss.pgconn.*
@@ -24,6 +25,7 @@ internal import opengauss.utils.formatTS
 import opengauss.utils.bytesToString
 public import opengauss.pgconn.{SqlArray, bytesToDateTime, stringToDateTime}
 
+private let DECIMAL_ZERO = Decimal('0')
 public class Rows <: QueryResult {
     let rr: ResultReader
     let closed = AtomicBool(false)
@@ -130,6 +132,7 @@ public class Rows <: QueryResult {
                 case v: Option<Int64> => res = None
                 case v: Option<Float32> => res = None
                 case v: Option<Float64> => res = None
+                case v: Option<Decimal> => res = None
                 case v: Option<DateTime> => res = None
                 case v: Option<Duration> => res = None
                 case v: Option<String> => 
@@ -266,6 +269,7 @@ public class Rows <: QueryResult {
                         case v: Option<Int16> => res = Int16(value) as T
                         case v: Option<Int32> => res = Int32(value) as T
                         case v: Option<Int64> => res = Int64(value) as T
+                        case v: Option<Decimal> => res = Decimal(value) as T
                         case v: Option<String> => res = value.toString() as T
                         case v: Option<InputStream> =>
                             var bas = ByteBuffer()
@@ -288,6 +292,7 @@ public class Rows <: QueryResult {
                         case v: Option<Int16> => res = value as T
                         case v: Option<Int32> => res = Int32(value) as T
                         case v: Option<Int64> => res = Int64(value) as T
+                        case v: Option<Decimal> => res = Decimal(value) as T
                         case v: Option<String> => res = value.toString() as T
                         case v: Option<InputStream> =>
                             var bas = ByteBuffer()
@@ -310,6 +315,7 @@ public class Rows <: QueryResult {
                         case v: Option<Int16> => res = Int16(value) as T
                         case v: Option<Int32> => res = value as T
                         case v: Option<Int64> => res = Int64(value) as T
+                        case v: Option<Decimal> => res = Decimal(value) as T
                         case v: Option<String> => res = value.toString() as T
                         case v: Option<InputStream> =>
                             var bas = ByteBuffer()
@@ -332,6 +338,7 @@ public class Rows <: QueryResult {
                         case v: Option<Int16> => res = Int16(value) as T
                         case v: Option<Int32> => res = Int32(value) as T
                         case v: Option<Int64> => res = value as T
+                        case v: Option<Decimal> => res = Decimal(value) as T
                         case v: Option<String> => res = value.toString() as T
                         case v: Option<InputStream> =>
                             var bas = ByteBuffer()
@@ -355,6 +362,7 @@ public class Rows <: QueryResult {
                         case v: Option<Int32> => res = Int32(value) as T
                         case v: Option<Int64> => res = Int64(value) as T
                         case v: Option<Float32> => res = value as T
+                        case _: Option<Decimal> => res = Decimal(value) as T
                         case v: Option<String> => res = value.toString() as T
                         case v: Option<InputStream> =>
                             var bas = ByteBuffer()
@@ -378,6 +386,7 @@ public class Rows <: QueryResult {
                         case v: Option<Int64> => res = Int64(value) as T
                         case v: Option<Float32> => res = Float32(value) as T
                         case v: Option<Float64> => res = value as T
+                        case _: Option<Decimal> => res = Decimal(value) as T
                         case v: Option<String> => res = value.toString() as T
                         case v: Option<InputStream> =>
                             var bas = ByteBuffer()
@@ -386,6 +395,25 @@ public class Rows <: QueryResult {
                         case v: Option<Array<Byte>> => res = value.toString().toArray() as T
                         case v: Option<Bool> =>
                             if (value == 0.0f64) {
+                                res = false as T
+                            } else {
+                                res = true as T
+                            }
+                        case _ => throw SqlException(
+                            "not supported type of param ${paramindex} and the column is ${fd.name}")
+                    }
+                    case value: Decimal => match(outer){
+                        case v: Option<Float32> => res = value.toFloat32() as T
+                        case v: Option<Float64> => res = value.toFloat64() as T
+                        case _: Option<Decimal> => res = value as T
+                        case v: Option<String> => res = value.toString() as T
+                        case v: Option<InputStream> =>
+                            var bas = ByteBuffer()
+                            bas.write(value.toString().toArray())
+                            res = bas as T
+                        case v: Option<Array<Byte>> => res = value.toString().toArray() as T
+                        case v: Option<Bool> =>
+                            if (value == DECIMAL_ZERO) {
                                 res = false as T
                             } else {
                                 res = true as T
