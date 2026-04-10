@@ -9,7 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  * See the Mulan PSL v2 for more details.
  */
-package opengauss.driver
+package cangjie_tpc::opengauss.driver
 
 import std.binary.*
 import std.collection.*
@@ -19,10 +19,10 @@ internal import std.io.*
 import std.sync.*
 internal import std.time.*
 internal import std.convert.*
-import opengauss.pgconn.*
-import opengauss.proto3.*
-import opengauss.interx.*
-import opengauss.utils.*
+import cangjie_tpc::opengauss.pgconn.*
+import cangjie_tpc::opengauss.proto3.*
+import cangjie_tpc::opengauss.interx.*
+import cangjie_tpc::opengauss.utils.*
 
 let stmtIdSeed = AtomicInt64(1)
 

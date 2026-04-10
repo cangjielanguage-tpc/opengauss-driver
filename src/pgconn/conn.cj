@@ -9,7 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  * See the Mulan PSL v2 for more details.
  */
-package opengauss.pgconn
+package cangjie_tpc::opengauss.pgconn
 
 internal import std.convert.*
 internal import stdx.log.*
@@ -21,12 +21,12 @@ import std.sync.*
 import std.collection.*
 import std.time.*
 import stdx.net.tls.*
-internal import opengauss.proto3.*
-internal import opengauss.error.*
-import opengauss.proto3
-import opengauss.slog
-import opengauss.utils.*
-import opengauss.interx.*
+internal import cangjie_tpc::opengauss.proto3.*
+internal import cangjie_tpc::opengauss.error.*
+import cangjie_tpc::opengauss.proto3
+import cangjie_tpc::opengauss.slog
+import cangjie_tpc::opengauss.utils.*
+import cangjie_tpc::opengauss.interx.*
 
 let logger = slog.Default()
 

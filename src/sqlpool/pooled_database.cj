@@ -9,14 +9,14 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.sqlpool
+package cangjie_tpc::opengauss.sqlpool
 
 internal import std.time.*
 internal import std.database.sql.*
 internal import std.sync.*
 internal import stdx.log.*
-internal import opengauss.tinypool.*
-import opengauss.slog
+internal import cangjie_tpc::opengauss.tinypool.*
+import cangjie_tpc::opengauss.slog
 
 public class PooledDatasource <: Datasource {
     let defaultMaxIdleTimeout = Duration.minute * 10

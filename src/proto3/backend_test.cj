@@ -1,4 +1,4 @@
-package opengauss.proto3
+package cangjie_tpc::opengauss.proto3
 
 import std.unittest.*
 import std.unittest.testmacro.*

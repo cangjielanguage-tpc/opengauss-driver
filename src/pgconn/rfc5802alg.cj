@@ -9,7 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.pgconn
+package cangjie_tpc::opengauss.pgconn
 
 internal import stdx.encoding.hex.*
 import stdx.crypto.digest.*

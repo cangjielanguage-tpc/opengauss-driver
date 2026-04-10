@@ -21,12 +21,12 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
-package opengauss.interx
+package cangjie_tpc::opengauss.interx
 
 import std.database.sql.*
 import std.sync.*
 import std.collection.*
-import opengauss.slog.Default
+import cangjie_tpc::opengauss.slog.Default
 
 public struct PgConnInterceptorContext {
     public let connId: Int64

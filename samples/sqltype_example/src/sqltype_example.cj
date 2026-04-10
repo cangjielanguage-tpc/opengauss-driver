@@ -26,9 +26,9 @@ package sqltype_example
 import std.database.sql.*
 import std.time.*
 import std.io.*
-import opengauss.driver.*
-import opengauss.pgconn.{bytesToDateTime, stringToDateTime}
-import opengauss.utils.*
+import cangjie_tpc::opengauss.driver.*
+import cangjie_tpc::opengauss.pgconn.{bytesToDateTime, stringToDateTime}
+import cangjie_tpc::opengauss.utils.*
 
 main(): Int64 {
     loadDefaultEnv()

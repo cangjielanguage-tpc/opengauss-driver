@@ -9,13 +9,13 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.tinypool
+package cangjie_tpc::opengauss.tinypool
 
 internal import stdx.log.*
 internal import std.sync.*
 import std.sync.*
-import opengauss.sema.*
-import opengauss.slog
+import cangjie_tpc::opengauss.sema.*
+import cangjie_tpc::opengauss.slog
 
 public class TinyPool<T> <: Pool<T> & Equatable<TinyPool<T>> {
     let logger = slog.Default()

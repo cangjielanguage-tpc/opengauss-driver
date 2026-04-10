@@ -9,12 +9,12 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  * See the Mulan PSL v2 for more details.
  */
-package opengauss.chunkreader
+package cangjie_tpc::opengauss.chunkreader
 
 internal import std.collection.*
 internal import std.io.*
 internal import stdx.encoding.hex.*
-import opengauss.slog
+import cangjie_tpc::opengauss.slog
 
 const CHUNK_BUF_LENGTH: Int64 = 4096
 

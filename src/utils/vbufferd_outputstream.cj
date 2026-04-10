@@ -21,7 +21,7 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
-package opengauss.utils
+package cangjie_tpc::opengauss.utils
 
 public class VBufferedOutputStream {
     private var buf: Array<UInt8> = Array<UInt8>(8192, repeat: 0u8)

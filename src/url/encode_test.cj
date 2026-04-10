@@ -1,4 +1,4 @@
-package opengauss.url
+package cangjie_tpc::opengauss.url
 
 import std.unittest.* 
 import std.unittest.testmacro.* 

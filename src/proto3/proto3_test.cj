@@ -1,9 +1,9 @@
-package opengauss.proto3
+package cangjie_tpc::opengauss.proto3
 
 
 import std.unittest.*
 import std.unittest.testmacro.*
-import opengauss.utils.*
+import cangjie_tpc::opengauss.utils.*
 
 @Test
 public class TestAllProtos {

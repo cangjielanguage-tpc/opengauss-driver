@@ -9,7 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.subtle
+package cangjie_tpc::opengauss.subtle
 
 public func constantTimeCompare(x: Array<Byte>, y: Array<Byte>): Int64 {
     if (x.size != y.size) {

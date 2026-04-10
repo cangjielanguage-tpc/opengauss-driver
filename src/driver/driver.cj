@@ -9,7 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  * See the Mulan PSL v2 for more details.
  */
-package opengauss.driver
+package cangjie_tpc::opengauss.driver
 
 internal import std.collection.*
 internal import stdx.log.*
@@ -18,10 +18,10 @@ internal import std.database.sql.*
 internal import std.sync.*
 import std.time.*
 internal import stdx.net.tls.*
-internal import opengauss.pgconn.*
-internal import opengauss.proto3.*
-internal import opengauss.sqlpool.*
-import opengauss.slog
+internal import cangjie_tpc::opengauss.pgconn.*
+internal import cangjie_tpc::opengauss.proto3.*
+internal import cangjie_tpc::opengauss.sqlpool.*
+import cangjie_tpc::opengauss.slog
 
 let logger = slog.Default()
 let tlsConfigMux = Mutex()

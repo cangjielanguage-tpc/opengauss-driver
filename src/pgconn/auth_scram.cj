@@ -9,7 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.pgconn
+package cangjie_tpc::opengauss.pgconn
 
 internal import std.convert.*
 internal import std.io.*
@@ -18,8 +18,8 @@ import stdx.crypto.digest.{SHA256, SHA1}
 internal import stdx.encoding.base64.*
 internal import stdx.serialization.serialization.*
 internal import stdx.encoding.json.*
-import opengauss.subtle.*
-import opengauss.utils.*
+import cangjie_tpc::opengauss.subtle.*
+import cangjie_tpc::opengauss.utils.*
 internal import stdx.log.*
 
 class scramClient <: Serializable<scramClient> {

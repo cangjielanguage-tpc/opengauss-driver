@@ -1,9 +1,9 @@
-package opengauss.pgconn
+package cangjie_tpc::opengauss.pgconn
 
 import std.unittest.*
 import std.unittest.testmacro.*
 import std.binary.*
-import opengauss.utils.*
+import cangjie_tpc::opengauss.utils.*
 
 @Test
 public class TestPGTypes {

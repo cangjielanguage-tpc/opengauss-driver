@@ -9,7 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  * See the Mulan PSL v2 for more details.
  */
-package opengauss.proto3
+package cangjie_tpc::opengauss.proto3
 
 internal import std.binary.*
 internal import std.io.*
@@ -19,10 +19,10 @@ import std.sync.*
 internal import stdx.serialization.serialization.*
 internal import stdx.encoding.hex.*
 internal import stdx.encoding.json.*
-internal import opengauss.chunkreader.*
+internal import cangjie_tpc::opengauss.chunkreader.*
 internal import std.collection.*
-internal import opengauss.utils.*
-import opengauss.slog
+internal import cangjie_tpc::opengauss.utils.*
+import cangjie_tpc::opengauss.slog
 
 let DEFAULT_BUFFER_LENGTH = 1024
 let logger = slog.Default()

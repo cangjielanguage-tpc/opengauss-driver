@@ -21,14 +21,14 @@ internal import stdx.log.*
 internal import std.database.sql.*
 internal import stdx.encoding.json.*
 internal import stdx.net.tls.*
-import opengauss.driver.*
-import opengauss.pgconn.*
-import opengauss.sema.*
-import opengauss.collections.*
-import opengauss.url.*
-import opengauss.sqlpool.*
-import opengauss.slog
-import opengauss.utils.*
+import cangjie_tpc::opengauss.driver.*
+import cangjie_tpc::opengauss.pgconn.*
+import cangjie_tpc::opengauss.sema.*
+import cangjie_tpc::opengauss.collections.*
+import cangjie_tpc::opengauss.url.*
+import cangjie_tpc::opengauss.sqlpool.*
+import cangjie_tpc::opengauss.slog
+import cangjie_tpc::opengauss.utils.*
 
 let logger = slog.Default()
 

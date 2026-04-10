@@ -9,7 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  * See the Mulan PSL v2 for more details.
  */
-package opengauss.pgconn
+package cangjie_tpc::opengauss.pgconn
 
 import std.collection.*
 import std.time
@@ -20,7 +20,7 @@ import std.binary.*
 import std.convert.*
 import std.math.*
 import std.math.numeric.{Decimal, BigInt}
-import opengauss.utils.*
+import cangjie_tpc::opengauss.utils.*
 
 struct PGType {
     static let PGbool: Int32 = 16
@@ -180,7 +180,7 @@ func PGDecimal(val: Array<Byte>, fmtCode: Int16): ToString {
 
             str = str[..i] + str[i + 1..]
         }
-        let bi = BigInt(str, base: 10)
+        let bi = BigInt.parse(str, radix: 10)
         return Decimal(bi, scale)
     }
 }
