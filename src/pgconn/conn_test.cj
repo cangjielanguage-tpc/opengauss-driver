@@ -21,7 +21,7 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
-package opengauss.pgconn
+package cangjie_tpc::opengauss.pgconn
 
 import std.random.{Random}
 import std.unittest.*
@@ -32,8 +32,8 @@ import std.sync.*
 import std.net.*
 import std.collection.*
 import stdx.net.tls.*
-import opengauss.utils.*
-internal import opengauss.proto3.*
+import cangjie_tpc::opengauss.utils.*
+internal import cangjie_tpc::opengauss.proto3.*
 
 func addDefaultConfs(config: Config) {
     if (!config.params.contains("client_encoding")) {

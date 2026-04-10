@@ -9,7 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  * See the Mulan PSL v2 for more details.
  */
-package opengauss.driver
+package cangjie_tpc::opengauss.driver
 
 internal import std.random.Random
 import std.database.sql.*
@@ -17,7 +17,7 @@ import std.sync.*
 import std.time.*
 import std.collection.*
 import stdx.net.tls.*
-import opengauss.pgconn.*
+import cangjie_tpc::opengauss.pgconn.*
 
 public class PGConnection <: Connection {
     let objId: UInt64

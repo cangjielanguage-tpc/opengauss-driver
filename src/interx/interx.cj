@@ -21,7 +21,7 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
-package opengauss.interx
+package cangjie_tpc::opengauss.interx
 
 public interface Interceptor {
     // 名称，相同类型的interceptor名称不能重复

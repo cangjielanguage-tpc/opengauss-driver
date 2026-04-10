@@ -21,7 +21,7 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
-package opengauss.driver
+package cangjie_tpc::opengauss.driver
 
 import std.unittest.*
 import std.unittest.testmacro.*
@@ -29,7 +29,7 @@ import std.database.sql.*
 import std.io.*
 import std.time.*
 import std.convert.*
-import opengauss.utils.*
+import cangjie_tpc::opengauss.utils.*
 
 @Test
 public class TestAllDbTypes {

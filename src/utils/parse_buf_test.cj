@@ -1,4 +1,4 @@
-package opengauss.utils
+package cangjie_tpc::opengauss.utils
 
 import std.unittest.* 
 import std.unittest.testmacro.* 

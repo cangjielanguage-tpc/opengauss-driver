@@ -1,4 +1,4 @@
-package opengauss.driver
+package cangjie_tpc::opengauss.driver
 
 import std.unittest.*
 import std.unittest.testmacro.*
@@ -6,7 +6,7 @@ import std.database.sql.*
 import std.io.*
 import std.time.*
 import std.convert.*
-import opengauss.utils.*
+import cangjie_tpc::opengauss.utils.*
 
 func inputStreamToStringMax1024(inputStream: InputStream): String {
     var buf = Array<Byte>(1024, repeat: 0)

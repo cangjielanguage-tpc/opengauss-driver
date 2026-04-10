@@ -9,7 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.driver
+package cangjie_tpc::opengauss.driver
 
 class PGColumn <: ColumnInfo {
     var _name = ""

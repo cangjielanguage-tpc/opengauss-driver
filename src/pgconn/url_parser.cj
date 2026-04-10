@@ -9,11 +9,12 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  * See the Mulan PSL v2 for more details.
  */
-package opengauss.pgconn
+package cangjie_tpc::opengauss.pgconn
 
-internal import stdx.net.tls.{CertificateVerifyMode, TlsClientConfig}
-import opengauss.url
-import opengauss.utils.*
+internal import stdx.net.tls.common.CertificateVerifyMode
+internal import stdx.net.tls.TlsClientConfig
+import cangjie_tpc::opengauss.url
+import cangjie_tpc::opengauss.utils.*
 
 public struct URLParser {
     let connstr: String
@@ -73,14 +74,13 @@ public struct URLParser {
             case "require" => tlsconfig.verifyMode = CertificateVerifyMode.TrustAll
             case "verify-ca" => tlsconfig.verifyMode = CertificateVerifyMode.TrustAll
             case "verify-full" =>
-                tlsconfig.domain = host
                 tlsconfig.verifyMode = CertificateVerifyMode.TrustAll
             case _ => return None
         }
 
-        if (sslsni == "" || sslsni.startsWith("1")) {
-            tlsconfig.domain = host
-        }
+//        if (sslsni == "" || sslsni.startsWith("1")) {
+//            tlsconfig.domain = host
+//        }
         return tlsconfig
     }
     func parseHost(hostinfo: String) {

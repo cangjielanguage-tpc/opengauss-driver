@@ -1,11 +1,11 @@
-package opengauss.driver
+package cangjie_tpc::opengauss.driver
 
 import std.unittest.*
 import std.unittest.testmacro.*
 import std.sync.*
 import std.time.*
-import opengauss.utils.*
-import opengauss.sqlpool.{PooledDatasource as P, ProxyConnection as PC}
+import cangjie_tpc::opengauss.utils.*
+import cangjie_tpc::opengauss.sqlpool.{PooledDatasource as P, ProxyConnection as PC}
 
 @Test
 public class TestSqlPool {

@@ -21,14 +21,14 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
-package opengauss.interx
+package cangjie_tpc::opengauss.interx
 
 import std.database.sql.*
 import std.sync.*
 import std.time.*
 import std.collection.*
-import opengauss.slog
-import opengauss.proto3.*
+import cangjie_tpc::opengauss.slog
+import cangjie_tpc::opengauss.proto3.*
 
 public struct ServerAddrInterceptorContext {
     // 当前待选的地址

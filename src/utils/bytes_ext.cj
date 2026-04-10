@@ -9,12 +9,12 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  * See the Mulan PSL v2 for more details.
  */
-package opengauss.utils
+package cangjie_tpc::opengauss.utils
 
 internal import std.io.*
 import std.binary.*
-import opengauss.chunkreader.*
-import opengauss.slog
+import cangjie_tpc::opengauss.chunkreader.*
+import cangjie_tpc::opengauss.slog
 
 public func startWith(s: Array<Byte>, prefix: Array<Byte>): Bool {
     return (s.size >= prefix.size) && (s[0..prefix.size] == prefix)

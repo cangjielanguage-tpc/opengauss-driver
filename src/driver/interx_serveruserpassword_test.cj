@@ -1,12 +1,12 @@
-package opengauss.driver
+package cangjie_tpc::opengauss.driver
 
 import std.unittest.*
 import std.unittest.testmacro.*
 import std.database.sql.*
 import std.convert.*
-import opengauss.utils.*
-import opengauss.url.*
-import opengauss.interx.*
+import cangjie_tpc::opengauss.utils.*
+import cangjie_tpc::opengauss.url.*
+import cangjie_tpc::opengauss.interx.*
 
 
 class ServerUserPasswordInterceptorTest <: ServerUserPasswordInterceptorInteface {

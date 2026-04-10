@@ -9,7 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  * See the Mulan PSL v2 for more details.
  */
-package opengauss.driver
+package cangjie_tpc::opengauss.driver
 
 import std.collection.*
 internal import std.convert.*
@@ -18,12 +18,12 @@ import std.io.*
 import std.math.numeric.Decimal
 import std.sync.*
 import std.time.*
-import opengauss.pgconn.*
-import opengauss.proto3.*
-import opengauss.slog
-internal import opengauss.utils.formatTS
-import opengauss.utils.bytesToString
-public import opengauss.pgconn.{SqlArray, bytesToDateTime, stringToDateTime}
+import cangjie_tpc::opengauss.pgconn.*
+import cangjie_tpc::opengauss.proto3.*
+import cangjie_tpc::opengauss.slog
+internal import cangjie_tpc::opengauss.utils.formatTS
+import cangjie_tpc::opengauss.utils.bytesToString
+public import cangjie_tpc::opengauss.pgconn.{SqlArray, bytesToDateTime, stringToDateTime}
 
 private let DECIMAL_ZERO = Decimal('0')
 public class Rows <: QueryResult {

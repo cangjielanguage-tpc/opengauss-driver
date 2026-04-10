@@ -9,7 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.utils
+package cangjie_tpc::opengauss.utils
 
 import std.unittest.* //testfame
 import std.unittest.testmacro.* //macro_Defintion

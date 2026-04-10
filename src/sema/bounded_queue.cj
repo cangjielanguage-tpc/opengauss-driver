@@ -9,9 +9,9 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.sema
+package cangjie_tpc::opengauss.sema
 
-import opengauss.collections.{Queue as Q}
+import cangjie_tpc::opengauss.collections.{Queue as Q}
 
 public class BoundedQueue<T> {
     let m: Mutex  = Mutex ()

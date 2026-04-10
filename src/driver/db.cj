@@ -9,7 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  * See the Mulan PSL v2 for more details.
  */
-package opengauss.driver
+package cangjie_tpc::opengauss.driver
 
 import std.collection.*
 import std.convert.*
@@ -18,10 +18,10 @@ import std.random.{Random}
 import std.sync.*
 import std.time.*
 import stdx.net.tls.*
-import opengauss.utils.*
-import opengauss.interx.*
-import opengauss.pgconn.*
-import opengauss.pgconn
+import cangjie_tpc::opengauss.utils.*
+import cangjie_tpc::opengauss.interx.*
+import cangjie_tpc::opengauss.pgconn.*
+import cangjie_tpc::opengauss.pgconn
 
 const DEFAULT_MASTER_ADDRESS_CACHE_INVALID_TIME = 600000
 

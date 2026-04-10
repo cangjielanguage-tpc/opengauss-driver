@@ -9,11 +9,11 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.url
+package cangjie_tpc::opengauss.url
 
 internal import stdx.log.*
 internal import std.math.*
-import opengauss.slog
+import cangjie_tpc::opengauss.slog
 
 let logger = slog.Default()
 

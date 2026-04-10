@@ -18,7 +18,7 @@
 //  * @file The file ByteBuffer class.
 //  */
 
-package opengauss.utils
+package cangjie_tpc::opengauss.utils
 
 // internal import std.collection.*
 // internal import std.math.*

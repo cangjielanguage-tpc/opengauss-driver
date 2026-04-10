@@ -1,4 +1,4 @@
-package opengauss.chunkreader
+package cangjie_tpc::opengauss.chunkreader
 
 import std.unittest.*
 import std.unittest.testmacro.*

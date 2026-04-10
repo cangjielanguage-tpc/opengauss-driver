@@ -1,11 +1,11 @@
-package opengauss.driver
+package cangjie_tpc::opengauss.driver
 
 import std.unittest.*
 import std.unittest.testmacro.*
 import std.database.sql.*
 import std.time.*
-import opengauss.utils.*
-import opengauss.interx.*
+import cangjie_tpc::opengauss.utils.*
+import cangjie_tpc::opengauss.interx.*
 
 class PgConnInterceptorTest <: PgConnInterceptorInteface {
     public var is_connect_start = false

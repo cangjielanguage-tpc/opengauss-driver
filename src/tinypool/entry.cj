@@ -9,10 +9,10 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.tinypool
+package cangjie_tpc::opengauss.tinypool
 
 internal import std.random.Random
-import opengauss.slog
+import cangjie_tpc::opengauss.slog
 
 public class Entry<T> {
     let EntryStatusConstructing = 1u8

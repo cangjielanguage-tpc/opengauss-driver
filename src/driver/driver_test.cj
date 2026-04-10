@@ -9,7 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.  
  * See the Mulan PSL v2 for more details. 
  */
-package opengauss.driver
+package cangjie_tpc::opengauss.driver
 
 internal import std.collection.*
 internal import stdx.log.*
@@ -17,11 +17,11 @@ internal import std.database.sql.*
 internal import std.unittest.*
 import std.time.*
 import std.unittest.testmacro.*
-import opengauss.sqlpool.*
-import opengauss.slog
-import opengauss.utils.*
-import opengauss.pgconn.*
-import opengauss.url.*
+import cangjie_tpc::opengauss.sqlpool.*
+import cangjie_tpc::opengauss.slog
+import cangjie_tpc::opengauss.utils.*
+import cangjie_tpc::opengauss.pgconn.*
+import cangjie_tpc::opengauss.url.*
 
 @Test
 public class TestDriver {

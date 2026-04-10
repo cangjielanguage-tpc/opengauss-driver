@@ -9,7 +9,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  * See the Mulan PSL v2 for more details.
  */
-package opengauss.proto3
+package cangjie_tpc::opengauss.proto3
 
 public struct AuthenticationCleartextPassword <: AuthenticationMessage & Serializable<AuthenticationCleartextPassword> {
     var kind = b'R'

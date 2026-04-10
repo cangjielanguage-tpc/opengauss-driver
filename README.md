@@ -107,7 +107,7 @@ CREATE TABLE simple (
 import std.time.*
 import std.math.numeric.*
 import std.database.sql.*
-import opengauss.driver.*
+import cangjie_tpc::opengauss.driver.*
 
 main(): Unit {
   
@@ -135,7 +135,7 @@ main(): Unit {
 
 ```cangjie
 import std.database.sql.*
-import opengauss.driver.*
+import cangjie_tpc::opengauss.driver.*
 import std.time.DateTime
 import std.math.numeric.Decimal
 
@@ -184,7 +184,7 @@ main(){
 先使用data目录里面的sql文件创建样例表
 
 ```cangjie
-import opengauss.driver.*
+import cangjie_tpc::opengauss.driver.*
 import std.database.sql.*
 
 func do_insert(db: Datasource): Unit {

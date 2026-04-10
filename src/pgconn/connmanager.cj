@@ -21,11 +21,11 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
-package opengauss.pgconn
+package cangjie_tpc::opengauss.pgconn
 
 import std.collection.*
 import std.sync.*
-import opengauss.slog
+import cangjie_tpc::opengauss.slog
 
 public struct ConnHolder {
     public var host = "127.0.0.1"
