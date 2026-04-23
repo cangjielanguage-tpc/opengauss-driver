@@ -19,6 +19,7 @@ internal import std.io.*
 import std.sync.*
 internal import std.time.*
 internal import std.convert.*
+import std.math.numeric.Decimal
 import cangjie_tpc::opengauss.pgconn.*
 import cangjie_tpc::opengauss.proto3.*
 import cangjie_tpc::opengauss.interx.*
@@ -316,6 +317,7 @@ public class Stmt <: Statement {
             case p: Int64 => values[index] = bindValue(value, oid)
             case p: Float32 => values[index] = bindValue(value, oid)
             case p: Float64 => values[index] = bindValue(value, oid)
+            case p: Decimal => values[index] = bindValue(value, oid)
             case p: DateTime => values[index] = bindValue(value, oid)
             case p: Duration => values[index] = bindValue(value, oid)
             case _ => throw SqlException("not supported type ${stDesc.name}")
@@ -421,6 +423,18 @@ public class Stmt <: Statement {
                 if (cn.isBinarytransfer()) {
                     // 二进制传输
                     let val = v.toBits().toBeBytes()
+                    let len: Int32 = Int32(val.size)
+                    return BindParameter(len, val, true)
+                } else {
+                    // 文本传输
+                    let valstr = v.toString().toArray()
+                    let len: Int32 = Int32(valstr.size)
+                    return BindParameter(len, valstr)
+                }
+            case v: Decimal =>
+                if (cn.isBinarytransfer()) {
+                    // 二进制传输
+                    let val = encodeNumericBinary(v)
                     let len: Int32 = Int32(val.size)
                     return BindParameter(len, val, true)
                 } else {

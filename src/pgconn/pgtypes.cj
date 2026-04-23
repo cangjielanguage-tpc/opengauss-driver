@@ -144,7 +144,7 @@ const nbase = 10000
 const pgNumericZeroSign = 0x0000u16
 const pgNumericNaNSign = 0xc000u16
 const pgNumericPosInfSign = 0xd000u16
-const pgNumericNegInfSign = 0x4000u16
+const pgNumericNegInfSign = 0xf000u16
 const pgNumericNaN = 0x00000000c0000000
 const pgNumericPosInf = 0x00000000d0000000
 const pgNumericNegInf = 0x00000000f0000000
@@ -269,7 +269,7 @@ func decimalFromBigEndianBytes(val: Array<Byte>): Decimal {
         accum *= BigInt(-1)
     }
 
-    return Decimal(accum, Int32(dscale))
+    return Decimal(accum, Int32(-exp))
 }
 func nbaseDigitsToInt64(src: Array<Byte>): (Int64, Int64, Int64) {
     var accum = 0
@@ -286,6 +286,145 @@ func nbaseDigitsToInt64(src: Array<Byte>): (Int64, Int64, Int64) {
         rp += 2
     }
     return (accum, rp, digits)
+}
+
+func bigIntPow10(n: Int64): BigInt {
+    if (n <= 0) {
+        return big1
+    }
+    var result = big1
+    var base = big10
+    var exp = n
+    while (exp > 0) {
+        if (exp % 2 == 1) {
+            result *= base
+        }
+        base *= base
+        exp /= 2
+    }
+    return result
+}
+
+func parseDecimalString(str: String): (BigInt, Int32) {
+    var s = str
+    var scale = 0i32
+    let idx = s.indexOf('.')
+    if (let Some(i) <- idx) {
+        scale = Int32(s.size - i - 1)
+        s = s[..i] + s[i + 1..]
+    }
+    let bi = BigInt.parse(s, radix: 10)
+    return (bi, scale)
+}
+
+public func encodeNumericBinary(v: Decimal): Array<Byte> {
+    let str = v.toString()
+
+    var (accum, scale) = parseDecimalString(str)
+
+    var sign: UInt16 = 0
+    if (accum < big0) {
+        sign = 0x4000u16
+        accum = accum * BigInt(-1)
+    }
+
+    // Normalize: if scale > 0, remove trailing zeros from accum to reduce dscale
+    while (scale > 0 && accum % big10 == big0) {
+        accum = accum / big10
+        scale--
+    }
+
+    // Normalize exp (which is -scale) to be a multiple of 4
+    // Same logic as pgx: switch on exp % 4 and multiply accum by the right power of 10
+    var exp = -Int64(scale)
+    var expMod = exp % 4
+    if (expMod == 1 || expMod == -3) {
+        exp = exp - 1
+        accum = accum * big10
+    } else if (expMod == 2 || expMod == -2) {
+        exp = exp - 2
+        accum = accum * big100
+    } else if (expMod == 3 || expMod == -1) {
+        exp = exp - 3
+        accum = accum * big1000
+    }
+
+    // Now exp is a multiple of 4. Split accum into whole and fractional parts.
+    var wholePart = BigInt(0)
+    var fracPart = BigInt(0)
+    if (exp < 0) {
+        let divisor = bigIntPow10(-exp)
+        wholePart = accum / divisor
+        fracPart = accum % divisor
+        fracPart = fracPart + divisor
+    } else {
+        wholePart = accum
+    }
+
+    // Extract nbase digits from wholePart (LSB first)
+    var wholeDigits = ArrayList<UInt16>()
+    while (wholePart > big0) {
+        let remainder = wholePart % bigNBase
+        wholeDigits.add(UInt16.parse(remainder.toString()))
+        wholePart = wholePart / bigNBase
+    }
+
+    // Extract nbase digits from fracPart (LSB first, stop when fracPart == 1)
+    var fracDigits = ArrayList<UInt16>()
+    if (fracPart > big0) {
+        while (fracPart != big1) {
+            let remainder = fracPart % bigNBase
+            fracDigits.add(UInt16.parse(remainder.toString()))
+            fracPart = fracPart / bigNBase
+        }
+    }
+
+    let ndigits = UInt16(wholeDigits.size + fracDigits.size)
+
+    var weight: Int16 = 0
+    if (wholeDigits.size > 0) {
+        weight = Int16(wholeDigits.size - 1)
+        if (exp > 0) {
+            weight += Int16(exp / 4)
+        }
+    } else if (fracDigits.size > 0) {
+        weight = Int16(exp / 4) - 1 + Int16(fracDigits.size)
+    }
+    // else: both empty (value is 0), weight stays 0
+
+    var dscale: Int16 = 0
+    if (scale > 0) {
+        dscale = Int16(scale)
+    }
+
+    // Build result: header (8 bytes) + digit data (ndigits * 2 bytes)
+    let totalSize = 8 + Int64(wholeDigits.size + fracDigits.size) * 2
+    var result = Array<Byte>(totalSize, repeat: 0)
+
+    // Write header using toBeBytes
+    // Note: weight and dscale are Int16 (signed), ndigits and sign are UInt16
+    result[0..2] = ndigits.toBeBytes()
+    result[2..4] = weight.toBeBytes()
+    result[4..6] = sign.toBeBytes()
+    result[6..8] = dscale.toBeBytes()
+
+    var offset = 8
+
+    // Write whole digits (reversed: MSB first)
+    for (i in 0..wholeDigits.size) {
+        let d = wholeDigits[wholeDigits.size - 1 - i]
+        result[offset..offset + 2] = d.toBeBytes()
+        offset += 2
+    }
+
+    // Write frac digits (reversed: MSB first)
+    for (i in 0..fracDigits.size) {
+        let d = fracDigits[fracDigits.size - 1 - i]
+        result[offset..offset + 2] = d.toBeBytes()
+        offset += 2
+    }
+
+    return result
 }
 
 func PGdate(val: Array<Byte>, fmtCode: Int16): ToString {

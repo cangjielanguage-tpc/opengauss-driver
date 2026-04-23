@@ -3,6 +3,7 @@ package cangjie_tpc::opengauss.pgconn
 import std.unittest.*
 import std.unittest.testmacro.*
 import std.binary.*
+import std.math.numeric.{Decimal, BigInt}
 import cangjie_tpc::opengauss.utils.*
 
 @Test
@@ -139,7 +140,7 @@ public class TestPGTypes {
         @Assert(PGtimestamp(val, 1).toString() == "2000-01-01T00:00:01Z")
         val = "0001-01-01 00:00:00 BC".toArray()
         println("PGtimestamp:${PGtimestamp(val, 0).toString()}")
-        // @Assert(PGtimestamp(val, 0).toString() == "0001-01-01T00:00:00Z") // 受时区影响，显示会有差异
+        // @Assert(PGtimestamp(val, 0).toString() == "0001-01-01T00:00:01Z") // 受时区影响，显示会有差异
 
         oneSecMicros.writeBigEndian(val)
         @Assert(PGtimestamptz(val, 1).toString() == "2000-01-01T00:00:01Z")
@@ -176,8 +177,146 @@ public class TestPGTypes {
         @Assert(1i64 == sql_array.value.size)
         ret.toString()
     }
+
+    // ============== Decimal encode/decode tests ==============
+
+    @TestCase
+    func testDecimalTextParse(): Unit {
+        // Text mode parsing via PGDecimal
+        var val = "0".toArray()
+        var result = PGDecimal(val, 0)
+        match (result) {
+            case d: Decimal => @Assert(d.toString() == "0")
+            case _ => @Assert(false)
+        }
+
+        val = "123".toArray()
+        result = PGDecimal(val, 0)
+        match (result) {
+            case d: Decimal => @Assert(d.toString() == "123")
+            case _ => @Assert(false)
+        }
+
+        val = "123.45".toArray()
+        result = PGDecimal(val, 0)
+        match (result) {
+            case d: Decimal => @Assert(d.toString() == "123.45")
+            case _ => @Assert(false)
+        }
+
+        val = "-999.99".toArray()
+        result = PGDecimal(val, 0)
+        match (result) {
+            case d: Decimal => @Assert(d.toString() == "-999.99")
+            case _ => @Assert(false)
+        }
+
+        val = "0.001".toArray()
+        result = PGDecimal(val, 0)
+        match (result) {
+            case d: Decimal => @Assert(d.toString() == "0.001")
+            case _ => @Assert(false)
+        }
+    }
+
+    @TestCase
+    func testDecimalBinaryRoundTripZero(): Unit {
+        let d = Decimal(0)
+        let encoded = encodeNumericBinary(d)
+        let decoded = decimalFromBigEndianBytes(encoded)
+        @Assert(decoded.toString() == "0")
+    }
+
+    @TestCase
+    func testDecimalBinaryRoundTripPositiveInteger(): Unit {
+        let d = Decimal(42)
+        let encoded = encodeNumericBinary(d)
+        let decoded = decimalFromBigEndianBytes(encoded)
+        @Assert(decoded.toString() == "42")
+    }
+
+    @TestCase
+    func testDecimalBinaryRoundTripNegativeInteger(): Unit {
+        let d = Decimal(-100)
+        let encoded = encodeNumericBinary(d)
+        let decoded = decimalFromBigEndianBytes(encoded)
+        @Assert(decoded.toString() == "-100")
+    }
+
+    @TestCase
+    func testDecimalBinaryRoundTripSmallFraction(): Unit {
+        let d = Decimal.parse("1.23")
+        let encoded = encodeNumericBinary(d)
+        let decoded = decimalFromBigEndianBytes(encoded)
+        @Assert(decoded.toString() == "1.23")
+    }
+
+    @TestCase
+    func testDecimalBinaryRoundTripNegativeFraction(): Unit {
+        let d = Decimal.parse("-999.99")
+        let encoded = encodeNumericBinary(d)
+        let decoded = decimalFromBigEndianBytes(encoded)
+        @Assert(decoded.toString() == "-999.99")
+    }
+
+    @TestCase
+    func testDecimalBinaryRoundTripLargeValue(): Unit {
+        let d = Decimal.parse("123456789.012345")
+        let encoded = encodeNumericBinary(d)
+        let decoded = decimalFromBigEndianBytes(encoded)
+        @Assert(decoded.toString() == "123456789.012345")
+    }
+
+    @TestCase
+    func testDecimalBinaryRoundTripVerySmallFraction(): Unit {
+        let d = Decimal.parse("0.0001")
+        let encoded = encodeNumericBinary(d)
+        let decoded = decimalFromBigEndianBytes(encoded)
+        @Assert(decoded.toString() == "0.0001")
+    }
+
+    @TestCase
+    func testDecimalBinaryRoundTripBigInt(): Unit {
+        // Large number that exceeds Int64 range
+        let d = Decimal.parse("99999999999999999999.99")
+        let encoded = encodeNumericBinary(d)
+        let decoded = decimalFromBigEndianBytes(encoded)
+        @Assert(decoded.toString() == "99999999999999999999.99")
+    }
+
+    @TestCase
+    func testDecimalBinaryRoundTripTrailingZeros(): Unit {
+        // Trailing zeros should be normalized in binary format
+        let d = Decimal.parse("1.2300")
+        let encoded = encodeNumericBinary(d)
+        let decoded = decimalFromBigEndianBytes(encoded)
+        @Assert(decoded.toString() == "1.23")
+    }
+
+    @TestCase
+    func testDecimalBinaryRoundTripMultipleValues(): Unit {
+        let testCases = [
+            "0",
+            "1",
+            "-1",
+            "0.1",
+            "-0.1",
+            "123.456",
+            "-123.456",
+            "10000",
+            "0.00001",
+            "99999999999999.999999"
+        ]
+        for (i in 0..testCases.size) {
+            let d = Decimal.parse(testCases[i])
+            let encoded = encodeNumericBinary(d)
+            let decoded = decimalFromBigEndianBytes(encoded)
+            let decodedStr = decoded.toString()
+            let expectedStr = testCases[i]
+            if (decodedStr != expectedStr) {
+                println("Round-trip failed: ${expectedStr} -> encode -> decode -> ${decodedStr}")
+            }
+            @Assert(decodedStr == expectedStr)
+        }
+    }
 }
-
-
-
-

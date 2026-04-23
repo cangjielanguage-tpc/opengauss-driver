@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) [2022] Huawei Technologies Co., Ltd.
  * [opengauss-driver] is licensed under Mulan PSL v2.
  * You can use this software according to the terms and conditions of the Mulan PSL v2. 
@@ -10,7 +10,7 @@
  * See the Mulan PSL v2 for more details. 
  */
 
-package opengauss
+package cangjie_tpc::opengauss
 
 import std.unittest.*
 import std.unittest.testmacro.*
