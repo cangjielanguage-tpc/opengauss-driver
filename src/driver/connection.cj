@@ -23,6 +23,8 @@ public class PGConnection <: Connection {
     let objId: UInt64
     var closed = AtomicBool(true)
     let pgConn: PgConn
+    private var stmt = None<Stmt>
+    private var rows = None<Rows>
 
     public init(pgConn: PgConn) {
         let rnd = Random(UInt64(DateTime.now().toUnixTimeStamp().toMilliseconds()))
@@ -67,6 +69,8 @@ public class PGConnection <: Connection {
             return
         }
         closed.store(true)
+        rows?.close()
+        stmt
         pgConn.close()
         logger.debug("driver conn[${objId}] closed")
     }
@@ -89,6 +93,7 @@ public class PGConnection <: Connection {
         match (sd) {
             case Ok(v) =>
                 var stmt = Stmt(v, pgConn)
+                this.stmt = stmt
                 return stmt
             case Err(v) => throw SqlException(v.message)
         }
@@ -106,6 +111,7 @@ public class PGConnection <: Connection {
     public func query(sql: String): QueryResult {
         let rr = pgConn.simpleExec(sql)
         var qr = Rows(rr)
+        this.rows = qr
         return qr
     }
 }
