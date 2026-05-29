@@ -38,6 +38,8 @@ public class Stmt <: Statement {
 
     let closed = AtomicBool(false)
 
+    private var rows = None<Rows>
+
     public init(stDesc: StmtDescription, cn: PgConn) {
         this.stDesc = stDesc
         this.cn = cn
@@ -71,6 +73,7 @@ public class Stmt <: Statement {
         }
         try {
             closed.store(true)
+            this.rows?.close()
             cn.closeStmt(stDesc.name)
         } finally {
             cn.unlock(name)
@@ -222,6 +225,7 @@ public class Stmt <: Statement {
                 case Some(v) => StmtInterceptorManager.instance().querySuccess(v)
                 case _ => ()
             }
+            this.rows = qa
             return qa
         } catch (ex: Exception) {
             match (context) {
